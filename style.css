@@ -224,3 +224,5 @@ body{background:transparent}
 @media(max-width:600px){#pickfeed{bottom:150px}}
 #kstreak{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-size:30px;font-weight:bold;color:#ffd84a;text-shadow:0 0 8px #a02000,2px 2px 0 #000;opacity:0;white-space:nowrap}
 #kstreak.pop{animation:kspop .35s ease-out}@keyframes kspop{0%{transform:translate(-50%,-50%) scale(1.8)}100%{transform:translate(-50%,-50%) scale(1)}}
+#areatitle{position:absolute;left:50%;top:17%;transform:translateX(-50%);font-size:28px;letter-spacing:6px;color:#fff6e0;text-shadow:0 0 10px rgba(0,0,0,.7),2px 2px 0 rgba(0,0,0,.6);opacity:0;white-space:nowrap}
+@media(max-width:600px){#areatitle{font-size:20px;top:22%}}
