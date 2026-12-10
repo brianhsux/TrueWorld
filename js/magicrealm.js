@@ -9,7 +9,7 @@ function magicFill(ch){const d=ch.data,X0=ch.cx*CS,Z0=ch.cz*CS,S=(x,y,z,b)=>{if(
     // 浮空島
     const fi=Math.hypot(wx-MX+70,wz-MZ-50)<34?0:N.c.n3(wx/38,9,wz/38);if(fi>.42){const th=Math.floor((fi-.42)*40),top=74+Math.floor(N.d.n3(wx/30,2,wz/30)*6);for(let y=top-th;y<=top;y++)d[x+z*CS+y*CSCS]=y===top?MGRASS:y>top-2?DIRT:(hash(wx,y,wz)<.05?MCRYST:STONE)}
     // 地表裝飾
-    if(h>MSEA){const r=hash(wx,51,wz);if(r<.005)S(x,h+1,z,MCRYST);else if(r<.05)S(x,h+1,z,[FLOWER_B,FLOWER_Y,TALLGRASS,TALLGRASS][Math.floor(r*80)%4])}}
+    if(h>MSEA){const r=hash(wx,51,wz);if(r<.005)S(x,h+1,z,MCRYST);else if(r<.011)S(x,h+1,z,GSHROOM);else if(r<.05)S(x,h+1,z,[FLOWER_B,FLOWER_Y,TALLGRASS,TALLGRASS][Math.floor(r*80)%4])}}
   // 水晶樹：鄰近區塊的樹也要畫進來，才不會被切掉
   for(let wz=Z0-3;wz<Z0+CS+3;wz++)for(let wx=X0-3;wx<X0+CS+3;wx++){if(hash(wx,77,wz)>=.011)continue;if(Math.hypot(wx-MX-24,wz-MZ-10)<10)continue;const h=magicH(wx,wz);if(h<=MSEA+1)continue;
     const th=5+Math.floor(hash(wx,78,wz)*3),lx=wx-X0,lz=wz-Z0;
