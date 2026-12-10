@@ -1,6 +1,6 @@
 'use strict';
 /* 泛光（Bloom）：把畫面中特別亮的地方（火把、岩漿、法術、太陽、發光方塊、月光下的雪……）抽出來模糊後疊回去，
-   讓光源周圍有柔和的光暈；同一道後製也負責調色、水下畫面波動、受擊時的紅藍色散，岩漿與火焰上方的熱浪扭曲，還有從太陽放射出的光束（被地形擋住時會出現一道道陰影）（偵測畫面下方的橘紅高溫像素）。夜晚與秘境的光暈較強。設定中可以關閉；省電畫質時自動停用 */
+   讓光源周圍有柔和的光暈；同一道後製也負責調色、水下畫面波動、受擊時的紅藍色散，岩漿與火焰上方的熱浪扭曲，高速移動時的動態模糊，還有從太陽放射出的光束（被地形擋住時會出現一道道陰影）（偵測畫面下方的橘紅高溫像素）。夜晚與秘境的光暈較強。設定中可以關閉；省電畫質時自動停用 */
 let bloomOn=localStorage.getItem('bloom')!==null?localStorage.getItem('bloom')==='1':!matchMedia('(pointer:coarse)').matches;
 const blm={rtS:null,rtA:null,rtB:null,w:0,h:0,v:new THREE.Vector2(),str:0};
 const blCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),blScene=new THREE.Scene(),blQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));blQuad.frustumCulled=false;blScene.add(blQuad);
@@ -10,11 +10,11 @@ const blBright=new THREE.ShaderMaterial({uniforms:{tD:{value:null},uThr:{value:.
 const blBlur=new THREE.ShaderMaterial({uniforms:{tD:{value:null},uDir:{value:new THREE.Vector2()}},vertexShader:BL_VS,depthTest:false,depthWrite:false,
   fragmentShader:'uniform sampler2D tD;uniform vec2 uDir;varying vec2 vU;void main(){vec3 s=texture2D(tD,vU).rgb*.2270;s+=(texture2D(tD,vU+uDir*1.3846).rgb+texture2D(tD,vU-uDir*1.3846).rgb)*.3162;s+=(texture2D(tD,vU+uDir*3.2308).rgb+texture2D(tD,vU-uDir*3.2308).rgb)*.0703;gl_FragColor=vec4(s,1.);}'});
 // 合成時順便做電影調色：飽和度、S 曲線對比、色溫偏移（日落偏暖、夜晚偏藍、秘境偏紫、地底略灰）
-const blComp=new THREE.ShaderMaterial({uniforms:{tS:{value:null},tB:{value:null},tR:{value:null},uRay:{value:0},uRayC:{value:new THREE.Vector3(1,.9,.7)},uStr:{value:.5},uSat:{value:1.08},uCon:{value:.12},uTint:{value:new THREE.Vector3(1,1,1)},uT:{value:0},uW:{value:0},uCA:{value:0},uF:{value:0}},vertexShader:BL_VS,depthTest:false,depthWrite:false,
-  fragmentShader:'uniform sampler2D tS;uniform sampler2D tB;uniform sampler2D tR;uniform float uRay;uniform vec3 uRayC;uniform float uStr;uniform float uSat;uniform float uCon;uniform vec3 uTint;uniform float uT;uniform float uW;uniform float uCA;uniform float uF;varying vec2 vU;void main(){vec2 uv=vU;'
+const blComp=new THREE.ShaderMaterial({uniforms:{tS:{value:null},tB:{value:null},tR:{value:null},uRay:{value:0},uRayC:{value:new THREE.Vector3(1,.9,.7)},uStr:{value:.5},uSat:{value:1.08},uCon:{value:.12},uTint:{value:new THREE.Vector3(1,1,1)},uT:{value:0},uW:{value:0},uCA:{value:0},uF:{value:0},uMB:{value:0}},vertexShader:BL_VS,depthTest:false,depthWrite:false,
+  fragmentShader:'uniform sampler2D tS;uniform sampler2D tB;uniform sampler2D tR;uniform float uRay;uniform vec3 uRayC;uniform float uStr;uniform float uSat;uniform float uCon;uniform vec3 uTint;uniform float uT;uniform float uW;uniform float uCA;uniform float uF;uniform float uMB;varying vec2 vU;void main(){vec2 uv=vU;'
    +'if(uW>0.){uv+=vec2(sin(vU.y*24.+uT*2.1),cos(vU.x*19.+uT*1.7))*.0035*uW;uv=clamp(uv,.001,.999);}'
    +'float heat=0.;for(int i=1;i<=3;i++){vec3 h=texture2D(tS,vU-vec2(0.,.018*float(i))).rgb;heat+=clamp((h.r-.65)*4.,0.,1.)*clamp((h.r-h.b-.45)*4.,0.,1.)*clamp((.7-h.g)*4.,0.,1.);}heat=min(1.,heat*.5);if(heat>.01){uv+=vec2(sin(vU.y*90.+uT*7.)+sin(vU.y*53.-uT*5.),cos(vU.x*70.+uT*6.))*.0011*heat;}'
-   +'vec3 c=texture2D(tS,uv).rgb;if(uCA>0.){vec2 o=(uv-.5)*uCA*.018;c.r=texture2D(tS,uv+o).r;c.b=texture2D(tS,uv-o).b;}vec3 b=texture2D(tB,uv).rgb;c=c+b*uStr*(1.-c*.5);if(uRay>0.)c+=texture2D(tR,uv).rgb*uRayC*uRay*(1.-c*.6);'
+   +'vec3 c=texture2D(tS,uv).rgb;if(uCA>0.){vec2 o=(uv-.5)*uCA*.018;c.r=texture2D(tS,uv+o).r;c.b=texture2D(tS,uv-o).b;}if(uMB>0.){vec2 dv=(uv-.5)*uMB*.035;vec3 acc=c;for(int i=1;i<7;i++)acc+=texture2D(tS,uv-dv*float(i)/6.).rgb;c=acc/7.;}vec3 b=texture2D(tB,uv).rgb;c=c+b*uStr*(1.-c*.5);if(uRay>0.)c+=texture2D(tR,uv).rgb*uRayC*uRay*(1.-c*.6);'
    +'float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,uSat);c*=uTint;c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),uCon);'
    +'if(uF>.5){float g=dot(c,vec3(.299,.587,.114));vec2 d=vU-.5;float vg=1.-dot(d,d)*1.1;'
    +'if(uF<1.5)c=vec3(g)*vg;'
@@ -23,10 +23,12 @@ const blComp=new THREE.ShaderMaterial({uniforms:{tS:{value:null},tB:{value:null}
    +'else{c=c+b*.9+vec3(.06,.03,.08);c=mix(c,vec3(g),-.2);c=clamp(c,0.,1.);c=mix(c,vec3(1.,.9,.97),.08);}}'
    +'gl_FragColor=vec4(c,1.);}'});
 const gdT=new THREE.Vector3(1,1,1),gdW=new THREE.Vector3(),GD_SET=new THREE.Vector3(1.06,.98,.9),GD_NIGHT=new THREE.Vector3(.92,.97,1.08),GD_MAG=new THREE.Vector3(1.03,.96,1.07),GD_CAVE=new THREE.Vector3(.98,.98,1);
-let blHp=null,blCA=0,blW=0;
+let blHp=null,blCA=0,blW=0,blMB=0;
 function tickPostFx(dt){const u=blComp.uniforms;u.uT.value+=dt;if(blHp!==null&&P.hp<blHp&&!dead)blCA=Math.min(1,blCA+.6+(blHp-P.hp)*.08);blHp=P.hp;
   blCA=Math.max(0,blCA-dt*1.6);const lowHp=survival()&&P.hp<=4&&!dead?.25+.15*Math.sin(u.uT.value*5):0;u.uCA.value=Math.max(blCA,lowHp);
-  blW+=((P.eyeWater||P.eyeLava?1:0)-blW)*Math.min(1,dt*4);u.uW.value=blW}
+  blW+=((P.eyeWater||P.eyeLava?1:0)-blW)*Math.min(1,dt*4);u.uW.value=blW;
+  // 高速移動（飛行、滑翔、掃帚、坐騎）時畫面邊緣出現放射狀動態模糊
+  const sp=Math.hypot(P.v.x,P.v.y,P.v.z),mb=clamp((sp-12)/18,0,.8);blMB+=(mb-blMB)*Math.min(1,dt*5);u.uMB.value=blMB<.02?0:blMB}
 function tickGrade(nightK,magic){const set=clamp(1-Math.abs(sunDir.y)/.3,0,1)*(sunDir.y>-.1?1:0),cave=P.p.y<SEA-12&&!inNether(P.p.x)?1:0,want=gdW.set(1,1,1);
   want.lerp(GD_NIGHT,nightK*(1-set)).lerp(GD_SET,set*.9).lerp(GD_MAG,magic*.8).lerp(GD_CAVE,cave*.7);gdT.lerp(want,.05);blComp.uniforms.uTint.value.copy(gdT);
   blComp.uniforms.uSat.value=1.1-cave*.15-nightK*.06+magic*.05;blComp.uniforms.uCon.value=.14-nightK*.05}
