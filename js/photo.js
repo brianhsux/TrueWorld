@@ -7,6 +7,6 @@ function snapPhoto(){try{renderFrame();const url=canvas.toDataURL('image/png'),a
     document.body.appendChild(a);a.click();a.remove()}catch(e){toast('拍照失敗');return}
   const f=document.createElement('div');f.id='shutter';document.body.appendChild(f);setTimeout(()=>f.remove(),450);
   try{if(ac){noiseHit(.05,3000,.3,3);setTimeout(()=>{try{noiseHit(.07,1800,.25,3)}catch(e){}},90)}}catch(e){}
-  if(!photoMode)toast('📷 已存下截圖')}
+  ST.photos=(ST.photos||0)+1;dirtySave=true;achieve('photo');if(!photoMode)toast('📷 已存下截圖')}
 addEventListener('keydown',e=>{if(!started||(ui&&ui!=='menu'))return;
   if(e.code==='F1'){e.preventDefault();if(!ui)togglePhoto()}else if(e.code==='F2'){e.preventDefault();snapPhoto()}});

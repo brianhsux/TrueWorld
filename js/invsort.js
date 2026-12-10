@@ -6,5 +6,5 @@ function sortInv(){const items=[];for(let i=9;i<36;i++){const s=inv[i];if(s)item
     if(rest>0){s.n=rest;out.push(s)}}
   const key=s=>(maxStack(s.id)>1?1:0)*1e6+(SPELLS[s.id]?0:1)*5e5+s.id;out.sort((a,b)=>key(a)-key(b)||b.n-a.n);
   out.forEach((s,k)=>{inv[9+k]=s});dirtySave=true;renderInv();drawBar();try{if(ac)noiseHit(.12,900,.25,2)}catch(e){}
-  const merged=items.length-out.length;toast(merged>0?'🧹 背包已整理，合併了 '+merged+' 組':'🧹 背包已整理')}
+  achieve('tidy');const merged=items.length-out.length;toast(merged>0?'🧹 背包已整理，合併了 '+merged+' 組':'🧹 背包已整理')}
 {const b=document.createElement('button');b.id='sortbtn';b.className='btn2';b.textContent='🧹 整理';$('#bookbtn').after(b);b.addEventListener('click',sortInv)}

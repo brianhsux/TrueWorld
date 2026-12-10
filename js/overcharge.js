@@ -10,7 +10,7 @@ addEventListener('load',()=>{
   const oa=masteryApply;masteryApply=function(id,S){S=oa(id,S);if(ocArmed&&(S.dmg||0)>0)S=Object.assign({},S,{dmg:S.dmg*2.2,cost:Math.ceil(S.cost*2)});return S};
   const og=masteryGain;masteryGain=function(id,...r){const v=og(id,...r);const S=SPELLS[id];if(ocArmed&&S&&S.dmg>0){ocArmed=false;
       for(let i=0;i<3;i++)glowBurst(P.p.x,P.p.y+1.3,P.p.z,i?S.col:0xffffff,18,2.4);camShake=Math.max(camShake,.35);ocT=.25;
-      try{if(ac){noiseHit(.4,500,.5,2);tone(120,40,.4,'sawtooth',.12)}}catch(e){}ST.overcharges=(ST.overcharges||0)+1;dirtySave=true}return v}});
+      try{if(ac){noiseHit(.4,500,.5,2);tone(120,40,.4,'sawtooth',.12)}}catch(e){}ST.overcharges=(ST.overcharges||0)+1;dirtySave=true;achieve('overch');if(ST.overcharges>=20)achieve('overch20')}return v}});
 function tickOvercharge(dt){if(!ocEl){ocEl=document.createElement('div');ocEl.id='ocind';ocEl.textContent='💥 過載';$('#hud').appendChild(ocEl)}
   const s=inv[slot];if(ocArmed&&(!s||!SPELLS[s.id]||!(SPELLS[s.id].dmg>0)))ocArmed=false;ocEl.style.opacity=ocArmed?1:0;
   // 施放瞬間畫面閃一下白光
