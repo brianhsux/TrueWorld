@@ -15,7 +15,7 @@ function magicFill(ch){const d=ch.data,X0=ch.cx*CS,Z0=ch.cz*CS,S=(x,y,z,b)=>{if(
     const th=5+Math.floor(hash(wx,78,wz)*3),lx=wx-X0,lz=wz-Z0;
     for(let dy=-2;dy<=2;dy++){const rad=dy===2?1:dy===-2?2:3;for(let dz=-rad;dz<=rad;dz++)for(let dx=-rad;dx<=rad;dx++){if(dx*dx+dz*dz+dy*dy>rad*rad+2)continue;const X=lx+dx,Y=h+th+dy,Z=lz+dz;if(X>=0&&X<CS&&Z>=0&&Z<CS&&d[X+Z*CS+Y*CSCS]===AIR)S(X,Y,Z,MLEAVES)}}
     for(let y=1;y<=th;y++)S(lx,h+y,lz,MLOG)}
-  wizardTower(ch);vaultGen(ch);skyCity(ch)}
+  wizardTower(ch);vaultGen(ch);elfGen(ch);skyCity(ch)}
 /* 進出秘境 */
 let pendingMagic=null;
 function useRealmKey(){if(P.riding||dead)return;const back=inMagic(P.p.x);const to=back?{x:P.spawn[0]+.5,z:P.spawn[2]+.5}:{x:MX+.5,z:MZ+.5};
