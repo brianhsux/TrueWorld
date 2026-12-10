@@ -1,6 +1,6 @@
 'use strict';
 /* 泛光（Bloom）：把畫面中特別亮的地方（火把、岩漿、法術、太陽、發光方塊、月光下的雪……）抽出來模糊後疊回去，
-   讓光源周圍有柔和的光暈；同一道後製也負責調色、水下畫面波動、受擊時的紅藍色散。夜晚與秘境的光暈較強。設定中可以關閉；省電畫質時自動停用 */
+   讓光源周圍有柔和的光暈；同一道後製也負責調色、水下畫面波動、受擊時的紅藍色散，以及岩漿與火焰上方的熱浪扭曲（偵測畫面下方的橘紅高溫像素）。夜晚與秘境的光暈較強。設定中可以關閉；省電畫質時自動停用 */
 let bloomOn=localStorage.getItem('bloom')!==null?localStorage.getItem('bloom')==='1':!matchMedia('(pointer:coarse)').matches;
 const blm={rtS:null,rtA:null,rtB:null,w:0,h:0,v:new THREE.Vector2(),str:0};
 const blCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),blScene=new THREE.Scene(),blQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));blQuad.frustumCulled=false;blScene.add(blQuad);
@@ -13,6 +13,7 @@ const blBlur=new THREE.ShaderMaterial({uniforms:{tD:{value:null},uDir:{value:new
 const blComp=new THREE.ShaderMaterial({uniforms:{tS:{value:null},tB:{value:null},uStr:{value:.5},uSat:{value:1.08},uCon:{value:.12},uTint:{value:new THREE.Vector3(1,1,1)},uT:{value:0},uW:{value:0},uCA:{value:0},uF:{value:0}},vertexShader:BL_VS,depthTest:false,depthWrite:false,
   fragmentShader:'uniform sampler2D tS;uniform sampler2D tB;uniform float uStr;uniform float uSat;uniform float uCon;uniform vec3 uTint;uniform float uT;uniform float uW;uniform float uCA;uniform float uF;varying vec2 vU;void main(){vec2 uv=vU;'
    +'if(uW>0.){uv+=vec2(sin(vU.y*24.+uT*2.1),cos(vU.x*19.+uT*1.7))*.0035*uW;uv=clamp(uv,.001,.999);}'
+   +'float heat=0.;for(int i=1;i<=3;i++){vec3 h=texture2D(tS,vU-vec2(0.,.018*float(i))).rgb;heat+=clamp((h.r-.65)*4.,0.,1.)*clamp((h.r-h.b-.45)*4.,0.,1.)*clamp((.7-h.g)*4.,0.,1.);}heat=min(1.,heat*.5);if(heat>.01){uv+=vec2(sin(vU.y*90.+uT*7.)+sin(vU.y*53.-uT*5.),cos(vU.x*70.+uT*6.))*.0011*heat;}'
    +'vec3 c=texture2D(tS,uv).rgb;if(uCA>0.){vec2 o=(uv-.5)*uCA*.018;c.r=texture2D(tS,uv+o).r;c.b=texture2D(tS,uv-o).b;}vec3 b=texture2D(tB,uv).rgb;c=c+b*uStr*(1.-c*.5);'
    +'float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,uSat);c*=uTint;c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),uCon);'
    +'if(uF>.5){float g=dot(c,vec3(.299,.587,.114));vec2 d=vU-.5;float vg=1.-dot(d,d)*1.1;'
