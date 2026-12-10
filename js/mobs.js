@@ -426,7 +426,7 @@ function tickMobs(dt){
   if(!ready)return;
   // 生成
   spawnT-=dt;if(spawnT<=0){spawnT=bloodMoon?.45:1;if(inVoid(P.p.x))voidSpawn();else if(inMagic(P.p.x)){if(typeof magicSpawn==='function')magicSpawn()}else if(inNether(P.p.x))netherSpawn();else trySpawn()}
-  const pp=P.p,canTarget=survival()&&!dead;
+  const pp=P.p,canTarget=survival()&&!dead&&!fxOn('invis');
   for(let i=mobs.length-1;i>=0;i--){const mb=mobs[i],D=mb.D,p=mb.p;
     const dx=pp.x-p.x,dz=pp.z-p.z,dist=Math.hypot(dx,dz),dy=pp.y-p.y;
     // 寵物：離太遠就傳送到玩家身邊；所在區塊還沒載入時先暫停

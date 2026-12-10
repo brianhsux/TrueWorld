@@ -31,7 +31,7 @@ function physics(dt){
   const wasGround=P.ground;
   if(P.fly){const u=(keys.Space?1:0)-(keys.KeyC?1:0);P.v.y+=(u*sp-P.v.y)*Math.min(1,dt*8)}
   else if(P.water){P.v.y-=10*dt;if(keys.Space)P.v.y+=24*dt;P.v.y=clamp(P.v.y,-3.5,4)}
-  else{P.v.y-=28*dt;if(keys.Space&&P.ground){P.v.y=fxOn('jump')?11.6:8.7;P.exh+=P.sprint?.2:.05}P.v.y=Math.max(P.v.y,-55)}
+  else{P.v.y-=28*dt;if(keys.Space&&P.ground){P.v.y=fxOn('jump')?11.6:8.7;P.exh+=P.sprint?.2:.05}P.v.y=Math.max(P.v.y,fxOn('slowfall')?-3:-55)}
   // 梯子：往前推或按跳躍往上爬，否則慢慢滑下
   {const b1=getBlock(Math.floor(P.p.x),Math.floor(P.p.y+.1),Math.floor(P.p.z)),b2=getBlock(Math.floor(P.p.x),Math.floor(P.p.y+1),Math.floor(P.p.z));P.ladder=!P.fly&&(b1===LADDER||b2===LADDER||b1===VINE||b2===VINE||b1===SCAFF||b2===SCAFF)}
   P.web=!P.fly&&inWeb();if(P.web){P.v.y=clamp(P.v.y,-1.2,1.5);P.fallY=null}qsPhys();
@@ -48,7 +48,7 @@ function physics(dt){
   // 消耗：衝刺與游泳會更快餓
   const moved=Math.hypot(P.p.x-ox,P.p.z-oz);ST.walk+=moved;P.exh+=moved*(P.sprint?.1:P.water?.015:0);
   // 摔落傷害
-  if(P.ground&&!wasGround&&P.fallY!==null&&!P.fly&&!P.water){const d=P.fallY-P.p.y-(fxOn('jump')?3:0);const onDrip=getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===DRIPU;if(onDrip&&d>1.2)damage(Math.max(2,Math.floor(d*2-2)),'摔在石筍上');else if(d>3.4)damage(Math.floor(d-3),'從高處摔落')}
+  if(P.ground&&!wasGround&&P.fallY!==null&&!P.fly&&!P.water){const d=P.fallY-P.p.y-(fxOn('jump')?3:0)-(fxOn('slowfall')?999:0);const onDrip=getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===DRIPU;if(onDrip&&d>1.2)damage(Math.max(2,Math.floor(d*2-2)),'摔在石筍上');else if(d>3.4)damage(Math.floor(d-3),'從高處摔落')}
   if(P.fly||P.water||P.ladder)P.fallY=null;else if(P.ground)P.fallY=P.p.y;else if(P.fallY===null||P.p.y>P.fallY)P.fallY=P.p.y;
   if(P.p.y<-30){if(survival())damage(999,'掉出了世界');else{P.p.set(...P.spawn);toast('你掉出世界了，已傳送回出生點')}}}
 function unstick(){let n=0;while(n++<H&&(SOLID[getBlock(Math.floor(P.p.x),Math.floor(P.p.y),Math.floor(P.p.z))]||SOLID[getBlock(Math.floor(P.p.x),Math.floor(P.p.y+1),Math.floor(P.p.z))]))P.p.y=Math.floor(P.p.y)+1.01}

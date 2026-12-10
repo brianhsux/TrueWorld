@@ -25,7 +25,7 @@ function wispSteer(mb,dt,dist,dx,dy,dz){const t=performance.now()/1000;mb.shotT=
   const want=dist<7?-1:dist>11?1:0;mb.dir=Math.atan2(dx,dz)+(want===0?Math.PI/2:want<0?Math.PI:0);mb.ty=Math.max(-2,Math.min(2,(P.p.y+3+Math.sin(t+mb.seed)*1.5)-mb.p.y));mb.spd=want===0?.5:1;
   if(mb.R.orb){mb.R.orb.rotation.y+=dt*3;mb.R.orb.rotation.x+=dt*2}
   if(Math.random()<dt*10)glowBurst(mb.p.x,mb.p.y+.4,mb.p.z,0x9fe8ff,1,.2);
-  if(mb.shotT<=0&&dist<20&&!dead){mb.shotT=2.5+Math.random()*1.5;const o=new THREE.Vector3(mb.p.x,mb.p.y+.4,mb.p.z),v=new THREE.Vector3(P.p.x,P.p.y+1.2,P.p.z).sub(o).normalize().multiplyScalar(9);
+  if(mb.shotT<=0&&dist<20&&!dead&&!fxOn('invis')){mb.shotT=2.5+Math.random()*1.5;const o=new THREE.Vector3(mb.p.x,mb.p.y+.4,mb.p.z),v=new THREE.Vector3(P.p.x,P.p.y+1.2,P.p.z).sub(o).normalize().multiplyScalar(9);
     const m=new THREE.Mesh(new THREE.BoxGeometry(.25,.25,.25),new THREE.MeshBasicMaterial({color:0xa8f0ff}));m.position.copy(o);scene.add(m);wispOrbs.push({m,v,life:4});snd('glide')}}
 function tickWispOrbs(dt){for(let i=wispOrbs.length-1;i>=0;i--){const o=wispOrbs[i],p=o.m.position;o.life-=dt;p.addScaledVector(o.v,dt);o.m.rotation.y+=dt*6;if(Math.random()<dt*20)glowBurst(p.x,p.y,p.z,0x70c8ff,1,.2);
     const hitP=Math.hypot(p.x-P.p.x,p.y-P.p.y-1,p.z-P.p.z)<.8,hitB=SOLID[getBlock(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z))];
