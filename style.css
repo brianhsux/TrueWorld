@@ -8,7 +8,7 @@ LAYOUT: 全螢幕畫布，下方快捷列與生命飽食列，中央木牌面板
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#8fc8f5;color:#fff3d6;font:16px/1.5 "Pixelify Sans","PingFang TC","Noto Sans TC",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;z-index:-1}
 #hud{position:fixed;inset:0;pointer-events:none}
 #cross{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;mix-blend-mode:difference}
 #cross::before,#cross::after{content:"";position:absolute;background:#fff}
@@ -212,3 +212,6 @@ body.touch #playdrag,body.touch .kb{display:none}
 .dmgnum.big{font-size:21px;color:#ffd84a}.dmgnum.ally{color:#ff7070}
 .mobbar{position:fixed;left:0;top:0;width:38px;height:5px;background:rgba(0,0,0,.55);border:1px solid rgba(0,0,0,.8);border-radius:2px;pointer-events:none;display:none}
 .mobbar i{display:block;height:100%;border-radius:1px}
+#lowhp{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;background:radial-gradient(ellipse at center,rgba(160,0,0,0) 50%,rgba(170,0,10,.55) 100%)}
+/* 畫布放在 z-index:-1，讓暗角與紅光覆蓋層能疊在 3D 畫面上；body 不能有背景，否則會蓋住畫布（背景交給 html） */
+body{background:transparent}
