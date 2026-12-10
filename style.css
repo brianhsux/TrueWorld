@@ -215,3 +215,5 @@ body.touch #playdrag,body.touch .kb{display:none}
 #lowhp{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;background:radial-gradient(ellipse at center,rgba(160,0,0,0) 50%,rgba(170,0,10,.55) 100%)}
 /* 畫布放在 z-index:-1，讓暗角與紅光覆蓋層能疊在 3D 畫面上；body 不能有背景，否則會蓋住畫布（背景交給 html） */
 body{background:transparent}
+.hitdir{position:absolute;left:50%;top:50%;width:240px;height:240px;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,transparent 62%,rgba(255,40,40,.85) 66%,rgba(255,40,40,0) 72%);-webkit-mask:conic-gradient(from -30deg,#000 0 60deg,transparent 60deg);mask:conic-gradient(from -30deg,#000 0 60deg,transparent 60deg)}
