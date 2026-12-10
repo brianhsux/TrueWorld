@@ -530,3 +530,5 @@ body.photo #nvveil{display:none}
 #savewarn b{font-size:15px}#savewarn span{grid-column:1;opacity:.92;line-height:1.4}
 #savewarn button{grid-column:2;grid-row:1/3;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);background:rgba(0,0,0,.25);color:#fff;font-size:16px;cursor:pointer}
 #bksize{font-weight:400;font-size:12px;opacity:.7}
+/* 啟動閘門還沒放行前（通常只有幾十毫秒），先別讓人按開始 */
+html.booting .go{pointer-events:none;opacity:.6}

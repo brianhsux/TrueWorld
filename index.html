@@ -557,6 +557,8 @@ body.photo #nvveil{display:none}
 #savewarn b{font-size:15px}#savewarn span{grid-column:1;opacity:.92;line-height:1.4}
 #savewarn button{grid-column:2;grid-row:1/3;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);background:rgba(0,0,0,.25);color:#fff;font-size:16px;cursor:pointer}
 #bksize{font-weight:400;font-size:12px;opacity:.7}
+/* 啟動閘門還沒放行前（通常只有幾十毫秒），先別讓人按開始 */
+html.booting .go{pointer-events:none;opacity:.6}
 </style>
 </head>
 <body>
@@ -685,6 +687,26 @@ body.photo #nvveil{display:none}
     <p class="foot">世界、背包與建造進度會自動存在這個瀏覽器裡。</p>
   </div>
 </div>
+<script>'use strict';
+/* 啟動閘門：存檔主體放在 IndexedDB（容量依裝置空間，通常數百 MB 起跳），但 IndexedDB 只能非同步讀取。
+   做法：這支檔案最先執行，立刻開始讀資料庫（和後面兩百多支腳本的解析同時進行）；
+   同時把各功能檔註冊的 window 'load' 監聽先收起來排隊，等 main.js 讀完存檔、建好世界（bootGame）
+   而且瀏覽器真正的 load 也發生之後，才依註冊順序呼叫它們。功能檔本身完全不用改，執行順序也跟以前一樣 */
+const BOOT={ready:false,loaded:false,released:false,q:[]};
+document.documentElement.classList.add('booting');
+(function(){const add=EventTarget.prototype.addEventListener;
+  window.addEventListener=function(type,fn,opt){if(type==='load'&&!BOOT.released){if(fn)BOOT.q.push(fn);return}return add.call(window,type,fn,opt)};
+  add.call(window,'load',()=>{BOOT.loaded=true;bootRelease()})})();
+function bootRelease(){if(!BOOT.loaded||!BOOT.ready||BOOT.released)return;BOOT.released=true;
+  document.documentElement.classList.remove('booting');const ev=new Event('load');
+  for(const f of BOOT.q){try{typeof f==='function'?f.call(window,ev):f.handleEvent(ev)}catch(e){(self.reportError||console.error)(e)}}BOOT.q.length=0}
+// 存檔資料庫：越早開越好。打不開（極少數隱私模式或瀏覽器問題）就回傳 null，改用 localStorage
+const SAVEDB=new Promise(res=>{try{const q=indexedDB.open('blockwild',1);q.onupgradeneeded=()=>q.result.createObjectStore('save');
+  q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});
+const SAVEIDB=SAVEDB.then(db=>db?new Promise(res=>{try{const r=db.transaction('save').objectStore('save').get('main');
+  r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)}catch(e){res(null)}}):null);
+//# sourceURL=js/boot.js
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>'use strict';
 /* 核心：DOM 小工具、方塊與物品登記、亂數與雜訊 */
@@ -1006,7 +1028,9 @@ let ui='menu';
 //# sourceURL=js/core.js
 </script>
 <script>'use strict';
-/* 存檔壓縮：localStorage 每個網站只有約 5 MB，原本存檔是純 JSON，改動幾百個區塊就會塞滿，而且寫入失敗時完全沒有提示。
+/* 存檔：主體放在 IndexedDB（容量依裝置空間，通常數百 MB 起跳；boot.js 在最一開始就去讀），
+   localStorage 只放一份壓縮過的鏡像（放得下才放）與關閉頁面時的保險檔，讀取時取時間最新的那份。
+   以前存檔是純 JSON 放在 localStorage（上限約 5 MB），改動幾百個區塊就會塞滿，而且寫入失敗時完全沒有提示。
    現在存檔先用瀏覽器內建的 CompressionStream（deflate-raw）在背景壓縮，再把位元組以每字元 15 bits 塞進字串
    （字元碼 0x20～0x801F，避開代理字元區，所有瀏覽器都能原樣存取），佔用空間約為原本的 1/10。
    讀取在遊戲啟動時是同步的，所以這裡附一個小型的 inflate 解壓器，不需要等非同步。
@@ -1014,9 +1038,10 @@ let ui='menu';
    舊的純 JSON 存檔（blockwild-save-v1）照樣讀得到；第一次壓縮存檔成功後就把它刪掉，等於自動搬家。
    關閉頁面時（pagehide）來不及等非同步壓縮，會再同步寫一份純 JSON 當保險，並記下時間；讀取時取較新的那份 */
 // 鍵名自己定義：share.js 在 main.js 定義 SAVE 之前就會呼叫 hasSave()
-const SAVERAW='blockwild-save-v1',SAVEZ='blockwild-save-z',SAVERT='blockwild-save-rt';
+const SAVERAW='blockwild-save-v1',SAVEZ='blockwild-save-z',SAVERT='blockwild-save-rt',SAVEIDBT='blockwild-save-idb';
 const zOK=typeof CompressionStream==='function'&&(()=>{try{new CompressionStream('deflate-raw');return true}catch(e){return false}})();
-let zSeq=0,zWarned=false,zLastBytes=0,lastSaveTxt=null;
+let zSeq=0,zWarned=false,zLastBytes=0,lastSaveTxt=null,idbDB=null,saveFrozen=false;
+const MIRRORMAX=1500000;// 鏡像超過這個字元數就不寫進 localStorage（太大會讓每次存檔卡一下，也容易塞滿）
 
 /* ---------- 15 bits／字元 打包 ---------- */
 function zPack(u8){let out='',acc=0,bits=0;const parts=[];
@@ -1052,35 +1077,72 @@ function zInflate(src){let pos=0,bb=0,bc=0,out=new Uint8Array(Math.max(1024,src.
     else throw Error('inflate: bad block')}while(!last);
   return out.subarray(0,op)}
 
-/* ---------- 讀取（同步） ---------- */
+
+/* ---------- 讀取 ---------- */
+function zDecode(v){// "Z1|<時間>|<位元組數>|<資料>" → {t,txt}
+  const a=v.indexOf('|',3),b=v.indexOf('|',a+1),t=+v.slice(3,a),n=+v.slice(a+1,b);
+  return{t,txt:new TextDecoder().decode(zInflate(zUnpack(v.slice(b+1),n)))}}
 function zRead(){const z=localStorage.getItem(SAVEZ);if(!z||!z.startsWith('Z1|'))return null;
-  try{const a=z.indexOf('|',3),b=z.indexOf('|',a+1),t=+z.slice(3,a),n=+z.slice(a+1,b);
-    return{t,txt:new TextDecoder().decode(zInflate(zUnpack(z.slice(b+1),n)))}}catch(e){console.warn('壓縮存檔讀取失敗',e);return null}}
-function readSaveText(){const raw=localStorage.getItem(SAVERAW),z=zRead();
-  if(z&&raw)return(+localStorage.getItem(SAVERT)||0)>z.t?raw:z.txt;
-  return z?z.txt:raw}
-function hasSave(){return!!(localStorage.getItem(SAVEZ)||localStorage.getItem(SAVERAW))}
+  try{return zDecode(z)}catch(e){console.warn('壓縮存檔讀取失敗',e);return null}}
+function idbDecode(rec){if(!rec)return null;try{
+  if(rec.z)return{t:rec.t||0,txt:new TextDecoder().decode(zInflate(rec.z instanceof Uint8Array?rec.z:new Uint8Array(rec.z)))};
+  if(typeof rec.txt==='string')return{t:rec.t||0,txt:rec.txt}}catch(e){console.warn('資料庫存檔讀取失敗',e)}return null}
+// 三個來源（資料庫、localStorage 鏡像、關閉頁面時的保險檔）取時間最新的
+function pickSave(idbRec){const c=[];const d=idbDecode(idbRec);if(d)c.push(d);const z=zRead();if(z)c.push(z);
+  const raw=localStorage.getItem(SAVERAW);if(raw)c.push({t:+localStorage.getItem(SAVERT)||0,txt:raw});
+  if(!c.length)return null;c.sort((a,b)=>b.t-a.t);return c[0].txt}
+/* 啟動時由 main.js 呼叫：等資料庫回來（最多 6 秒）再決定讀哪份 */
+async function bootSaveText(){let timedOut=false;
+  const rec=await Promise.race([SAVEIDB,new Promise(r=>setTimeout(()=>{timedOut=true;r(null)},6000))]);
+  idbDB=timedOut?null:await SAVEDB;
+  if(timedOut&&localStorage.getItem(SAVEIDBT)){
+    // 資料庫卡住、而存檔只在資料庫裡：這次先不要存，免得用空世界蓋掉真正的存檔
+    saveFrozen=true;setTimeout(()=>zWarn('讀取存檔逾時，這次遊玩不會存檔。','請把遊戲完全關掉再重新開啟。'),1500)}
+  if(rec&&rec.z)zLastBytes=rec.z.byteLength||rec.z.length||0;
+  return pickSave(rec)}
+// 舊介面：同步讀取（只看得到 localStorage）；啟動完成後請改用 lastSaveTxt
+function readSaveText(){return lastSaveTxt||pickSave(null)}
+function hasSave(){return!!(localStorage.getItem(SAVEIDBT)||localStorage.getItem(SAVEZ)||localStorage.getItem(SAVERAW))}
 
 /* ---------- 寫入 ---------- */
-function zWarn(){if(zWarned)return;zWarned=true;
-  const w=document.createElement('div');w.id='savewarn';w.innerHTML='<b>存檔空間已滿，最新進度沒有存到！</b><span>請到「選單 → 設定 → 存檔備份」匯出存檔，再清掉不需要的網站資料。</span><button aria-label="關閉">✕</button>';
+function zWarn(title,body){if(zWarned)return;zWarned=true;
+  const w=document.createElement('div');w.id='savewarn';w.innerHTML='<b></b><span></span><button aria-label="關閉">✕</button>';
+  w.querySelector('b').textContent=title||'存檔失敗，最新進度沒有存到！';
+  w.querySelector('span').textContent=body||'請到「選單 → 設定 → 存檔備份」匯出存檔，並確認裝置還有儲存空間。';
   w.querySelector('button').onclick=()=>w.remove();document.body.appendChild(w)}
 function rawWrite(txt){try{localStorage.setItem(SAVERAW,txt);localStorage.setItem(SAVERT,String(Date.now()));return true}catch(e){return false}}
-async function zWrite(txt,seq){const t=Date.now(),buf=new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+async function deflate(txt){return new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer())}
+function idbPut(rec){return new Promise(res=>{if(!idbDB)return res(false);try{const tx=idbDB.transaction('save','readwrite');tx.objectStore('save').put(rec,'main');
+  tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}})}
+let persistAsked=false;
+function askPersist(){if(persistAsked)return;persistAsked=true;
+  // 請瀏覽器不要在空間吃緊時自動清掉存檔（Chrome、Safari 不會跳視窗；Firefox 會跳詢問，所以不在 Firefox 上問）
+  try{if(navigator.storage&&navigator.storage.persist&&!/Firefox\//.test(navigator.userAgent))navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()})}catch(e){}}
+async function writeAll(txt,seq){const t=Date.now(),buf=zOK?await deflate(txt):null;
   if(seq!==zSeq)return true;// 已經有更新的存檔在處理，這份作廢
-  const val='Z1|'+t+'|'+buf.length+'|'+zPack(buf);
-  const put=()=>{localStorage.setItem(SAVEZ,val);if((+localStorage.getItem(SAVERT)||0)<=t){localStorage.removeItem(SAVERAW);localStorage.removeItem(SAVERT)}};
+  const dropRaw=()=>{if((+localStorage.getItem(SAVERT)||0)<=t){localStorage.removeItem(SAVERAW);localStorage.removeItem(SAVERT)}};
+  const zval=buf?'Z1|'+t+'|'+buf.length+'|'+zPack(buf):null;
+  if(await idbPut(buf?{t,z:buf}:{t,txt})){
+    if(seq!==zSeq)return true;
+    try{localStorage.setItem(SAVEIDBT,String(t))}catch(e){}
+    zLastBytes=buf?buf.length:txt.length*2;askPersist();
+    // 鏡像：放得下就放一份壓縮檔在 localStorage，萬一資料庫被清掉還有備援；放不下就拿掉舊鏡像
+    try{if(zval&&zval.length<MIRRORMAX)localStorage.setItem(SAVEZ,zval);else localStorage.removeItem(SAVEZ)}catch(e){try{localStorage.removeItem(SAVEZ)}catch(e2){}}
+    try{dropRaw()}catch(e){}return true}
+  // 資料庫不能用：退回只用 localStorage
+  if(!zval)return rawWrite(txt);
+  const put=()=>{localStorage.setItem(SAVEZ,zval);dropRaw()};
   try{put()}catch(e){try{localStorage.removeItem(SAVERAW);localStorage.removeItem(SAVERT);put()}catch(e2){return false}}
-  zLastBytes=val.length*2;return true}
-/* 主程式的 save() 呼叫這個；回傳 true 代表已交付（壓縮寫入在背景完成，失敗會跳警告） */
-function persistSave(txt,sync){lastSaveTxt=txt;
-  if(!zOK||sync){if(rawWrite(txt))return true;if(!zOK){zWarn();return false}return false}
-  // 背景寫入失敗時把 dirtySave 設回 true，讓每 4 秒的自動存檔繼續重試，空間騰出來就能存回去
-  const seq=++zSeq,fail=()=>{if(!rawWrite(txt)){zWarn();dirtySave=true}};
-  zWrite(txt,seq).then(ok=>{if(!ok)fail()}).catch(e=>{console.warn('壓縮存檔失敗',e);fail()});return true}
-/* 匯入存檔用：等壓縮寫完才回報 */
-async function storeSaveNow(txt){if(!zOK)return rawWrite(txt);const seq=++zSeq;try{return await zWrite(txt,seq)}catch(e){return rawWrite(txt)}}
-function saveSizeKB(){return Math.round(((localStorage.getItem(SAVEZ)||'').length+(localStorage.getItem(SAVERAW)||'').length)*2/1024)}
+  zLastBytes=zval.length*2;return true}
+/* 主程式的 save() 呼叫這個；回傳 true 代表已交付（背景寫入，失敗會跳警告並讓自動存檔重試） */
+function persistSave(txt,sync){lastSaveTxt=txt;if(saveFrozen)return true;
+  // 關閉頁面時來不及等非同步：同步寫一份純 JSON 當保險（放不下就算了），同時也試著寫資料庫
+  if(sync)rawWrite(txt);
+  const seq=++zSeq,fail=()=>{if(sync||!rawWrite(txt)){zWarn();dirtySave=true}};
+  writeAll(txt,seq).then(ok=>{if(!ok)fail()}).catch(e=>{console.warn('存檔失敗',e);fail()});return true}
+/* 匯入存檔用：等寫完才回報 */
+async function storeSaveNow(txt){saveFrozen=false;lastSaveTxt=txt;const seq=++zSeq;try{return await writeAll(txt,seq)}catch(e){return rawWrite(txt)}}
+function saveSizeKB(){return Math.round(zLastBytes/1024)}
 //# sourceURL=js/savestore.js
 </script>
 <script>'use strict';
@@ -2786,9 +2848,9 @@ addEventListener('load',()=>{const s=$('#status');if(!s)return;const el=document
 addEventListener('load',()=>{const anchor=document.querySelector('.seedrow');if(!anchor)return;
   const row=document.createElement('div');row.className='backuprow';row.innerHTML='<span>存檔備份<small id="bksize"></small></span><button id="bkexp" class="btn2">匯出存檔</button><button id="bkimp" class="btn2">匯入存檔</button><input id="bkfile" type="file" accept=".json,application/json" hidden>';anchor.after(row);
   // 顯示目前存檔佔用多少空間（瀏覽器上限約 5 MB）
-  const sz=()=>{const k=saveSizeKB(),el=$('#bksize');if(el)el.textContent='　目前 '+(k>=1024?(k/1024).toFixed(1)+' MB':k+' KB')+'／上限約 5 MB'};sz();setInterval(()=>{if(ui==='menu')sz()},5000);
+  const sz=()=>{const k=saveSizeKB(),el=$('#bksize');if(el)el.textContent='　目前 '+(k>=1024?(k/1024).toFixed(1)+' MB':k+' KB')+'（存在瀏覽器資料庫）'};sz();setInterval(()=>{if(ui==='menu')sz()},5000);
   const say=t=>{try{msg(t)}catch(e){}try{if(ui===null)toast(t)}catch(e){}};
-  $('#bkexp').addEventListener('click',()=>{const txt=(()=>{try{dirtySave=true;save()}catch(e){}return lastSaveTxt||readSaveText()})();if(!txt){say('還沒有存檔可以匯出');return}
+  $('#bkexp').addEventListener('click',()=>{const txt=(()=>{try{dirtySave=true;save()}catch(e){}return readSaveText()})();if(!txt){say('還沒有存檔可以匯出');return}
     const d=new Date(),name='方塊荒原-存檔-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json',blob=new Blob([txt],{type:'application/json'});
     const dl=()=>{const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say('已匯出存檔：'+name)};
     try{const f=new File([blob],name,{type:'application/json'});if(document.body.classList.contains('touch')&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'方塊荒原存檔'}).catch(e=>{if(!e||e.name!=='AbortError')dl()});return}}catch(e){}
@@ -9332,7 +9394,7 @@ function save(sync){if(!dirtySave)return;try{const ed={};for(const[k,m]of edits)
   if(persistSave(JSON.stringify({v:2,seed,ed,p:[P.p.x,P.p.y,P.p.z],yaw:P.yaw,pitch:P.pitch,fly:P.fly,time,R,sens,mode,pets:mobs.filter(m=>m.tame&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z,m.sit?1:0,Math.round(m.hp),m.type]),set:[volume,musicVol,baseFov],fx:P.fx,st:ST,diff,hon:[...honeyT],camp:[...camps],juke:[...jukes],dsn:[...dsens.values()],cau:[...cauls.values()],teg:[...teggs],ld:P.lastDeath||null,wax:[...waxed],ssn:[...seenSeasons],best:[...seenMobs],fox:mobs.filter(m=>m.type==='fox'&&m.trust&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z]),bcn:beaconSave(),qd:questsDone,nmd:nameSave(),drg:[dragonDone,[...crystalsGone]],expl:packExplored(),wps:wps.map(w=>[w.n,w.x,w.y,w.z,w.c]),wpN,igs:mobs.filter(m=>m.owned&&m.type==='irong'&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z,Math.round(m.hp)]),sgs:mobs.filter(m=>m.owned&&m.type==='snowg'&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z]),cgs:mobs.filter(m=>m.owned&&m.type==='cgolem'&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z,Math.round(m.hp)]),hrs:mobs.filter(m=>m.owned&&RIDE.has(m.type)&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z,Math.round(m.hp),m.type,m.wings?1:0]),tr:[P.treasure||null,[...treasureFound]],decor:decor.map(d=>[d.type,d.x,d.y,d.z,d.nx|0,d.nz|0,d.floor|0,d.rot|0,d.w|0,d.seed|0,d.text||'',d.ax,d.ay,d.az]),boss:[...bossDone],brews:[...brews].filter(([k,b])=>b.n>0),boats:boats.map(c=>[c.pos.x,c.pos.y,c.pos.z,c.yaw,c.balloon?'b':c.sled?'s':0]),carts:carts.map(c=>[c.x,c.y,c.z,c.from,c.t]),xp:[P.xp,P.lvl],wx:[weather,weatherT],
     inv:inv.map(s=>s&&(s.e?[s.id,s.n,s.d,s.e]:[s.id,s.n,s.d])),slot,hp:P.hp,food:P.food,sat:P.sat,spawn:P.spawn,
     achv:[...achieved],armor:armor.map(s=>s&&(s.e?[s.id,s.n,s.d,s.e]:[s.id,s.n,s.d])),meta:[...meta],chests:[...chests].map(([k,c])=>[k,c.s.map(s=>s&&(s.e?[s.id,s.n,s.d,s.e]:[s.id,s.n,s.d]))]),plants:[...plants.keys()],furn:[...furnaces].map(([k,f])=>[k,f.s.map(s=>s&&(s.e?[s.id,s.n,s.d,s.e]:[s.id,s.n,s.d])),f.burn,f.burnMax,f.prog])}),sync===true))dirtySave=false}catch(e){console.warn('存檔失敗',e)}}
-function load(){try{const s=JSON.parse(readSaveText());if(!s||typeof s.seed!=='number')return false;
+function load(txt){try{const s=JSON.parse(txt);if(!s||typeof s.seed!=='number')return false;
   setSeed(s.seed);for(const k in s.ed)edits.set(k,new Map(s.ed[k]));P.p.set(...s.p);P.yaw=s.yaw||0;P.pitch=s.pitch||0;P.fly=!!s.fly;time=s.time||.08;for(const[x,y,z,sit,hp,t]of s.pets||[]){const m=spawnMob(t||'wolf',x,y,z);({cat:tameCat,parrot:tameParrot}[t]||tameWolf)(m,true);m.sit=!!sit;m.hp=hp||m.hp}
     if(s.fx)P.fx=s.fx;if(s.st)Object.assign(ST,s.st);if(s.cgs)for(const[x,y,z,hp]of s.cgs){const m=spawnCGolem(x,y,z);if(m)m.hp=hp||70}if(s.sgs)for(const[x,y,z]of s.sgs){const m=spawnMob('snowg',x,y,z);m.owned=true;m.home=[x,y,z]}if(s.igs)for(const[x,y,z,hp]of s.igs){const m=spawnMob('irong',x,y,z);m.owned=true;m.hp=hp||60;m.home=[x,y,z]}if(s.hrs)for(const[x,y,z,hp,t,wg]of s.hrs){const m=spawnMob(t||'horse',x,y,z);m.owned=true;if(wg)giveWings(m,true);m.hp=hp||15;m.D=Object.assign({},m.D,{name:t==='camel'?'你的駱駝':'你的馬'})}if(s.wps)for(const[n,x,y,z,c]of s.wps)addWaypoint(n,x,y,z,c);if(s.wpN)wpN=s.wpN;if(s.expl)unpackExplored(s.expl);if(s.drg){dragonDone=!!s.drg[0];for(const i of s.drg[1]||[])crystalsGone.add(i)}pendingNames=s.nmd||null;questsDone=s.qd|0;for(const[x,y,z,f]of s.bcn||[])addBeacon(x,y,z,f);if(s.fox)for(const[x,y,z]of s.fox){const m=spawnMob('fox',x,y,z);m.trust=1;m.owned=1}if(s.best)for(const t of s.best)seenMobs.add(t);renderBest();if(s.ssn)for(const q of s.ssn)seenSeasons.add(q);season=-1;seasonT=0;if(s.wax)for(const q of s.wax)waxed.add(q);P.lastDeath=s.ld||null;if(s.teg)for(const[k,t]of s.teg)teggs.set(k,t);if(s.cau)for(const p of s.cau)addCauldron(...p);if(s.dsn)for(const p of s.dsn)addDaySensor(...p);if(s.juke)for(const[k,v]of s.juke)jukes.set(k,v);if(s.camp)for(const[k,v]of s.camp)camps.set(k,v);if(s.hon)for(const[k,v]of s.hon)honeyT.set(k,v);if(s.diff!=null)setDiff(s.diff);if(s.tr){P.treasure=s.tr[0];for(const k of s.tr[1])treasureFound.add(k)}for(const[type,x,y,z,nx,nz,floor,rot,w,seed,text,ax,ay,az]of s.decor||[])addDecor({type,x,y,z,nx,nz,floor,rot,w:w||1,seed,text,ax,ay,az});for(const k of s.boss||[])bossDone.add(k);for(const[k,b]of s.brews||[])brews.set(k,b);
     if(s.set){[volume,musicVol,baseFov]=s.set;applySettings()}
@@ -9357,10 +9419,13 @@ function newWorld(s){
   if(!survival())[GRASS,DIRT,COBBLE,PLANKS,LOG,BRICK,GLASS,TORCH,CRAFT].forEach((b,i)=>inv[i]={id:b,n:64});
   P.fly=false;P.hp=20;P.food=20;P.sat=5;P.air=10;P.exh=0;dead=false;spawn();time=.08;statsKey='';refreshHUD();dirtySave=true;save()}
 
-if(!load()){setSeed(Math.random()*4294967295);spawn()}
-$('#seed').value=seed;syncModeButtons();drawBar();
-if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches)enableTouch();
-setInterval(save,4000);addEventListener('pagehide',()=>{dirtySave=true;save(true)});
+/* 啟動：等 IndexedDB 的存檔讀回來才建立世界，之後才開始自動存檔、跑第一幀，並放行各功能檔的 load 監聽（見 boot.js） */
+function bootGame(txt){if(!txt||!load(txt)){setSeed(Math.random()*4294967295);spawn()}
+  $('#seed').value=seed;syncModeButtons();drawBar();
+  if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches)enableTouch();
+  setInterval(save,4000);addEventListener('pagehide',()=>{dirtySave=true;save(true)});
+  requestAnimationFrame(frame);BOOT.ready=true;bootRelease()}
+bootSaveText().catch(e=>{console.warn(e);return readSaveText()}).then(bootGame);
 
 /* ---------- 主迴圈 ---------- */
 let last=performance.now(),fps=60,infoT=0;
@@ -9392,7 +9457,6 @@ function frame(now){
     if(ui==='menu'&&now>holdMsg)$('#status').textContent=pending?`正在生成地形… ${Math.round((1-pending/total)*100)}%`:'世界已就緒，隨時可以出發。';
     if($('#info').style.display==='block'){const c=column(Math.floor(P.p.x),Math.floor(P.p.z));const hh=(time*24+6)%24;
       $('#info').textContent=`FPS ${fps.toFixed(0)}\nXYZ ${P.p.x.toFixed(1)} ${P.p.y.toFixed(1)} ${P.p.z.toFixed(1)}\n區塊 ${Math.floor(P.p.x)>>4}, ${Math.floor(P.p.z)>>4}  已載入 ${chunks.size}  待生成 ${pending}  掉落物 ${ents.length}\n生態域 ${({plains:'平原',beach:'海灘',mount:'山地',desert:'沙漠',taiga:'針葉林',swamp:'沼澤',jungle:'叢林',cherry:'櫻花林',badlands:'紅土峽谷',icespike:'冰刺平原'})[c.bio]||c.bio}  時間 ${String(hh|0).padStart(2,'0')}:${String((hh%1)*60|0).padStart(2,'0')}\n種子 ${seed}  ${survival()?'生存':'創造'}  ${P.fly?'飛行':'步行'}${dragMode?'  拖曳視角':''}\n生命 ${P.hp}  飽食 ${P.food}  飽和 ${P.sat.toFixed(1)}  消耗 ${P.exh.toFixed(2)}`}}}
-requestAnimationFrame(frame);
 //# sourceURL=js/main.js
 </script>
 </body>

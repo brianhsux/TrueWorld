@@ -5,7 +5,7 @@ function save(sync){if(!dirtySave)return;try{const ed={};for(const[k,m]of edits)
   if(persistSave(JSON.stringify({v:2,seed,ed,p:[P.p.x,P.p.y,P.p.z],yaw:P.yaw,pitch:P.pitch,fly:P.fly,time,R,sens,mode,pets:mobs.filter(m=>m.tame&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z,m.sit?1:0,Math.round(m.hp),m.type]),set:[volume,musicVol,baseFov],fx:P.fx,st:ST,diff,hon:[...honeyT],camp:[...camps],juke:[...jukes],dsn:[...dsens.values()],cau:[...cauls.values()],teg:[...teggs],ld:P.lastDeath||null,wax:[...waxed],ssn:[...seenSeasons],best:[...seenMobs],fox:mobs.filter(m=>m.type==='fox'&&m.trust&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z]),bcn:beaconSave(),qd:questsDone,nmd:nameSave(),drg:[dragonDone,[...crystalsGone]],expl:packExplored(),wps:wps.map(w=>[w.n,w.x,w.y,w.z,w.c]),wpN,igs:mobs.filter(m=>m.owned&&m.type==='irong'&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z,Math.round(m.hp)]),sgs:mobs.filter(m=>m.owned&&m.type==='snowg'&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z]),cgs:mobs.filter(m=>m.owned&&m.type==='cgolem'&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z,Math.round(m.hp)]),hrs:mobs.filter(m=>m.owned&&RIDE.has(m.type)&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z,Math.round(m.hp),m.type,m.wings?1:0]),tr:[P.treasure||null,[...treasureFound]],decor:decor.map(d=>[d.type,d.x,d.y,d.z,d.nx|0,d.nz|0,d.floor|0,d.rot|0,d.w|0,d.seed|0,d.text||'',d.ax,d.ay,d.az]),boss:[...bossDone],brews:[...brews].filter(([k,b])=>b.n>0),boats:boats.map(c=>[c.pos.x,c.pos.y,c.pos.z,c.yaw,c.balloon?'b':c.sled?'s':0]),carts:carts.map(c=>[c.x,c.y,c.z,c.from,c.t]),xp:[P.xp,P.lvl],wx:[weather,weatherT],
     inv:inv.map(s=>s&&(s.e?[s.id,s.n,s.d,s.e]:[s.id,s.n,s.d])),slot,hp:P.hp,food:P.food,sat:P.sat,spawn:P.spawn,
     achv:[...achieved],armor:armor.map(s=>s&&(s.e?[s.id,s.n,s.d,s.e]:[s.id,s.n,s.d])),meta:[...meta],chests:[...chests].map(([k,c])=>[k,c.s.map(s=>s&&(s.e?[s.id,s.n,s.d,s.e]:[s.id,s.n,s.d]))]),plants:[...plants.keys()],furn:[...furnaces].map(([k,f])=>[k,f.s.map(s=>s&&(s.e?[s.id,s.n,s.d,s.e]:[s.id,s.n,s.d])),f.burn,f.burnMax,f.prog])}),sync===true))dirtySave=false}catch(e){console.warn('存檔失敗',e)}}
-function load(){try{const s=JSON.parse(readSaveText());if(!s||typeof s.seed!=='number')return false;
+function load(txt){try{const s=JSON.parse(txt);if(!s||typeof s.seed!=='number')return false;
   setSeed(s.seed);for(const k in s.ed)edits.set(k,new Map(s.ed[k]));P.p.set(...s.p);P.yaw=s.yaw||0;P.pitch=s.pitch||0;P.fly=!!s.fly;time=s.time||.08;for(const[x,y,z,sit,hp,t]of s.pets||[]){const m=spawnMob(t||'wolf',x,y,z);({cat:tameCat,parrot:tameParrot}[t]||tameWolf)(m,true);m.sit=!!sit;m.hp=hp||m.hp}
     if(s.fx)P.fx=s.fx;if(s.st)Object.assign(ST,s.st);if(s.cgs)for(const[x,y,z,hp]of s.cgs){const m=spawnCGolem(x,y,z);if(m)m.hp=hp||70}if(s.sgs)for(const[x,y,z]of s.sgs){const m=spawnMob('snowg',x,y,z);m.owned=true;m.home=[x,y,z]}if(s.igs)for(const[x,y,z,hp]of s.igs){const m=spawnMob('irong',x,y,z);m.owned=true;m.hp=hp||60;m.home=[x,y,z]}if(s.hrs)for(const[x,y,z,hp,t,wg]of s.hrs){const m=spawnMob(t||'horse',x,y,z);m.owned=true;if(wg)giveWings(m,true);m.hp=hp||15;m.D=Object.assign({},m.D,{name:t==='camel'?'你的駱駝':'你的馬'})}if(s.wps)for(const[n,x,y,z,c]of s.wps)addWaypoint(n,x,y,z,c);if(s.wpN)wpN=s.wpN;if(s.expl)unpackExplored(s.expl);if(s.drg){dragonDone=!!s.drg[0];for(const i of s.drg[1]||[])crystalsGone.add(i)}pendingNames=s.nmd||null;questsDone=s.qd|0;for(const[x,y,z,f]of s.bcn||[])addBeacon(x,y,z,f);if(s.fox)for(const[x,y,z]of s.fox){const m=spawnMob('fox',x,y,z);m.trust=1;m.owned=1}if(s.best)for(const t of s.best)seenMobs.add(t);renderBest();if(s.ssn)for(const q of s.ssn)seenSeasons.add(q);season=-1;seasonT=0;if(s.wax)for(const q of s.wax)waxed.add(q);P.lastDeath=s.ld||null;if(s.teg)for(const[k,t]of s.teg)teggs.set(k,t);if(s.cau)for(const p of s.cau)addCauldron(...p);if(s.dsn)for(const p of s.dsn)addDaySensor(...p);if(s.juke)for(const[k,v]of s.juke)jukes.set(k,v);if(s.camp)for(const[k,v]of s.camp)camps.set(k,v);if(s.hon)for(const[k,v]of s.hon)honeyT.set(k,v);if(s.diff!=null)setDiff(s.diff);if(s.tr){P.treasure=s.tr[0];for(const k of s.tr[1])treasureFound.add(k)}for(const[type,x,y,z,nx,nz,floor,rot,w,seed,text,ax,ay,az]of s.decor||[])addDecor({type,x,y,z,nx,nz,floor,rot,w:w||1,seed,text,ax,ay,az});for(const k of s.boss||[])bossDone.add(k);for(const[k,b]of s.brews||[])brews.set(k,b);
     if(s.set){[volume,musicVol,baseFov]=s.set;applySettings()}
@@ -30,10 +30,13 @@ function newWorld(s){
   if(!survival())[GRASS,DIRT,COBBLE,PLANKS,LOG,BRICK,GLASS,TORCH,CRAFT].forEach((b,i)=>inv[i]={id:b,n:64});
   P.fly=false;P.hp=20;P.food=20;P.sat=5;P.air=10;P.exh=0;dead=false;spawn();time=.08;statsKey='';refreshHUD();dirtySave=true;save()}
 
-if(!load()){setSeed(Math.random()*4294967295);spawn()}
-$('#seed').value=seed;syncModeButtons();drawBar();
-if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches)enableTouch();
-setInterval(save,4000);addEventListener('pagehide',()=>{dirtySave=true;save(true)});
+/* 啟動：等 IndexedDB 的存檔讀回來才建立世界，之後才開始自動存檔、跑第一幀，並放行各功能檔的 load 監聽（見 boot.js） */
+function bootGame(txt){if(!txt||!load(txt)){setSeed(Math.random()*4294967295);spawn()}
+  $('#seed').value=seed;syncModeButtons();drawBar();
+  if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches)enableTouch();
+  setInterval(save,4000);addEventListener('pagehide',()=>{dirtySave=true;save(true)});
+  requestAnimationFrame(frame);BOOT.ready=true;bootRelease()}
+bootSaveText().catch(e=>{console.warn(e);return readSaveText()}).then(bootGame);
 
 /* ---------- 主迴圈 ---------- */
 let last=performance.now(),fps=60,infoT=0;
@@ -65,4 +68,4 @@ function frame(now){
     if(ui==='menu'&&now>holdMsg)$('#status').textContent=pending?`正在生成地形… ${Math.round((1-pending/total)*100)}%`:'世界已就緒，隨時可以出發。';
     if($('#info').style.display==='block'){const c=column(Math.floor(P.p.x),Math.floor(P.p.z));const hh=(time*24+6)%24;
       $('#info').textContent=`FPS ${fps.toFixed(0)}\nXYZ ${P.p.x.toFixed(1)} ${P.p.y.toFixed(1)} ${P.p.z.toFixed(1)}\n區塊 ${Math.floor(P.p.x)>>4}, ${Math.floor(P.p.z)>>4}  已載入 ${chunks.size}  待生成 ${pending}  掉落物 ${ents.length}\n生態域 ${({plains:'平原',beach:'海灘',mount:'山地',desert:'沙漠',taiga:'針葉林',swamp:'沼澤',jungle:'叢林',cherry:'櫻花林',badlands:'紅土峽谷',icespike:'冰刺平原'})[c.bio]||c.bio}  時間 ${String(hh|0).padStart(2,'0')}:${String((hh%1)*60|0).padStart(2,'0')}\n種子 ${seed}  ${survival()?'生存':'創造'}  ${P.fly?'飛行':'步行'}${dragMode?'  拖曳視角':''}\n生命 ${P.hp}  飽食 ${P.food}  飽和 ${P.sat.toFixed(1)}  消耗 ${P.exh.toFixed(2)}`}}}
-requestAnimationFrame(frame);
+

@@ -1,5 +1,7 @@
 'use strict';
-/* 存檔壓縮：localStorage 每個網站只有約 5 MB，原本存檔是純 JSON，改動幾百個區塊就會塞滿，而且寫入失敗時完全沒有提示。
+/* 存檔：主體放在 IndexedDB（容量依裝置空間，通常數百 MB 起跳；boot.js 在最一開始就去讀），
+   localStorage 只放一份壓縮過的鏡像（放得下才放）與關閉頁面時的保險檔，讀取時取時間最新的那份。
+   以前存檔是純 JSON 放在 localStorage（上限約 5 MB），改動幾百個區塊就會塞滿，而且寫入失敗時完全沒有提示。
    現在存檔先用瀏覽器內建的 CompressionStream（deflate-raw）在背景壓縮，再把位元組以每字元 15 bits 塞進字串
    （字元碼 0x20～0x801F，避開代理字元區，所有瀏覽器都能原樣存取），佔用空間約為原本的 1/10。
    讀取在遊戲啟動時是同步的，所以這裡附一個小型的 inflate 解壓器，不需要等非同步。
@@ -7,9 +9,10 @@
    舊的純 JSON 存檔（blockwild-save-v1）照樣讀得到；第一次壓縮存檔成功後就把它刪掉，等於自動搬家。
    關閉頁面時（pagehide）來不及等非同步壓縮，會再同步寫一份純 JSON 當保險，並記下時間；讀取時取較新的那份 */
 // 鍵名自己定義：share.js 在 main.js 定義 SAVE 之前就會呼叫 hasSave()
-const SAVERAW='blockwild-save-v1',SAVEZ='blockwild-save-z',SAVERT='blockwild-save-rt';
+const SAVERAW='blockwild-save-v1',SAVEZ='blockwild-save-z',SAVERT='blockwild-save-rt',SAVEIDBT='blockwild-save-idb';
 const zOK=typeof CompressionStream==='function'&&(()=>{try{new CompressionStream('deflate-raw');return true}catch(e){return false}})();
-let zSeq=0,zWarned=false,zLastBytes=0,lastSaveTxt=null;
+let zSeq=0,zWarned=false,zLastBytes=0,lastSaveTxt=null,idbDB=null,saveFrozen=false;
+const MIRRORMAX=1500000;// 鏡像超過這個字元數就不寫進 localStorage（太大會讓每次存檔卡一下，也容易塞滿）
 
 /* ---------- 15 bits／字元 打包 ---------- */
 function zPack(u8){let out='',acc=0,bits=0;const parts=[];
@@ -45,32 +48,69 @@ function zInflate(src){let pos=0,bb=0,bc=0,out=new Uint8Array(Math.max(1024,src.
     else throw Error('inflate: bad block')}while(!last);
   return out.subarray(0,op)}
 
-/* ---------- 讀取（同步） ---------- */
+
+/* ---------- 讀取 ---------- */
+function zDecode(v){// "Z1|<時間>|<位元組數>|<資料>" → {t,txt}
+  const a=v.indexOf('|',3),b=v.indexOf('|',a+1),t=+v.slice(3,a),n=+v.slice(a+1,b);
+  return{t,txt:new TextDecoder().decode(zInflate(zUnpack(v.slice(b+1),n)))}}
 function zRead(){const z=localStorage.getItem(SAVEZ);if(!z||!z.startsWith('Z1|'))return null;
-  try{const a=z.indexOf('|',3),b=z.indexOf('|',a+1),t=+z.slice(3,a),n=+z.slice(a+1,b);
-    return{t,txt:new TextDecoder().decode(zInflate(zUnpack(z.slice(b+1),n)))}}catch(e){console.warn('壓縮存檔讀取失敗',e);return null}}
-function readSaveText(){const raw=localStorage.getItem(SAVERAW),z=zRead();
-  if(z&&raw)return(+localStorage.getItem(SAVERT)||0)>z.t?raw:z.txt;
-  return z?z.txt:raw}
-function hasSave(){return!!(localStorage.getItem(SAVEZ)||localStorage.getItem(SAVERAW))}
+  try{return zDecode(z)}catch(e){console.warn('壓縮存檔讀取失敗',e);return null}}
+function idbDecode(rec){if(!rec)return null;try{
+  if(rec.z)return{t:rec.t||0,txt:new TextDecoder().decode(zInflate(rec.z instanceof Uint8Array?rec.z:new Uint8Array(rec.z)))};
+  if(typeof rec.txt==='string')return{t:rec.t||0,txt:rec.txt}}catch(e){console.warn('資料庫存檔讀取失敗',e)}return null}
+// 三個來源（資料庫、localStorage 鏡像、關閉頁面時的保險檔）取時間最新的
+function pickSave(idbRec){const c=[];const d=idbDecode(idbRec);if(d)c.push(d);const z=zRead();if(z)c.push(z);
+  const raw=localStorage.getItem(SAVERAW);if(raw)c.push({t:+localStorage.getItem(SAVERT)||0,txt:raw});
+  if(!c.length)return null;c.sort((a,b)=>b.t-a.t);return c[0].txt}
+/* 啟動時由 main.js 呼叫：等資料庫回來（最多 6 秒）再決定讀哪份 */
+async function bootSaveText(){let timedOut=false;
+  const rec=await Promise.race([SAVEIDB,new Promise(r=>setTimeout(()=>{timedOut=true;r(null)},6000))]);
+  idbDB=timedOut?null:await SAVEDB;
+  if(timedOut&&localStorage.getItem(SAVEIDBT)){
+    // 資料庫卡住、而存檔只在資料庫裡：這次先不要存，免得用空世界蓋掉真正的存檔
+    saveFrozen=true;setTimeout(()=>zWarn('讀取存檔逾時，這次遊玩不會存檔。','請把遊戲完全關掉再重新開啟。'),1500)}
+  if(rec&&rec.z)zLastBytes=rec.z.byteLength||rec.z.length||0;
+  return pickSave(rec)}
+// 舊介面：同步讀取（只看得到 localStorage）；啟動完成後請改用 lastSaveTxt
+function readSaveText(){return lastSaveTxt||pickSave(null)}
+function hasSave(){return!!(localStorage.getItem(SAVEIDBT)||localStorage.getItem(SAVEZ)||localStorage.getItem(SAVERAW))}
 
 /* ---------- 寫入 ---------- */
-function zWarn(){if(zWarned)return;zWarned=true;
-  const w=document.createElement('div');w.id='savewarn';w.innerHTML='<b>存檔空間已滿，最新進度沒有存到！</b><span>請到「選單 → 設定 → 存檔備份」匯出存檔，再清掉不需要的網站資料。</span><button aria-label="關閉">✕</button>';
+function zWarn(title,body){if(zWarned)return;zWarned=true;
+  const w=document.createElement('div');w.id='savewarn';w.innerHTML='<b></b><span></span><button aria-label="關閉">✕</button>';
+  w.querySelector('b').textContent=title||'存檔失敗，最新進度沒有存到！';
+  w.querySelector('span').textContent=body||'請到「選單 → 設定 → 存檔備份」匯出存檔，並確認裝置還有儲存空間。';
   w.querySelector('button').onclick=()=>w.remove();document.body.appendChild(w)}
 function rawWrite(txt){try{localStorage.setItem(SAVERAW,txt);localStorage.setItem(SAVERT,String(Date.now()));return true}catch(e){return false}}
-async function zWrite(txt,seq){const t=Date.now(),buf=new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+async function deflate(txt){return new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer())}
+function idbPut(rec){return new Promise(res=>{if(!idbDB)return res(false);try{const tx=idbDB.transaction('save','readwrite');tx.objectStore('save').put(rec,'main');
+  tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}})}
+let persistAsked=false;
+function askPersist(){if(persistAsked)return;persistAsked=true;
+  // 請瀏覽器不要在空間吃緊時自動清掉存檔（Chrome、Safari 不會跳視窗；Firefox 會跳詢問，所以不在 Firefox 上問）
+  try{if(navigator.storage&&navigator.storage.persist&&!/Firefox\//.test(navigator.userAgent))navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()})}catch(e){}}
+async function writeAll(txt,seq){const t=Date.now(),buf=zOK?await deflate(txt):null;
   if(seq!==zSeq)return true;// 已經有更新的存檔在處理，這份作廢
-  const val='Z1|'+t+'|'+buf.length+'|'+zPack(buf);
-  const put=()=>{localStorage.setItem(SAVEZ,val);if((+localStorage.getItem(SAVERT)||0)<=t){localStorage.removeItem(SAVERAW);localStorage.removeItem(SAVERT)}};
+  const dropRaw=()=>{if((+localStorage.getItem(SAVERT)||0)<=t){localStorage.removeItem(SAVERAW);localStorage.removeItem(SAVERT)}};
+  const zval=buf?'Z1|'+t+'|'+buf.length+'|'+zPack(buf):null;
+  if(await idbPut(buf?{t,z:buf}:{t,txt})){
+    if(seq!==zSeq)return true;
+    try{localStorage.setItem(SAVEIDBT,String(t))}catch(e){}
+    zLastBytes=buf?buf.length:txt.length*2;askPersist();
+    // 鏡像：放得下就放一份壓縮檔在 localStorage，萬一資料庫被清掉還有備援；放不下就拿掉舊鏡像
+    try{if(zval&&zval.length<MIRRORMAX)localStorage.setItem(SAVEZ,zval);else localStorage.removeItem(SAVEZ)}catch(e){try{localStorage.removeItem(SAVEZ)}catch(e2){}}
+    try{dropRaw()}catch(e){}return true}
+  // 資料庫不能用：退回只用 localStorage
+  if(!zval)return rawWrite(txt);
+  const put=()=>{localStorage.setItem(SAVEZ,zval);dropRaw()};
   try{put()}catch(e){try{localStorage.removeItem(SAVERAW);localStorage.removeItem(SAVERT);put()}catch(e2){return false}}
-  zLastBytes=val.length*2;return true}
-/* 主程式的 save() 呼叫這個；回傳 true 代表已交付（壓縮寫入在背景完成，失敗會跳警告） */
-function persistSave(txt,sync){lastSaveTxt=txt;
-  if(!zOK||sync){if(rawWrite(txt))return true;if(!zOK){zWarn();return false}return false}
-  // 背景寫入失敗時把 dirtySave 設回 true，讓每 4 秒的自動存檔繼續重試，空間騰出來就能存回去
-  const seq=++zSeq,fail=()=>{if(!rawWrite(txt)){zWarn();dirtySave=true}};
-  zWrite(txt,seq).then(ok=>{if(!ok)fail()}).catch(e=>{console.warn('壓縮存檔失敗',e);fail()});return true}
-/* 匯入存檔用：等壓縮寫完才回報 */
-async function storeSaveNow(txt){if(!zOK)return rawWrite(txt);const seq=++zSeq;try{return await zWrite(txt,seq)}catch(e){return rawWrite(txt)}}
-function saveSizeKB(){return Math.round(((localStorage.getItem(SAVEZ)||'').length+(localStorage.getItem(SAVERAW)||'').length)*2/1024)}
+  zLastBytes=zval.length*2;return true}
+/* 主程式的 save() 呼叫這個；回傳 true 代表已交付（背景寫入，失敗會跳警告並讓自動存檔重試） */
+function persistSave(txt,sync){lastSaveTxt=txt;if(saveFrozen)return true;
+  // 關閉頁面時來不及等非同步：同步寫一份純 JSON 當保險（放不下就算了），同時也試著寫資料庫
+  if(sync)rawWrite(txt);
+  const seq=++zSeq,fail=()=>{if(sync||!rawWrite(txt)){zWarn();dirtySave=true}};
+  writeAll(txt,seq).then(ok=>{if(!ok)fail()}).catch(e=>{console.warn('存檔失敗',e);fail()});return true}
+/* 匯入存檔用：等寫完才回報 */
+async function storeSaveNow(txt){saveFrozen=false;lastSaveTxt=txt;const seq=++zSeq;try{return await writeAll(txt,seq)}catch(e){return rawWrite(txt)}}
+function saveSizeKB(){return Math.round(zLastBytes/1024)}
