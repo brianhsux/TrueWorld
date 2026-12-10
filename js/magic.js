@@ -42,7 +42,7 @@ function castWand(id,lvOv){const S0=SPELLS[id];if(!S0||P.castCd>0)return;const L
   if(id===WHEAL){P.hp=Math.min(20,P.hp+6+3*L);statsDirty=true;for(const m of mobs)if(m.owned&&!m.dead&&m.p.distanceTo(P.p)<8){m.hp=Math.min(m.D.hp,m.hp+6);glowBurst(m.p.x,m.p.y+.8,m.p.z,S.col,8,.8)}
     for(let i=0;i<3;i++)glowBurst(P.p.x,P.p.y+.4+i*.5,P.p.z,S.col,10,1);snd('levelup')}}
 function boltHit(b,mb){const S=b.S,p=b.g.position;glowBurst(p.x,p.y,p.z,S.col,14,2);glowBurst(p.x,p.y,p.z,S.col2,6,1.2);
-  if(mb){hurtMob(mb,S.dmg,P.p);if(b.kind===WFIRE)mb.fireT=Math.max(mb.fireT||0,4);if(b.kind===WFROST)mb.frozenT=4;if(mb.hp<=0)achieve('mage_kill')}
+  if(mb){mb.vapor=0;hurtMob(mb,elemBolt(b.kind,mb,S.dmg),P.p);if(b.kind===WFIRE)mb.fireT=Math.max(mb.fireT||0,4);if(b.kind===WFROST&&!mb.vapor)mb.frozenT=4;if(mb.hp<=0)achieve('mage_kill')}
   if(b.kind===WFROST){const cx=Math.floor(p.x),cy=Math.floor(p.y),cz=Math.floor(p.z);let n=0;
     batch(()=>{for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)for(let y=-2;y<=1;y++)if(x*x+z*z<=5&&getBlock(cx+x,cy+y,cz+z)===WATER&&getBlock(cx+x,cy+y+1,cz+z)!==WATER){setBlock(cx+x,cy+y,cz+z,ICE);n++}});if(n)snd('break')}
   if(b.kind===WFIRE){snd('boom')}

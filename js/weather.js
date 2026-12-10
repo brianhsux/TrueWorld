@@ -41,7 +41,7 @@ function lightning(tx,tz,own){
   setTimeout(()=>{if(bolt){scene.remove(bolt);bolt.geometry.dispose();bolt=null}},220);
   flash=1;const dist=Math.hypot(x+.5-P.p.x,z+.5-P.p.z);setTimeout(()=>thunder(dist),Math.min(2500,dist*25));
   if(!own&&dist<(rod?1.2:3.5)&&Math.abs(g-P.p.y)<4)damage(6,'被閃電劈中了');
-  let hit=0;for(const m of mobs)if(!m.dead&&!(own&&(m.tame||m.owned))&&Math.hypot(m.p.x-x-.5,m.p.z-z-.5)<(rod?1.2:own?3.5:3)&&Math.abs(m.p.y-g)<(own?6:4)){hurtMob(m,own||8,null);hit++}
+  let hit=0;for(const m of mobs)if(!m.dead&&!(own&&(m.tame||m.owned))&&Math.hypot(m.p.x-x-.5,m.p.z-z-.5)<(rod?1.2:own?3.5:3)&&Math.abs(m.p.y-g)<(own?6:4)){hurtMob(m,own?elemStorm(m,own):8,null);hit++}
   if(own&&hit>=3)achieve('storm3');
   burst(x,g,z,FURNACE_LIT,12,1.5)}
 function thunder(dist){if(!ac)return;try{noiseHit(2.8,dist<20?400:180,dist<20?.7:.4,1.2);noiseHit(1.2,90,.5,1)}catch(e){}}
