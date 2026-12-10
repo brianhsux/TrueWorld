@@ -56,7 +56,7 @@ function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHAR
     default:return[[b,1]]}}
 const XPORE={[COAL]:1,[DIAORE]:5,[EMORE]:5,[SPAWNER]:18,[QORE]:3},FORTUNE=new Set([COAL,DIAORE,EMORE,QORE,GLOW]);
 function breakBlock(h){
-  const key=MK(h.x,h.y,h.z);ST.mined++;if(h.b===BEENEST)angerBees(h.x+.5,h.y,h.z+.5,16);if(h.b===CAMPFIRE)campBroken(key,h.x,h.y,h.z);if(h.b===JUKEBOX)jukeBroken(key,h.x,h.y,h.z);
+  const key=MK(h.x,h.y,h.z);ST.mined++;if(h.b===WAYST)wayBroken(h.x,h.y,h.z);if(h.b===BEENEST)angerBees(h.x+.5,h.y,h.z+.5,16);if(h.b===CAMPFIRE)campBroken(key,h.x,h.y,h.z);if(h.b===JUKEBOX)jukeBroken(key,h.x,h.y,h.z);
   if(h.b===CHEST||h.b===BARREL||h.b===DISP){const c=chests.get(key);if(c){for(const s of c.s)if(s)spawnItem(s.id,s.n,h.x+.5,h.y+.5,h.z+.5,undefined,undefined,undefined,s.d,s.e);chests.delete(key);if(curChest===c)setUI(null)}}
   plants.delete(key);
   // 門是上下兩格，一起拆
@@ -136,6 +136,7 @@ function useAction(){
   if(s&&s.id===BWAND){blowBubbles();return}
   if(s&&s.id===PLANE){throwPlane();return}
   if(s&&s.id===SKYLAN){releaseLantern();return}
+  if(h&&h.b===WAYST&&!sneaking()){useWaystone(h);return}
   if(s&&wandSpell(s.id)){if(h&&h.b===ARCANE){upgradeWand(h);return}if(sneaking()&&countItem(GRIM)>0){inscribeWand();return}castWand(s.id);return}
   if(s&&s.id===GRIM){useGrimoire();return}
   if(s&&s.id===BROOM){toggleBroom();return}
