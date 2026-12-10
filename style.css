@@ -523,3 +523,5 @@ body:has(#bossbar:not([hidden])) #cbar{display:none}
 /* 夜視時畫面邊緣淡淡的冷青色暈 */
 #nvveil{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(60,170,190,.22) 100%);mix-blend-mode:screen}
 body.photo #nvveil{display:none}
+/* 世界地圖與通關畫面放在 #hud 裡，#hud 整層不接收點擊，要在這兩個全螢幕面板上把點擊打開，否則按鈕、拖曳、縮放都沒反應 */
+#wmap,#win{pointer-events:auto}
