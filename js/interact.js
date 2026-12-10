@@ -18,7 +18,7 @@ function breakTime(b){
   let s=B.hard*(canHarvest(b)?1.5:5)/(correct?t.speed*(1+enchOf(inv[slot],'eff')*.45):1);
   if(P.water&&!P.ground)s*=3;
   return s}
-function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHARD,1+(Math.random()*2|0)]];if(b===MGRASS)return[[DIRT,1]];if(b===MLEAVES)return Math.random()<.15?[[MANASHARD,1]]:[];if(b===LOG)treantChop();if(b===AMCLUSTER)achieve('geode');if(b>CANDLE&&b<=CANDLE+3)return[[CANDLE,b-CANDLE+1]];if(b===GLOWVINE)return[[GBERRY,1+(Math.random()*2|0)]];if(b===MOSS)return[[MOSS,1]];if(b===SUSSAND)return[[SAND,1]];if(b===METEOR){const r=[[IINGOT,2+(Math.random()*3|0)]];if(Math.random()<.5)r.push([GLOWDUST,2]);if(Math.random()<.25)r.push([DIAMOND,1]);return r}if(b===MCAP_R||b===MCAP_B)return Math.random()<.25?[[b===MCAP_R?MUSH_R:MUSH_B,1]]:[];
+function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHARD,1+(Math.random()*2|0)]];if(b===MGRASS)return Math.random()<.1?[[DIRT,1],[MSEED,1]]:[[DIRT,1]];if(b===MOON2)return[[MPETAL,1+(Math.random()*2|0)],[MSEED,1+(Math.random()*2|0)]];if(b===MOON0||b===MOON1)return[[MSEED,1]];if(b===MLEAVES)return Math.random()<.15?[[MANASHARD,1]]:[];if(b===LOG)treantChop();if(b===AMCLUSTER)achieve('geode');if(b>CANDLE&&b<=CANDLE+3)return[[CANDLE,b-CANDLE+1]];if(b===GLOWVINE)return[[GBERRY,1+(Math.random()*2|0)]];if(b===MOSS)return[[MOSS,1]];if(b===SUSSAND)return[[SAND,1]];if(b===METEOR){const r=[[IINGOT,2+(Math.random()*3|0)]];if(Math.random()<.5)r.push([GLOWDUST,2]);if(Math.random()<.25)r.push([DIAMOND,1]);return r}if(b===MCAP_R||b===MCAP_B)return Math.random()<.25?[[b===MCAP_R?MUSH_R:MUSH_B,1]]:[];
 
   switch(b){
     case GRASS:return[[DIRT,1]];
@@ -139,6 +139,8 @@ function useAction(){
   if(s&&wandSpell(s.id)){if(h&&h.b===ARCANE){upgradeWand(h);return}if(sneaking()&&countItem(GRIM)>0){inscribeWand();return}castWand(s.id);return}
   if(s&&s.id===GRIM){useGrimoire();return}
   if(s&&s.id===BROOM){toggleBroom();return}
+  if(s&&s.id===MPETAL){eatPetal();return}
+  if(s&&s.id===MSEED){if(h)plantMoon(h);return}
   if(s&&s.id===RKEY){useRealmKey();return}
   if(s&&s.id===MANASHARD){useManaShard();return}
   if(s&&s.id===MTOME){useManaTome();return}

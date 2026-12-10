@@ -23,6 +23,7 @@ function tickPlants(dt){
   plantT-=dt;if(plantT>0)return;plantT=1;
   for(const[key,t]of plants){const[x,y,z]=key.split(',').map(Number);
     if(!chunks.has(K(x>>4,z>>4)))continue;const b=getBlock(x,y,z);
+    if(b>=MOON0&&b<=MOON2){growMoon(key,x,y,z,b);continue}
     if(b===CANE){let n=1;while(getBlock(x,y-n,z)===CANE)n++;
       if(n>=3||getBlock(x,y+1,z)!==AIR){plants.delete(key);continue}
       if(Math.random()<(1+rainAmt)/40){setBlock(x,y+1,z,CANE);plants.delete(key);plants.set(MK(x,y+1,z),1)}continue}
