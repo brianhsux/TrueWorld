@@ -19,7 +19,7 @@ function skyCity(ch){const X0=ch.cx*CS,Z0=ch.cz*CS;if(X0+16<SCX-SCR-3||X0>SCX+SC
       S(x,SCY+9,z,ax<=4&&az<=4?AMETHYST:SBRICK);if(ax+az<=3)S(x,SCY+10,z,AMETHYST);if(ax+az<=1)S(x,SCY+11,z,AMETHYST);if(ax===0&&az===0){S(x,SCY+12,z,MCRYST);S(x,SCY+13,z,MCRYST)}
       if(!wall){S(x,SCY,z,(ax+az)%2?SBRICK:AMETHYST);if(az===4&&ax<=3)S(x,SCY+1,z,BOOKSH);if(az===4&&ax<=3&&ax%2)S(x,SCY+2,z,BOOKSH);if(ax===0&&az===0)S(x,SCY+4,z,LANTERN)}}}
   for(const[cx,cz,f]of[[SCX-3,SCZ+3,2],[SCX+3,SCZ+3,2],[SCX,SCZ+2,2]]){const lx=cx-X0,lz=cz-Z0;if(lx<0||lx>=CS||lz<0||lz>=CS)continue;S(lx,SCY+1,lz,CHEST);const key=MK(cx,SCY+1,cz);cityKeys.add(key);if(!meta.has(key))meta.set(key,f)}}
-const CLOOT=[[DIAMOND,2,4,.7],[EMERALD,4,10,.8],[MANASHARD,6,14,.9],[MTOME,1,1,.6],[SUMCRYST,1,1,.3],[PO_ARC,1,2,.5],[PO_SLOW,1,2,.5],[GRIM,1,1,.2],[BROOM,1,1,.2],[WARCH,1,1,.1],[MSEED,3,6,.5]];
+const CLOOT=[[DIAMOND,2,4,.7],[EMERALD,4,10,.8],[MANASHARD,6,14,.9],[MTOME,1,1,.6],[SUMCRYST,1,1,.3],[PO_ARC,1,2,.5],[PO_SLOW,1,2,.5],[GRIM,1,1,.2],[BROOM,1,1,.2],[WARCH,1,1,.1],[MSEED,3,6,.5],[MDEGG,1,1,.25]];
 function fillCity(c){for(const[id,a,b,p]of CLOOT)if(Math.random()<p){let i;do i=Math.random()*27|0;while(c.s[i]);c.s[i]={id,n:a+Math.floor(Math.random()*(b-a+1))}}achieve('skycity')}
 let cityT=0,citySeen=false;
 function tickSkyCity(dt){cityT-=dt;if(cityT>0)return;cityT=2;if(!inMagic(P.p.x))return;const d=Math.hypot(P.p.x-SCX,P.p.z-SCZ);
