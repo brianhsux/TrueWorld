@@ -1,7 +1,7 @@
 /* 方塊荒原的 service worker：玩過一次之後可以離線開啟。
    - 頁面本身（index.html）與沒有版本號的檔案：先走網路，失敗才用快取，所以更新永遠優先
    - 帶 ?v= 版本號的腳本與樣式、three.js、字型：先用快取（版本號變了就是新網址），並清掉同一個檔案的舊版本 */
-const CACHE='blockwild-v1';
+const CACHE='blockwild-v2';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
 // 快取的鍵值不帶查詢參數（?seed=、?t= 之類的分享連結共用同一份）
