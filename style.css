@@ -431,3 +431,5 @@ body.photo #achb{display:none}
   body.touch:has(#starter.min:not([hidden])) #daily,body.touch:has(#quest.min:not([hidden])) #daily{top:calc(40px + env(safe-area-inset-top))}
   body.touch #achb{left:calc(50% + 30px)}
 }
+/* 背包工具列：手機上三顆按鈕排成一列 */
+@media(max-width:600px){.invtools{gap:6px;flex-wrap:wrap}.invtools .btn2{flex:1 1 0;min-width:0;padding:0 6px;font-size:13px;white-space:nowrap}.invtools>:not(.btn2){flex:1 0 100%}}
