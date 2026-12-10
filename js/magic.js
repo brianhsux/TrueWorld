@@ -11,6 +11,7 @@ function initMagic(){
   SPELLS[WSPIRIT]={name:'召喚光靈',cost:12,col:0xffd070,col2:0xffffff,speed:18,dmg:4,cd:2};
   SPELLS[WTIME]={name:'時間',cost:9,col:0xc0e0ff,col2:0xffffff,dmg:0,cd:10};
   SPELLS[WPOLY]={name:'變形',cost:6,col:0xff80c0,col2:0xffe080,dmg:0,cd:1.5};
+  SPELLS[WVINE]={name:'藤縛',cost:5,col:0x60d050,col2:0xc0ff80,dmg:3,cd:1.2};
   SPELLS[WGRAV]={name:'重力',cost:7,col:0x8040ff,col2:0x200040,dmg:8,cd:2.5};
   SPELLS[WEARTH]={name:'大地',cost:5,col:0xa08060,dmg:8,cd:1.1};
   SPELLS[WSTORM]={name:'風暴',cost:6,col:0xfff080,dmg:12,cd:1.2};
@@ -39,7 +40,7 @@ function castWand(id,lvOv){const S0=SPELLS[id];if(!S0||P.castCd>0)return;const L
     glowBurst(P.p.x,P.p.y+1,P.p.z,S.col,16,1.4);P.p.set(tg[0],tg[1],tg[2]);P.v.set(0,0,0);P.fallStart=P.p.y;glowBurst(P.p.x,P.p.y+1,P.p.z,S.col,16,1.4);snd('portal');achieve('blink');return}
   if(id===WSPIRIT){summonSpirit(L);return}
   if(id===WWARD){castWard(L);return}
-  if(id===WEARTH){castEarth(S,L);return}if(id===WGRAV){castGrav(S,L);return}if(id===WTIME){castTime(S,L);return}if(id===WPOLY){if(!castPoly(S,L)){if(survival())P.mana+=S.cost;P.castCd=0}return}
+  if(id===WEARTH){castEarth(S,L);return}if(id===WGRAV){castGrav(S,L);return}if(id===WTIME){castTime(S,L);return}if(id===WVINE){if(!castVine(S,L)){if(survival())P.mana+=S.cost;P.castCd=0}return}if(id===WPOLY){if(!castPoly(S,L)){if(survival())P.mana+=S.cost;P.castCd=0}return}
   if(id===WSTORM){if(!castStorm(S)){if(survival())P.mana+=S.cost;P.castCd=0}return}
   if(id===WSTAR){castStarfall(S);achieve('starfall');return}
   if(id===WHEAL){P.hp=Math.min(20,P.hp+6+3*L);statsDirty=true;for(const m of mobs)if(m.owned&&!m.dead&&m.p.distanceTo(P.p)<8){m.hp=Math.min(m.D.hp,m.hp+6);glowBurst(m.p.x,m.p.y+.8,m.p.z,S.col,8,.8)}
@@ -59,4 +60,5 @@ function tickMagic(dt){if(!SPELLS[WFIRE])initMagic();tickMana(dt);tickSpirits(dt
     if(b.kind===WARCH||b.kind===WSPIRIT){let best=null,bd=18;for(const m of mobs)if(!m.dead&&(m.D.hostile||m.angry)&&!m.tame&&!m.owned){const q=m.p.distanceTo(p);if(q<bd){bd=q;best=m}}if(best){const want=new THREE.Vector3(best.p.x,best.p.y+best.D.h/2,best.p.z).sub(p).normalize().multiplyScalar(b.S.speed);b.v.lerp(want,Math.min(1,dt*4))}}
     b.g.rotation.x+=dt*8;b.g.rotation.y+=dt*6;if(Math.random()<dt*40)glowBurst(p.x,p.y,p.z,Math.random()<.5?b.S.col:b.S.col2,1,.3);
     if(hit||b.life<=0){boltHit(b,mb);bolts.splice(i,1)}}
+  for(const m of mobs)if(m.rootT>0){m.rootT-=dt;m.v.x=0;m.v.z=0;if(Math.random()<dt*5)glowBurst(m.p.x+(Math.random()-.5)*.6,m.p.y+.2,m.p.z+(Math.random()-.5)*.6,0x60d050,1,.25)}
   for(const m of mobs)if(m.frozenT>0){m.frozenT-=dt;m.v.x*=.2;m.v.z*=.2;if(Math.random()<dt*6)glowBurst(m.p.x,m.p.y+m.D.h*.6,m.p.z,0xc0ecff,1,.3)}}
