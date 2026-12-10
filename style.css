@@ -525,3 +525,8 @@ body:has(#bossbar:not([hidden])) #cbar{display:none}
 body.photo #nvveil{display:none}
 /* 世界地圖與通關畫面放在 #hud 裡，#hud 整層不接收點擊，要在這兩個全螢幕面板上把點擊打開，否則按鈕、拖曳、縮放都沒反應 */
 #wmap,#win{pointer-events:auto}
+/* 存檔空間已滿的警告 */
+#savewarn{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:90;width:min(520px,calc(100vw - 24px));display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 12px 10px 16px;border-radius:12px;background:linear-gradient(#a8402f,#7a2a1f);border:2px solid #ffb59f;color:#fff3d6;box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:14px;pointer-events:auto}
+#savewarn b{font-size:15px}#savewarn span{grid-column:1;opacity:.92;line-height:1.4}
+#savewarn button{grid-column:2;grid-row:1/3;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);background:rgba(0,0,0,.25);color:#fff;font-size:16px;cursor:pointer}
+#bksize{font-weight:400;font-size:12px;opacity:.7}

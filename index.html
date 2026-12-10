@@ -552,6 +552,11 @@ body:has(#bossbar:not([hidden])) #cbar{display:none}
 body.photo #nvveil{display:none}
 /* 世界地圖與通關畫面放在 #hud 裡，#hud 整層不接收點擊，要在這兩個全螢幕面板上把點擊打開，否則按鈕、拖曳、縮放都沒反應 */
 #wmap,#win{pointer-events:auto}
+/* 存檔空間已滿的警告 */
+#savewarn{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:90;width:min(520px,calc(100vw - 24px));display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 12px 10px 16px;border-radius:12px;background:linear-gradient(#a8402f,#7a2a1f);border:2px solid #ffb59f;color:#fff3d6;box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:14px;pointer-events:auto}
+#savewarn b{font-size:15px}#savewarn span{grid-column:1;opacity:.92;line-height:1.4}
+#savewarn button{grid-column:2;grid-row:1/3;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);background:rgba(0,0,0,.25);color:#fff;font-size:16px;cursor:pointer}
+#bksize{font-weight:400;font-size:12px;opacity:.7}
 </style>
 </head>
 <body>
@@ -999,6 +1004,84 @@ function setSeed(s){seed=s>>>0;N={a:makeNoise(seed),b:makeNoise(seed+101),c:make
 /* 介面狀態：null（遊戲中）、'menu'、'inv'、'death' */
 let ui='menu';
 //# sourceURL=js/core.js
+</script>
+<script>'use strict';
+/* 存檔壓縮：localStorage 每個網站只有約 5 MB，原本存檔是純 JSON，改動幾百個區塊就會塞滿，而且寫入失敗時完全沒有提示。
+   現在存檔先用瀏覽器內建的 CompressionStream（deflate-raw）在背景壓縮，再把位元組以每字元 15 bits 塞進字串
+   （字元碼 0x20～0x801F，避開代理字元區，所有瀏覽器都能原樣存取），佔用空間約為原本的 1/10。
+   讀取在遊戲啟動時是同步的，所以這裡附一個小型的 inflate 解壓器，不需要等非同步。
+   格式：鍵 blockwild-save-z，內容 "Z1|<存檔時間>|<位元組數>|<資料>"。
+   舊的純 JSON 存檔（blockwild-save-v1）照樣讀得到；第一次壓縮存檔成功後就把它刪掉，等於自動搬家。
+   關閉頁面時（pagehide）來不及等非同步壓縮，會再同步寫一份純 JSON 當保險，並記下時間；讀取時取較新的那份 */
+// 鍵名自己定義：share.js 在 main.js 定義 SAVE 之前就會呼叫 hasSave()
+const SAVERAW='blockwild-save-v1',SAVEZ='blockwild-save-z',SAVERT='blockwild-save-rt';
+const zOK=typeof CompressionStream==='function'&&(()=>{try{new CompressionStream('deflate-raw');return true}catch(e){return false}})();
+let zSeq=0,zWarned=false,zLastBytes=0,lastSaveTxt=null;
+
+/* ---------- 15 bits／字元 打包 ---------- */
+function zPack(u8){let out='',acc=0,bits=0;const parts=[];
+  for(let i=0;i<u8.length;i++){acc=(acc<<8)|u8[i];bits+=8;
+    while(bits>=15){bits-=15;out+=String.fromCharCode(0x20+((acc>>>bits)&0x7fff))}
+    acc&=(1<<bits)-1;if(out.length>8192){parts.push(out);out=''}}
+  if(bits>0)out+=String.fromCharCode(0x20+((acc<<(15-bits))&0x7fff));parts.push(out);return parts.join('')}
+function zUnpack(str,n){const u8=new Uint8Array(n);let acc=0,bits=0,j=0;
+  for(let i=0;i<str.length&&j<n;i++){acc=(acc<<15)|(str.charCodeAt(i)-0x20);bits+=15;
+    while(bits>=8&&j<n){bits-=8;u8[j++]=(acc>>>bits)&0xff}acc&=(1<<bits)-1}
+  return u8}
+
+/* ---------- 同步 inflate（RFC 1951，依照 zlib 的 puff 寫法） ---------- */
+const ZLB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],ZLE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],
+  ZDB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],ZDE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13],
+  ZORD=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+function zInflate(src){let pos=0,bb=0,bc=0,out=new Uint8Array(Math.max(1024,src.length*4)),op=0;
+  const need=n=>{if(op+n>out.length){let m=out.length*2;while(m<op+n)m*=2;const o=new Uint8Array(m);o.set(out.subarray(0,op));out=o}};
+  const bits=n=>{while(bc<n){if(pos>=src.length)throw Error('inflate: eof');bb|=src[pos++]<<bc;bc+=8}const v=bb&((1<<n)-1);bb>>>=n;bc-=n;return v};
+  const build=(lens,n)=>{const count=new Uint16Array(16),sym=new Uint16Array(n),offs=new Uint16Array(16);for(let i=0;i<n;i++)count[lens[i]]++;count[0]=0;
+    for(let i=1;i<16;i++)offs[i]=offs[i-1]+count[i-1];for(let i=0;i<n;i++)if(lens[i])sym[offs[lens[i]]++]=i;return{count,sym}};
+  const decode=h=>{let code=0,first=0,index=0;for(let len=1;len<16;len++){code|=bits(1);const c=h.count[len];if(code-c<first)return h.sym[index+(code-first)];index+=c;first+=c;first<<=1;code<<=1}throw Error('inflate: bad code')};
+  let fixL=null,fixD=null;
+  const codes=(lc,dc)=>{for(;;){let s=decode(lc);if(s<256){need(1);out[op++]=s}else if(s===256)return;else{s-=257;if(s>=29)throw Error('inflate: bad len');
+      const len=ZLB[s]+bits(ZLE[s]),ds=decode(dc);if(ds>=30)throw Error('inflate: bad dist');const d=ZDB[ds]+bits(ZDE[ds]);if(d>op)throw Error('inflate: dist too far');
+      need(len);for(let k=0;k<len;k++){out[op]=out[op-d];op++}}}};
+  let last;do{last=bits(1);const type=bits(2);
+    if(type===0){bb=0;bc=0;if(pos+4>src.length)throw Error('inflate: eof');const len=src[pos]|(src[pos+1]<<8);pos+=4;if(pos+len>src.length)throw Error('inflate: eof');need(len);out.set(src.subarray(pos,pos+len),op);op+=len;pos+=len}
+    else if(type===1){if(!fixL){const l=new Uint8Array(288);l.fill(8,0,144);l.fill(9,144,256);l.fill(7,256,280);l.fill(8,280,288);fixL=build(l,288);fixD=build(new Uint8Array(30).fill(5),30)}codes(fixL,fixD)}
+    else if(type===2){const nl=bits(5)+257,nd=bits(5)+1,nc=bits(4)+4,cl=new Uint8Array(19);for(let i=0;i<nc;i++)cl[ZORD[i]]=bits(3);const ch=build(cl,19),L=new Uint8Array(nl+nd);
+      for(let i=0;i<nl+nd;){const s=decode(ch);if(s<16)L[i++]=s;else{let rep,v=0;if(s===16){if(!i)throw Error('inflate: bad repeat');v=L[i-1];rep=3+bits(2)}else if(s===17)rep=3+bits(3);else rep=11+bits(7);if(i+rep>nl+nd)throw Error('inflate: bad repeat');while(rep--)L[i++]=v}}
+      codes(build(L.subarray(0,nl),nl),build(L.subarray(nl),nd))}
+    else throw Error('inflate: bad block')}while(!last);
+  return out.subarray(0,op)}
+
+/* ---------- 讀取（同步） ---------- */
+function zRead(){const z=localStorage.getItem(SAVEZ);if(!z||!z.startsWith('Z1|'))return null;
+  try{const a=z.indexOf('|',3),b=z.indexOf('|',a+1),t=+z.slice(3,a),n=+z.slice(a+1,b);
+    return{t,txt:new TextDecoder().decode(zInflate(zUnpack(z.slice(b+1),n)))}}catch(e){console.warn('壓縮存檔讀取失敗',e);return null}}
+function readSaveText(){const raw=localStorage.getItem(SAVERAW),z=zRead();
+  if(z&&raw)return(+localStorage.getItem(SAVERT)||0)>z.t?raw:z.txt;
+  return z?z.txt:raw}
+function hasSave(){return!!(localStorage.getItem(SAVEZ)||localStorage.getItem(SAVERAW))}
+
+/* ---------- 寫入 ---------- */
+function zWarn(){if(zWarned)return;zWarned=true;
+  const w=document.createElement('div');w.id='savewarn';w.innerHTML='<b>存檔空間已滿，最新進度沒有存到！</b><span>請到「選單 → 設定 → 存檔備份」匯出存檔，再清掉不需要的網站資料。</span><button aria-label="關閉">✕</button>';
+  w.querySelector('button').onclick=()=>w.remove();document.body.appendChild(w)}
+function rawWrite(txt){try{localStorage.setItem(SAVERAW,txt);localStorage.setItem(SAVERT,String(Date.now()));return true}catch(e){return false}}
+async function zWrite(txt,seq){const t=Date.now(),buf=new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+  if(seq!==zSeq)return true;// 已經有更新的存檔在處理，這份作廢
+  const val='Z1|'+t+'|'+buf.length+'|'+zPack(buf);
+  const put=()=>{localStorage.setItem(SAVEZ,val);if((+localStorage.getItem(SAVERT)||0)<=t){localStorage.removeItem(SAVERAW);localStorage.removeItem(SAVERT)}};
+  try{put()}catch(e){try{localStorage.removeItem(SAVERAW);localStorage.removeItem(SAVERT);put()}catch(e2){return false}}
+  zLastBytes=val.length*2;return true}
+/* 主程式的 save() 呼叫這個；回傳 true 代表已交付（壓縮寫入在背景完成，失敗會跳警告） */
+function persistSave(txt,sync){lastSaveTxt=txt;
+  if(!zOK||sync){if(rawWrite(txt))return true;if(!zOK){zWarn();return false}return false}
+  // 背景寫入失敗時把 dirtySave 設回 true，讓每 4 秒的自動存檔繼續重試，空間騰出來就能存回去
+  const seq=++zSeq,fail=()=>{if(!rawWrite(txt)){zWarn();dirtySave=true}};
+  zWrite(txt,seq).then(ok=>{if(!ok)fail()}).catch(e=>{console.warn('壓縮存檔失敗',e);fail()});return true}
+/* 匯入存檔用：等壓縮寫完才回報 */
+async function storeSaveNow(txt){if(!zOK)return rawWrite(txt);const seq=++zSeq;try{return await zWrite(txt,seq)}catch(e){return rawWrite(txt)}}
+function saveSizeKB(){return Math.round(((localStorage.getItem(SAVEZ)||'').length+(localStorage.getItem(SAVERAW)||'').length)*2/1024)}
+//# sourceURL=js/savestore.js
 </script>
 <script>'use strict';
 /* 材質圖集、物品像素圖、圖示（全部程式繪製） */
@@ -2408,7 +2491,7 @@ addEventListener('load',()=>{
    朋友打開 ?seed=數字 的連結：第一次玩的人直接進到同一個世界；已有存檔的人不會被覆蓋，只會把種子填好並提示怎麼前往 */
 const SH_PUBLIC='https://brianhsux.github.io/TrueWorld/';
 const shUrlSeed=(()=>{const v=new URLSearchParams(location.search).get('seed');return v&&/^\d+$/.test(v)?(+v)>>>0:null})();
-const shHadSave=!!localStorage.getItem('blockwild-save-v1');
+const shHadSave=hasSave();
 function shareLink(){const h=location.hostname;const base=/github\.io$|^localhost$|^127\./.test(h)?location.origin+location.pathname:SH_PUBLIC;return base+'?seed='+seed}
 async function shareWorld(){const url=shareLink(),text='來方塊荒原玩我的世界！（種子 '+seed+'）';
   if(navigator.share&&document.body.classList.contains('touch')){try{await navigator.share({title:'方塊荒原',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
@@ -2701,17 +2784,19 @@ addEventListener('load',()=>{const s=$('#status');if(!s)return;const el=document
    存檔平常只放在這個瀏覽器裡，換裝置、換瀏覽器或清除網站資料就會不見；匯出成一個 .json 檔可以自己留著或搬到別的裝置。
    匯入會取代目前的世界與背包，所以要在幾秒內再按一次確認；寫入後會重新載入頁面 */
 addEventListener('load',()=>{const anchor=document.querySelector('.seedrow');if(!anchor)return;
-  const row=document.createElement('div');row.className='backuprow';row.innerHTML='<span>存檔備份</span><button id="bkexp" class="btn2">匯出存檔</button><button id="bkimp" class="btn2">匯入存檔</button><input id="bkfile" type="file" accept=".json,application/json" hidden>';anchor.after(row);
+  const row=document.createElement('div');row.className='backuprow';row.innerHTML='<span>存檔備份<small id="bksize"></small></span><button id="bkexp" class="btn2">匯出存檔</button><button id="bkimp" class="btn2">匯入存檔</button><input id="bkfile" type="file" accept=".json,application/json" hidden>';anchor.after(row);
+  // 顯示目前存檔佔用多少空間（瀏覽器上限約 5 MB）
+  const sz=()=>{const k=saveSizeKB(),el=$('#bksize');if(el)el.textContent='　目前 '+(k>=1024?(k/1024).toFixed(1)+' MB':k+' KB')+'／上限約 5 MB'};sz();setInterval(()=>{if(ui==='menu')sz()},5000);
   const say=t=>{try{msg(t)}catch(e){}try{if(ui===null)toast(t)}catch(e){}};
-  $('#bkexp').addEventListener('click',()=>{try{dirtySave=true;save()}catch(e){}const txt=localStorage.getItem(SAVE);if(!txt){say('還沒有存檔可以匯出');return}
+  $('#bkexp').addEventListener('click',()=>{const txt=(()=>{try{dirtySave=true;save()}catch(e){}return lastSaveTxt||readSaveText()})();if(!txt){say('還沒有存檔可以匯出');return}
     const d=new Date(),name='方塊荒原-存檔-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json',blob=new Blob([txt],{type:'application/json'});
     const dl=()=>{const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say('已匯出存檔：'+name)};
     try{const f=new File([blob],name,{type:'application/json'});if(document.body.classList.contains('touch')&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'方塊荒原存檔'}).catch(e=>{if(!e||e.name!=='AbortError')dl()});return}}catch(e){}
     dl()});
   let pending=null,armT=0;const imp=$('#bkimp'),file=$('#bkfile'),reset=()=>{pending=null;imp.textContent='匯入存檔';imp.classList.remove('warn')};
   imp.addEventListener('click',()=>{if(pending){const txt=pending;clearTimeout(armT);reset();
-      try{localStorage.setItem(SAVE,txt)}catch(e){say('匯入失敗：瀏覽器的儲存空間不足');return}
-      save=function(){};dirtySave=false;say('已匯入，重新載入中…');setTimeout(()=>location.reload(),400);return}
+      save=function(){};dirtySave=false;say('匯入中…');
+      storeSaveNow(txt).then(ok=>{if(!ok){say('匯入失敗：瀏覽器的儲存空間不足');return}say('已匯入，重新載入中…');setTimeout(()=>location.reload(),400)});return}
     file.value='';file.click()});
   file.addEventListener('change',async()=>{const f=file.files&&file.files[0];if(!f)return;let txt='';try{txt=await f.text();const s=JSON.parse(txt);if(!s||typeof s.seed!=='number'||!Array.isArray(s.p))throw 0}catch(e){say('這個檔案不是方塊荒原的存檔');return}
     pending=txt;imp.textContent='再按一次：取代目前的世界';imp.classList.add('warn');say('已讀取存檔。再按一次「匯入」才會取代目前的世界與背包。');clearTimeout(armT);armT=setTimeout(reset,8000)})});
@@ -9243,11 +9328,11 @@ $('#newworld').addEventListener('click',e=>{
 <script>'use strict';
 /* 存檔、新世界、主迴圈 */
 const SAVE='blockwild-save-v1';
-function save(){if(!dirtySave)return;try{const ed={};for(const[k,m]of edits)ed[k]=[...m];
-  localStorage.setItem(SAVE,JSON.stringify({v:2,seed,ed,p:[P.p.x,P.p.y,P.p.z],yaw:P.yaw,pitch:P.pitch,fly:P.fly,time,R,sens,mode,pets:mobs.filter(m=>m.tame&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z,m.sit?1:0,Math.round(m.hp),m.type]),set:[volume,musicVol,baseFov],fx:P.fx,st:ST,diff,hon:[...honeyT],camp:[...camps],juke:[...jukes],dsn:[...dsens.values()],cau:[...cauls.values()],teg:[...teggs],ld:P.lastDeath||null,wax:[...waxed],ssn:[...seenSeasons],best:[...seenMobs],fox:mobs.filter(m=>m.type==='fox'&&m.trust&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z]),bcn:beaconSave(),qd:questsDone,nmd:nameSave(),drg:[dragonDone,[...crystalsGone]],expl:packExplored(),wps:wps.map(w=>[w.n,w.x,w.y,w.z,w.c]),wpN,igs:mobs.filter(m=>m.owned&&m.type==='irong'&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z,Math.round(m.hp)]),sgs:mobs.filter(m=>m.owned&&m.type==='snowg'&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z]),cgs:mobs.filter(m=>m.owned&&m.type==='cgolem'&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z,Math.round(m.hp)]),hrs:mobs.filter(m=>m.owned&&RIDE.has(m.type)&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z,Math.round(m.hp),m.type,m.wings?1:0]),tr:[P.treasure||null,[...treasureFound]],decor:decor.map(d=>[d.type,d.x,d.y,d.z,d.nx|0,d.nz|0,d.floor|0,d.rot|0,d.w|0,d.seed|0,d.text||'',d.ax,d.ay,d.az]),boss:[...bossDone],brews:[...brews].filter(([k,b])=>b.n>0),boats:boats.map(c=>[c.pos.x,c.pos.y,c.pos.z,c.yaw,c.balloon?'b':c.sled?'s':0]),carts:carts.map(c=>[c.x,c.y,c.z,c.from,c.t]),xp:[P.xp,P.lvl],wx:[weather,weatherT],
+function save(sync){if(!dirtySave)return;try{const ed={};for(const[k,m]of edits)ed[k]=[...m];
+  if(persistSave(JSON.stringify({v:2,seed,ed,p:[P.p.x,P.p.y,P.p.z],yaw:P.yaw,pitch:P.pitch,fly:P.fly,time,R,sens,mode,pets:mobs.filter(m=>m.tame&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z,m.sit?1:0,Math.round(m.hp),m.type]),set:[volume,musicVol,baseFov],fx:P.fx,st:ST,diff,hon:[...honeyT],camp:[...camps],juke:[...jukes],dsn:[...dsens.values()],cau:[...cauls.values()],teg:[...teggs],ld:P.lastDeath||null,wax:[...waxed],ssn:[...seenSeasons],best:[...seenMobs],fox:mobs.filter(m=>m.type==='fox'&&m.trust&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z]),bcn:beaconSave(),qd:questsDone,nmd:nameSave(),drg:[dragonDone,[...crystalsGone]],expl:packExplored(),wps:wps.map(w=>[w.n,w.x,w.y,w.z,w.c]),wpN,igs:mobs.filter(m=>m.owned&&m.type==='irong'&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z,Math.round(m.hp)]),sgs:mobs.filter(m=>m.owned&&m.type==='snowg'&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z]),cgs:mobs.filter(m=>m.owned&&m.type==='cgolem'&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z,Math.round(m.hp)]),hrs:mobs.filter(m=>m.owned&&RIDE.has(m.type)&&!m.dead).map(m=>[m.p.x,m.p.y,m.p.z,Math.round(m.hp),m.type,m.wings?1:0]),tr:[P.treasure||null,[...treasureFound]],decor:decor.map(d=>[d.type,d.x,d.y,d.z,d.nx|0,d.nz|0,d.floor|0,d.rot|0,d.w|0,d.seed|0,d.text||'',d.ax,d.ay,d.az]),boss:[...bossDone],brews:[...brews].filter(([k,b])=>b.n>0),boats:boats.map(c=>[c.pos.x,c.pos.y,c.pos.z,c.yaw,c.balloon?'b':c.sled?'s':0]),carts:carts.map(c=>[c.x,c.y,c.z,c.from,c.t]),xp:[P.xp,P.lvl],wx:[weather,weatherT],
     inv:inv.map(s=>s&&(s.e?[s.id,s.n,s.d,s.e]:[s.id,s.n,s.d])),slot,hp:P.hp,food:P.food,sat:P.sat,spawn:P.spawn,
-    achv:[...achieved],armor:armor.map(s=>s&&(s.e?[s.id,s.n,s.d,s.e]:[s.id,s.n,s.d])),meta:[...meta],chests:[...chests].map(([k,c])=>[k,c.s.map(s=>s&&(s.e?[s.id,s.n,s.d,s.e]:[s.id,s.n,s.d]))]),plants:[...plants.keys()],furn:[...furnaces].map(([k,f])=>[k,f.s.map(s=>s&&(s.e?[s.id,s.n,s.d,s.e]:[s.id,s.n,s.d])),f.burn,f.burnMax,f.prog])}));dirtySave=false}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(SAVE));if(!s||typeof s.seed!=='number')return false;
+    achv:[...achieved],armor:armor.map(s=>s&&(s.e?[s.id,s.n,s.d,s.e]:[s.id,s.n,s.d])),meta:[...meta],chests:[...chests].map(([k,c])=>[k,c.s.map(s=>s&&(s.e?[s.id,s.n,s.d,s.e]:[s.id,s.n,s.d]))]),plants:[...plants.keys()],furn:[...furnaces].map(([k,f])=>[k,f.s.map(s=>s&&(s.e?[s.id,s.n,s.d,s.e]:[s.id,s.n,s.d])),f.burn,f.burnMax,f.prog])}),sync===true))dirtySave=false}catch(e){console.warn('存檔失敗',e)}}
+function load(){try{const s=JSON.parse(readSaveText());if(!s||typeof s.seed!=='number')return false;
   setSeed(s.seed);for(const k in s.ed)edits.set(k,new Map(s.ed[k]));P.p.set(...s.p);P.yaw=s.yaw||0;P.pitch=s.pitch||0;P.fly=!!s.fly;time=s.time||.08;for(const[x,y,z,sit,hp,t]of s.pets||[]){const m=spawnMob(t||'wolf',x,y,z);({cat:tameCat,parrot:tameParrot}[t]||tameWolf)(m,true);m.sit=!!sit;m.hp=hp||m.hp}
     if(s.fx)P.fx=s.fx;if(s.st)Object.assign(ST,s.st);if(s.cgs)for(const[x,y,z,hp]of s.cgs){const m=spawnCGolem(x,y,z);if(m)m.hp=hp||70}if(s.sgs)for(const[x,y,z]of s.sgs){const m=spawnMob('snowg',x,y,z);m.owned=true;m.home=[x,y,z]}if(s.igs)for(const[x,y,z,hp]of s.igs){const m=spawnMob('irong',x,y,z);m.owned=true;m.hp=hp||60;m.home=[x,y,z]}if(s.hrs)for(const[x,y,z,hp,t,wg]of s.hrs){const m=spawnMob(t||'horse',x,y,z);m.owned=true;if(wg)giveWings(m,true);m.hp=hp||15;m.D=Object.assign({},m.D,{name:t==='camel'?'你的駱駝':'你的馬'})}if(s.wps)for(const[n,x,y,z,c]of s.wps)addWaypoint(n,x,y,z,c);if(s.wpN)wpN=s.wpN;if(s.expl)unpackExplored(s.expl);if(s.drg){dragonDone=!!s.drg[0];for(const i of s.drg[1]||[])crystalsGone.add(i)}pendingNames=s.nmd||null;questsDone=s.qd|0;for(const[x,y,z,f]of s.bcn||[])addBeacon(x,y,z,f);if(s.fox)for(const[x,y,z]of s.fox){const m=spawnMob('fox',x,y,z);m.trust=1;m.owned=1}if(s.best)for(const t of s.best)seenMobs.add(t);renderBest();if(s.ssn)for(const q of s.ssn)seenSeasons.add(q);season=-1;seasonT=0;if(s.wax)for(const q of s.wax)waxed.add(q);P.lastDeath=s.ld||null;if(s.teg)for(const[k,t]of s.teg)teggs.set(k,t);if(s.cau)for(const p of s.cau)addCauldron(...p);if(s.dsn)for(const p of s.dsn)addDaySensor(...p);if(s.juke)for(const[k,v]of s.juke)jukes.set(k,v);if(s.camp)for(const[k,v]of s.camp)camps.set(k,v);if(s.hon)for(const[k,v]of s.hon)honeyT.set(k,v);if(s.diff!=null)setDiff(s.diff);if(s.tr){P.treasure=s.tr[0];for(const k of s.tr[1])treasureFound.add(k)}for(const[type,x,y,z,nx,nz,floor,rot,w,seed,text,ax,ay,az]of s.decor||[])addDecor({type,x,y,z,nx,nz,floor,rot,w:w||1,seed,text,ax,ay,az});for(const k of s.boss||[])bossDone.add(k);for(const[k,b]of s.brews||[])brews.set(k,b);
     if(s.set){[volume,musicVol,baseFov]=s.set;applySettings()}
@@ -9275,7 +9360,7 @@ function newWorld(s){
 if(!load()){setSeed(Math.random()*4294967295);spawn()}
 $('#seed').value=seed;syncModeButtons();drawBar();
 if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches)enableTouch();
-setInterval(save,4000);addEventListener('pagehide',()=>{dirtySave=true;save()});
+setInterval(save,4000);addEventListener('pagehide',()=>{dirtySave=true;save(true)});
 
 /* ---------- 主迴圈 ---------- */
 let last=performance.now(),fps=60,infoT=0;
