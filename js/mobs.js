@@ -141,6 +141,7 @@ const MOBDEF={
     face:faceTex(x=>{px8(x,'#8a6a48',[[0,0,8,8]]);px8(x,'#e8d8b8',[[0,2,4,4],[4,2,4,4]]);px8(x,'#f0b020',[[1,3,2,2],[5,3,2,2]]);px8(x,'#111',[[2,4],[5,4]]);px8(x,'#5a4028',[[3,6,2,1]]);px8(x,'#6a4a30',[[0,0],[7,0]])}),
     drops:[[FEATHER,1,2]],sound:[392,350]},
   parrot:{name:'鸚鵡',hp:6,w:.4,h:.7,speed:2.8,body:0xd82020,fly:1,drops:[[FEATHER,1,2]],sound:[1900,2700]},
+  warden:{name:'天空守衛者',hp:200,w:1.2,h:2.4,speed:3.2,body:0xf0e8d0,hostile:1,dmg:5,fly:1,boss:1,drops:[],sound:[300,500],why:'被天空守衛者擊倒了'},
   wisp:{name:'鬼火',hp:10,w:.6,h:.7,speed:2.6,body:0x8fe0ff,hostile:1,dmg:2,fly:1,drops:[[MANASHARD,1,2]],sound:[900,1300],why:'被鬼火燒到了'},
   ghost:{name:'幽靈',hp:14,w:.8,h:.8,speed:3.2,body:0xdde6f4,hostile:1,dmg:3,fly:1,drops:[[GLOWDUST,0,2]],sound:[520,300],why:'被幽靈撞倒了'},
   bat:{name:'蝙蝠',hp:4,w:.4,h:.45,speed:3,body:0x3a2c24,amb:1,fly:1,drops:[],sound:[2400,1800]},
@@ -278,6 +279,11 @@ function buildMob(type){
     boxM(.22,.36,.24,m,0,.3,0,root);boxM(.2,.2,.22,m,0,.56,.06,root);boxM(.06,.1,.08,beak,0,.53,.21,root);boxM(.05,.05,.02,beak,-.1,.6,.12,root);boxM(.05,.05,.02,beak,.1,.6,.12,root);
     boxM(.12,.3,.06,wing,0,.12,-.14,root);const wl=pivot(-.12,.42,0),wr=pivot(.12,.42,0);boxM(.04,.28,.2,wing,-.02,-.12,0,wl);boxM(.04,.28,.2,wing,.02,-.12,0,wr);P2.wings=[wl,wr];
     for(const x of[-.06,.06]){const p=pivot(x,.12,0);boxM(.04,.12,.04,beak,0,-.06,0,p);legs.push(p)}}
+  else if(type==='warden'){const gold=mat(0xf0c050),wing=mat(0xfaf6ff),vis=mat(0x70d8ff);mats.push(gold,wing,vis);
+    boxM(.8,1,.5,m,0,1.2,0,root);boxM(.9,.25,.55,gold,0,1.65,0,root);boxM(.5,.7,.4,m,0,.45,0,root);for(const s of[-1,1])boxM(.22,.8,.22,gold,s*.55,1.2,0,root);
+    const hp=pivot(0,1.9,0);P2.head=hp;headM(.5,.5,.5,D,gold,0,.25,0,hp);boxM(.42,.1,.05,vis,0,.28,.26,hp);
+    const halo=new THREE.Group();halo.position.set(0,2.75,0);halo.rotation.x=Math.PI/2;root.add(halo);for(let k=0;k<10;k++){const a=k/10*6.28;boxM(.12,.12,.06,gold,Math.cos(a)*.42,Math.sin(a)*.42,0,halo)}P2.halo=halo;
+    for(const s of[-1,1]){const wg=new THREE.Group();wg.position.set(s*.3,1.5,-.25);root.add(wg);for(let k=0;k<4;k++)boxM(.9-k*.15,.18,.06,wing,s*(.5+k*.05),.35-k*.25,-k*.02,wg);if(s<0)P2.wl=wg;else P2.wr=wg}}
   else if(type==='wisp'){const core=mat(0xffffff);mats.push(core);m.transparent=true;m.opacity=.6;const orb=new THREE.Group();orb.position.y=.4;root.add(orb);boxM(.5,.5,.5,m,0,0,0,orb);boxM(.26,.26,.26,core,0,0,0,orb);P2.orb=orb;
     for(let i=0;i<3;i++)boxM(.14-i*.03,.22,.14-i*.03,m,0,.05-i*.18,-.3-i*.12,root);const hp=pivot(0,.4,.2);P2.head=hp;headM(.01,.01,.01,D,m,0,0,0,hp)}
   else if(type==='ghost'){const eye=mat(0x101018);mats.push(eye);m.transparent=true;m.opacity=.72;
@@ -452,7 +458,7 @@ function tickMobs(dt){
       if(D.swim&&!inWat){want=0;face=mb.yaw;mb.dryT=(mb.dryT||0)+dt;if(mb.ground&&Math.random()<dt*2){mb.v.y=4;mb.v.x=(Math.random()-.5)*3;mb.v.z=(Math.random()-.5)*3}if(mb.dryT>6){mb.dryT=4;hurtMob(mb,1,null)}}
       else{if(mb.turnT<=0){mb.turnT=1+Math.random()*2.5;mb.dir=Math.random()*6.28;mb.ty=(Math.random()-.5)*(D.fly?2.4:1.2)}
         // 蝙蝠被玩家嚇到會飛開；碰到水面以上的魚會往下游
-        if(mb.type==='bat'&&dist<3)mb.dir=Math.atan2(-dx,-dz);if(mb.type==='bee')beeSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='parrot')parrotSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='owl')owlSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='ghost')ghostSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='wisp')wispSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='jelly')jellySteer(mb,dt,dist,dx,dy,dz);if(mb.type==='dolphin')dolphinSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='octopus')octSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='shark'){sharkSteer(mb,dt,dist,dx,dy,dz);if(mb.R.tail)mb.R.tail.rotation.y=Math.sin(performance.now()/250)*.35}if(D.swim&&getBlock(Math.floor(p.x),Math.floor(p.y+.6),Math.floor(p.z))!==WATER)mb.ty=-1;
+        if(mb.type==='bat'&&dist<3)mb.dir=Math.atan2(-dx,-dz);if(mb.type==='bee')beeSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='parrot')parrotSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='owl')owlSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='ghost')ghostSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='wisp')wispSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='warden')wardenSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='jelly')jellySteer(mb,dt,dist,dx,dy,dz);if(mb.type==='dolphin')dolphinSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='octopus')octSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='shark'){sharkSteer(mb,dt,dist,dx,dy,dz);if(mb.R.tail)mb.R.tail.rotation.y=Math.sin(performance.now()/250)*.35}if(D.swim&&getBlock(Math.floor(p.x),Math.floor(p.y+.6),Math.floor(p.z))!==WATER)mb.ty=-1;
         face=mb.dir;want=D.speed*(mb.spd==null?1:mb.spd);mb.flyY=mb.ty}
       if(mb.R.wings){const f=Math.sin(performance.now()/40)*.9;mb.R.wings[0].rotation.z=f;mb.R.wings[1].rotation.z=-f}}
     if(D.slime){custom=true;mb.hopT=(mb.hopT||0)-dt;const ch=canTarget&&dist<16;
@@ -520,7 +526,7 @@ function tickMobs(dt){
     if(mb.R.arms){mb.swing=Math.max(0,(mb.swing||0)-dt);mb.R.arms.forEach((a,j)=>a.rotation.x=-.1+Math.sin(mb.walk*.5+j)*.05-(mb.swing>0?Math.sin(mb.swing/.3*Math.PI)*.8:0))}
     if(mb.R.head){mb.R.head.rotation.x=chasing?clamp(-Math.atan2(dy+1.2-D.h*.8,dist),-.6,.6):0}
     mb.R.root.position.copy(p);mb.R.root.rotation.y=mb.yaw;
-    const red=mb.hurtT>0,glow=mb.type==='ghost'?.45:mb.type==='wisp'?.8:mb.type==='colossus'?.32:0;if(mb.type==='jelly'){const c=new THREE.Color(mb.jc||0xff7ac8).multiplyScalar(.75);for(const m of mb.R.mats)m.emissive.copy(red?new THREE.Color(.6,0,0):c)}else for(const m of mb.R.mats)m.emissive.setRGB(red?.6:glow*.85,glow*.9,glow)}}
+    const red=mb.hurtT>0,glow=mb.type==='ghost'?.45:mb.type==='wisp'?.8:mb.type==='colossus'?.32:mb.type==='warden'?.25:0;if(mb.type==='jelly'){const c=new THREE.Color(mb.jc||0xff7ac8).multiplyScalar(.75);for(const m of mb.R.mats)m.emissive.copy(red?new THREE.Color(.6,0,0):c)}else for(const m of mb.R.mats)m.emissive.setRGB(red?.6:glow*.85,glow*.9,glow)}}
 
 /* 寵物狼會去咬攻擊主人或被主人攻擊的怪物 */
 function petsDefend(foe){if(!foe||foe.dead)return;for(const m of mobs)if(m.tame&&m.type==='wolf'&&!m.sit&&!m.dead&&m!==foe&&!m.target&&m.p.distanceTo(P.p)<20)m.target=foe}

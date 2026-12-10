@@ -24,4 +24,5 @@ function fillCity(c){for(const[id,a,b,p]of CLOOT)if(Math.random()<p){let i;do i=
 let cityT=0,citySeen=false;
 function tickSkyCity(dt){cityT-=dt;if(cityT>0)return;cityT=2;if(!inMagic(P.p.x))return;const d=Math.hypot(P.p.x-SCX,P.p.z-SCZ);
   if(d<110&&!citySeen&&!(ST.citySeen)){citySeen=true;ST.citySeen=1;toast('☁️ 天空中好像漂著一座城堡……',true)}
-  if(d<14&&Math.abs(P.p.y-SCY-1)<3)achieve('skycity_in')}
+  if(d<14&&Math.abs(P.p.y-SCY-1)<3)achieve('skycity_in');
+  if(!ST.wardenDone&&survival()&&Math.abs(P.p.x-SCX-.5)<4.5&&Math.abs(P.p.z-SCZ-.5)<4.5&&Math.abs(P.p.y-SCY-1)<2.5)summonWarden()}
