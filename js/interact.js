@@ -137,6 +137,7 @@ function useAction(){
   if(s&&s.id===PLANE){throwPlane();return}
   if(s&&s.id===SKYLAN){releaseLantern();return}
   if(h&&h.b===WAYST&&!sneaking()){useWaystone(h);return}
+  if(h&&h.b===ALCH&&!sneaking()){useAlchemy(h);return}
   if(s&&wandSpell(s.id)){if(h&&h.b===ARCANE){upgradeWand(h);return}if(sneaking()&&countItem(GRIM)>0){inscribeWand();return}castWand(s.id);return}
   if(s&&s.id===GRIM){useGrimoire();return}
   if(s&&s.id===BROOM){toggleBroom();return}
