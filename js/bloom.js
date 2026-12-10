@@ -27,7 +27,7 @@ const blComp=new THREE.ShaderMaterial({uniforms:{tS:{value:null},tB:{value:null}
    +'else if(uF<3.5){c=mix(c,vec3(g),.25);c=vec3(c.r*.9,c.g*1.0,c.b*1.12);c=mix(c,c*c*(3.-2.*c),.5)*vg;}'
    +'else{c=c+b*.9+vec3(.06,.03,.08);c=mix(c,vec3(g),-.2);c=clamp(c,0.,1.);c=mix(c,vec3(1.,.9,.97),.08);}}'
    +'gl_FragColor=vec4(c,1.);}'});
-const gdT=new THREE.Vector3(1,1,1),gdW=new THREE.Vector3(),GD_SET=new THREE.Vector3(1.06,.98,.9),GD_NIGHT=new THREE.Vector3(.92,.97,1.08),GD_MAG=new THREE.Vector3(1.03,.96,1.07),GD_CAVE=new THREE.Vector3(.98,.98,1),GD_NETH=new THREE.Vector3(1.1,.93,.82);
+const gdT=new THREE.Vector3(1,1,1),gdW=new THREE.Vector3(),GD_SET=new THREE.Vector3(1.06,.98,.9),GD_NIGHT=new THREE.Vector3(.92,.97,1.08),GD_MAG=new THREE.Vector3(1.03,.96,1.07),GD_CAVE=new THREE.Vector3(.98,.98,1),GD_NETH=new THREE.Vector3(1.1,.93,.82),GD_VOID=new THREE.Vector3(.9,.88,1.12);
 let blHp=null,blCA=0,blW=0,blMB=0,blRn=0,blFr=0,blBk=0,blHg=0,blBl=0,blWa=0,blCs=0,blLf=0,blLfT=0,lensFx=localStorage.getItem('lensfx')!=='0';
 let blSlowT=0,blAuto=localStorage.getItem('bloomAuto')!=='0';
 function tickPostFx(dt){const u=blComp.uniforms;
@@ -57,9 +57,11 @@ function tickPostFx(dt){const u=blComp.uniforms;
   const bk=inMagic(P.p.x)&&!P.eyeWater?1:0;blBk+=(bk-blBk)*Math.min(1,dt*.5);u.uBk.value=blBk<.02?0:blBk;
   u.uLd.value=lensFx?.35:0;
   if(!lensFx){u.uCA.value=0;u.uW.value=0;u.uMB.value=0;u.uRn.value=0;u.uFr.value=0}}
-function tickGrade(nightK,magic){const set=clamp(1-Math.abs(sunDir.y)/.3,0,1)*(sunDir.y>-.1?1:0),cave=P.p.y<SEA-12&&!inNether(P.p.x)?1:0,want=gdW.set(1,1,1);
-  want.lerp(GD_NIGHT,nightK*(1-set)).lerp(GD_SET,set*.9).lerp(GD_MAG,magic*.8).lerp(GD_CAVE,cave*.7).lerp(GD_NETH,inNether(P.p.x)?1:0);gdT.lerp(want,.05);blComp.uniforms.uTint.value.copy(gdT);
-  blComp.uniforms.uSat.value=1.1-cave*.15-nightK*.06+magic*.05;blComp.uniforms.uCon.value=.14-nightK*.05}
+function tickGrade(nightK,magic){const set=clamp(1-Math.abs(sunDir.y)/.3,0,1)*(sunDir.y>-.1?1:0),cave=P.p.y<SEA-12&&!inNether(P.p.x)&&!inVoid(P.p.x)?1:0,want=gdW.set(1,1,1),vd=inVoid(P.p.x)?1:0;
+  // 虛空：偏冷紫、去飽和、對比拉高，營造空洞的終局氛圍
+  want.lerp(GD_NIGHT,nightK*(1-set)).lerp(GD_SET,set*.9).lerp(GD_MAG,magic*.8).lerp(GD_CAVE,cave*.7).lerp(GD_NETH,inNether(P.p.x)?1:0).lerp(GD_VOID,vd);gdT.lerp(want,.05);blComp.uniforms.uTint.value.copy(gdT);
+  gdV+=(vd-gdV)*.05;blComp.uniforms.uSat.value=1.1-cave*.15-nightK*.06+magic*.05-gdV*.35;blComp.uniforms.uCon.value=.14-nightK*.05+gdV*.08}
+let gdV=0;
 // 太陽光束：把亮部朝太陽在螢幕上的位置做放射狀模糊（被山或樹擋住的地方自然就沒有光）
 const blRays=new THREE.ShaderMaterial({uniforms:{tD:{value:null},uSun:{value:new THREE.Vector2(.5,.5)}},vertexShader:BL_VS,depthTest:false,depthWrite:false,
   fragmentShader:'uniform sampler2D tD;uniform vec2 uSun;varying vec2 vU;void main(){vec2 d=(vU-uSun)*(1./40.)*.95;vec2 uv=vU;float il=1.;vec3 s=vec3(0.);for(int i=0;i<40;i++){uv-=d;s+=texture2D(tD,uv).rgb*il;il*=.965;}gl_FragColor=vec4(s/40.,1.);}'});
