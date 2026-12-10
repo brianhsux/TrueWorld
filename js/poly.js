@@ -1,7 +1,7 @@
 'use strict';
 /* 變形法杖：對準一隻敵對怪物施法，把牠變成雞、兔子、豬或青蛙。Boss（虛空龍、水晶巨像、熔岩巨像、天空守衛者、女巫……）不受影響，
    女巫被變形時會反彈成你自己身上的緩慢效果。被變成小動物的怪物 60 秒後會恢復原形 */
-const POLY_IMMUNE=new Set(['dragon','crystal','colossus','golem','warden','mimic','treant','yeti']),POLY_TO=['chicken','pig','frog','sheep'];
+const POLY_IMMUNE=new Set(['dragon','crystal','colossus','golem','warden','lich','mimic','treant','yeti']),POLY_TO=['chicken','pig','frog','sheep'];
 function castPoly(S,L){const r=mobRay(20+6*L),m=r&&r.mob;
   if(!m||m.dead||m.tame||m.owned||!m.D.hostile){toast('要對準一隻敵對生物');return false}
   if(m.type==='witch'){P.fx.slow=Math.max(P.fx.slow||0,8);toast('🧙 女巫把咒語彈了回來！');snd('fizz');return true}

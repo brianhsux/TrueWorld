@@ -144,6 +144,8 @@ const MOBDEF={
     face:faceTex(x=>{px8(x,'#8a6a48',[[0,0,8,8]]);px8(x,'#e8d8b8',[[0,2,4,4],[4,2,4,4]]);px8(x,'#f0b020',[[1,3,2,2],[5,3,2,2]]);px8(x,'#111',[[2,4],[5,4]]);px8(x,'#5a4028',[[3,6,2,1]]);px8(x,'#6a4a30',[[0,0],[7,0]])}),
     drops:[[FEATHER,1,2]],sound:[392,350]},
   parrot:{name:'鸚鵡',hp:6,w:.4,h:.7,speed:2.8,body:0xd82020,fly:1,drops:[[FEATHER,1,2]],sound:[1900,2700]},
+  lich:{name:'巫妖',hp:240,w:.7,h:2.1,speed:2.6,hostile:1,dmg:5,boss:1,body:0x2a2040,skin:0xd8d0c0,pants:0x1a1428,scale:1.15,drops:[],sound:[90,140],why:'被巫妖擊倒了',
+    face:faceTex(x=>{px8(x,'#d8d0c0',[[0,0,8,8]]);px8(x,'#101010',[[1,2,2,2],[5,2,2,2]]);px8(x,'#40ffb0',[[2,3],[5,3]]);px8(x,'#202020',[[3,5,2,1]]);px8(x,'#a8a090',[[1,6,6,1]])})},
   warden:{name:'天空守衛者',hp:200,w:1.2,h:2.4,speed:3.2,body:0xf0e8d0,hostile:1,dmg:5,fly:1,boss:1,drops:[],sound:[300,500],why:'被天空守衛者擊倒了'},
   wisp:{name:'鬼火',hp:10,w:.6,h:.7,speed:2.6,body:0x8fe0ff,hostile:1,dmg:2,fly:1,drops:[[MANASHARD,1,2]],sound:[900,1300],why:'被鬼火燒到了'},
   ghost:{name:'幽靈',hp:14,w:.8,h:.8,speed:3.2,body:0xdde6f4,hostile:1,dmg:3,fly:1,drops:[[GLOWDUST,0,2]],sound:[520,300],why:'被幽靈撞倒了'},
@@ -405,13 +407,14 @@ function buildMob(type){
     for(const x of[-.12,.12]){const p=pivot(x,.45,0);boxM(.2,.45,.22,m,0,-.225,0,p);legs.push(p)}
     boxM(.6,.2,.24,m,0,1.22,.24,root);boxM(.3,.16,.2,skin,0,1.22,.3,root);
     const hp=pivot(0,1.5,0);P2.head=hp;headM(.44,.5,.44,D,skin,0,.25,0,hp);boxM(.1,.2,.12,skin,0,.15,.27,hp)}
-  else if(type==='zombie'||type==='ghoul'||type==='golem'||type==='colossus'||type==='irong'||type==='cgolem'||type==='witch'||type==='yeti'){
+  else if(type==='zombie'||type==='ghoul'||type==='golem'||type==='colossus'||type==='irong'||type==='cgolem'||type==='lich'||type==='witch'||type==='yeti'){
     const shirt=m,pants=mat(D.pants||0x3b3a8a),skin=mat(D.skin||0x5d9b52);mats.push(pants,skin);
     boxM(.5,.7,.26,shirt,0,1.1,0,root);
     for(const x of[-.13,.13]){const p=pivot(x,.75,0);boxM(.24,.75,.24,pants,0,-.375,0,p);legs.push(p)}
     const arms=[];for(const x of[-.37,.37]){const p=pivot(x,1.38,0);boxM(.22,.22,.7,skin,0,-.05,.3,p);arms.push(p)}P2.arms=arms;
     const hp=pivot(0,1.45,0);P2.head=hp;headM(.48,.48,.48,D,skin,0,.24,0,hp);
     if(type==='yeti'){boxM(.78,.8,.46,m,0,1.08,0,root);boxM(.9,.22,.5,m,0,1.42,0,root);boxM(.56,.3,.36,m,0,.62,0,root);root.scale.setScalar(1.4)}
+    if(type==='lich'){const gold=mat(0xe0b040),gem=mat(0x40ffb0);mats.push(gold,gem);boxM(.52,.1,.52,gold,0,.55,0,hp);for(const[a,b]of[[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2],[0,-.22]])boxM(.08,.18,.08,gold,a,.68,b,hp);boxM(.1,.1,.06,gem,0,.56,-.27,hp)}
     if(type==='witch'){const hat=mat(0x1e1424),band=mat(0x7a3aa0);mats.push(hat,band);boxM(.7,.06,.7,hat,0,.5,0,hp);boxM(.44,.22,.44,hat,0,.64,0,hp);boxM(.46,.06,.46,band,0,.56,0,hp);boxM(.28,.2,.28,hat,0,.84,-.04,hp);boxM(.14,.16,.14,hat,0,1,-.1,hp);boxM(.08,.16,.1,skin,0,.18,.3,hp)}}
   else if(type==='spider'||type==='cspider'||type==='mspider'){if(type==='mspider'){const cm=mat(0xa8e8ff);mats.push(cm);for(const[x,z,h]of[[-.2,-.3,.4],[.15,-.45,.3],[0,-.15,.5],[.22,-.2,.25]]){const c=boxM(.12,h,.12,cm,x,.85+h/2,z,root);c.rotation.z=x*1.2}}
     boxM(.8,.55,.9,m,0,.55,-.35,root);boxM(.5,.45,.45,m,0,.55,.25,root);
@@ -459,6 +462,7 @@ function tickMobs(dt){
     if(mb.type==='cat'){const r=catSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}if(mb.R.tail)mb.R.tail.rotation.x=mb.sit?.9:-.5+Math.sin(performance.now()/300)*.15}
     if((mb.type==='skeleton'||mb.type==='shade')&&!mb.D.boss){const r=catFear(mb);if(r){custom=true;[face,want]=r}}
     if(mb.type==='snowg'){const r=snowSteer(mb,dt);if(r){custom=true;[face,want]=r}}
+    if(mb.type==='lich'){const r=lichSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}}
     if(mb.type==='irong'||mb.type==='cgolem'){const r=golemSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}}
     if(D.swim||D.fly){custom=true;mb.turnT=(mb.turnT||0)-dt;const inWat=getBlock(Math.floor(p.x),Math.floor(p.y+.2),Math.floor(p.z))===WATER;
       if(D.swim&&!inWat){want=0;face=mb.yaw;mb.dryT=(mb.dryT||0)+dt;if(mb.ground&&Math.random()<dt*2){mb.v.y=4;mb.v.x=(Math.random()-.5)*3;mb.v.z=(Math.random()-.5)*3}if(mb.dryT>6){mb.dryT=4;hurtMob(mb,1,null)}}
@@ -532,7 +536,7 @@ function tickMobs(dt){
     if(mb.R.arms){mb.swing=Math.max(0,(mb.swing||0)-dt);mb.R.arms.forEach((a,j)=>a.rotation.x=-.1+Math.sin(mb.walk*.5+j)*.05-(mb.swing>0?Math.sin(mb.swing/.3*Math.PI)*.8:0))}
     if(mb.R.head){mb.R.head.rotation.x=chasing?clamp(-Math.atan2(dy+1.2-D.h*.8,dist),-.6,.6):0}
     mb.R.root.position.copy(p);mb.R.root.rotation.y=mb.yaw;
-    const red=mb.hurtT>0,glow=mb.type==='ghost'?.45:mb.type==='wisp'?.8:mb.type==='colossus'?.32:mb.type==='warden'?.25:mb.type==='mspider'?.12:mb.type==='cgolem'?.18:0;if(mb.type==='jelly'){const c=new THREE.Color(mb.jc||0xff7ac8).multiplyScalar(.75);for(const m of mb.R.mats)m.emissive.copy(red?new THREE.Color(.6,0,0):c)}else for(const m of mb.R.mats)m.emissive.setRGB(red?.6:glow*.85,glow*.9,glow)}}
+    const red=mb.hurtT>0,glow=mb.type==='ghost'?.45:mb.type==='wisp'?.8:mb.type==='colossus'?.32:mb.type==='warden'?.25:mb.type==='mspider'?.12:mb.type==='cgolem'?.18:mb.type==='lich'?.1:0;if(mb.type==='jelly'){const c=new THREE.Color(mb.jc||0xff7ac8).multiplyScalar(.75);for(const m of mb.R.mats)m.emissive.copy(red?new THREE.Color(.6,0,0):c)}else for(const m of mb.R.mats)m.emissive.setRGB(red?.6:glow*.85,glow*.9,glow)}}
 
 /* 寵物狼會去咬攻擊主人或被主人攻擊的怪物 */
 function petsDefend(foe){if(!foe||foe.dead)return;for(const m of mobs)if(m.tame&&m.type==='wolf'&&!m.sit&&!m.dead&&m!==foe&&!m.target&&m.p.distanceTo(P.p)<20)m.target=foe}

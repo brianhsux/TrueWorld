@@ -18,7 +18,7 @@ function libGen(ch){const cx=ch.cx,cz=ch.cz;if(!isLib(cx,cz))return;const d=ch.d
   for(let y=h+1;y<=h+2;y++){S(7,y,2,AIR);S(8,y,2,AIR);S(7,y,3,AIR);S(8,y,3,AIR)}
   S(7,h+1,8,ENCHANT);S(8,h+1,8,ENCHANT);
   for(const[x,z]of[[5,10],[10,10]]){S(x,h+1,z,CHEST);const key=MK(X0+x,h+1,Z0+z);libKeys.add(key);if(!meta.has(key))meta.set(key,2)}}
-const LLOOT=[[BOOKI,2,6,.8],[PAPER,4,10,.6],[MTOME,1,1,.5],[GRIM,1,1,.35],[RSCROLL,1,3,.6],[PO_MANA,1,2,.5],[EMERALD,2,5,.6],[MANASHARD,3,8,.7],[STARD,1,2,.2]];
+const LLOOT=[[BOOKI,2,6,.8],[PAPER,4,10,.6],[MTOME,1,1,.5],[GRIM,1,1,.35],[RSCROLL,1,3,.6],[PO_MANA,1,2,.5],[EMERALD,2,5,.6],[MANASHARD,3,8,.7],[STARD,1,2,.2],[LPHYL,1,1,.15]];
 function fillLib(c){for(const[id,a,b,p]of LLOOT)if(Math.random()<p){let i;do i=Math.random()*27|0;while(c.s[i]);c.s[i]={id,n:a+Math.floor(Math.random()*(b-a+1))}}
   if(Math.random()<.6){const ws=[WFIRE,WFROST,WBLINK,WHEAL,WSPIRIT,WEARTH,WSTORM,WGRAV,WPOLY],w=ws[Math.random()*ws.length|0];let i;do i=Math.random()*27|0;while(c.s[i]);c.s[i]={id:w,n:1,e:{arcane:1+(Math.random()<.4?1:0)}}}}
 let libT=0;
