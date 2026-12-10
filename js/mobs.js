@@ -156,6 +156,9 @@ const MOBDEF={
   cspider:{name:'洞穴蜘蛛',hp:12,w:.8,h:.55,speed:3.4,hostile:1,dmg:2,climb:1,body:0x1c3640,scale:.62,poison:7,
     face:faceTex(x=>{px8(x,'#1c3640',[[0,0,8,8]]);px8(x,'#e33',[[1,3],[2,3],[5,3],[6,3],[2,2],[5,2]]);px8(x,'#a00',[[3,4],[4,4]])}),
     drops:[[STRING,0,1]],sound:[320,620],why:'被洞穴蜘蛛咬死了'},
+  mspider:{name:'水晶蜘蛛',hp:20,w:1.1,h:.8,speed:3,hostile:1,dmg:3,climb:1,body:0x6a4ab0,scale:.85,
+    face:faceTex(x=>{px8(x,'#6a4ab0',[[0,0,8,8]]);px8(x,'#7ff',[[1,3],[2,3],[5,3],[6,3],[2,2],[5,2]]);px8(x,'#c9f',[[3,4],[4,4]])}),
+    drops:[[MANASHARD,0,2],[STRING,0,1]],sound:[420,760],why:'被水晶蜘蛛咬死了'},
   spider:{name:'蜘蛛',hp:16,w:1.3,h:.9,speed:3.1,hostile:1,dmg:2,climb:1,body:0x3a3230,
     face:faceTex(x=>{px8(x,'#3a3230',[[0,0,8,8]]);px8(x,'#d22',[[1,3],[2,3],[5,3],[6,3],[2,2],[5,2]]);px8(x,'#a00',[[3,4],[4,4]])}),
     drops:[[STRING,0,2]],sound:[260,520],why:'被蜘蛛咬死了'}};
@@ -407,7 +410,7 @@ function buildMob(type){
     const hp=pivot(0,1.45,0);P2.head=hp;headM(.48,.48,.48,D,skin,0,.24,0,hp);
     if(type==='yeti'){boxM(.78,.8,.46,m,0,1.08,0,root);boxM(.9,.22,.5,m,0,1.42,0,root);boxM(.56,.3,.36,m,0,.62,0,root);root.scale.setScalar(1.4)}
     if(type==='witch'){const hat=mat(0x1e1424),band=mat(0x7a3aa0);mats.push(hat,band);boxM(.7,.06,.7,hat,0,.5,0,hp);boxM(.44,.22,.44,hat,0,.64,0,hp);boxM(.46,.06,.46,band,0,.56,0,hp);boxM(.28,.2,.28,hat,0,.84,-.04,hp);boxM(.14,.16,.14,hat,0,1,-.1,hp);boxM(.08,.16,.1,skin,0,.18,.3,hp)}}
-  else if(type==='spider'||type==='cspider'){
+  else if(type==='spider'||type==='cspider'||type==='mspider'){if(type==='mspider'){const cm=mat(0xa8e8ff);mats.push(cm);for(const[x,z,h]of[[-.2,-.3,.4],[.15,-.45,.3],[0,-.15,.5],[.22,-.2,.25]]){const c=boxM(.12,h,.12,cm,x,.85+h/2,z,root);c.rotation.z=x*1.2}}
     boxM(.8,.55,.9,m,0,.55,-.35,root);boxM(.5,.45,.45,m,0,.55,.25,root);
     for(let i=0;i<8;i++){const s=i<4?-1:1,k=i%4,p=pivot(s*.25,.55,.25-k*.22);boxM(.9,.08,.08,m,s*.45,-.12,0,p);p.rotation.z=s*.35;legs.push(p)}
     const hp=pivot(0,.6,.45);P2.head=hp;headM(.46,.4,.36,D,m,0,0,.12,hp)}
@@ -458,7 +461,7 @@ function tickMobs(dt){
       if(D.swim&&!inWat){want=0;face=mb.yaw;mb.dryT=(mb.dryT||0)+dt;if(mb.ground&&Math.random()<dt*2){mb.v.y=4;mb.v.x=(Math.random()-.5)*3;mb.v.z=(Math.random()-.5)*3}if(mb.dryT>6){mb.dryT=4;hurtMob(mb,1,null)}}
       else{if(mb.turnT<=0){mb.turnT=1+Math.random()*2.5;mb.dir=Math.random()*6.28;mb.ty=(Math.random()-.5)*(D.fly?2.4:1.2)}
         // 蝙蝠被玩家嚇到會飛開；碰到水面以上的魚會往下游
-        if(mb.type==='bat'&&dist<3)mb.dir=Math.atan2(-dx,-dz);if(mb.type==='bee')beeSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='parrot')parrotSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='owl')owlSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='ghost')ghostSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='wisp')wispSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='warden')wardenSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='jelly')jellySteer(mb,dt,dist,dx,dy,dz);if(mb.type==='dolphin')dolphinSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='octopus')octSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='shark'){sharkSteer(mb,dt,dist,dx,dy,dz);if(mb.R.tail)mb.R.tail.rotation.y=Math.sin(performance.now()/250)*.35}if(D.swim&&getBlock(Math.floor(p.x),Math.floor(p.y+.6),Math.floor(p.z))!==WATER)mb.ty=-1;
+        if(mb.type==='bat'&&dist<3)mb.dir=Math.atan2(-dx,-dz);if(mb.type==='bee')beeSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='parrot')parrotSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='owl')owlSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='ghost')ghostSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='wisp')wispSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='warden')wardenSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='mspider')mspiderSteer(mb,dt,dist);if(mb.type==='jelly')jellySteer(mb,dt,dist,dx,dy,dz);if(mb.type==='dolphin')dolphinSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='octopus')octSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='shark'){sharkSteer(mb,dt,dist,dx,dy,dz);if(mb.R.tail)mb.R.tail.rotation.y=Math.sin(performance.now()/250)*.35}if(D.swim&&getBlock(Math.floor(p.x),Math.floor(p.y+.6),Math.floor(p.z))!==WATER)mb.ty=-1;
         face=mb.dir;want=D.speed*(mb.spd==null?1:mb.spd);mb.flyY=mb.ty}
       if(mb.R.wings){const f=Math.sin(performance.now()/40)*.9;mb.R.wings[0].rotation.z=f;mb.R.wings[1].rotation.z=-f}}
     if(D.slime){custom=true;mb.hopT=(mb.hopT||0)-dt;const ch=canTarget&&dist<16;
@@ -522,11 +525,11 @@ function tickMobs(dt){
     mb.soundT-=dt;if(mb.soundT<=0){mb.soundT=6+Math.random()*10;if(dist<16)mobSound(mb,.5)}
     // 動畫
     const sp=Math.hypot(mb.v.x,mb.v.z);mb.walk+=dt*sp*4;const sw=Math.sin(mb.walk)*Math.min(1,sp)*.7;
-    const L=mb.R.legs;if(mb.type==='spider'||mb.type==='cspider')L.forEach((g,j)=>g.rotation.y=Math.sin(mb.walk+j*1.3)*.35*Math.min(1,sp));else L.forEach((g,j)=>g.rotation.x=(j%2?sw:-sw)*(j>1&&L.length===4?-1:1));
+    const L=mb.R.legs;if(mb.type==='spider'||mb.type==='cspider'||mb.type==='mspider')L.forEach((g,j)=>g.rotation.y=Math.sin(mb.walk+j*1.3)*.35*Math.min(1,sp));else L.forEach((g,j)=>g.rotation.x=(j%2?sw:-sw)*(j>1&&L.length===4?-1:1));
     if(mb.R.arms){mb.swing=Math.max(0,(mb.swing||0)-dt);mb.R.arms.forEach((a,j)=>a.rotation.x=-.1+Math.sin(mb.walk*.5+j)*.05-(mb.swing>0?Math.sin(mb.swing/.3*Math.PI)*.8:0))}
     if(mb.R.head){mb.R.head.rotation.x=chasing?clamp(-Math.atan2(dy+1.2-D.h*.8,dist),-.6,.6):0}
     mb.R.root.position.copy(p);mb.R.root.rotation.y=mb.yaw;
-    const red=mb.hurtT>0,glow=mb.type==='ghost'?.45:mb.type==='wisp'?.8:mb.type==='colossus'?.32:mb.type==='warden'?.25:0;if(mb.type==='jelly'){const c=new THREE.Color(mb.jc||0xff7ac8).multiplyScalar(.75);for(const m of mb.R.mats)m.emissive.copy(red?new THREE.Color(.6,0,0):c)}else for(const m of mb.R.mats)m.emissive.setRGB(red?.6:glow*.85,glow*.9,glow)}}
+    const red=mb.hurtT>0,glow=mb.type==='ghost'?.45:mb.type==='wisp'?.8:mb.type==='colossus'?.32:mb.type==='warden'?.25:mb.type==='mspider'?.12:0;if(mb.type==='jelly'){const c=new THREE.Color(mb.jc||0xff7ac8).multiplyScalar(.75);for(const m of mb.R.mats)m.emissive.copy(red?new THREE.Color(.6,0,0):c)}else for(const m of mb.R.mats)m.emissive.setRGB(red?.6:glow*.85,glow*.9,glow)}}
 
 /* 寵物狼會去咬攻擊主人或被主人攻擊的怪物 */
 function petsDefend(foe){if(!foe||foe.dead)return;for(const m of mobs)if(m.tame&&m.type==='wolf'&&!m.sit&&!m.dead&&m!==foe&&!m.target&&m.p.distanceTo(P.p)<20)m.target=foe}

@@ -23,4 +23,4 @@ function tickVaults(dt){vaultT-=dt;if(vaultT>0)return;vaultT=.5;if(!inMagic(P.p.
   const cx=Math.floor(P.p.x/16),cz=Math.floor(P.p.z/16);if(!isVault(cx,cz))return;const fy=vaultFloor(cx,cz),lx=P.p.x-cx*16,lz=P.p.z-cz*16;
   if(P.p.y<fy+.5||P.p.y>fy+5.5||lx<3||lx>14||lz<3||lz>14)return;const key=cx+','+cz;ST.vaults=ST.vaults||[];if(ST.vaults.includes(key))return;
   ST.vaults.push(key);dirtySave=true;toast('💠 地窖的守護者醒來了！',true);snd('portal');
-  if(survival())for(const[x,z]of[[4.5,8.5],[12.5,8.5],[8.5,4.5]])spawnMob('wisp',cx*16+x,fy+3,cz*16+z)}
+  if(survival()){for(const[x,z]of[[4.5,8.5],[12.5,8.5],[8.5,4.5]])spawnMob('wisp',cx*16+x,fy+3,cz*16+z);spawnMob('mspider',cx*16+8.5,fy+1.05,cz*16+11.5)}}
