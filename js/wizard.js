@@ -26,11 +26,11 @@ function tickWizard(dt){wizT-=dt;if(wizT>0)return;wizT=3;if(!inMagic(P.p.x))retu
   for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.72-i*.17,.16,.72-i*.17),hm);b.position.y=i*.15;hat.add(b)}const brim=new THREE.Mesh(new THREE.BoxGeometry(.9,.05,.9),hm);brim.position.y=-.06;hat.add(brim);
   const star=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.03),st);star.position.set(0,.2,.3);hat.add(star);hat.position.y=(mb.R.head?.55:2.05);(mb.R.head||mb.R.root).add(hat)}
 /* 星落法杖：在準心處降下五顆星星，範圍傷害 */
-function castStarfall(){const S=SPELLS[WSTAR];const h=ray(32);let tx,ty,tz;
+function castStarfall(S){S=S||SPELLS[WSTAR];const h=ray(32);let tx,ty,tz;
   if(h){tx=h.x+.5;ty=h.y+1;tz=h.z+.5}else{const d=new THREE.Vector3();camera.getWorldDirection(d);const p=camera.position.clone().addScaledVector(d,24);tx=p.x;ty=p.y;tz=p.z}
   for(let i=0;i<5;i++){const a=i/5*6.28,r=i?1.6:0,x=tx+Math.cos(a)*r,z=tz+Math.sin(a)*r;const g=new THREE.Group();
     const core=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.3),new THREE.MeshBasicMaterial({color:0xfff6c0}));const halo=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.5),new THREE.MeshBasicMaterial({color:0xffc040,transparent:true,opacity:.5}));g.add(core,halo);
     g.position.set(x+3,ty+14+i*2,z+2);scene.add(g);bolts.push({g,kind:WSTAR,v:new THREE.Vector3(-3,-18,-2).multiplyScalar(.9),life:3,S})}snd('rocket')}
-function starImpact(p){for(const m of mobs)if(!m.dead&&m.p.distanceTo(p)<2.8)hurtMob(m,S_STAR_DMG,p);camShake=Math.max(camShake||0,.15)}
+function starImpact(p,dmg){for(const m of mobs)if(!m.dead&&m.p.distanceTo(p)<2.8)hurtMob(m,dmg||S_STAR_DMG,p);camShake=Math.max(camShake||0,.15)}
 const S_STAR_DMG=5;
 PROF.wizard={name:'秘境法師',col:0x5a2a9a,trades:[[[MANASHARD,5],[EMERALD,1]],[[EMERALD,1],[MANASHARD,2]],[[EMERALD,4],[MTOME,1]],[[EMERALD,2],[WFIRE,1]],[[EMERALD,2],[WFROST,1]],[[EMERALD,3],[WHEAL,1]],[[EMERALD,4],[WBLINK,1]],[[EMERALD,5],[WSPIRIT,1]],[[MANASHARD,16],[WSTAR,1]],[[EMERALD,2],[RKEY,1]]]};

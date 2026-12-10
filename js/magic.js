@@ -10,7 +10,7 @@ function initMagic(){
   SPELLS[WHEAL]={name:'治癒',cost:6,col:0x60ff90,cd:1};
   SPELLS[WSPIRIT]={name:'召喚光靈',cost:12,col:0xffd070,col2:0xffffff,speed:18,dmg:4,cd:2};
   SPELLS[WARCH]={name:'奧術飛彈',cost:6,col:0x60e0ff,col2:0xe0faff,speed:16,dmg:7,cd:.5};
-  SPELLS[WSTAR]={name:'星落',cost:10,col:0xffc040,col2:0xfff6c0,cd:1.5}}
+  SPELLS[WSTAR]={name:'星落',cost:10,dmg:5,col:0xffc040,col2:0xfff6c0,cd:1.5}}
 function maxMana(){return 20+(typeof manaBonus==='function'?manaBonus():0)}
 function tickMana(dt){if(P.mana===undefined)P.mana=maxMana();const mm=maxMana();
   if(P.mana<mm)P.mana=Math.min(mm,P.mana+dt*(1.2+(P.manaRegen||0)));P.castCd=Math.max(0,(P.castCd||0)-dt);
@@ -18,7 +18,7 @@ function tickMana(dt){if(P.mana===undefined)P.mana=maxMana();const mm=maxMana();
   if(show!==manaShown){el.hidden=!show;manaShown=show}
   if(show){el.firstChild.style.width=(P.mana/mm*100)+'%';el.lastChild.textContent=Math.floor(P.mana)+' / '+mm}}
 function spendMana(n){if(!survival())return true;if(P.mana<n){toast('法力不足……');snd('fizz');return false}P.mana-=n;return true}
-function castWand(id){const S=SPELLS[id];if(!S||P.castCd>0)return;
+function castWand(id){const S0=SPELLS[id];if(!S0||P.castCd>0)return;const L=wandLv(inv[slot]),S=L?Object.assign({},S0,{dmg:(S0.dmg||0)*(1+.5*L),cost:Math.max(1,S0.cost-L)}):S0;
   if(!spendMana(S.cost))return;P.castCd=S.cd;swing();ST.spells=(ST.spells||0)+1;achieve('magic1');if(ST.spells>=100)achieve('magic100');
   const d=new THREE.Vector3();camera.getWorldDirection(d);const o=camera.position.clone().addScaledVector(d,.6);o.y-=.15;
   if(id===WARCH){for(let i=0;i<3;i++){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.BoxGeometry(.18,.18,.18),new THREE.MeshBasicMaterial({color:S.col2})),new THREE.Mesh(new THREE.BoxGeometry(.32,.32,.32),new THREE.MeshBasicMaterial({color:S.col,transparent:true,opacity:.5})));g.position.copy(o);scene.add(g);
@@ -26,21 +26,21 @@ function castWand(id){const S=SPELLS[id];if(!S||P.castCd>0)return;
   if(id===WFIRE||id===WFROST){const g=new THREE.Group();const core=new THREE.Mesh(new THREE.BoxGeometry(.22,.22,.22),new THREE.MeshBasicMaterial({color:S.col2}));
       const halo=new THREE.Mesh(new THREE.BoxGeometry(.38,.38,.38),new THREE.MeshBasicMaterial({color:S.col,transparent:true,opacity:.5}));g.add(core,halo);g.position.copy(o);scene.add(g);
       bolts.push({g,kind:id,v:d.clone().multiplyScalar(S.speed),life:3,S});snd(id===WFIRE?'fire':'glide');return}
-  if(id===WBLINK){const h=ray(24);let tg=null;
+  if(id===WBLINK){const h=ray(24+8*L);let tg=null;
     if(h){const x=h.x+h.n[0],y=h.y+h.n[1],z=h.z+h.n[2];for(let k=0;k<3&&!tg;k++)if(!SOLID[getBlock(x,y+k,z)]&&!SOLID[getBlock(x,y+k+1,z)])tg=[x+.5,y+k+.02,z+.5]}
-    else{const p=camera.position.clone().addScaledVector(d,24);if(!SOLID[getBlock(Math.floor(p.x),Math.floor(p.y-1.6),Math.floor(p.z))]&&!SOLID[getBlock(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z))])tg=[p.x,p.y-1.6,p.z]}
+    else{const p=camera.position.clone().addScaledVector(d,24+8*L);if(!SOLID[getBlock(Math.floor(p.x),Math.floor(p.y-1.6),Math.floor(p.z))]&&!SOLID[getBlock(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z))])tg=[p.x,p.y-1.6,p.z]}
     if(!tg){if(survival())P.mana+=S.cost;toast('那裡沒辦法閃現');return}
     glowBurst(P.p.x,P.p.y+1,P.p.z,S.col,16,1.4);P.p.set(tg[0],tg[1],tg[2]);P.v.set(0,0,0);P.fallStart=P.p.y;glowBurst(P.p.x,P.p.y+1,P.p.z,S.col,16,1.4);snd('portal');achieve('blink');return}
-  if(id===WSPIRIT){summonSpirit();return}
-  if(id===WSTAR){castStarfall();achieve('starfall');return}
-  if(id===WHEAL){P.hp=Math.min(20,P.hp+6);statsDirty=true;for(const m of mobs)if(m.owned&&!m.dead&&m.p.distanceTo(P.p)<8){m.hp=Math.min(m.D.hp,m.hp+6);glowBurst(m.p.x,m.p.y+.8,m.p.z,S.col,8,.8)}
+  if(id===WSPIRIT){summonSpirit(L);return}
+  if(id===WSTAR){castStarfall(S);achieve('starfall');return}
+  if(id===WHEAL){P.hp=Math.min(20,P.hp+6+3*L);statsDirty=true;for(const m of mobs)if(m.owned&&!m.dead&&m.p.distanceTo(P.p)<8){m.hp=Math.min(m.D.hp,m.hp+6);glowBurst(m.p.x,m.p.y+.8,m.p.z,S.col,8,.8)}
     for(let i=0;i<3;i++)glowBurst(P.p.x,P.p.y+.4+i*.5,P.p.z,S.col,10,1);snd('levelup')}}
 function boltHit(b,mb){const S=b.S,p=b.g.position;glowBurst(p.x,p.y,p.z,S.col,14,2);glowBurst(p.x,p.y,p.z,S.col2,6,1.2);
   if(mb){hurtMob(mb,S.dmg,P.p);if(b.kind===WFIRE)mb.fireT=Math.max(mb.fireT||0,4);if(b.kind===WFROST)mb.frozenT=4;if(mb.hp<=0)achieve('mage_kill')}
   if(b.kind===WFROST){const cx=Math.floor(p.x),cy=Math.floor(p.y),cz=Math.floor(p.z);let n=0;
     batch(()=>{for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)for(let y=-2;y<=1;y++)if(x*x+z*z<=5&&getBlock(cx+x,cy+y,cz+z)===WATER&&getBlock(cx+x,cy+y+1,cz+z)!==WATER){setBlock(cx+x,cy+y,cz+z,ICE);n++}});if(n)snd('break')}
   if(b.kind===WFIRE){snd('boom')}
-  if(b.kind===WSTAR){snd('boom');starImpact(p)}
+  if(b.kind===WSTAR){snd('boom');starImpact(p,S.dmg)}
   scene.remove(b.g);b.g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
 function tickMagic(dt){if(!SPELLS[WFIRE])initMagic();tickMana(dt);tickSpirits(dt);
   for(let i=bolts.length-1;i>=0;i--){const b=bolts[i],p=b.g.position;b.life-=dt;let hit=false,mb=null;const st=4;

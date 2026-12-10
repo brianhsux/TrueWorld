@@ -33,7 +33,8 @@ const ENCH={
   prot:{name:'保護',max:4,ok:k=>k==='armor'},
   power:{name:'力量',max:4,ok:k=>k==='bow'},
   lure:{name:'誘餌',max:3,ok:k=>k==='rod'},
-  luck:{name:'幸運',max:3,ok:k=>k==='pick'||k==='rod'}};
+  luck:{name:'幸運',max:3,ok:k=>k==='pick'||k==='rod'},
+  arcane:{name:'奧術強化',max:3,ok:k=>false}};
 const ROMAN=['','I','II','III','IV','V'];
 const enchOf=(s,k)=>s&&s.e&&s.e[k]||0;
 const enchText=s=>s&&s.e?Object.entries(s.e).map(([k,l])=>ENCH[k]?ENCH[k].name+' '+ROMAN[l]:'').join('、'):'';
