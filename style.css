@@ -448,3 +448,8 @@ body:not(.playing) #cbar,body.photo #cbar{display:none}
 @media(max-height:440px){body.touch #cbar{left:calc(50% + 24px)}body.touch #cbar canvas{width:180px;height:26px}body.touch #cbar span{display:none}}
 /* 頭目血條出現時讓出上方中央 */
 body:has(#bossbar:not([hidden])) #cbar{display:none}
+/* ===== 準星提示：敵對紅、友善綠 ===== */
+#cross{transition:transform .12s}
+#cross.hostile,#cross.friendly{mix-blend-mode:normal;transform:scale(1.25)}
+#cross.hostile::before,#cross.hostile::after{background:#ff4a3a;box-shadow:0 0 5px rgba(255,60,40,.9)}
+#cross.friendly::before,#cross.friendly::after{background:#7be36a;box-shadow:0 0 5px rgba(90,220,90,.8)}

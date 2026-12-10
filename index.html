@@ -475,6 +475,11 @@ body:not(.playing) #cbar,body.photo #cbar{display:none}
 @media(max-height:440px){body.touch #cbar{left:calc(50% + 24px)}body.touch #cbar canvas{width:180px;height:26px}body.touch #cbar span{display:none}}
 /* 頭目血條出現時讓出上方中央 */
 body:has(#bossbar:not([hidden])) #cbar{display:none}
+/* ===== 準星提示：敵對紅、友善綠 ===== */
+#cross{transition:transform .12s}
+#cross.hostile,#cross.friendly{mix-blend-mode:normal;transform:scale(1.25)}
+#cross.hostile::before,#cross.hostile::after{background:#ff4a3a;box-shadow:0 0 5px rgba(255,60,40,.9)}
+#cross.friendly::before,#cross.friendly::after{background:#7be36a;box-shadow:0 0 5px rgba(90,220,90,.8)}
 </style>
 </head>
 <body>
@@ -2585,6 +2590,15 @@ addEventListener('load',()=>{try{if(!('serviceWorker' in navigator)||location.pr
     if(document.readyState==='complete')setTimeout(show,0);else addEventListener('load',()=>setTimeout(show,0))});
   addEventListener('appinstalled',()=>{deferred=null;if(btn)btn.hidden=true;try{toast('已安裝，可以從主畫面開啟')}catch(e){}})}
 //# sourceURL=js/pwa.js
+</script>
+<script>'use strict';
+/* 準星提示：瞄到敵對生物時準星變紅並稍微放大，瞄到友善生物時變綠；拿著法杖時判定距離拉長到 18 格，其餘是伸手可及的距離。
+   每秒檢查約八次，不影響效能 */
+addEventListener('load',()=>{const c=$('#cross');if(!c)return;let cur='';
+  setInterval(()=>{let k='';if(typeof started!=='undefined'&&started&&ui===null&&!document.hidden){
+      try{const s=inv[pick],wand=s&&SPELLS[s.id],r=mobRay(wand?18:reach()+.5);if(r&&r.mob&&!r.mob.dead)k=r.mob.D.hostile&&!r.mob.tame&&!r.mob.owned?'hostile':'friendly'}catch(e){}}
+    if(k!==cur){if(cur)c.classList.remove(cur);if(k)c.classList.add(k);cur=k}},120)});
+//# sourceURL=js/crosshair.js
 </script>
 <script>'use strict';
 /* 受擊方向：被附近的敵對生物打到時，畫面中央周圍會出現一道紅色弧光，指向攻擊者所在的方向（背後的攻擊會出現在下方），1 秒後淡出 */
