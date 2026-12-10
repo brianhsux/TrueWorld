@@ -10,3 +10,8 @@ function snapPhoto(){try{renderFrame();const url=canvas.toDataURL('image/png'),a
   ST.photos=(ST.photos||0)+1;dirtySave=true;achieve('photo');if(!photoMode)toast('📷 已存下截圖')}
 addEventListener('keydown',e=>{if(!started||(ui&&ui!=='menu'))return;
   if(e.code==='F1'){e.preventDefault();if(!ui)togglePhoto()}else if(e.code==='F2'){e.preventDefault();snapPhoto()}});
+// 暫停選單的「📷 拍照」按鈕（手機沒有 F2 也能截圖）：暫時關掉選單與介面拍一張，再回到選單
+{const b=document.createElement('button');b.id='photobtn';b.className='btn2 alt';b.textContent='📷 隱藏介面拍一張照片';b.hidden=true;$('#playdrag').after(b);
+  b.addEventListener('click',()=>{if(!started)return;const wasPhoto=photoMode;ui=null;$('#menu').hidden=true;document.body.classList.add('photo');
+    setTimeout(()=>{snapPhoto();setTimeout(()=>{if(!wasPhoto)document.body.classList.remove('photo');setUI('menu')},500)},350)});
+  setInterval(()=>{b.hidden=!started},1000)}
