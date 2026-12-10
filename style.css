@@ -222,3 +222,5 @@ body{background:transparent}
 #pickfeed .pf.bump{animation:pfbump .2s ease-out}
 @keyframes pfin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}@keyframes pfbump{50%{transform:scale(1.12)}}
 @media(max-width:600px){#pickfeed{bottom:150px}}
+#kstreak{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-size:30px;font-weight:bold;color:#ffd84a;text-shadow:0 0 8px #a02000,2px 2px 0 #000;opacity:0;white-space:nowrap}
+#kstreak.pop{animation:kspop .35s ease-out}@keyframes kspop{0%{transform:translate(-50%,-50%) scale(1.8)}100%{transform:translate(-50%,-50%) scale(1)}}
