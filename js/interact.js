@@ -136,7 +136,8 @@ function useAction(){
   if(s&&s.id===BWAND){blowBubbles();return}
   if(s&&s.id===PLANE){throwPlane();return}
   if(s&&s.id===SKYLAN){releaseLantern();return}
-  if(s&&wandSpell(s.id)){if(h&&h.b===ARCANE){upgradeWand(h);return}castWand(s.id);return}
+  if(s&&wandSpell(s.id)){if(h&&h.b===ARCANE){upgradeWand(h);return}if(sneaking()&&countItem(GRIM)>0){inscribeWand();return}castWand(s.id);return}
+  if(s&&s.id===GRIM){useGrimoire();return}
   if(s&&s.id===RKEY){useRealmKey();return}
   if(s&&s.id===MANASHARD){useManaShard();return}
   if(s&&s.id===MTOME){useManaTome();return}

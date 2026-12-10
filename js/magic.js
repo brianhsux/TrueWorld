@@ -18,7 +18,7 @@ function tickMana(dt){if(P.mana===undefined)P.mana=maxMana();const mm=maxMana();
   if(show!==manaShown){el.hidden=!show;manaShown=show}
   if(show){el.firstChild.style.width=(P.mana/mm*100)+'%';el.lastChild.textContent=Math.floor(P.mana)+' / '+mm}}
 function spendMana(n){if(!survival())return true;if(P.mana<n){toast('法力不足……');snd('fizz');return false}P.mana-=n;return true}
-function castWand(id){const S0=SPELLS[id];if(!S0||P.castCd>0)return;const L=wandLv(inv[slot]),AM=fxOn('arcane')?1.3:1,S=L||AM>1?Object.assign({},S0,{dmg:(S0.dmg||0)*(1+.5*L)*AM,cost:Math.max(1,S0.cost-L)}):S0;
+function castWand(id,lvOv){const S0=SPELLS[id];if(!S0||P.castCd>0)return;const L=lvOv??wandLv(inv[slot]),AM=fxOn('arcane')?1.3:1,S=L||AM>1?Object.assign({},S0,{dmg:(S0.dmg||0)*(1+.5*L)*AM,cost:Math.max(1,S0.cost-L)}):S0;
   if(!spendMana(S.cost))return;P.castCd=S.cd;swing();ST.spells=(ST.spells||0)+1;achieve('magic1');if(ST.spells>=100)achieve('magic100');
   const d=new THREE.Vector3();camera.getWorldDirection(d);const o=camera.position.clone().addScaledVector(d,.6);o.y-=.15;
   if(id===WARCH){for(let i=0;i<3;i++){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.BoxGeometry(.18,.18,.18),new THREE.MeshBasicMaterial({color:S.col2})),new THREE.Mesh(new THREE.BoxGeometry(.32,.32,.32),new THREE.MeshBasicMaterial({color:S.col,transparent:true,opacity:.5})));g.position.copy(o);scene.add(g);
