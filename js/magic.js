@@ -9,6 +9,7 @@ function initMagic(){
   SPELLS[WBLINK]={name:'閃現',cost:5,col:0xc070ff,cd:.6};
   SPELLS[WHEAL]={name:'治癒',cost:6,col:0x60ff90,cd:1};
   SPELLS[WSPIRIT]={name:'召喚光靈',cost:12,col:0xffd070,col2:0xffffff,speed:18,dmg:4,cd:2};
+  SPELLS[WEARTH]={name:'大地',cost:5,col:0xa08060,dmg:8,cd:1.1};
   SPELLS[WSTORM]={name:'風暴',cost:6,col:0xfff080,dmg:12,cd:1.2};
   SPELLS[WWARD]={name:'守護',cost:8,col:0x80d0ff,cd:1.5};
   SPELLS[WARCH]={name:'奧術飛彈',cost:6,col:0x60e0ff,col2:0xe0faff,speed:16,dmg:7,cd:.5};
@@ -35,6 +36,7 @@ function castWand(id,lvOv){const S0=SPELLS[id];if(!S0||P.castCd>0)return;const L
     glowBurst(P.p.x,P.p.y+1,P.p.z,S.col,16,1.4);P.p.set(tg[0],tg[1],tg[2]);P.v.set(0,0,0);P.fallStart=P.p.y;glowBurst(P.p.x,P.p.y+1,P.p.z,S.col,16,1.4);snd('portal');achieve('blink');return}
   if(id===WSPIRIT){summonSpirit(L);return}
   if(id===WWARD){castWard(L);return}
+  if(id===WEARTH){castEarth(S,L);return}
   if(id===WSTORM){if(!castStorm(S)){if(survival())P.mana+=S.cost;P.castCd=0}return}
   if(id===WSTAR){castStarfall(S);achieve('starfall');return}
   if(id===WHEAL){P.hp=Math.min(20,P.hp+6+3*L);statsDirty=true;for(const m of mobs)if(m.owned&&!m.dead&&m.p.distanceTo(P.p)<8){m.hp=Math.min(m.D.hp,m.hp+6);glowBurst(m.p.x,m.p.y+.8,m.p.z,S.col,8,.8)}
@@ -46,7 +48,7 @@ function boltHit(b,mb){const S=b.S,p=b.g.position;glowBurst(p.x,p.y,p.z,S.col,14
   if(b.kind===WFIRE){snd('boom')}
   if(b.kind===WSTAR){snd('boom');starImpact(p,S.dmg)}
   scene.remove(b.g);b.g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
-function tickMagic(dt){if(!SPELLS[WFIRE])initMagic();tickMana(dt);tickSpirits(dt);tickWard(dt);
+function tickMagic(dt){if(!SPELLS[WFIRE])initMagic();tickMana(dt);tickSpirits(dt);tickWard(dt);tickSpikes(dt);
   for(let i=bolts.length-1;i>=0;i--){const b=bolts[i],p=b.g.position;b.life-=dt;let hit=false,mb=null;const st=4;
     for(let k=0;k<st&&!hit;k++){p.addScaledVector(b.v,dt/st);const bl=getBlock(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z));
       if(SOLID[bl]||(b.kind===WFROST&&bl===WATER)){hit=true;break}
