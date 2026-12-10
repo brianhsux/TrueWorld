@@ -2,7 +2,7 @@
 /* 難度與統計 */
 let diff=2;const DIFFN=['和平','簡單','普通','困難'],DIFFK=[0,.5,1,1.5];
 const ST={walk:0,mined:0,placed:0,kills:0,deaths:0,crafts:0,days:0,play:0};
-const STN={play:'遊玩時間',days:'度過天數',walk:'移動距離',mined:'挖掉方塊',placed:'放置方塊',kills:'打倒怪物',crafts:'合成次數',deaths:'死亡次數'};
+const STN={play:'遊玩時間',days:'度過天數',walk:'移動距離',mined:'挖掉方塊',placed:'放置方塊',kills:'打倒怪物',crafts:'合成次數',deaths:'死亡次數',spells:'施放法術',combos:'元素連擊',bestStreak:'最高連殺',dailyN:'完成委託',polys:'變形怪物',blood:'血魔法施放'};
 let lastTime=null,statT=0;
 function tickStats(dt,live){
   if(live)ST.play+=dt;
