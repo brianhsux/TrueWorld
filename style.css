@@ -208,3 +208,5 @@ body.touch #playdrag,body.touch .kb{display:none}
 #vignette{position:fixed;inset:0;pointer-events:none;z-index:0;transition:opacity .5s}
 #cdring{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;opacity:0;pointer-events:none;
   -webkit-mask:radial-gradient(circle,transparent 12.5px,#000 13px,#000 16.5px,transparent 17px);mask:radial-gradient(circle,transparent 12.5px,#000 13px,#000 16.5px,transparent 17px)}
+.dmgnum{position:fixed;left:0;top:0;display:none;pointer-events:none;font:bold 15px sans-serif;color:#fff;text-shadow:0 0 3px #000,1px 1px 0 #000;will-change:transform}
+.dmgnum.big{font-size:21px;color:#ffd84a}.dmgnum.ally{color:#ff7070}
