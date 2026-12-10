@@ -17,5 +17,5 @@ function tickWells(dt){for(let i=wells.length-1;i>=0;i--){const W=wells[i];W.t-=
       const boss=m.D.boss||m.type==='warden'||m.type==='colossus',f=(boss?3:16)*dt/(dd+.6);if(dd>.8){m.p.x+=dx*f;m.p.z+=dz*f;if(m.v)m.v.y=Math.max(m.v.y,dy>0?Math.min(4,dy*2):m.v.y)}
       if(hit&&dd<W.r*.6)hurtMob(m,W.dmg*.25,null)}
     if(W.t<=0){scene.remove(W.g);W.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});wells.splice(i,1);
-      for(let k=0;k<24;k++)glowBurst(W.p.x,W.p.y,W.p.z,k%2?0xc090ff:0xffffff,1,1.6);snd('explode');
+      for(let k=0;k<24;k++)glowBurst(W.p.x,W.p.y,W.p.z,k%2?0xc090ff:0xffffff,1,1.6);snd('boom');
       for(const m of mobs){if(m.dead||m.tame||m.owned)continue;const dx=m.p.x-W.p.x,dz=m.p.z-W.p.z,dd=Math.hypot(dx,dz);if(dd>3)continue;hurtMob(m,W.dmg,null);if(m.v){m.v.y=6;m.v.x+=dx/(dd||1)*5;m.v.z+=dz/(dd||1)*5}}}}}

@@ -224,6 +224,9 @@ tile(225,(x,y,r)=>{const v=r();return v<.18?[0,0,0,0]:v<.26?[255,250,255]:J((x+y
 tile(226,(x,y,r)=>{const c=((x-3)*(x-3)+(y-8)*(y-8)<9)||((x-11)*(x-11)+(y-5)*(y-5)<7)||((x-9)*(x-9)+(y-12)*(y-12)<5);return c?(r()<.25?[230,250,255]:J([100,200,255],r,.2)):J([110,110,118],r,.3)});
 tile(227,(x,y,r)=>{const d=Math.hypot(x-7.5,y-7.5);const e=x===0||y===0||x===15||y===15;return e?[70,50,110]:d<2?[230,240,255]:d<3.2?[150,200,255]:(Math.abs(d-5.5)<.7&&(x+y)%2)?[200,150,255]:J([110,80,170],r,.15)});
 tile(228,(x,y,r)=>{if(y<4)return(x+y)%3?J([120,90,180],r,.15):[190,150,255];if(y>12)return J([90,70,140],r,.15);return(x===3||x===12)&&y%3===1?[160,220,255]:J([70,60,110],r,.2)});
+[[239,[255,120,40]],[240,[120,220,255]],[241,[255,230,90]]].forEach(([t,c])=>tile(t,(x,y,r)=>{const d=Math.hypot(x-7.5,y-7.5);
+  if(d>7.6)return[0,0,0,0];const ring=Math.abs(d-6.2)<.75,inner=Math.abs(d-3.2)<.6,spoke=d<6&&d>3.6&&(Math.abs(x-7.5)<.6||Math.abs(y-7.5)<.6),dot=d<1.2;
+  if(ring||inner||spoke||dot)return J(c,r,.08);return J([46,40,60],r,.12)}));
 tile(238,(x,y,r)=>{const cap=Math.hypot((x-7.5)/1.5,y-6)<4.6&&y<=7;const st=Math.abs(x-7.5)<1.3&&y>7&&y<15;if(cap){if(y===7)return[60,150,170];return(Math.hypot(x-5,y-4)<1.3||Math.hypot(x-10,y-5)<1)?[230,255,255]:J([80,220,255],r,.12)}return st?J([200,235,230],r,.08):[0,0,0,0]});
 tile(237,(x,y,r)=>{const st=Math.abs(x-7.5)<1&&y>6;const lf=Math.hypot(x-7.5,(y-5)*1.2)<4.2&&!(Math.abs(x-7.5)<1&&y>6);if(lf)return(x+y)%4===0?[200,240,255]:J([190,160,240],r,.15);return st?J([225,220,235],r,.1):[0,0,0,0]});
 tile(236,(x,y,r)=>{const ridge=Math.abs(((x+y)%6)-3)<1;const d=Math.abs(x-7.5)/8;return J(ridge?[150,125,95]:[118,98,76],r,.18).map((c,i)=>i<3?c*(1-d*.35):c)});

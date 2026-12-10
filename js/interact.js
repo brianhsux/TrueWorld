@@ -256,7 +256,7 @@ function useAction(){
   if(s.id===TORCH&&!SOLID[getBlock(x,y-1,z)]&&h.n[1]!==0)return;
   {const sm=shapeMeta(s.id,h);if(sm!=null)meta.set(MK(x,y,z),sm)}
   if(BL[s.id].front!=null){const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);meta.set(MK(x,y,z),Math.abs(fx)>Math.abs(fz)?(fx>0?1:0):(fz>0?5:4))}
-  if((s.id===WIRE||s.id===LEVER||s.id===BUTTON||s.id===PLATE)&&!SOLID[getBlock(x,y-1,z)])return;
+  if((s.id===WIRE||s.id===LEVER||s.id===BUTTON||s.id===PLATE||s.id===RUNE_F||s.id===RUNE_I||s.id===RUNE_L)&&!SOLID[getBlock(x,y-1,z)])return;
   if(s.id===SPONGE&&setBlock(x,y,z,SPONGE)){ST.placed++;snd('place');useSelected(1);swing();soakSponge(x,y,z);return}
   if(setBlock(x,y,z,s.id)){ST.placed++;if(checkGolem(x,y,z,s.id)||checkSnowman(x,y,z,s.id)||checkCGolem(x,y,z,s.id)){useSelected(1);swing();return}snd('place');useSelected(1);swing();if(s.id===DAYSEN)addDaySensor(x,y,z);if(s.id===OBSV){const k=MK(x,y,z);meta.set(k,(meta.get(k)|0)^1);setBlock(x,y,z,OBSV)}if(s.id===CAUL)addCauldron(x,y,z);if(CIRC.has(s.id))recompute(x,y,z);if(s.id===SAPLING||s.id===CANE||s.id===BAMBOO||s.id===VINE||s.id===MSAPL)plants.set(MK(x,y,z),1);if(s.id===SAND)checkFall(x,y,z)}}
 function pickBlock(){
