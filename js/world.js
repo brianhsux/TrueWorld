@@ -185,16 +185,16 @@ for(const f of FD){const a=[0,1,2].filter(i=>!f.n[i]);f.ao=f.c.map(c=>{const t1=
 const AOV=[.42,.62,.8,1];
 const tex=new THREE.CanvasTexture(atlas);tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;
 const matO=new THREE.ShaderMaterial({
-  uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},day:{value:1},tint:{value:new THREE.Color(1,1,1)},uT:{value:0},uWind:{value:0}}]),
+  uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},day:{value:1},tint:{value:new THREE.Color(1,1,1)},nv:{value:0},uT:{value:0},uWind:{value:0}}]),
   vertexShader:`uniform float uT;uniform float uWind;attribute float ao;attribute float sky;attribute float blk;varying vec2 vUv;varying float vA;varying float vS;varying float vB;
 #include <fog_pars_vertex>
 void main(){vUv=uv;vA=ao;vS=sky;vB=blk;vec3 pp=position;if(abs(ao-0.951)<0.0004&&uWind>0.0){vec4 wq=modelMatrix*vec4(position,1.0);float ph=wq.x*0.7+wq.z*0.9;pp.x+=(sin(uT*1.9+ph)+0.4*sin(uT*4.3+ph*2.1))*0.06*uWind;pp.z+=cos(uT*1.6+ph*1.3)*0.045*uWind;}vec4 mvPosition=modelViewMatrix*vec4(pp,1.0);gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
 }`,
-  fragmentShader:`uniform sampler2D map;uniform float day;uniform vec3 tint;varying vec2 vUv;varying float vA;varying float vS;varying float vB;
+  fragmentShader:`uniform sampler2D map;uniform float day;uniform float nv;uniform vec3 tint;varying vec2 vUv;varying float vA;varying float vS;varying float vB;
 #include <fog_pars_fragment>
 void main(){vec4 t=texture2D(map,vUv);if(t.a<0.5)discard;
-vec3 l=max(tint*(vS*day),vec3(1.0,0.83,0.62)*vB);l=max(l,vec3(0.03));
+vec3 l=max(tint*(vS*day),vec3(1.0,0.83,0.62)*vB);l=max(l,vec3(0.72,0.8,0.86)*nv);l=max(l,vec3(0.03));
 gl_FragColor=vB>1.5?vec4(t.rgb*1.1,1.0):vec4(t.rgb*vA*l,1.0);
 #include <fog_fragment>
 }`,fog:true});

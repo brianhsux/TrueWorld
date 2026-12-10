@@ -62,7 +62,7 @@ function tickPostFx(dt){const u=blComp.uniforms;
   if(!lensFx){u.uCA.value=0;u.uW.value=0;u.uMB.value=0;u.uRn.value=0;u.uFr.value=0}}
 function tickGrade(nightK,magic){const set=clamp(1-Math.abs(sunDir.y)/.3,0,1)*(sunDir.y>-.1?1:0),cave=P.p.y<SEA-12&&!inNether(P.p.x)&&!inVoid(P.p.x)?1:0,want=gdW.set(1,1,1),vd=inVoid(P.p.x)?1:0;
   // 虛空：偏冷紫、去飽和、對比拉高，營造空洞的終局氛圍
-  want.lerp(GD_NIGHT,nightK*(1-set)).lerp(GD_SET,set*.9).lerp(GD_MAG,magic*.8).lerp(GD_CAVE,cave*.7).lerp(GD_NETH,inNether(P.p.x)?1:0).lerp(GD_VOID,vd);gdT.lerp(want,.05);blComp.uniforms.uTint.value.copy(gdT);
+  want.lerp(GD_NIGHT,nightK*(1-set)).lerp(GD_SET,set*.9).lerp(GD_MAG,magic*.8).lerp(GD_CAVE,cave*.7*(1-(typeof nvK!=='undefined'?nvK:0))).lerp(GD_NETH,inNether(P.p.x)?1:0).lerp(GD_VOID,vd);gdT.lerp(want,.05);blComp.uniforms.uTint.value.copy(gdT);
   gdV+=(vd-gdV)*.05;blComp.uniforms.uSat.value=1.1-cave*.15-nightK*.06+magic*.05-gdV*.35;blComp.uniforms.uCon.value=.14-nightK*.05+gdV*.08}
 let gdV=0;
 // 太陽光束：把亮部朝太陽在螢幕上的位置做放射狀模糊（被山或樹擋住的地方自然就沒有光）

@@ -547,6 +547,9 @@ body:has(#bossbar:not([hidden])) #cbar{display:none}
 #daily{background:linear-gradient(rgba(20,52,54,.75),rgba(10,30,34,.78));border-color:rgba(120,220,200,.4);border-left-color:#5fd8c0}
 #quest{background:linear-gradient(rgba(48,28,86,.75),rgba(26,14,52,.8));border-color:rgba(190,150,255,.45);border-left-color:#b48cff}
 #starter b,#daily b,#quest b{letter-spacing:.06em}
+/* 夜視時畫面邊緣淡淡的冷青色暈 */
+#nvveil{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(60,170,190,.22) 100%);mix-blend-mode:screen}
+body.photo #nvveil{display:none}
 </style>
 </head>
 <body>
@@ -1630,16 +1633,16 @@ for(const f of FD){const a=[0,1,2].filter(i=>!f.n[i]);f.ao=f.c.map(c=>{const t1=
 const AOV=[.42,.62,.8,1];
 const tex=new THREE.CanvasTexture(atlas);tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;
 const matO=new THREE.ShaderMaterial({
-  uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},day:{value:1},tint:{value:new THREE.Color(1,1,1)},uT:{value:0},uWind:{value:0}}]),
+  uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},day:{value:1},tint:{value:new THREE.Color(1,1,1)},nv:{value:0},uT:{value:0},uWind:{value:0}}]),
   vertexShader:`uniform float uT;uniform float uWind;attribute float ao;attribute float sky;attribute float blk;varying vec2 vUv;varying float vA;varying float vS;varying float vB;
 #include <fog_pars_vertex>
 void main(){vUv=uv;vA=ao;vS=sky;vB=blk;vec3 pp=position;if(abs(ao-0.951)<0.0004&&uWind>0.0){vec4 wq=modelMatrix*vec4(position,1.0);float ph=wq.x*0.7+wq.z*0.9;pp.x+=(sin(uT*1.9+ph)+0.4*sin(uT*4.3+ph*2.1))*0.06*uWind;pp.z+=cos(uT*1.6+ph*1.3)*0.045*uWind;}vec4 mvPosition=modelViewMatrix*vec4(pp,1.0);gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
 }`,
-  fragmentShader:`uniform sampler2D map;uniform float day;uniform vec3 tint;varying vec2 vUv;varying float vA;varying float vS;varying float vB;
+  fragmentShader:`uniform sampler2D map;uniform float day;uniform float nv;uniform vec3 tint;varying vec2 vUv;varying float vA;varying float vS;varying float vB;
 #include <fog_pars_fragment>
 void main(){vec4 t=texture2D(map,vUv);if(t.a<0.5)discard;
-vec3 l=max(tint*(vS*day),vec3(1.0,0.83,0.62)*vB);l=max(l,vec3(0.03));
+vec3 l=max(tint*(vS*day),vec3(1.0,0.83,0.62)*vB);l=max(l,vec3(0.72,0.8,0.86)*nv);l=max(l,vec3(0.03));
 gl_FragColor=vB>1.5?vec4(t.rgb*1.1,1.0):vec4(t.rgb*vA*l,1.0);
 #include <fog_fragment>
 }`,fog:true});
@@ -1884,7 +1887,7 @@ function sky(dt,eyeWater,eyeLava){
   if(eyeLava){scene.background.copy(LAVAC);scene.fog.color.copy(LAVAC);scene.fog.near=.2;scene.fog.far=2.5}
   else if(eyeWater){scene.background.copy(WATERC).multiplyScalar(.4+.6*day);scene.fog.color.copy(scene.background);scene.fog.near=1;scene.fog.far=20}
   else{scene.background.copy(skyCol);scene.fog.color.copy(skyCol);scene.fog.near=far*.45;scene.fog.far=far;if(typeof sandFog==='function')sandFog(day)}
-  hemi.intensity=.22+.6*day;hemi.color.copy(skyCol).lerp(WHITE,.5);
+  hemi.intensity=.22+.6*day;if(typeof nvK!=='undefined'&&nvK>0)hemi.intensity=Math.max(hemi.intensity,.8*nvK);hemi.color.copy(skyCol).lerp(WHITE,.5);
   matO.uniforms.day.value=(.07+.98*day)*(1-ra*.32)+fl*.6;if(P.fx&&P.fx.night>0)matO.uniforms.day.value=Math.max(matO.uniforms.day.value,.95);matO.uniforms.tint.value.setRGB(1,1,1).lerp(DUSK,ss*.35).lerp(NIGHTTINT,1-day);if(bloodMoon)matO.uniforms.tint.value.lerp(BLOODTINT,(1-day)*.55);
   const night=sunDir.y<0;sunL.position.copy(sunDir).multiplyScalar(night?-1:1);sunL.intensity=night?.12:.65*day;sunL.color.set(night?0x9fb4ff:0xffffff);
   const c=camera.position;sun.position.copy(c).addScaledVector(sunDir,600);sun.lookAt(c);moon.position.copy(c).addScaledVector(sunDir,-600);moon.lookAt(c);
@@ -2238,7 +2241,7 @@ function tickPostFx(dt){const u=blComp.uniforms;
   if(!lensFx){u.uCA.value=0;u.uW.value=0;u.uMB.value=0;u.uRn.value=0;u.uFr.value=0}}
 function tickGrade(nightK,magic){const set=clamp(1-Math.abs(sunDir.y)/.3,0,1)*(sunDir.y>-.1?1:0),cave=P.p.y<SEA-12&&!inNether(P.p.x)&&!inVoid(P.p.x)?1:0,want=gdW.set(1,1,1),vd=inVoid(P.p.x)?1:0;
   // 虛空：偏冷紫、去飽和、對比拉高，營造空洞的終局氛圍
-  want.lerp(GD_NIGHT,nightK*(1-set)).lerp(GD_SET,set*.9).lerp(GD_MAG,magic*.8).lerp(GD_CAVE,cave*.7).lerp(GD_NETH,inNether(P.p.x)?1:0).lerp(GD_VOID,vd);gdT.lerp(want,.05);blComp.uniforms.uTint.value.copy(gdT);
+  want.lerp(GD_NIGHT,nightK*(1-set)).lerp(GD_SET,set*.9).lerp(GD_MAG,magic*.8).lerp(GD_CAVE,cave*.7*(1-(typeof nvK!=='undefined'?nvK:0))).lerp(GD_NETH,inNether(P.p.x)?1:0).lerp(GD_VOID,vd);gdT.lerp(want,.05);blComp.uniforms.uTint.value.copy(gdT);
   gdV+=(vd-gdV)*.05;blComp.uniforms.uSat.value=1.1-cave*.15-nightK*.06+magic*.05-gdV*.35;blComp.uniforms.uCon.value=.14-nightK*.05+gdV*.08}
 let gdV=0;
 // 太陽光束：把亮部朝太陽在螢幕上的位置做放射狀模糊（被山或樹擋住的地方自然就沒有光）
@@ -2711,6 +2714,19 @@ addEventListener('load',()=>{const anchor=document.querySelector('.seedrow');if(
   file.addEventListener('change',async()=>{const f=file.files&&file.files[0];if(!f)return;let txt='';try{txt=await f.text();const s=JSON.parse(txt);if(!s||typeof s.seed!=='number'||!Array.isArray(s.p))throw 0}catch(e){say('這個檔案不是方塊荒原的存檔');return}
     pending=txt;imp.textContent='再按一次：取代目前的世界';imp.classList.add('warn');say('已讀取存檔。再按一次「匯入」才會取代目前的世界與背包。');clearTimeout(armT);armT=setTimeout(reset,8000)})});
 //# sourceURL=js/backup.js
+</script>
+<script>'use strict';
+/* 夜視：喝夜視藥水（或信標、許願池、發光燉菜）後，連洞穴深處、沒有天空光的地方也看得清楚。
+   原本只把天空亮度拉高，地底的方塊天空光是 0，所以洞穴裡完全沒效果；現在地形著色器多一個 nv 下限亮度。
+   開始時 0.6 秒淡入；最後 10 秒慢慢減弱並閃爍，提醒快要失效；畫面邊緣帶一點冷青色 */
+let nvK=0;
+function tickNightVision(dt){const t=(P.fx&&P.fx.night)||0;let want=0;
+  if(t>0){want=t>10?1:.35+.65*(t/10);if(t<=10&&Math.sin(t*9)>.55)want*=.55}
+  nvK+=(want-nvK)*Math.min(1,dt*(want>nvK?2.5:4));if(nvK<.003)nvK=0;
+  matO.uniforms.nv.value=nvK;
+  const v=$('#nvveil');if(v)v.style.opacity=(nvK*.9).toFixed(3)}
+addEventListener('load',()=>{const v=document.createElement('div');v.id='nvveil';document.body.appendChild(v)});
+//# sourceURL=js/nightvision.js
 </script>
 <script>'use strict';
 /* 受擊方向：被附近的敵對生物打到時，畫面中央周圍會出現一道紅色弧光，指向攻擊者所在的方向（背後的攻擊會出現在下方），1 秒後淡出 */
@@ -9281,7 +9297,7 @@ function frame(now){
   const wv=$('#water');wv.style.display=P.eyeWater||P.eyeLava?'block':'none';wv.classList.toggle('lava',P.eyeLava);
   $('#fire').style.opacity=survival()&&P.fire>0&&!dead?1:0;
   sky(dt,P.eyeWater,P.eyeLava);stepParts(dt);stepEnts(dt);drawStats();tickFurnaces(dt);if(uf%30===0)drawXP();if(ui!=='menu'){tickMobs(dt);tickPlants(dt);tickFalling(dt);tickMap(dt);tickArrows(dt);tickAchv(dt);tickWater(dt);tickSpawners(dt);tickVillages(dt);tickWeather(dt);tickFishing(dt);tickOrbs(dt);tickCarts(dt)}
-  tickPortal(dt);tickBoats(dt);tickMusic(dt);tickTNT(dt);tickCircuit(dt);tickBrews(dt);tickEffects(dt);tickBoss(dt);tickRockets(dt);stepGlow(dt);tickCompass();tickStats(dt,live);tickFireflies(dt);tickShield(dt);tickBees(dt);tickSpy(dt);tickCamps(dt);tickTemple();rideSync();tickGolemVillages(dt);tickJukes(dt);tickWps();tickBalls(dt);tickExplore(dt);tickEyes(dt);tickVoidPortal(dt);tickDragon(dt);tickHens(dt);tickBloodMoon();tickNames();tickPoison(dt);tickCaveSpiders(dt);tickBells(dt);tickBeacons(dt);tickBears(dt);tickTrader(dt);tickBerry(dt);tickFoxes(dt);tickBestiary(dt);tickTridents(dt);tickSandstorm(dt);tickSprings(dt);tickMeteors(dt);tickHoppers(dt);tickSeason(dt);tickWildlife(dt);tickDolphins(dt);tickOutposts(dt);tickSquid(dt);tickAxolotl(dt);tickCopper(dt);tickGoat(dt);tickBanners(dt);tickRainbow(dt);tickAurora(dt);tickLeaffall(dt);tickDaySensors(dt);tickTargets(dt);tickCauldrons(dt);tickVolcano(dt);tickCrows(dt);tickObservers(dt);tickBottles(dt);tickIsle(dt);tickTurtleEggs(dt);tickLighthouse(dt);tickKite(dt);tickGhosts(dt);tickWitch(dt);tickWindmill(dt);tickChimes(dt);tickLizards(dt);tickEcho(dt);tickSnails(dt);tickRaccoon(dt);tickQuicksand(dt);tickGeyser(dt);tickGhostShip(dt);tickYeti(dt);tickFountains(dt);tickWhale(dt);tickOwls(dt);tickTumble(dt);tickTornado(dt);tickEclipse(dt);tickQuake(dt);tickDragonflies(dt);tickFireplace(dt);tickXmas(dt);tickSanta(dt);tickSnowfight(dt);tickShootStar(dt);tickHummingbirds(dt);tickBubbles(dt);tickPlanes(dt);tickSloths(dt);tickPhoenix(dt);tickUnicorn(dt);tickOtters(dt);tickLanterns(dt);tickMagic(dt);tickMagicRealm(dt);tickMagicLife(dt);tickWizard(dt);tickColossus(dt);tickArcane(dt);tickVaults(dt);tickBroom(dt);tickMoonFx(dt);tickSkyCity(dt);tickWaystones(dt);tickDrake(dt);tickWarden(dt);tickElves(dt);tickPegasus(dt);tickDynLights();tickShimmer(dt);tickSpellHud();tickStarRain(dt);tickQuests(dt);tickRecall(dt);tickCGolems(dt);tickTide(dt);tickWells(dt);tickPoly(dt);tickLibrary(dt);tickRunes(dt);tickMagSky(dt);tickLich(dt);tickRobe(dt);tickTimeField(dt);tickFlare(dt);tickPixie(dt);tickSplash(dt);tickWandGlow(dt);tickManaWell(dt);tickIslandDust(dt);tickDaily(dt);tickMist(dt);tickButterflies(dt);tickVignette(dt);tickCastCircle(dt);tickManaStorm(dt);tickMoon(dt);tickSunGlow(dt);tickMilkyWay(dt);tickFootprints(dt);tickBreath(dt);tickWet(dt);tickCdRing(dt);tickDmgNum(dt);tickMobBars(dt);tickLowHp(dt);tickHitDir(dt);tickPickFeed(dt);tickKillStreak(dt);tickAreaTitle(dt);tickNoMana(dt);tickTargetInfo(dt);tickComboHud(dt);tickTpFlash(dt);tickGodRay(dt);tickGlint(dt);tickOvercharge(dt);tickTouchMagic(dt);tickTrails(dt);tickMotes(dt);tickMiasma(dt);
+  tickPortal(dt);tickBoats(dt);tickMusic(dt);tickTNT(dt);tickCircuit(dt);tickBrews(dt);tickEffects(dt);tickBoss(dt);tickRockets(dt);stepGlow(dt);tickCompass();tickStats(dt,live);tickFireflies(dt);tickShield(dt);tickBees(dt);tickSpy(dt);tickCamps(dt);tickTemple();rideSync();tickGolemVillages(dt);tickJukes(dt);tickWps();tickBalls(dt);tickExplore(dt);tickEyes(dt);tickVoidPortal(dt);tickDragon(dt);tickHens(dt);tickBloodMoon();tickNames();tickPoison(dt);tickCaveSpiders(dt);tickBells(dt);tickBeacons(dt);tickBears(dt);tickTrader(dt);tickBerry(dt);tickFoxes(dt);tickBestiary(dt);tickTridents(dt);tickSandstorm(dt);tickSprings(dt);tickMeteors(dt);tickHoppers(dt);tickSeason(dt);tickWildlife(dt);tickDolphins(dt);tickOutposts(dt);tickSquid(dt);tickAxolotl(dt);tickCopper(dt);tickGoat(dt);tickBanners(dt);tickRainbow(dt);tickAurora(dt);tickLeaffall(dt);tickDaySensors(dt);tickTargets(dt);tickCauldrons(dt);tickVolcano(dt);tickCrows(dt);tickObservers(dt);tickBottles(dt);tickIsle(dt);tickTurtleEggs(dt);tickLighthouse(dt);tickKite(dt);tickGhosts(dt);tickWitch(dt);tickWindmill(dt);tickChimes(dt);tickLizards(dt);tickEcho(dt);tickSnails(dt);tickRaccoon(dt);tickQuicksand(dt);tickGeyser(dt);tickGhostShip(dt);tickYeti(dt);tickFountains(dt);tickWhale(dt);tickOwls(dt);tickTumble(dt);tickTornado(dt);tickEclipse(dt);tickQuake(dt);tickDragonflies(dt);tickFireplace(dt);tickXmas(dt);tickSanta(dt);tickSnowfight(dt);tickShootStar(dt);tickHummingbirds(dt);tickBubbles(dt);tickPlanes(dt);tickSloths(dt);tickPhoenix(dt);tickUnicorn(dt);tickOtters(dt);tickLanterns(dt);tickMagic(dt);tickMagicRealm(dt);tickMagicLife(dt);tickWizard(dt);tickColossus(dt);tickArcane(dt);tickVaults(dt);tickBroom(dt);tickMoonFx(dt);tickSkyCity(dt);tickWaystones(dt);tickDrake(dt);tickWarden(dt);tickElves(dt);tickPegasus(dt);tickDynLights();tickShimmer(dt);tickSpellHud();tickStarRain(dt);tickQuests(dt);tickRecall(dt);tickCGolems(dt);tickTide(dt);tickWells(dt);tickPoly(dt);tickLibrary(dt);tickRunes(dt);tickMagSky(dt);tickLich(dt);tickRobe(dt);tickTimeField(dt);tickFlare(dt);tickPixie(dt);tickSplash(dt);tickWandGlow(dt);tickManaWell(dt);tickIslandDust(dt);tickDaily(dt);tickMist(dt);tickButterflies(dt);tickVignette(dt);tickCastCircle(dt);tickManaStorm(dt);tickMoon(dt);tickSunGlow(dt);tickMilkyWay(dt);tickFootprints(dt);tickBreath(dt);tickWet(dt);tickCdRing(dt);tickDmgNum(dt);tickMobBars(dt);tickLowHp(dt);tickHitDir(dt);tickPickFeed(dt);tickKillStreak(dt);tickAreaTitle(dt);tickNoMana(dt);tickTargetInfo(dt);tickComboHud(dt);tickTpFlash(dt);tickGodRay(dt);tickGlint(dt);tickOvercharge(dt);tickTouchMagic(dt);tickTrails(dt);tickMotes(dt);tickMiasma(dt);tickNightVision(dt);
   updateHand(dt,live&&P.ground&&Math.hypot(P.v.x,P.v.z)>1);
   const h=live?ray(reach()):null;sel.visible=!!h;if(h)sel.position.set(h.x+.5,h.y+.5,h.z+.5);
   renderFrame();

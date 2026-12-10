@@ -520,3 +520,6 @@ body:has(#bossbar:not([hidden])) #cbar{display:none}
 #daily{background:linear-gradient(rgba(20,52,54,.75),rgba(10,30,34,.78));border-color:rgba(120,220,200,.4);border-left-color:#5fd8c0}
 #quest{background:linear-gradient(rgba(48,28,86,.75),rgba(26,14,52,.8));border-color:rgba(190,150,255,.45);border-left-color:#b48cff}
 #starter b,#daily b,#quest b{letter-spacing:.06em}
+/* 夜視時畫面邊緣淡淡的冷青色暈 */
+#nvveil{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(60,170,190,.22) 100%);mix-blend-mode:screen}
+body.photo #nvveil{display:none}
