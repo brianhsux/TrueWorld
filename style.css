@@ -349,3 +349,9 @@ h1::before{content:"";flex:none;width:.95em;height:.95em;background:url("data:im
 .seedrow{padding:10px 12px;background:rgba(20,12,6,.26);border:1px solid rgba(255,231,163,.14);border-radius:10px}
 .seedrow input{flex:1;min-height:40px;padding:0 10px;font:inherit;color:#3b2714;background:#f3e2c2;border:2px solid #2c1d0f;border-radius:8px}
 @media(prefers-reduced-motion:reduce){.set input[type=checkbox],.set input[type=checkbox]::after{transition:none}}
+/* 物品名稱提示 */
+#invtip{position:fixed;z-index:60;pointer-events:none;padding:4px 10px;font-size:14px;font-weight:700;color:#fff3d6;white-space:nowrap;background:rgba(24,16,8,.92);border:2px solid #ffe7a3;border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,.45)}
+#invtip[hidden]{display:none}
+/* 背包格子：內凹質感、滑過時亮金邊 */
+.cell{border-radius:6px;box-shadow:inset 0 2px 4px rgba(0,0,0,.45);transition:border-color .12s,background .12s}
+.cell:hover{border-color:#ffe7a3}
