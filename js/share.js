@@ -9,7 +9,7 @@ async function shareWorld(){const url=shareLink(),text='來方塊荒原玩我的
   if(navigator.share&&document.body.classList.contains('touch')){try{await navigator.share({title:'方塊荒原',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(url);msg('已複製分享連結：'+url)}catch(_){msg('分享連結：'+url);const i=$('#shareurl');i.hidden=false;i.value=url;i.select()}}
 addEventListener('load',()=>{
-  const b=document.createElement('button');b.id='sharebtn';b.className='btn2 alt';b.textContent='🔗 分享這個世界';b.hidden=true;
+  const b=document.createElement('button');b.id='sharebtn';b.className='btn2 alt';b.textContent='🔗 分享世界';b.hidden=true;
   ($('#photobtn')||$('#playdrag')).after(b);b.addEventListener('click',shareWorld);
   const i=document.createElement('input');i.id='shareurl';i.readOnly=true;i.hidden=true;i.setAttribute('aria-label','分享連結');b.after(i);
   setInterval(()=>{b.hidden=typeof started==='undefined'||!started},1000);

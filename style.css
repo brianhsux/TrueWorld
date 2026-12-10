@@ -355,3 +355,8 @@ h1::before{content:"";flex:none;width:.95em;height:.95em;background:url("data:im
 /* 背包格子：內凹質感、滑過時亮金邊 */
 .cell{border-radius:6px;box-shadow:inset 0 2px 4px rgba(0,0,0,.45);transition:border-color .12s,background .12s}
 .cell:hover{border-color:#ffe7a3}
+/* 拍照、分享、全螢幕：一排三顆 */
+#quickrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:10px}
+#quickrow:empty{display:none}
+#quickrow .btn2{width:100%;margin-top:0;padding:0 6px;font-size:14px;white-space:nowrap}
+#quickrow .btn2[hidden]{display:none}
