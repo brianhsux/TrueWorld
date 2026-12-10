@@ -412,3 +412,14 @@ body:has(#starter:not([hidden]):not(.min)) #daily{top:calc(38% + 98px)}
 #status.ready::before{content:"✓ ";font-weight:700}
 /* 拍照模式也隱藏觸控按鈕與任務提示 */
 body.photo #tc,body.photo #quest,body.photo #mtabs{display:none!important}
+/* ===== 成就橫幅：金框，從上方滑入 ===== */
+#achb{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));z-index:60;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(360px,calc(100vw - 24px));padding:10px 16px 10px 12px;
+  background:linear-gradient(#5a3d20,#3b2714);border:2px solid #e0b84a;border-radius:14px;color:#fff3d6;box-shadow:0 0 0 2px #2c1d0f,0 6px 20px rgba(0,0,0,.55),0 0 22px rgba(255,216,90,.35),inset 0 1px 0 rgba(255,231,163,.3);
+  transform:translate(-50%,-140%);opacity:0;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .25s;pointer-events:none}
+#achb.show{transform:translate(-50%,0);opacity:1}
+#achb i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-style:normal;font-size:24px;background:radial-gradient(circle at 35% 30%,#ffe7a3,#c9962e);border:2px solid #2c1d0f;box-shadow:0 0 10px rgba(255,216,90,.6)}
+#achb small{display:block;font-size:11px;letter-spacing:.12em;color:#ffd85a}
+#achb b{display:block;font-size:17px;line-height:1.25}
+#achb span{display:block;font-size:12px;opacity:.8;line-height:1.3}
+body.photo #achb{display:none}
+@media(max-width:600px){body.touch #achb{top:calc(62px + env(safe-area-inset-top));left:calc(50% + 40px);max-width:calc(100vw - 130px)}}
