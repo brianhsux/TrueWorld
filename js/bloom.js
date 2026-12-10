@@ -10,8 +10,9 @@ const blBright=new THREE.ShaderMaterial({uniforms:{tD:{value:null},uThr:{value:.
 const blBlur=new THREE.ShaderMaterial({uniforms:{tD:{value:null},uDir:{value:new THREE.Vector2()}},vertexShader:BL_VS,depthTest:false,depthWrite:false,
   fragmentShader:'uniform sampler2D tD;uniform vec2 uDir;varying vec2 vU;void main(){vec3 s=texture2D(tD,vU).rgb*.2270;s+=(texture2D(tD,vU+uDir*1.3846).rgb+texture2D(tD,vU-uDir*1.3846).rgb)*.3162;s+=(texture2D(tD,vU+uDir*3.2308).rgb+texture2D(tD,vU-uDir*3.2308).rgb)*.0703;gl_FragColor=vec4(s,1.);}'});
 // 合成時順便做電影調色：飽和度、S 曲線對比、色溫偏移（日落偏暖、夜晚偏藍、秘境偏紫、地底略灰）
-const blComp=new THREE.ShaderMaterial({uniforms:{tS:{value:null},tB:{value:null},tR:{value:null},uRay:{value:0},uRayC:{value:new THREE.Vector3(1,.9,.7)},uStr:{value:.5},uSat:{value:1.08},uCon:{value:.12},uTint:{value:new THREE.Vector3(1,1,1)},uT:{value:0},uW:{value:0},uCA:{value:0},uF:{value:0},uMB:{value:0},uRn:{value:0},uFr:{value:0},uBk:{value:0},uHg:{value:0},uLd:{value:.6},uBl:{value:0},uWa:{value:0},uFl:{value:0},uCs:{value:0},uLf:{value:0},uFlP:{value:new THREE.Vector2(.5,.5)},uWg:{value:new THREE.Color(0)},uSh:{value:.3},uPx:{value:new THREE.Vector2()}},vertexShader:BL_VS,depthTest:false,depthWrite:false,
-  fragmentShader:'uniform sampler2D tS;uniform sampler2D tB;uniform sampler2D tR;uniform float uRay;uniform vec3 uRayC;uniform float uStr;uniform float uSat;uniform float uCon;uniform vec3 uTint;uniform float uT;uniform float uW;uniform float uCA;uniform float uF;uniform float uMB;uniform float uRn;uniform float uFr;uniform float uBk;uniform float uHg;uniform float uLd;uniform float uBl;uniform float uWa;uniform float uFl;uniform float uCs;uniform float uLf;uniform vec2 uFlP;uniform vec3 uWg;uniform float uSh;uniform vec2 uPx;varying vec2 vU;void main(){vec2 uv=vU;'
+const blComp=new THREE.ShaderMaterial({uniforms:{tS:{value:null},tB:{value:null},tR:{value:null},uRay:{value:0},uRayC:{value:new THREE.Vector3(1,.9,.7)},uStr:{value:.5},uSat:{value:1.08},uCon:{value:.12},uTint:{value:new THREE.Vector3(1,1,1)},uT:{value:0},uW:{value:0},uCA:{value:0},uF:{value:0},uMB:{value:0},uRn:{value:0},uFr:{value:0},uBk:{value:0},uHg:{value:0},uLd:{value:.6},uBl:{value:0},uWa:{value:0},uFl:{value:0},uCs:{value:0},uLf:{value:0},uSwK:{value:0},uSwT:{value:0},uSwP:{value:new THREE.Vector2(.5,.5)},uFlP:{value:new THREE.Vector2(.5,.5)},uWg:{value:new THREE.Color(0)},uSh:{value:.3},uPx:{value:new THREE.Vector2()}},vertexShader:BL_VS,depthTest:false,depthWrite:false,
+  fragmentShader:'uniform sampler2D tS;uniform sampler2D tB;uniform sampler2D tR;uniform float uRay;uniform vec3 uRayC;uniform float uStr;uniform float uSat;uniform float uCon;uniform vec3 uTint;uniform float uT;uniform float uW;uniform float uCA;uniform float uF;uniform float uMB;uniform float uRn;uniform float uFr;uniform float uBk;uniform float uHg;uniform float uLd;uniform float uBl;uniform float uWa;uniform float uFl;uniform float uCs;uniform float uLf;uniform float uSwK;uniform float uSwT;uniform vec2 uSwP;uniform vec2 uFlP;uniform vec3 uWg;uniform float uSh;uniform vec2 uPx;varying vec2 vU;void main(){vec2 uv=vU;'
+   +'if(uSwK>0.){vec2 a=vec2(uPx.y/uPx.x,1.);vec2 dv=(vU-uSwP)/a;float d=length(dv);float r=uSwT*.9;float w=exp(-pow((d-r)*14.,2.));uv-=normalize(dv+1e-5)*a*w*uSwK*.025;}'
    +'if(uW>0.){uv+=vec2(sin(vU.y*24.+uT*2.1),cos(vU.x*19.+uT*1.7))*.0035*uW;uv=clamp(uv,.001,.999);}'
    +'float heat=0.;for(int i=1;i<=3;i++){vec3 h=texture2D(tS,vU-vec2(0.,.018*float(i))).rgb;heat+=clamp((h.r-.65)*4.,0.,1.)*clamp((h.r-h.b-.45)*4.,0.,1.)*clamp((.7-h.g)*4.,0.,1.);}heat=min(1.,heat*.5+uHg*(.35+.25*sin(vU.y*6.+uT*.7)));if(heat>.01){uv+=vec2(sin(vU.y*90.+uT*7.)+sin(vU.y*53.-uT*5.),cos(vU.x*70.+uT*6.))*.0011*heat;}'
    +'float dA=0.;if(uRn>0.){vec2 g=vec2(13.,7.5);for(int k=0;k<2;k++){vec2 q=vU*g*(1.+float(k)*.6)+float(k)*3.7;vec2 ci=floor(q);float h=fract(sin(dot(ci,vec2(127.1,311.7)))*43758.5);float ph=fract(uT*(.18+h*.2)+h*7.);vec2 ce=vec2(.3+.4*fract(h*13.),.75-ph*.25-.2*fract(h*29.));vec2 r=fract(q)-ce;r.x*=1.3;float rad=.16+.1*fract(h*5.);float dd=length(r);float on=step(h,uRn*.4)*smoothstep(rad,rad*.7,dd)*(1.-smoothstep(.75,1.,ph));uv-=r/g*on*2.4;dA=max(dA,on*(.5+.5*smoothstep(rad*.4,rad*.9,dd)));}uv=clamp(uv,.001,.999);}'
@@ -28,7 +29,7 @@ const blComp=new THREE.ShaderMaterial({uniforms:{tS:{value:null},tB:{value:null}
    +'else{c=c+b*.9+vec3(.06,.03,.08);c=mix(c,vec3(g),-.2);c=clamp(c,0.,1.);c=mix(c,vec3(1.,.9,.97),.08);}}'
    +'gl_FragColor=vec4(c,1.);}'});
 const gdT=new THREE.Vector3(1,1,1),gdW=new THREE.Vector3(),GD_SET=new THREE.Vector3(1.06,.98,.9),GD_NIGHT=new THREE.Vector3(.92,.97,1.08),GD_MAG=new THREE.Vector3(1.03,.96,1.07),GD_CAVE=new THREE.Vector3(.98,.98,1),GD_NETH=new THREE.Vector3(1.1,.93,.82),GD_VOID=new THREE.Vector3(.9,.88,1.12);
-let blHp=null,blCA=0,blW=0,blMB=0,blRn=0,blFr=0,blBk=0,blHg=0,blBl=0,blWa=0,blCs=0,blLf=0,blLfT=0,lensFx=localStorage.getItem('lensfx')!=='0';
+let blHp=null,blCA=0,blW=0,blMB=0,blRn=0,blFr=0,blBk=0,blHg=0,blBl=0,blWa=0,blCs=0,blLf=0,blLfT=0,blSw={k:0,t:0,x:.5,y:.5},lensFx=localStorage.getItem('lensfx')!=='0';
 let blSlowT=0,blAuto=localStorage.getItem('bloomAuto')!=='0';
 function tickPostFx(dt){const u=blComp.uniforms;
   // 效能保護：遊玩中 FPS 連續 12 秒低於 20（且分頁在前景），自動關閉泛光並提示；手動再打開後就不再自動關
@@ -51,6 +52,8 @@ function tickPostFx(dt){const u=blComp.uniforms;
   const cs=P.eyeWater&&!inNether(P.p.x)?clamp(daylight,0,1)*clamp(1-(SEA-camera.position.y)/14,0,1):0;blCs+=(cs-blCs)*Math.min(1,dt*2);u.uCs.value=blCs<.02?0:blCs;
   // 閃電：打雷瞬間整個畫面過曝閃白並快速閃爍兩下，越近越亮
   if(blLf>0){blLfT+=dt;blLf=Math.max(0,blLf-dt*2.6);u.uLf.value=blLf*(blLfT>.07&&blLfT<.13?.25:1)}else u.uLf.value=0;
+  // 衝擊波：爆炸或元素反應時，從畫面上的爆點擴散出一圈空氣扭曲
+  if(blSw.k>0){blSw.t+=dt;const k=blSw.k*Math.max(0,1-blSw.t/.55);u.uSwK.value=lensFx?k:0;u.uSwT.value=blSw.t;u.uSwP.value.set(blSw.x,blSw.y);if(k<=0)blSw.k=0}else u.uSwK.value=0;
   // 異界：整個畫面都有輕微的熱浪晃動
   const hg=inNether(P.p.x)&&lensFx?1:0;blHg+=(hg-blHg)*Math.min(1,dt*.8);u.uHg.value=blHg<.02?0:blHg;
   // 秘境散景：失焦的紫色與青色魔力光斑在畫面上緩緩往上飄（屬於氛圍效果，不受鏡頭特效開關影響）
@@ -104,3 +107,9 @@ addEventListener('keydown',e=>{if(e.code!=='F4'||!started||(ui&&ui!=='menu'))ret
 // 閃電落下時觸發畫面閃白（距離越近越亮，水中不觸發）
 addEventListener('load',()=>{const ol=lightning;lightning=function(tx,tz,own,...r){const v=ol(tx,tz,own,...r);
   if(bolt&&!P.eyeWater){const p=bolt.geometry.attributes.position,i=p.count-1;const d=Math.hypot(p.getX(i)-P.p.x,p.getZ(i)-P.p.z);blLf=Math.max(blLf,clamp(1.1-d/70,.25,1));blLfT=0}return v}});
+// 衝擊波觸發：把世界座標投影到螢幕，在畫面內且不太遠時才觸發
+const blSwV=new THREE.Vector3();
+function shockwave(x,y,z,k){blSwV.set(x,y,z);const d=blSwV.distanceTo(camera.position);if(d>40)return;blSwV.project(camera);if(blSwV.z>1||Math.abs(blSwV.x)>1.2||Math.abs(blSwV.y)>1.2)return;
+  blSw={k:k*Math.min(1,8/Math.max(d,4)),t:0,x:blSwV.x*.5+.5,y:blSwV.y*.5+.5}}
+addEventListener('load',()=>{const oe=explode;explode=function(cx,cy,cz,r,...a){const v=oe(cx,cy,cz,r,...a);shockwave(cx+.5,cy+.5,cz+.5,Math.min(1.5,.6+r*.2));return v};
+  const or=reactShow;reactShow=function(k,mb,...a){if(mb&&mb.p)shockwave(mb.p.x,mb.p.y+.8,mb.p.z,.8);return or(k,mb,...a)}});
