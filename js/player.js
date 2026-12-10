@@ -17,7 +17,7 @@ function move(a,d){if(!d)return false;const sx=P.p.x,sy=P.p.y,sz=P.p.z,hit=colli
     P.p.set(hx,sy,hz)}
   return hit}
 function physics(dt){
-  if(P.riding){if(P.riding.balloon)return;if(keys.Space){keys.Space=false;const mv=ridingHorse()&&(keys.KeyW||joy.y<-.3);if(!(mv&&horseJump(P.riding)))dismount()}return}
+  if(P.riding){if(P.riding.balloon)return;if(P.riding.wings){if((keys.ShiftLeft||keys.ShiftRight)&&P.riding.ground)dismount();return}if(keys.Space){keys.Space=false;const mv=ridingHorse()&&(keys.KeyW||joy.y<-.3);if(!(mv&&horseJump(P.riding)))dismount()}return}
   // 空中再按一次跳躍：展開滑翔翼
   if(keys.Space&&!P.spaceHeld&&!P.ground&&!P.fly&&!P.water&&!P.ladder&&P.v.y<0)startGlide();P.spaceHeld=!!keys.Space;
   if(glidePhysics(dt))return;
