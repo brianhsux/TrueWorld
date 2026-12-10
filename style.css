@@ -410,3 +410,5 @@ body:has(#starter:not([hidden]):not(.min)) #daily{top:calc(38% + 98px)}
 #status.loading::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;border-radius:5px;border:1px solid #2c1d0f;background:linear-gradient(90deg,#8fdc5e 0,#5fb53a var(--p,0%),rgba(20,12,6,.5) var(--p,0%));box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 #status.ready{color:#b9f29a}
 #status.ready::before{content:"✓ ";font-weight:700}
+/* 拍照模式也隱藏觸控按鈕與任務提示 */
+body.photo #tc,body.photo #quest,body.photo #mtabs{display:none!important}
