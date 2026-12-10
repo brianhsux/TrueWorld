@@ -33,15 +33,16 @@ function rodNear(x,z){let best=null,bd=28*28;const cx0=x>>4,cz0=z>>4;
   for(let cx=cx0-2;cx<=cx0+2;cx++)for(let cz=cz0-2;cz<=cz0+2;cz++){const e=edits.get(K(cx,cz));if(!e)continue;
     for(const[i,b]of e){if(b!==LROD)continue;const lx=i%CS,lz=Math.floor(i/CS)%CS,y=Math.floor(i/CSCS),wx=cx*CS+lx,wz=cz*CS+lz,d=(wx-x)**2+(wz-z)**2;
       if(d<bd&&getBlock(wx,y,wz)===LROD){bd=d;best=[wx,y,wz]}}}return best}
-function lightning(){
-  const a=Math.random()*6.28,r=8+Math.random()*50;let x=Math.floor(P.p.x+Math.sin(a)*r),z=Math.floor(P.p.z+Math.cos(a)*r),g=groundAt(x,z);if(!g)return;
-  const rod=rodNear(x,z);if(rod){x=rod[0];z=rod[2];g=rod[1]+1;burst(x,rod[1]+.9,z,LROD,10,.8);if(Math.hypot(x-P.p.x,z-P.p.z)<40)achieve('rod')}
+function lightning(tx,tz,own){
+  const a=Math.random()*6.28,r=8+Math.random()*50;let x=tx??Math.floor(P.p.x+Math.sin(a)*r),z=tz??Math.floor(P.p.z+Math.cos(a)*r),g=groundAt(x,z);if(!g)return;
+  const rod=own?null:rodNear(x,z);if(rod){x=rod[0];z=rod[2];g=rod[1]+1;burst(x,rod[1]+.9,z,LROD,10,.8);if(Math.hypot(x-P.p.x,z-P.p.z)<40)achieve('rod')}
   const pts=[];let px=x+.5,pz=z+.5;for(let y=g+70;y>g;y-=4){pts.push(new THREE.Vector3(px,y,pz));px+=(Math.random()-.5)*2.2;pz+=(Math.random()-.5)*2.2}pts.push(new THREE.Vector3(x+.5,g,z+.5));
   if(bolt){scene.remove(bolt);bolt.geometry.dispose()}bolt=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),boltMat);scene.add(bolt);
   setTimeout(()=>{if(bolt){scene.remove(bolt);bolt.geometry.dispose();bolt=null}},220);
   flash=1;const dist=Math.hypot(x+.5-P.p.x,z+.5-P.p.z);setTimeout(()=>thunder(dist),Math.min(2500,dist*25));
-  if(dist<(rod?1.2:3.5)&&Math.abs(g-P.p.y)<4)damage(6,'被閃電劈中了');
-  for(const m of mobs)if(!m.dead&&Math.hypot(m.p.x-x-.5,m.p.z-z-.5)<(rod?1.2:3)&&Math.abs(m.p.y-g)<4)hurtMob(m,8,null);
+  if(!own&&dist<(rod?1.2:3.5)&&Math.abs(g-P.p.y)<4)damage(6,'被閃電劈中了');
+  let hit=0;for(const m of mobs)if(!m.dead&&!(own&&(m.tame||m.owned))&&Math.hypot(m.p.x-x-.5,m.p.z-z-.5)<(rod?1.2:own?3.5:3)&&Math.abs(m.p.y-g)<(own?6:4)){hurtMob(m,own||8,null);hit++}
+  if(own&&hit>=3)achieve('storm3');
   burst(x,g,z,FURNACE_LIT,12,1.5)}
 function thunder(dist){if(!ac)return;try{noiseHit(2.8,dist<20?400:180,dist<20?.7:.4,1.2);noiseHit(1.2,90,.5,1)}catch(e){}}
 let rainNode=null,rainGain=null;
