@@ -1,0 +1,32 @@
+'use strict';
+/* 泛光（Bloom）：把畫面中特別亮的地方（火把、岩漿、法術、太陽、發光方塊、月光下的雪……）抽出來模糊後疊回去，
+   讓光源周圍有柔和的光暈。夜晚與秘境的光暈較強。設定中可以關閉；省電畫質時自動停用 */
+let bloomOn=localStorage.getItem('bloom')!==null?localStorage.getItem('bloom')==='1':!matchMedia('(pointer:coarse)').matches;
+const blm={rtS:null,rtA:null,rtB:null,w:0,h:0,v:new THREE.Vector2(),str:0};
+const blCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),blScene=new THREE.Scene(),blQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));blQuad.frustumCulled=false;blScene.add(blQuad);
+const BL_VS='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const blBright=new THREE.ShaderMaterial({uniforms:{tD:{value:null},uThr:{value:.8}},vertexShader:BL_VS,depthTest:false,depthWrite:false,
+  fragmentShader:'uniform sampler2D tD;uniform float uThr;varying vec2 vU;void main(){vec3 c=texture2D(tD,vU).rgb;float l=dot(c,vec3(.2126,.7152,.0722));float w=smoothstep(uThr,uThr+.15,l);gl_FragColor=vec4(c*w,1.);}'});
+const blBlur=new THREE.ShaderMaterial({uniforms:{tD:{value:null},uDir:{value:new THREE.Vector2()}},vertexShader:BL_VS,depthTest:false,depthWrite:false,
+  fragmentShader:'uniform sampler2D tD;uniform vec2 uDir;varying vec2 vU;void main(){vec3 s=texture2D(tD,vU).rgb*.2270;s+=(texture2D(tD,vU+uDir*1.3846).rgb+texture2D(tD,vU-uDir*1.3846).rgb)*.3162;s+=(texture2D(tD,vU+uDir*3.2308).rgb+texture2D(tD,vU-uDir*3.2308).rgb)*.0703;gl_FragColor=vec4(s,1.);}'});
+const blComp=new THREE.ShaderMaterial({uniforms:{tS:{value:null},tB:{value:null},uStr:{value:.5}},vertexShader:BL_VS,depthTest:false,depthWrite:false,
+  fragmentShader:'uniform sampler2D tS;uniform sampler2D tB;uniform float uStr;varying vec2 vU;void main(){vec3 c=texture2D(tS,vU).rgb;vec3 b=texture2D(tB,vU).rgb;gl_FragColor=vec4(c+b*uStr*(1.-c*.5),1.);}'});
+function blSize(){renderer.getDrawingBufferSize(blm.v);const w=blm.v.x|0,h=blm.v.y|0;if(w===blm.w&&h===blm.h&&blm.rtS)return;blm.w=w;blm.h=h;
+  for(const k of['rtS','rtA','rtB'])if(blm[k])blm[k].dispose();
+  const ms=gfxQ>=2&&renderer.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget;
+  blm.rtS=ms?new THREE.WebGLMultisampleRenderTarget(w,h,{samples:4}):new THREE.WebGLRenderTarget(w,h);
+  const q=Math.max(1,w>>2),r=Math.max(1,h>>2);blm.rtA=new THREE.WebGLRenderTarget(q,r);blm.rtB=new THREE.WebGLRenderTarget(q,r)}
+function blPass(m,to){blQuad.material=m;renderer.setRenderTarget(to);renderer.render(blScene,blCam)}
+// 取代原本的 renderer.render(scene,camera)
+function renderFrame(){if(!bloomOn||gfxQ===0){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
+  blSize();renderer.setRenderTarget(blm.rtS);renderer.render(scene,camera);
+  // 白天門檻高、強度低，避免整片天空和雪地發白；夜晚與秘境的光源更明顯
+  const nightK=1-clamp(daylight,0,1),magic=inMagic(P.p.x)?1:0;blBright.uniforms.uThr.value=.55+.38*(1-nightK)-magic*.05;
+  blm.str+=(((.25+.6*nightK+magic*.15)*(P.eyeWater?.4:1))-blm.str)*.1;blComp.uniforms.uStr.value=blm.str;
+  blBright.uniforms.tD.value=blm.rtS.texture;blPass(blBright,blm.rtA);
+  for(let i=0;i<2;i++){const s=1+i*1.5;blBlur.uniforms.tD.value=blm.rtA.texture;blBlur.uniforms.uDir.value.set(s/blm.rtA.width,0);blPass(blBlur,blm.rtB);
+    blBlur.uniforms.tD.value=blm.rtB.texture;blBlur.uniforms.uDir.value.set(0,s/blm.rtA.height);blPass(blBlur,blm.rtA)}
+  blComp.uniforms.tS.value=blm.rtS.texture;blComp.uniforms.tB.value=blm.rtA.texture;blPass(blComp,null)}
+// 設定選單加一個勾選框
+{const h=$('#hdtex').closest('label'),l=document.createElement('label');l.className='chk';l.innerHTML='<span>泛光（光源光暈）</span><input type="checkbox" id="bloomchk">';h.after(l);
+  const c=$('#bloomchk');c.checked=bloomOn;c.addEventListener('change',e=>{bloomOn=e.target.checked;localStorage.setItem('bloom',bloomOn?1:0)})}
