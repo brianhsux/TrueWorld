@@ -1,6 +1,6 @@
 'use strict';
 /* 泛光（Bloom）：把畫面中特別亮的地方（火把、岩漿、法術、太陽、發光方塊、月光下的雪……）抽出來模糊後疊回去，
-   讓光源周圍有柔和的光暈；同一道後製也負責調色、水下畫面波動、受擊時的紅藍色散，以及岩漿與火焰上方的熱浪扭曲（偵測畫面下方的橘紅高溫像素）。夜晚與秘境的光暈較強。設定中可以關閉；省電畫質時自動停用 */
+   讓光源周圍有柔和的光暈；同一道後製也負責調色、水下畫面波動、受擊時的紅藍色散，岩漿與火焰上方的熱浪扭曲，還有從太陽放射出的光束（被地形擋住時會出現一道道陰影）（偵測畫面下方的橘紅高溫像素）。夜晚與秘境的光暈較強。設定中可以關閉；省電畫質時自動停用 */
 let bloomOn=localStorage.getItem('bloom')!==null?localStorage.getItem('bloom')==='1':!matchMedia('(pointer:coarse)').matches;
 const blm={rtS:null,rtA:null,rtB:null,w:0,h:0,v:new THREE.Vector2(),str:0};
 const blCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),blScene=new THREE.Scene(),blQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));blQuad.frustumCulled=false;blScene.add(blQuad);
@@ -10,11 +10,11 @@ const blBright=new THREE.ShaderMaterial({uniforms:{tD:{value:null},uThr:{value:.
 const blBlur=new THREE.ShaderMaterial({uniforms:{tD:{value:null},uDir:{value:new THREE.Vector2()}},vertexShader:BL_VS,depthTest:false,depthWrite:false,
   fragmentShader:'uniform sampler2D tD;uniform vec2 uDir;varying vec2 vU;void main(){vec3 s=texture2D(tD,vU).rgb*.2270;s+=(texture2D(tD,vU+uDir*1.3846).rgb+texture2D(tD,vU-uDir*1.3846).rgb)*.3162;s+=(texture2D(tD,vU+uDir*3.2308).rgb+texture2D(tD,vU-uDir*3.2308).rgb)*.0703;gl_FragColor=vec4(s,1.);}'});
 // 合成時順便做電影調色：飽和度、S 曲線對比、色溫偏移（日落偏暖、夜晚偏藍、秘境偏紫、地底略灰）
-const blComp=new THREE.ShaderMaterial({uniforms:{tS:{value:null},tB:{value:null},uStr:{value:.5},uSat:{value:1.08},uCon:{value:.12},uTint:{value:new THREE.Vector3(1,1,1)},uT:{value:0},uW:{value:0},uCA:{value:0},uF:{value:0}},vertexShader:BL_VS,depthTest:false,depthWrite:false,
-  fragmentShader:'uniform sampler2D tS;uniform sampler2D tB;uniform float uStr;uniform float uSat;uniform float uCon;uniform vec3 uTint;uniform float uT;uniform float uW;uniform float uCA;uniform float uF;varying vec2 vU;void main(){vec2 uv=vU;'
+const blComp=new THREE.ShaderMaterial({uniforms:{tS:{value:null},tB:{value:null},tR:{value:null},uRay:{value:0},uRayC:{value:new THREE.Vector3(1,.9,.7)},uStr:{value:.5},uSat:{value:1.08},uCon:{value:.12},uTint:{value:new THREE.Vector3(1,1,1)},uT:{value:0},uW:{value:0},uCA:{value:0},uF:{value:0}},vertexShader:BL_VS,depthTest:false,depthWrite:false,
+  fragmentShader:'uniform sampler2D tS;uniform sampler2D tB;uniform sampler2D tR;uniform float uRay;uniform vec3 uRayC;uniform float uStr;uniform float uSat;uniform float uCon;uniform vec3 uTint;uniform float uT;uniform float uW;uniform float uCA;uniform float uF;varying vec2 vU;void main(){vec2 uv=vU;'
    +'if(uW>0.){uv+=vec2(sin(vU.y*24.+uT*2.1),cos(vU.x*19.+uT*1.7))*.0035*uW;uv=clamp(uv,.001,.999);}'
    +'float heat=0.;for(int i=1;i<=3;i++){vec3 h=texture2D(tS,vU-vec2(0.,.018*float(i))).rgb;heat+=clamp((h.r-.65)*4.,0.,1.)*clamp((h.r-h.b-.45)*4.,0.,1.)*clamp((.7-h.g)*4.,0.,1.);}heat=min(1.,heat*.5);if(heat>.01){uv+=vec2(sin(vU.y*90.+uT*7.)+sin(vU.y*53.-uT*5.),cos(vU.x*70.+uT*6.))*.0011*heat;}'
-   +'vec3 c=texture2D(tS,uv).rgb;if(uCA>0.){vec2 o=(uv-.5)*uCA*.018;c.r=texture2D(tS,uv+o).r;c.b=texture2D(tS,uv-o).b;}vec3 b=texture2D(tB,uv).rgb;c=c+b*uStr*(1.-c*.5);'
+   +'vec3 c=texture2D(tS,uv).rgb;if(uCA>0.){vec2 o=(uv-.5)*uCA*.018;c.r=texture2D(tS,uv+o).r;c.b=texture2D(tS,uv-o).b;}vec3 b=texture2D(tB,uv).rgb;c=c+b*uStr*(1.-c*.5);if(uRay>0.)c+=texture2D(tR,uv).rgb*uRayC*uRay*(1.-c*.6);'
    +'float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,uSat);c*=uTint;c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),uCon);'
    +'if(uF>.5){float g=dot(c,vec3(.299,.587,.114));vec2 d=vU-.5;float vg=1.-dot(d,d)*1.1;'
    +'if(uF<1.5)c=vec3(g)*vg;'
@@ -30,11 +30,15 @@ function tickPostFx(dt){const u=blComp.uniforms;u.uT.value+=dt;if(blHp!==null&&P
 function tickGrade(nightK,magic){const set=clamp(1-Math.abs(sunDir.y)/.3,0,1)*(sunDir.y>-.1?1:0),cave=P.p.y<SEA-12&&!inNether(P.p.x)?1:0,want=gdW.set(1,1,1);
   want.lerp(GD_NIGHT,nightK*(1-set)).lerp(GD_SET,set*.9).lerp(GD_MAG,magic*.8).lerp(GD_CAVE,cave*.7);gdT.lerp(want,.05);blComp.uniforms.uTint.value.copy(gdT);
   blComp.uniforms.uSat.value=1.1-cave*.15-nightK*.06+magic*.05;blComp.uniforms.uCon.value=.14-nightK*.05}
+// 太陽光束：把亮部朝太陽在螢幕上的位置做放射狀模糊（被山或樹擋住的地方自然就沒有光）
+const blRays=new THREE.ShaderMaterial({uniforms:{tD:{value:null},uSun:{value:new THREE.Vector2(.5,.5)}},vertexShader:BL_VS,depthTest:false,depthWrite:false,
+  fragmentShader:'uniform sampler2D tD;uniform vec2 uSun;varying vec2 vU;void main(){vec2 d=(vU-uSun)*(1./40.)*.95;vec2 uv=vU;float il=1.;vec3 s=vec3(0.);for(int i=0;i<40;i++){uv-=d;s+=texture2D(tD,uv).rgb*il;il*=.965;}gl_FragColor=vec4(s/40.,1.);}'});
+const blSunV=new THREE.Vector3();
 function blSize(){renderer.getDrawingBufferSize(blm.v);const w=blm.v.x|0,h=blm.v.y|0;if(w===blm.w&&h===blm.h&&blm.rtS)return;blm.w=w;blm.h=h;
-  for(const k of['rtS','rtA','rtB'])if(blm[k])blm[k].dispose();
+  for(const k of['rtS','rtA','rtB','rtC'])if(blm[k])blm[k].dispose();
   const ms=gfxQ>=2&&renderer.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget;
   blm.rtS=ms?new THREE.WebGLMultisampleRenderTarget(w,h,{samples:4}):new THREE.WebGLRenderTarget(w,h);
-  const q=Math.max(1,w>>2),r=Math.max(1,h>>2);blm.rtA=new THREE.WebGLRenderTarget(q,r);blm.rtB=new THREE.WebGLRenderTarget(q,r)}
+  const q=Math.max(1,w>>2),r=Math.max(1,h>>2);blm.rtA=new THREE.WebGLRenderTarget(q,r);blm.rtB=new THREE.WebGLRenderTarget(q,r);blm.rtC=new THREE.WebGLRenderTarget(q,r)}
 function blPass(m,to){blQuad.material=m;renderer.setRenderTarget(to);renderer.render(blScene,blCam)}
 // 取代原本的 renderer.render(scene,camera)
 function renderFrame(){if(!bloomOn||gfxQ===0){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
@@ -43,6 +47,11 @@ function renderFrame(){if(!bloomOn||gfxQ===0){renderer.setRenderTarget(null);ren
   const nightK=1-clamp(daylight,0,1),magic=inMagic(P.p.x)?1:0;blBright.uniforms.uThr.value=.55+.38*(1-nightK)-magic*.05;
   blm.str+=(((.25+.6*nightK+magic*.15)*(P.eyeWater?.4:1))-blm.str)*.1;blComp.uniforms.uStr.value=blm.str;tickGrade(nightK,magic);tickPostFx(Math.min(.1,(performance.now()-(blm.last||performance.now()))/1000));blm.last=performance.now();
   blBright.uniforms.tD.value=blm.rtS.texture;blPass(blBright,blm.rtA);
+  blSunV.copy(camera.position).addScaledVector(sunDir,600).project(camera);const sx=blSunV.x*.5+.5,sy=blSunV.y*.5+.5,inV=blSunV.z<1&&sx>-.4&&sx<1.4&&sy>-.4&&sy<1.4;
+  const rayK=inV&&!P.eyeWater&&!inNether(P.p.x)&&!inVoid(P.p.x)?clamp(sunDir.y*6,0,1)*(1-clamp(rainAmt*2,0,1))*clamp(1.6-Math.hypot(sx-.5,sy-.5)*1.4,0,1):0;
+  blm.ray=(blm.ray||0)+(rayK-(blm.ray||0))*.15;blComp.uniforms.uRay.value=blm.ray*.9;
+  if(blm.ray>.01){blRays.uniforms.tD.value=blm.rtA.texture;blRays.uniforms.uSun.value.set(sx,sy);blPass(blRays,blm.rtC);blComp.uniforms.tR.value=blm.rtC.texture;
+    const set=clamp(1-sunDir.y*3,0,1);blComp.uniforms.uRayC.value.set(1,.92-set*.25,.75-set*.4)}
   for(let i=0;i<2;i++){const s=1+i*1.5;blBlur.uniforms.tD.value=blm.rtA.texture;blBlur.uniforms.uDir.value.set(s/blm.rtA.width,0);blPass(blBlur,blm.rtB);
     blBlur.uniforms.tD.value=blm.rtB.texture;blBlur.uniforms.uDir.value.set(0,s/blm.rtA.height);blPass(blBlur,blm.rtA)}
   blComp.uniforms.tS.value=blm.rtS.texture;blComp.uniforms.tB.value=blm.rtA.texture;blPass(blComp,null)}
