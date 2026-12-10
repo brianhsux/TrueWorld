@@ -25,7 +25,11 @@ const blComp=new THREE.ShaderMaterial({uniforms:{tS:{value:null},tB:{value:null}
    +'gl_FragColor=vec4(c,1.);}'});
 const gdT=new THREE.Vector3(1,1,1),gdW=new THREE.Vector3(),GD_SET=new THREE.Vector3(1.06,.98,.9),GD_NIGHT=new THREE.Vector3(.92,.97,1.08),GD_MAG=new THREE.Vector3(1.03,.96,1.07),GD_CAVE=new THREE.Vector3(.98,.98,1),GD_NETH=new THREE.Vector3(1.1,.93,.82);
 let blHp=null,blCA=0,blW=0,blMB=0,blRn=0,blFr=0,blBk=0,blHg=0,lensFx=localStorage.getItem('lensfx')!=='0';
-function tickPostFx(dt){const u=blComp.uniforms;u.uT.value+=dt;if(blHp!==null&&P.hp<blHp&&!dead)blCA=Math.min(1,blCA+.6+(blHp-P.hp)*.08);blHp=P.hp;
+let blSlowT=0,blAuto=localStorage.getItem('bloomAuto')!=='0';
+function tickPostFx(dt){const u=blComp.uniforms;
+  // 效能保護：遊玩中 FPS 連續 12 秒低於 20（且分頁在前景），自動關閉泛光並提示；手動再打開後就不再自動關
+  if(blAuto&&ui===null&&started&&!document.hidden&&fps<20)blSlowT+=dt;else blSlowT=Math.max(0,blSlowT-dt*2);
+  if(blSlowT>12){blSlowT=0;bloomOn=false;$('#bloomchk').checked=false;localStorage.setItem('bloom',0);toast('畫面較卡，已自動關閉「泛光與電影調色」，可在設定重新開啟');return}u.uT.value+=dt;if(blHp!==null&&P.hp<blHp&&!dead)blCA=Math.min(1,blCA+.6+(blHp-P.hp)*.08);blHp=P.hp;
   blCA=Math.max(0,blCA-dt*1.6);const lowHp=survival()&&P.hp<=4&&!dead?.25+.15*Math.sin(u.uT.value*5):0;u.uCA.value=Math.max(blCA,lowHp);
   blW+=((P.eyeWater||P.eyeLava?1:0)-blW)*Math.min(1,dt*4);u.uW.value=blW;
   // 高速移動（飛行、滑翔、掃帚、坐騎）時畫面邊緣出現放射狀動態模糊
@@ -71,7 +75,7 @@ function renderFrame(){if(!bloomOn||gfxQ===0){renderer.setRenderTarget(null);ren
   blComp.uniforms.uPx.value.set(1/blm.w,1/blm.h);blComp.uniforms.uSh.value=gfxQ>=3?.2:.32;blComp.uniforms.tS.value=blm.rtS.texture;blComp.uniforms.tB.value=blm.rtA.texture;blPass(blComp,null)}
 // 設定選單加一個勾選框
 {const h=$('#hdtex').closest('label'),l=document.createElement('label');l.className='chk';l.innerHTML='<span>泛光與電影調色</span><input type="checkbox" id="bloomchk">';h.after(l);
-  const c=$('#bloomchk');c.checked=bloomOn;c.addEventListener('change',e=>{bloomOn=e.target.checked;localStorage.setItem('bloom',bloomOn?1:0)})}
+  const c=$('#bloomchk');c.checked=bloomOn;c.addEventListener('change',e=>{bloomOn=e.target.checked;localStorage.setItem('bloom',bloomOn?1:0);if(bloomOn){blAuto=false;localStorage.setItem('bloomAuto',0)}})}
 // 鏡頭特效開關：雨滴、結霜、受擊色散、動態模糊、水下波動（容易暈的玩家可以關掉）
 {const h=$('#bloomchk').closest('label'),l=document.createElement('label');l.className='chk';l.innerHTML='<span>鏡頭特效（雨滴、結霜、色散、動態模糊）</span><input type="checkbox" id="lensfxchk">';h.after(l);
   const c=$('#lensfxchk');c.checked=lensFx;c.addEventListener('change',e=>{lensFx=e.target.checked;localStorage.setItem('lensfx',lensFx?1:0)})}
