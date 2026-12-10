@@ -144,6 +144,7 @@ function useAction(){
   if(s&&s.id===BROOM){toggleBroom();return}
   if(s&&s.id===MDEGG){hatchDrake();return}
   if(s&&s.id===MPETAL){eatPetal();return}
+  if(s&&s.id===STAMU){useAmulet();return}
   if(s&&s.id===MSEED){if(h)plantMoon(h);return}
   if(s&&s.id===RKEY){useRealmKey();return}
   if(s&&s.id===MANASHARD){useManaShard();return}

@@ -15,7 +15,7 @@ function wizardTower(ch){const d=ch.data,X0=ch.cx*CS,Z0=ch.cz*CS;if(Math.abs(X0+
       for(let k=0;k<6;k++){const rr=WTR+.5-k*.85;if(r<=rr)S(g+WTH+1+k,AMETHYST)}if(r<.6){S(g+WTH+7,MCRYST);S(g+WTH+8,MCRYST)}}
     // 塔前小路
     if(dz<-WTR&&dz>=-WTR-3&&Math.abs(dx)<1.2){S(g,COBBLE);for(let y=g+1;y<=g+3;y++)S(y,AIR)}}}
-function manaBonus(){return Math.min(30,(ST.manaUp||0)*5)}
+function manaBonus(){return Math.min(30,(ST.manaUp||0)*5)+Math.min(20,(ST.starUp||0)*5)}
 function useManaTome(){if((ST.manaUp||0)>=6){toast('你的法力已經修練到極限了');return}if(survival())useSelected(1);ST.manaUp=(ST.manaUp||0)+1;P.mana=maxMana();
   for(let i=0;i<4;i++)glowBurst(P.p.x,P.p.y+.5+i*.4,P.p.z,0x80b0ff,12,1.2);snd('levelup');swing();toast('📘 法力上限提升到 '+maxMana()+'！',true);achieve('tome');statsDirty=true;dirtySave=true;refreshHUD()}
 function tickWizard(dt){wizT-=dt;if(wizT>0)return;wizT=3;if(!inMagic(P.p.x))return;
