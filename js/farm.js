@@ -1,0 +1,48 @@
+'use strict';
+/* 作物：小麥、胡蘿蔔、馬鈴薯，各四個生長階段 */
+const isCrop=b=>(b>=WHEAT0&&b<=WHEAT3)||(b>=CARROT0&&b<=CARROT0+3)||(b>=POTATO0&&b<=POTATO0+3);
+const cropRipe=b=>b===WHEAT3||b===CARROT0+3||b===POTATO0+3;
+/* 箱子、作物與樹苗生長、睡覺 */
+const chests=new Map(),plants=new Map();
+function getChest(key){let c=chests.get(key);if(!c){c={s:new Array(27).fill(null)};chests.set(key,c);if(lootKeys.has(key)){fillLoot(c);achieve('dungeon')}else if(fortKeys.has(key))fillFortLoot(c);else if(templeKeys.has(key))fillTemple(c);else if(shipKeys.has(key))fillShip(c);else if(skyKeys.has(key))fillSky(c);else if(ruinKeys.has(key))fillRuin(c);else if(treeKeys.has(key))fillTree(c);else if(iglooKeys.has(key))fillIgloo(c);else if(postKeys.has(key))fillPost(c);else if(lhKeys.has(key))fillLH(c);else if(hutKeys.has(key))fillHut(c);else if(wmKeys.has(key))fillWM(c);else if(stKeys.has(key))fillStatue(c);else if(treasureKeys.has(key)){fillTreasure(c);const[x,,z]=key.split(',').map(Number);treasureFound.add(K(x>>4,z>>4));if(P.treasure&&P.treasure[2]===K(x>>4,z>>4))P.treasure=null}}return c}
+
+/* 樹苗長成樹（一次重建） */
+function growTree(x,y,z){
+  const th=4+(Math.random()*3|0);for(let k=1;k<=th+1;k++){const b=getBlock(x,y+k,z);if(k>0&&b!==AIR&&!isPlant(b)&&b!==LEAVES)return false}
+  batch(()=>{setBlock(x,y,z,LOG);for(let k=1;k<th;k++)setBlock(x,y+k,z,LOG);
+    for(let dy=th-3;dy<=th;dy++){const rad=dy>=th-1?1:2;
+      for(let dz=-rad;dz<=rad;dz++)for(let dx=-rad;dx<=rad;dx++){
+        if(rad===2&&Math.abs(dx)===2&&Math.abs(dz)===2&&Math.random()<.6)continue;
+        if(dy===th&&Math.abs(dx)+Math.abs(dz)>1)continue;
+        const yy=y+dy,b=getBlock(x+dx,yy,z+dz);if(b===AIR||isPlant(b)&&b!==TORCH)setBlock(x+dx,yy,z+dz,LEAVES)}}});
+  burst(x,y+2,z,LEAVES,18,2);return true}
+
+/* 每秒檢查已種下的作物與樹苗 */
+let plantT=0;
+function tickPlants(dt){
+  plantT-=dt;if(plantT>0)return;plantT=1;
+  for(const[key,t]of plants){const[x,y,z]=key.split(',').map(Number);
+    if(!chunks.has(K(x>>4,z>>4)))continue;const b=getBlock(x,y,z);
+    if(b===CANE){let n=1;while(getBlock(x,y-n,z)===CANE)n++;
+      if(n>=3||getBlock(x,y+1,z)!==AIR){plants.delete(key);continue}
+      if(Math.random()<(1+rainAmt)/40){setBlock(x,y+1,z,CANE);plants.delete(key);plants.set(MK(x,y+1,z),1)}continue}
+    if(b===BUSH){if(Math.random()<1/45){setBlock(x,y,z,BUSH_R);plants.delete(key)}continue}
+    if(b===VINE){let n=1;while(getBlock(x,y+n,z)===VINE)n++;
+      if(n>=10||getBlock(x,y-1,z)!==AIR){plants.delete(key);continue}
+      if(Math.random()<1/30){setBlock(x,y-1,z,VINE);plants.delete(key);plants.set(MK(x,y-1,z),1)}continue}
+    if(b===BAMBOO){let n=1;while(getBlock(x,y-n,z)===BAMBOO)n++;
+      if(n>=12||getBlock(x,y+1,z)!==AIR){plants.delete(key);continue}
+      if(Math.random()<1/10){setBlock(x,y+1,z,BAMBOO);plants.delete(key);plants.set(MK(x,y+1,z),1)}continue}
+    if(b===SAPLING){if(Math.random()<1/70)if(growTree(x,y,z))plants.delete(key);continue}
+    if(isCrop(b)&&!cropRipe(b)){if(getBlock(x,y-1,z)!==FARMLAND){plants.delete(key);continue}if(season===3&&Math.random()<.7)continue;if(Math.random()<(1+rainAmt)/22)setBlock(x,y,z,b+1);continue}
+    plants.delete(key)}}
+
+/* 睡覺：晚上躺床會跳到早上，並設定重生點 */
+function sleepIn(x,y,z){if(bloodMoon){toast('血月下根本睡不著…');return}
+  P.spawn=[x+.5,y+1,z+.5];dirtySave=true;
+  if(!survival()){toast('重生點已設定在床邊');return}
+  if(daylight>.35){toast('只能在晚上睡覺。重生點已設定在床邊');return}
+  ST.lastSleep=ST.days||0;
+  if(mobs.some(m=>m.D.hostile&&!m.dead&&m.p.distanceTo(P.p)<9)){toast('附近有怪物，現在不能睡！');return}
+  const f=$('#sleep');f.style.opacity=1;ui='sleep';
+  setTimeout(()=>{time=.02;for(const m of [...mobs])if(m.D.hostile)removeMob(m);f.style.opacity=0;if(ui!=='sleep')return;ui=null;toast('早安！重生點已設定在床邊');achieve('sleep');dirtySave=true},1500)}
