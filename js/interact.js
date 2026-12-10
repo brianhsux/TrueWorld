@@ -18,7 +18,7 @@ function breakTime(b){
   let s=B.hard*(canHarvest(b)?1.5:5)/(correct?t.speed*(1+enchOf(inv[slot],'eff')*.45):1);
   if(P.water&&!P.ground)s*=3;
   return s}
-function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHARD,1+(Math.random()*2|0)]];if(b===MGRASS)return Math.random()<.1?[[DIRT,1],[MSEED,1]]:[[DIRT,1]];if(b===MOON2)return[[MPETAL,1+(Math.random()*2|0)],[MSEED,1+(Math.random()*2|0)]];if(b===MOON0||b===MOON1)return[[MSEED,1]];if(b===SPIKE)return[];if(b===MLEAVES)return Math.random()<.15?[[MANASHARD,1]]:[];if(b===LOG)treantChop();if(b===AMCLUSTER)achieve('geode');if(b>CANDLE&&b<=CANDLE+3)return[[CANDLE,b-CANDLE+1]];if(b===GLOWVINE)return[[GBERRY,1+(Math.random()*2|0)]];if(b===MOSS)return[[MOSS,1]];if(b===SUSSAND)return[[SAND,1]];if(b===METEOR){const r=[[IINGOT,2+(Math.random()*3|0)]];if(Math.random()<.5)r.push([GLOWDUST,2]);if(Math.random()<.25)r.push([DIAMOND,1]);return r}if(b===MCAP_R||b===MCAP_B)return Math.random()<.25?[[b===MCAP_R?MUSH_R:MUSH_B,1]]:[];
+function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHARD,1+(Math.random()*2|0)]];if(b===MGRASS)return Math.random()<.1?[[DIRT,1],[MSEED,1]]:[[DIRT,1]];if(b===MOON2)return[[MPETAL,1+(Math.random()*2|0)],[MSEED,1+(Math.random()*2|0)]];if(b===MOON0||b===MOON1)return[[MSEED,1]];if(b===SPIKE)return[];if(b===MLEAVES){const r=Math.random();return r<.15?[[MANASHARD,1]]:r<.23?[[MSAPL,1]]:[]}if(b===LOG)treantChop();if(b===AMCLUSTER)achieve('geode');if(b>CANDLE&&b<=CANDLE+3)return[[CANDLE,b-CANDLE+1]];if(b===GLOWVINE)return[[GBERRY,1+(Math.random()*2|0)]];if(b===MOSS)return[[MOSS,1]];if(b===SUSSAND)return[[SAND,1]];if(b===METEOR){const r=[[IINGOT,2+(Math.random()*3|0)]];if(Math.random()<.5)r.push([GLOWDUST,2]);if(Math.random()<.25)r.push([DIAMOND,1]);return r}if(b===MCAP_R||b===MCAP_B)return Math.random()<.25?[[b===MCAP_R?MUSH_R:MUSH_B,1]]:[];
 
   switch(b){
     case GRASS:return[[DIRT,1]];
@@ -240,6 +240,7 @@ function useAction(){
     const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),sd=Math.abs(fz)>Math.abs(fx)?(fz<0?0:2):(fx>0?1:3);meta.set(MK(x,y,z),sd);
     let ok=false;batch(()=>{ok=setBlock(x,y,z,DOOR);if(ok)setBlock(x,y+1,z,DOOR_TOP)});if(ok){snd('place');useSelected(1);swing()}return}
   if(s.id===LILY&&getBlock(x,y-1,z)!==WATER)return;
+  if(s.id===MSAPL&&![GRASS,DIRT,MGRASS].includes(getBlock(x,y-1,z)))return;
   const FLW=[SAPLING,TALLGRASS,FLOWER_R,FLOWER_Y,FLOWER_B];
   if(FLW.includes(s.id)&&getBlock(x,y-1,z)!==GRASS&&getBlock(x,y-1,z)!==DIRT)return;
   if((s.id===MUSH_R||s.id===MUSH_B||isRail(s.id))&&!SOLID[getBlock(x,y-1,z)])return;
@@ -256,7 +257,7 @@ function useAction(){
   if(BL[s.id].front!=null){const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);meta.set(MK(x,y,z),Math.abs(fx)>Math.abs(fz)?(fx>0?1:0):(fz>0?5:4))}
   if((s.id===WIRE||s.id===LEVER||s.id===BUTTON||s.id===PLATE)&&!SOLID[getBlock(x,y-1,z)])return;
   if(s.id===SPONGE&&setBlock(x,y,z,SPONGE)){ST.placed++;snd('place');useSelected(1);swing();soakSponge(x,y,z);return}
-  if(setBlock(x,y,z,s.id)){ST.placed++;if(checkGolem(x,y,z,s.id)||checkSnowman(x,y,z,s.id)){useSelected(1);swing();return}snd('place');useSelected(1);swing();if(s.id===DAYSEN)addDaySensor(x,y,z);if(s.id===OBSV){const k=MK(x,y,z);meta.set(k,(meta.get(k)|0)^1);setBlock(x,y,z,OBSV)}if(s.id===CAUL)addCauldron(x,y,z);if(CIRC.has(s.id))recompute(x,y,z);if(s.id===SAPLING||s.id===CANE||s.id===BAMBOO||s.id===VINE)plants.set(MK(x,y,z),1);if(s.id===SAND)checkFall(x,y,z)}}
+  if(setBlock(x,y,z,s.id)){ST.placed++;if(checkGolem(x,y,z,s.id)||checkSnowman(x,y,z,s.id)){useSelected(1);swing();return}snd('place');useSelected(1);swing();if(s.id===DAYSEN)addDaySensor(x,y,z);if(s.id===OBSV){const k=MK(x,y,z);meta.set(k,(meta.get(k)|0)^1);setBlock(x,y,z,OBSV)}if(s.id===CAUL)addCauldron(x,y,z);if(CIRC.has(s.id))recompute(x,y,z);if(s.id===SAPLING||s.id===CANE||s.id===BAMBOO||s.id===VINE||s.id===MSAPL)plants.set(MK(x,y,z),1);if(s.id===SAND)checkFall(x,y,z)}}
 function pickBlock(){
   if(survival())return;const h=ray(reach());if(!h||h.b===BEDROCK)return;
   const j=inv.findIndex((s,i)=>i<9&&s&&s.id===h.b);if(j>=0)slot=j;else inv[slot]=mkStack(h.b,64);refreshHUD();showLabel()}
