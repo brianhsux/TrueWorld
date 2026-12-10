@@ -514,3 +514,9 @@ body:has(#bossbar:not([hidden])) #cbar{display:none}
 /* 背包面板的關閉鈕：圓形 ✕ 圖示 */
 #invclose{font-size:0!important;width:42px;height:42px;padding:0;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#c0604a,#7e3324 75%);border:2px solid #2c1d0f;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #2c1d0f}
 #invclose::before{content:"";width:18px;height:18px;background:#fff3d6;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'><path d='M5 5l14 14M19 5L5 19'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'><path d='M5 5l14 14M19 5L5 19'/></svg>") center/contain no-repeat}
+/* ===== 左側提示卡統一樣式（起步綠、委託青、魔導紫），玻璃底、左側色條 ===== */
+#starter,#daily,#quest{border-radius:12px;border-width:1px;border-left-width:4px;box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#starter{background:linear-gradient(rgba(26,58,28,.75),rgba(14,34,16,.78));border-color:rgba(150,230,120,.45);border-left-color:#8fdc5e}
+#daily{background:linear-gradient(rgba(20,52,54,.75),rgba(10,30,34,.78));border-color:rgba(120,220,200,.4);border-left-color:#5fd8c0}
+#quest{background:linear-gradient(rgba(48,28,86,.75),rgba(26,14,52,.8));border-color:rgba(190,150,255,.45);border-left-color:#b48cff}
+#starter b,#daily b,#quest b{letter-spacing:.06em}
