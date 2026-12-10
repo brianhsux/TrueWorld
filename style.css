@@ -439,3 +439,12 @@ body.photo #achb{display:none}
 .tnote li{display:flex;gap:8px;align-items:flex-start}
 .tnote i{flex:none;width:22px;text-align:center;font-style:normal;font-size:15px;line-height:1.25}
 .tnote b{color:#ffd85a;margin-right:6px}
+/* ===== 羅盤列（上方中央）與日夜天數牌 ===== */
+#cbar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;pointer-events:none}
+#cbar canvas{width:300px;height:30px;border-radius:15px;background:linear-gradient(rgba(40,26,14,.72),rgba(20,12,6,.72));border:1.5px solid rgba(255,231,163,.35);box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,231,163,.15)}
+#cbar span{padding:5px 10px;border-radius:14px;background:rgba(20,12,6,.66);border:1.5px solid rgba(255,231,163,.3);color:#fff3d6;font-size:12px;font-weight:700;white-space:nowrap}
+body:not(.playing) #cbar,body.photo #cbar{display:none}
+@media(max-width:600px){#cbar{display:none}}
+@media(max-height:440px){body.touch #cbar{left:calc(50% + 24px)}body.touch #cbar canvas{width:180px;height:26px}body.touch #cbar span{display:none}}
+/* 頭目血條出現時讓出上方中央 */
+body:has(#bossbar:not([hidden])) #cbar{display:none}
