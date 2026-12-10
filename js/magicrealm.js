@@ -11,10 +11,11 @@ function magicFill(ch){const d=ch.data,X0=ch.cx*CS,Z0=ch.cz*CS,S=(x,y,z,b)=>{if(
     // 地表裝飾
     if(h>MSEA){const r=hash(wx,51,wz);if(r<.005)S(x,h+1,z,MCRYST);else if(r<.05)S(x,h+1,z,[FLOWER_B,FLOWER_Y,TALLGRASS,TALLGRASS][Math.floor(r*80)%4])}}
   // 水晶樹：鄰近區塊的樹也要畫進來，才不會被切掉
-  for(let wz=Z0-3;wz<Z0+CS+3;wz++)for(let wx=X0-3;wx<X0+CS+3;wx++){if(hash(wx,77,wz)>=.011)continue;const h=magicH(wx,wz);if(h<=MSEA+1)continue;
+  for(let wz=Z0-3;wz<Z0+CS+3;wz++)for(let wx=X0-3;wx<X0+CS+3;wx++){if(hash(wx,77,wz)>=.011)continue;if(Math.hypot(wx-MX-24,wz-MZ-10)<10)continue;const h=magicH(wx,wz);if(h<=MSEA+1)continue;
     const th=5+Math.floor(hash(wx,78,wz)*3),lx=wx-X0,lz=wz-Z0;
     for(let dy=-2;dy<=2;dy++){const rad=dy===2?1:dy===-2?2:3;for(let dz=-rad;dz<=rad;dz++)for(let dx=-rad;dx<=rad;dx++){if(dx*dx+dz*dz+dy*dy>rad*rad+2)continue;const X=lx+dx,Y=h+th+dy,Z=lz+dz;if(X>=0&&X<CS&&Z>=0&&Z<CS&&d[X+Z*CS+Y*CSCS]===AIR)S(X,Y,Z,MLEAVES)}}
-    for(let y=1;y<=th;y++)S(lx,h+y,lz,MLOG)}}
+    for(let y=1;y<=th;y++)S(lx,h+y,lz,MLOG)}
+  wizardTower(ch)}
 /* 進出秘境 */
 let pendingMagic=null;
 function useRealmKey(){if(P.riding||dead)return;const back=inMagic(P.p.x);const to=back?{x:P.spawn[0]+.5,z:P.spawn[2]+.5}:{x:MX+.5,z:MZ+.5};

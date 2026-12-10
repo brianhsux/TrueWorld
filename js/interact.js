@@ -139,6 +139,7 @@ function useAction(){
   if(s&&wandSpell(s.id)){castWand(s.id);return}
   if(s&&s.id===RKEY){useRealmKey();return}
   if(s&&s.id===MANASHARD){useManaShard();return}
+  if(s&&s.id===MTOME){useManaTome();return}
   if(s&&s.id===PEARL){usePearl();return}
   if(s&&s.id===SEYE){useEye(h);return}
   if(s&&s.id===EGG){useEgg();return}
