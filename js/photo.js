@@ -14,4 +14,4 @@ addEventListener('keydown',e=>{if(!started||(ui&&ui!=='menu'))return;
 {const b=document.createElement('button');b.id='photobtn';b.className='btn2 alt';b.textContent='📷 隱藏介面拍一張照片';b.hidden=true;$('#playdrag').after(b);
   b.addEventListener('click',()=>{if(!started)return;const wasPhoto=photoMode;ui=null;$('#menu').hidden=true;document.body.classList.add('photo');
     setTimeout(()=>{snapPhoto();setTimeout(()=>{if(!wasPhoto)document.body.classList.remove('photo');setUI('menu')},500)},350)});
-  setInterval(()=>{b.hidden=!started},1000)}
+  setInterval(()=>{b.hidden=typeof started==='undefined'||!started},1000)}
