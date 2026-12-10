@@ -246,3 +246,9 @@ body.photo #hud,body.photo #held,body.photo #daily,body.photo #lowhp,body.photo 
 /* 法力過載提示 */
 #ocind{position:absolute;left:50%;top:calc(50% + 46px);transform:translateX(-50%);color:#ffe27a;font-weight:700;font-size:14px;text-shadow:0 0 8px #ff9a20,0 1px 2px #000;opacity:0;transition:opacity .15s;pointer-events:none;animation:ocp .5s ease-in-out infinite alternate}
 @keyframes ocp{from{filter:brightness(1)}to{filter:brightness(1.6)}}
+/* 手機版魔法按鈕 */
+#bwand{right:calc(max(22px,env(safe-area-inset-right)) + 92px);bottom:calc(282px + env(safe-area-inset-bottom));width:54px;height:54px;font-size:22px}
+#bover{right:max(34px,env(safe-area-inset-right));bottom:calc(282px + env(safe-area-inset-bottom));width:54px;height:54px;font-size:22px}
+#bover.on{background:rgba(255,170,40,.75);border-color:#fff}
+@media(max-height:440px){#bwand{right:calc(max(22px,env(safe-area-inset-right)) + 176px);bottom:calc(178px + env(safe-area-inset-bottom))}#bover{right:calc(max(22px,env(safe-area-inset-right)) + 246px);bottom:calc(150px + env(safe-area-inset-bottom))}}
+#swheel.tap .swi{pointer-events:auto;cursor:pointer}
