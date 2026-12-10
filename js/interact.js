@@ -1,0 +1,252 @@
+'use strict';
+/* 與方塊互動：射線、挖掘進度、掉落、放置、使用 */
+const rdir=new THREE.Vector3();
+function ray(max,hitWater){
+  camera.getWorldDirection(rdir);const o=camera.position,dir=rdir;
+  let x=Math.floor(o.x),y=Math.floor(o.y),z=Math.floor(o.z);
+  const sx=Math.sign(dir.x),sy=Math.sign(dir.y),sz=Math.sign(dir.z);
+  const dx=sx?1/Math.abs(dir.x):Infinity,dy=sy?1/Math.abs(dir.y):Infinity,dz=sz?1/Math.abs(dir.z):Infinity;
+  let tx=sx?(sx>0?x+1-o.x:o.x-x)*dx:Infinity,ty=sy?(sy>0?y+1-o.y:o.y-y)*dy:Infinity,tz=sz?(sz>0?z+1-o.z:o.z-z)*dz:Infinity,t=0,n=[0,0,0];
+  while(t<=max){const b=getBlock(x,y,z);if(b&&(!isLiq(b)||hitWater))return{x,y,z,n,b,t};
+    if(tx<ty&&tx<tz){x+=sx;t=tx;tx+=dx;n=[-sx,0,0]}else if(ty<tz){y+=sy;t=ty;ty+=dy;n=[0,-sy,0]}else{z+=sz;t=tz;tz+=dz;n=[0,0,-sz]}}
+  return null}
+
+function canHarvest(b){const B=BL[b];if(!B.need)return true;const t=toolOf(inv[slot]);return!!(t&&t.type===B.tool&&t.tier>=B.tier)}
+function breakTime(b){
+  const B=BL[b];if(!B||B.hard<0)return Infinity;if(!survival())return 0;
+  const t=toolOf(inv[slot]),correct=!!(t&&B.tool===t.type);
+  let s=B.hard*(canHarvest(b)?1.5:5)/(correct?t.speed*(1+enchOf(inv[slot],'eff')*.45):1);
+  if(P.water&&!P.ground)s*=3;
+  return s}
+function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===LOG)treantChop();if(b===AMCLUSTER)achieve('geode');if(b>CANDLE&&b<=CANDLE+3)return[[CANDLE,b-CANDLE+1]];if(b===GLOWVINE)return[[GBERRY,1+(Math.random()*2|0)]];if(b===MOSS)return[[MOSS,1]];if(b===SUSSAND)return[[SAND,1]];if(b===METEOR){const r=[[IINGOT,2+(Math.random()*3|0)]];if(Math.random()<.5)r.push([GLOWDUST,2]);if(Math.random()<.25)r.push([DIAMOND,1]);return r}if(b===MCAP_R||b===MCAP_B)return Math.random()<.25?[[b===MCAP_R?MUSH_R:MUSH_B,1]]:[];
+
+  switch(b){
+    case GRASS:return[[DIRT,1]];
+    case STONE:return[[COBBLE,1]];
+    case COAL:return[[COALI,1]];
+    case GLASS:return[];
+    case FURNACE_LIT:return[[FURNACE,1]];
+    case LEAVES:{const r=Math.random();return r<.06?[[APPLE,1]]:r<.12?[[STICK,1]]:r<.19?[[SAPLING,1]]:[]}
+    case TALLGRASS:return Math.random()<.3?[[SEEDS,1]]:[];
+    case FARMLAND:return[[DIRT,1]];
+    case DOOR:case DOOR_TOP:return[[DOOR,1]];
+    case DIAORE:return[[DIAMOND,1]];
+    case SPAWNER:return[];
+    case ICE:return[];
+    case GLOW:return[[GLOWDUST,2+(Math.random()*3|0)]];
+    case QORE:return[[QUARTZ,1]];
+    case CAKE:return[];
+    case COBWEB:return[[STRING,1]];
+    case MELON:return[[MELONS,3+(Math.random()*5|0)]];
+    case SNOW:return[[SNOWBALL,1+(Math.random()*3|0)],[DIRT,1]];
+    case AMCLUSTER:return[[SHARD,2+(Math.random()*3|0)]];
+    case PINKLEAF:return Math.random()<.1?[[STICK,1]]:[];
+    case CHORE:return[[WIRE,4+(Math.random()*2|0)]];
+    case WIRE_ON:return[[WIRE,1]];
+    case LAMP_ON:return[[LAMP,1]];
+    case SALTORE:return[[SALTP,1+(Math.random()*2|0)]];
+    case EMORE:return[[EMERALD,1]];
+    case WHEAT3:return[[WHEATI,1],[SEEDS,1+(Math.random()*2|0)]];
+    case WHEAT0:case WHEAT0+1:case WHEAT0+2:return[[SEEDS,1]];
+    case CARROT0+3:return[[CARROT,2+(Math.random()*3|0)]];
+    case CARROT0:case CARROT0+1:case CARROT0+2:return[[CARROT,1]];
+    case POTATO0+3:return[[POTATO,2+(Math.random()*3|0)]];
+    case POTATO0:case POTATO0+1:case POTATO0+2:return[[POTATO,1]];
+    case PINE:return Math.random()<.08?[[STICK,1]]:[];
+    default:return[[b,1]]}}
+const XPORE={[COAL]:1,[DIAORE]:5,[EMORE]:5,[SPAWNER]:18,[QORE]:3},FORTUNE=new Set([COAL,DIAORE,EMORE,QORE,GLOW]);
+function breakBlock(h){
+  const key=MK(h.x,h.y,h.z);ST.mined++;if(h.b===BEENEST)angerBees(h.x+.5,h.y,h.z+.5,16);if(h.b===CAMPFIRE)campBroken(key,h.x,h.y,h.z);if(h.b===JUKEBOX)jukeBroken(key,h.x,h.y,h.z);
+  if(h.b===CHEST||h.b===BARREL||h.b===DISP){const c=chests.get(key);if(c){for(const s of c.s)if(s)spawnItem(s.id,s.n,h.x+.5,h.y+.5,h.z+.5,undefined,undefined,undefined,s.d,s.e);chests.delete(key);if(curChest===c)setUI(null)}}
+  plants.delete(key);
+  // 門是上下兩格，一起拆
+  if(h.b===DOOR||h.b===DOOR_TOP){const oy=h.b===DOOR?h.y+1:h.y-1,ob=getBlock(h.x,oy,h.z);if(ob===DOOR||ob===DOOR_TOP)setBlock(h.x,oy,h.z,AIR);meta.delete(MK(h.x,Math.min(h.y,oy),h.z))}
+  if(h.b===FURNACE||h.b===FURNACE_LIT){const f=furnaces.get(key);if(f){for(const s of f.s)if(s)spawnItem(s.id,s.n,h.x+.5,h.y+.5,h.z+.5);furnaces.delete(key);if(curFurn===f)setUI(null)}}
+  if(h.b===BREW)dropBrew(key,h.x,h.y,h.z);
+  decorSupport(h.x,h.y,h.z);
+  meta.delete(key);
+  batch(()=>{
+  if(h.b===FPOT){const pm=meta.get(MK(h.x,h.y,h.z))|0;if(pm&&survival())spawnItem(pm,1,h.x+.5,h.y+.5,h.z+.5)}
+  setBlock(h.x,h.y,h.z,AIR);burst(h.x,h.y,h.z,h.b===TORCH?LOG:h.b,isPlant(h.b)?4:14);snd('break');
+  // 底下被挖掉時，上面的火把與植物會掉下來
+  // 甘蔗：上面整串一起掉
+  if(h.b===SCAFF)for(let yy=h.y+1;getBlock(h.x,yy,h.z)===SCAFF;yy++){setBlock(h.x,yy,h.z,AIR);if(survival())spawnItem(SCAFF,1,h.x+.5,yy+.3,h.z+.5)}
+  if(h.b===PISTON){const[dx,dy,dz]=FD[(meta.get(MK(h.x,h.y,h.z))??5)].n;if(getBlock(h.x+dx,h.y+dy,h.z+dz)===PHEAD)setBlock(h.x+dx,h.y+dy,h.z+dz,AIR)}
+  if(h.b===KELP){for(let yy=h.y+1;getBlock(h.x,yy,h.z)===KELP;yy++){setBlock(h.x,yy,h.z,WATER);if(survival())spawnItem(KELP,1,h.x+.5,yy+.3,h.z+.5)}if(getBlock(h.x,h.y+1,h.z)===WATER||getBlock(h.x,h.y,h.z+1)===WATER)setBlock(h.x,h.y,h.z,WATER)}
+  if(h.b===BAMBOO)for(let yy=h.y+1;getBlock(h.x,yy,h.z)===BAMBOO;yy++){setBlock(h.x,yy,h.z,AIR);plants.delete(MK(h.x,yy,h.z));if(survival())spawnItem(BAMBOO,1,h.x+.5,yy+.3,h.z+.5)}
+  if(h.b===CANE)for(let yy=h.y+1;getBlock(h.x,yy,h.z)===CANE;yy++){setBlock(h.x,yy,h.z,AIR);plants.delete(MK(h.x,yy,h.z));if(survival())spawnItem(CANE,1,h.x+.5,yy+.3,h.z+.5)}
+  // 冰打破後變回水（底下有東西時）
+  if(h.b===ICE&&SOLID[getBlock(h.x,h.y-1,h.z)]||h.b===ICE&&getBlock(h.x,h.y-1,h.z)===WATER)setBlock(h.x,h.y,h.z,WATER);
+  const up=getBlock(h.x,h.y+1,h.z);
+  checkFall(h.x,h.y+1,h.z);waterCheck(h.x,h.y,h.z);if(h.b===OBSIDIAN)breakPortalNear(h.x,h.y,h.z);
+  if(up===DOOR){setBlock(h.x,h.y+1,h.z,AIR);setBlock(h.x,h.y+2,h.z,AIR);meta.delete(MK(h.x,h.y+1,h.z));if(survival())spawnItem(DOOR,1,h.x+.5,h.y+1.3,h.z+.5)}
+  if(CIRC.has(h.b)||isWire(up)||SRC.has(up))setTimeout(()=>recompute(h.x,h.y,h.z),0);
+  if(isPlant(up)){const k2=MK(h.x,h.y+1,h.z);plants.delete(k2);setBlock(h.x,h.y+1,h.z,AIR);if(survival())for(const[id,n]of(up===TORCH?[[TORCH,1]]:drops(up)))spawnItem(id,n,h.x+.5,h.y+1.3,h.z+.5)}});
+  if(survival()){
+    if(canHarvest(h.b)){const fo=FORTUNE.has(h.b)?enchOf(inv[slot],'luck'):0;
+      for(const[id,n]of drops(h.b))spawnItem(id,n+(fo?Math.floor(Math.random()*(fo+1)):0),h.x+.5,h.y+.4,h.z+.5);
+      if(XPORE[h.b])spawnXP(h.x+.5,h.y+.5,h.z+.5,XPORE[h.b]+Math.random()*2)}
+    if(BL[h.b].hard>0&&toolOf(inv[slot]))wearTool();
+    P.exh+=.005}}
+
+/* 每幀呼叫：持續挖掘 */
+const mine={active:false,x:0,y:0,z:0,prog:0,digT:0};let breaking=false,breakCool=0;
+function stopMining(){if(mine.active){mine.active=false;setCrack(0,0,0,-1)}}
+function tickMining(dt){
+  breakCool=Math.max(0,breakCool-dt);
+  attackCool=Math.max(0,attackCool-dt);
+  if(!breaking||ui||dead){stopMining();return}
+  const h=ray(reach()),m=mobRay(reach()-1.4),cr=cartRay(4);
+  if(cr&&(!h||cr.t<h.t)&&(!m||cr.t<m.t)){stopMining();if(breakCool<=0){removeCart(cr.cart,true);snd('break');swing();breakCool=.3}return}
+  if(m&&(!h||m.t<h.t)){stopMining();if(attackCool<=0)attackMob(m.mob);return}
+  if(!h){stopMining();return}
+  if(!mine.active||h.x!==mine.x||h.y!==mine.y||h.z!==mine.z){mine.active=true;mine.x=h.x;mine.y=h.y;mine.z=h.z;mine.prog=0;mine.digT=0}
+  if(breakCool>0)return;
+  const t=breakTime(h.b);if(t===Infinity){setCrack(0,0,0,-1);return}
+  if(t<=.05){swing();breakBlock(h);mine.active=false;setCrack(0,0,0,-1);breakCool=survival()?.12:.22;return}
+  mine.prog+=dt/t;mine.digT-=dt;
+  if(mine.digT<=0){mine.digT=.25;snd('dig');burst(h.x,h.y,h.z,h.b,2);swing()}
+  setCrack(h.x,h.y,h.z,Math.floor(mine.prog*8));
+  if(mine.prog>=1){breakBlock(h);mine.active=false;setCrack(0,0,0,-1);breakCool=.15}}
+
+/* 右鍵：使用工作台、吃東西、放置方塊 */
+function useAction(){
+  if(dead)return;
+  const h=ray(reach()),s=inv[slot];
+  const mh=mobRay(4);
+  if(mh&&(!h||mh.t<h.t)){const mb=mh.mob;
+    if(s&&s.id===NAMETAG&&!mb.D.free){openNameTag(mb);return}
+    if(mb.type==='villager'){openTrade(mb);return}
+    if(RIDE.has(mb.type)&&mb!==P.riding&&!mb.baby){if(s&&feedHorse(mb,s))return;mountHorse(mb);swing();return}
+    if(mb.type==='cat'&&!mb.tame&&feedCat(mb,s))return;
+    if(mb.type==='parrot'&&!mb.tame&&feedParrot(mb,s))return;
+    if(mb.type==='squirrel'&&feedSquirrel(mb,s))return;
+    if(mb.type==='seal'&&feedSeal(mb,s))return;
+    if(mb.type==='monkey'&&feedMonkey(mb,s))return;
+    if(mb.type==='wolf'&&!mb.tame&&s&&s.id===BONE){useSelected(1);swing();if(Math.random()<.34)tameWolf(mb);else burst(mb.p.x-.5,mb.p.y+.8,mb.p.z-.5,COBBLE,5,.6);return}
+    if(mb.tame){if(s&&IT[s.id]&&(IT[s.id].art==='meat'||mb.type==='cat'&&(s.id===FISH||s.id===FISH_C))&&mb.hp<mb.D.hp*(mb.type==='wolf'?2.5:1)){mb.hp=Math.min(mb.type==='wolf'?20:mb.D.hp,mb.hp+5);useSelected(1);snd('eat')}else{mb.sit=!mb.sit;mb.target=null;toast(mb.sit?mb.D.name+'坐下了':mb.D.name+'會跟著你走')}swing();return}
+    if(mb.type==='cow'&&milkCow(mb,s))return;
+    if(mb.type==='moosh'&&s&&s.id===BOTTLE&&!(mb.baby>0)){useSelected(1);if(addItem(STEW,1)>0)spawnItem(STEW,1,P.p.x,P.p.y+1,P.p.z);refreshHUD();swing();snd('splash');achieve('moosh');return}
+    const BREED={duck:SEEDS,penguin:FISH,moosh:WHEATI,hedgehog:BERRY,goat:WHEATI,deer:APPLE,axolotl:FISH,camel:CACTUS,fox:BERRY,frog:SLIMEBALL,turtle:FISH,panda:BAMBOO,cow:WHEATI,pig:CARROT,sheep:WHEATI,chicken:SEEDS};
+    if(s&&BREED[mb.type]===s.id){if(!mb.baby&&!(mb.loveCD>0)&&!(mb.love>0)){mb.love=30;useSelected(1);swing();burst(mb.p.x-.5,mb.p.y+mb.D.h,mb.p.z-.5,FLOWER_R,6,.8)}return}}
+  const cr=cartRay(4);if(cr&&(!h||cr.t<h.t)){mountCart(cr.cart);return}
+  if(s&&s.id===SHIELD){raiseShield();return}
+  if(s&&s.id===SPYGLASS){useSpy();return}
+  if(s&&s.id===SNOWBALL){useSnowball();return}
+  if(s&&s.id===BWAND){blowBubbles();return}
+  if(s&&s.id===PLANE){throwPlane();return}
+  if(s&&s.id===SKYLAN){releaseLantern();return}
+  if(s&&s.id===PEARL){usePearl();return}
+  if(s&&s.id===SEYE){useEye(h);return}
+  if(s&&s.id===EGG){useEgg();return}
+  if(s&&s.id===MILK){drinkMilk();return}
+  if(h&&h.b===BEENEST&&useNest(h,s))return;
+  if(h&&h.b===JUKEBOX&&useJuke(h,s))return;
+  if(h&&h.b===CAMPFIRE&&s&&s.id!==CAMPFIRE&&useCamp(h,s))return;
+  if(s&&s.id===MAP){readMap();swing();return}
+  if(s&&s.id===ROCKET){if(useRocket(h))swing();return}
+  if(s&&(s.id===SIGN||s.id===PAINTING||s.id===FRAME||s.id===STAND||s.id===SCARE||(s.id>=BANNER&&s.id<BANNER+6))){if(h&&placeDecor(h,s.id)){useSelected(1);swing();snd('place')}return}
+  if(s&&s.id===BALLOON){if(h&&placeBalloonAt(h)){useSelected(1);swing();snd('place');toast('坐進籃子：跳躍上升、蹲下下降，落地後蹲下離開')}return}
+  if(s&&s.id===SLED){if(h&&placeSledAt(h)){useSelected(1);swing();snd('place');toast('坐上雪橇：在雪地或冰上按前進，下坡會越滑越快')}return}
+  if(s&&s.id===BOAT){if(h&&placeBoatAt(h)){useSelected(1);swing();snd('place')}return}
+  if(s&&s.id===CART){if(h&&isRail(h.b)){spawnCart(h.x,h.y,h.z);useSelected(1);swing();snd('place')}return}
+  if(h&&h.b===CRAFT){openInv(3);return}
+  if(h&&h.b===ENCHANT){curEnch=true;enchPos=[h.x,h.y,h.z];openInv(2);$('#invtitle').textContent='附魔台';return}
+  if(h&&(h.b===FURNACE||h.b===FURNACE_LIT)){openInv(2,MK(h.x,h.y,h.z));return}
+  if(h&&h.b===CHEST&&tryMimic(h))return;
+  if(h&&(h.b===CHEST||h.b===BARREL||h.b===DISP)){openInv(2,null,MK(h.x,h.y,h.z));if(h.b===BARREL)achieve('barrel');return}
+  if(h&&h.b===VCHEST){openInv(2,null,'void');$('#invtitle').textContent='虛空箱（所有虛空箱共用）';snd('portal');glowBurst(h.x+.5,h.y+1,h.z+.5,0x60f0d0,6,.6);achieve('vchest');return}
+  if(h&&h.b===TRAPD&&!(keys.ShiftLeft||keys.ShiftRight)){const k=MK(h.x,h.y,h.z),m=(meta.get(k)|0)^4;meta.set(k,m);setBlock(h.x,h.y,h.z,TRAPD);snd(m&4?'place':'dig');swing();return}
+  if(h&&(h.b===DOOR||h.b===DOOR_TOP)){/* 開關門 */
+    const by=h.b===DOOR?h.y:h.y-1,k=MK(h.x,by,h.z),m=(meta.get(k)|0)^4;meta.set(k,m);
+    batch(()=>{setBlock(h.x,by,h.z,DOOR);setBlock(h.x,by+1,h.z,DOOR_TOP)});snd(m&4?'place':'dig');swing();return}
+  // 鐵桶：舀水／倒水
+  if(s&&s.id===BUCKET){const hw=ray(reach(),true);if(hw&&isLiq(hw.b)){const full=hw.b===LAVA?LBUCKET:WBUCKET;setBlock(hw.x,hw.y,hw.z,AIR);flowDist.delete(MK(hw.x,hw.y,hw.z));waterCheck(hw.x,hw.y,hw.z);
+      if(survival()){if(s.n>1){s.n--;if(addItem(full,1)>0)spawnItem(full,1,P.p.x,P.p.y+1,P.p.z)}else inv[slot]={id:full,n:1}}snd(full===LBUCKET?'fizz':'splash');swing();refreshHUD()}return}
+  if(s&&(s.id===WBUCKET||s.id===LBUCKET)){if(!h)return;let x=h.x+h.n[0],y=h.y+h.n[1],z=h.z+h.n[2];if(isPlant(h.b)&&h.b!==TORCH){x=h.x;y=h.y;z=h.z}
+    const t=getBlock(x,y,z);if(t!==AIR&&!isPlant(t))return;if(isPlant(t))plants.delete(MK(x,y,z));
+    pourLiquid(x,y,z,s.id===LBUCKET?LAVA:WATER);if(survival())inv[slot]={id:BUCKET,n:1};snd('splash');swing();refreshHUD();return}
+  if(h&&h.b===BED){sleepIn(h.x,h.y,h.z);return}
+  if(h&&h.b===BELL){ringBell(h);return}
+  if(h&&h.b===GRIND&&!(keys.ShiftLeft||keys.ShiftRight)){useGrind(h);return}
+  if(h&&h.b===ANVIL&&!(keys.ShiftLeft||keys.ShiftRight)){useAnvil(h);return}
+  if(h&&h.b===SCAFF&&s&&s.id===SCAFF){let y=h.y;while(getBlock(h.x,y+1,h.z)===SCAFF)y++;if(y+1<H&&getBlock(h.x,y+1,h.z)===AIR){setBlock(h.x,y+1,h.z,SCAFF);if(survival())useSelected(1);snd('place');swing()}return}
+  if(h&&h.b===BUSH_R){pickBerries(h);return}
+  if(s&&s.id===BERRY&&(keys.ShiftLeft||keys.ShiftRight)&&plantBerry(h))return;
+  if(h&&h.b>=CANDLE&&h.b<CANDLE+3&&s&&s.id===CANDLE&&!(keys.ShiftLeft||keys.ShiftRight)){setBlock(h.x,h.y,h.z,h.b+1);useSelected(1);swing();snd('place');if(h.b+1===CANDLE+3)achieve('candle');return}
+  if(h&&h.b>=CU0&&h.b<=CU3&&s&&!(keys.ShiftLeft||keys.ShiftRight)&&useCopper(h,s))return;
+  if(h&&h.b===SUSSAND&&s&&s.id===BRUSH){useBrush(h);return}
+  if(h&&h.b===FPOT&&!(keys.ShiftLeft||keys.ShiftRight)&&usePot(h,s))return;
+  if(h&&h.b===COMPOSTER&&!(keys.ShiftLeft||keys.ShiftRight)&&useCompost(h,s))return;
+  if(h&&h.b===BEACON&&!(keys.ShiftLeft||keys.ShiftRight)){useBeacon(h);return}
+  if(h&&h.b===CAKE&&!(keys.ShiftLeft||keys.ShiftRight)){eatCake(h);return}
+  if(h&&h.b===BREW){useBrew(h,s);return}
+  if(s&&s.id===BOTTLE&&catchFirefly())return;
+  if(s&&s.id===BOTTLE){const hw=ray(reach(),true);if(hw&&hw.b===WATER){swing();snd('splash');if(survival()){useSelected(1);if(addItem(WBOTTLE,1)>0)spawnItem(WBOTTLE,1,P.p.x,P.p.y+1,P.p.z);refreshHUD()}else{inv[slot]={id:WBOTTLE,n:1};refreshHUD()}}return}
+  if(s&&POTIONS[s.id]){drink(s);swing();return}
+  if(h&&h.b===CAUL&&useCauldron(h))return;
+  if(h&&h.b===FOUNTAIN&&useWell(h))return;
+  if(h&&h.b>=RWOOL&&h.b<RWOOL+5&&openGift(h))return;
+  if(h&&h.b===NOTE&&!(keys.ShiftLeft||keys.ShiftRight)&&useNote(h))return;
+  if(h&&h.b===DAYSEN){toggleDaySensor(h.x,h.y,h.z);return}
+  if(h&&h.b===LEVER){const on=!((meta.get(MK(h.x,h.y,h.z))|0)&1);setSrc(h.x,h.y,h.z,on);snd('click');swing();return}
+  if(h&&h.b===BUTTON){pressButton(h.x,h.y,h.z);swing();return}
+  if(h&&h.b===FGATE){const k=MK(h.x,h.y,h.z),m=(meta.get(k)|0)^2;meta.set(k,m);setBlock(h.x,h.y,h.z,FGATE);snd(m&2?'dig':'place');swing();return}
+  // 鋤頭：把草地／泥土翻成耕地
+  if(h&&s&&IT[s.id]&&IT[s.id].art==='hoe'&&(h.b===GRASS||h.b===DIRT)&&(getBlock(h.x,h.y+1,h.z)===AIR||getBlock(h.x,h.y+1,h.z)===TALLGRASS)){
+    batch(()=>{setBlock(h.x,h.y+1,h.z,AIR);setBlock(h.x,h.y,h.z,FARMLAND)});snd('dig');swing();if(survival())wearTool();return}
+  // 種子：種在耕地上
+  if(h&&s&&(s.id===CARROT||s.id===POTATO)&&h.b===FARMLAND&&getBlock(h.x,h.y+1,h.z)===AIR){setBlock(h.x,h.y+1,h.z,s.id===CARROT?CARROT0:POTATO0);plants.set(MK(h.x,h.y+1,h.z),1);snd('place');swing();useSelected(1);return}
+  if(h&&s&&s.id===SEEDS){if(h.b===FARMLAND&&getBlock(h.x,h.y+1,h.z)===AIR){setBlock(h.x,h.y+1,h.z,WHEAT0);plants.set(MK(h.x,h.y+1,h.z),1);snd('place');swing();useSelected(1)}return}
+  if(s&&s.id===FIRE&&h&&h.b===TNT){swing();igniteTNT(h.x,h.y,h.z);if(survival())wearTool();return}
+  if(s&&s.id===BONEMEAL){if(h&&boneMeal(h)){useSelected(1);swing()}return}
+  if(s&&s.id===FIRE){if(h){swing();if(lightPortal(h)){achieve('portal');if(survival())wearTool()}else{snd('fire');burst(h.x+h.n[0],h.y+h.n[1],h.z+h.n[2],FURNACE_LIT,6,.6)}}return}
+  if(s&&s.id===BOW){fireBow();return}
+  if(s&&s.id===TRIDENT){throwTrident();return}
+  if(s&&s.id===GHORN){useHorn();return}
+  if(s&&s.id===BOTTLEMSG){readBottle();return}
+  if(s&&s.id===CLAW){useClaw();return}
+  if(s&&s.id===FROD){if(bob)reelIn();else castRod();return}
+  if(s&&IT[s.id]&&IT[s.id].armor&&survival()){const k=IT[s.id].armor.slot,old=armor[k];armor[k]=s;inv[slot]=old;snd('tool');statsKey='';refreshHUD();return}
+  if(s&&IT[s.id]&&IT[s.id].food){if(eat(s)){useSelected(1);swing()}return}
+  if(!h||!s||!isBlock(s.id))return;
+  if(SLAB_FULL[s.id]&&h.b===s.id&&h.n[1]===1){setBlock(h.x,h.y,h.z,SLAB_FULL[s.id]);snd('place');useSelected(1);swing();return}
+  let x=h.x+h.n[0],y=h.y+h.n[1],z=h.z+h.n[2];if(h.b===TALLGRASS){x=h.x;y=h.y;z=h.z}
+  const t=getBlock(x,y,z),p=P.p;
+  if(t!==AIR&&!isLiq(t)&&t!==TALLGRASS)return;if(isLiq(t))flowDist.delete(MK(x,y,z));
+  if(s.id===ANVIL&&Math.abs(Math.sin(P.yaw))>Math.SQRT1_2)meta.set(MK(x,y,z),1);
+  if(s.id===BEACON)setTimeout(()=>{if(getBlock(x,y,z)===BEACON){addBeacon(x,y,z,0);const b=beacons.get(MK(x,y,z));b.lv=beaconLevel(x,y,z);toast(b.lv?'信標亮起來了！右鍵切換效果':'信標要放在 3×3 鐵塊上才會亮')}},0);
+  if(s.id===LANTERN&&(h.n[1]===-1||getBlock(x,y+1,z)===CHAIN))meta.set(MK(x,y,z),1);
+  if(s.id>=CARPET&&s.id<CARPET+6){const bl=getBlock(x,y-1,z);if(bl===AIR||bl===WATER||(BL[bl].shape&&BL[bl].shape!=='slab'&&BL[bl].shape!=='stair')){toast('地毯要鋪在方塊上面');return}}
+  if(s.id===GRIND){const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);meta.set(MK(x,y,z),Math.abs(fx)>Math.abs(fz)?1:0)}
+  if(s.id===TRAPD){meta.set(MK(x,y,z),((Math.round(P.yaw/(Math.PI/2))%4+4)%4)|(h.n[1]===-1||(h.n[1]===0&&(h.hy!=null?h.hy>.5:false))?8:0))}
+  if(s.id===LADDER){if(h.n[1]!==0)return;meta.set(MK(x,y,z),h.n[0]===1?3:h.n[0]===-1?1:h.n[2]===1?0:2)}
+  if(s.id===DOOR){/* 門要兩格高、底下要有實心方塊 */
+    if(getBlock(x,y+1,z)!==AIR||!SOLID[getBlock(x,y-1,z)])return;
+    const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),sd=Math.abs(fz)>Math.abs(fx)?(fz<0?0:2):(fx>0?1:3);meta.set(MK(x,y,z),sd);
+    let ok=false;batch(()=>{ok=setBlock(x,y,z,DOOR);if(ok)setBlock(x,y+1,z,DOOR_TOP)});if(ok){snd('place');useSelected(1);swing()}return}
+  if(s.id===LILY&&getBlock(x,y-1,z)!==WATER)return;
+  const FLW=[SAPLING,TALLGRASS,FLOWER_R,FLOWER_Y,FLOWER_B];
+  if(FLW.includes(s.id)&&getBlock(x,y-1,z)!==GRASS&&getBlock(x,y-1,z)!==DIRT)return;
+  if((s.id===MUSH_R||s.id===MUSH_B||isRail(s.id))&&!SOLID[getBlock(x,y-1,z)])return;
+  if(s.id===CANE){const bl=getBlock(x,y-1,z);if(bl!==CANE){if(bl!==GRASS&&bl!==DIRT&&bl!==SAND)return;
+    let wet=false;for(const[ax,az]of[[1,0],[-1,0],[0,1],[0,-1]])if(getBlock(x+ax,y-1,z+az)===WATER)wet=true;if(!wet){toast('甘蔗要種在水邊');return}}}
+  if(s.id===VINE&&h.n[1]!==0&&getBlock(x,y+1,z)!==VINE)return;
+  if(s.id===VINE&&h.n[1]===1)return;
+  if(s.id===KELP){const bl=getBlock(x,y-1,z);if(getBlock(x,y,z)!==WATER||bl===WATER||bl===AIR){toast('海帶要種在水底');return}}
+  if(s.id===BAMBOO){const bl=getBlock(x,y-1,z);if(bl!==BAMBOO&&bl!==GRASS&&bl!==DIRT&&bl!==SAND)return}
+  if(isPlant(getBlock(x,y-1,z))&&!(s.id===CANE&&getBlock(x,y-1,z)===CANE))return;
+  if(SOLID[s.id]&&x<p.x+.3&&x+1>p.x-.3&&y<p.y+1.8&&y+1>p.y&&z<p.z+.3&&z+1>p.z-.3)return;
+  if(s.id===TORCH&&!SOLID[getBlock(x,y-1,z)]&&h.n[1]!==0)return;
+  {const sm=shapeMeta(s.id,h);if(sm!=null)meta.set(MK(x,y,z),sm)}
+  if(BL[s.id].front!=null){const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);meta.set(MK(x,y,z),Math.abs(fx)>Math.abs(fz)?(fx>0?1:0):(fz>0?5:4))}
+  if((s.id===WIRE||s.id===LEVER||s.id===BUTTON||s.id===PLATE)&&!SOLID[getBlock(x,y-1,z)])return;
+  if(s.id===SPONGE&&setBlock(x,y,z,SPONGE)){ST.placed++;snd('place');useSelected(1);swing();soakSponge(x,y,z);return}
+  if(setBlock(x,y,z,s.id)){ST.placed++;if(checkGolem(x,y,z,s.id)||checkSnowman(x,y,z,s.id)){useSelected(1);swing();return}snd('place');useSelected(1);swing();if(s.id===DAYSEN)addDaySensor(x,y,z);if(s.id===OBSV){const k=MK(x,y,z);meta.set(k,(meta.get(k)|0)^1);setBlock(x,y,z,OBSV)}if(s.id===CAUL)addCauldron(x,y,z);if(CIRC.has(s.id))recompute(x,y,z);if(s.id===SAPLING||s.id===CANE||s.id===BAMBOO||s.id===VINE)plants.set(MK(x,y,z),1);if(s.id===SAND)checkFall(x,y,z)}}
+function pickBlock(){
+  if(survival())return;const h=ray(reach());if(!h||h.b===BEDROCK)return;
+  const j=inv.findIndex((s,i)=>i<9&&s&&s.id===h.b);if(j>=0)slot=j;else inv[slot]=mkStack(h.b,64);refreshHUD();showLabel()}
+function dropSelected(all){
+  const s=inv[slot];if(!s)return;const n=all?s.n:1;camera.getWorldDirection(rdir);
+  const e=spawnItem(s.id,n,P.p.x+rdir.x*.4,P.p.y+1.4,P.p.z+rdir.z*.4,rdir.x*6,rdir.y*6+2,rdir.z*6,s.d,s.e);if(e)e.thrown=true;
+  s.n-=n;if(s.n<=0)inv[slot]=null;refreshHUD()}

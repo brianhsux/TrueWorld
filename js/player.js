@@ -1,0 +1,118 @@
+'use strict';
+/* 玩家：移動物理、生命、飽食、氧氣、摔落傷害、死亡與重生 */
+const P={p:new THREE.Vector3(),v:new THREE.Vector3(),yaw:0,pitch:-.2,ground:false,fly:false,water:false,eyeWater:false,
+  hp:20,food:20,sat:5,exh:0,air:10,spawn:[.5,80,.5],fallY:null,hurtT:0,regenT:0,starveT:0,drownT:0,cactusT:0,fire:0,fireT:0,lava:false,sprint:false,xp:0,lvl:0};
+let mode='survival',dead=false,sens=.002;
+const keys={},joy={x:0,y:0,id:null,cx:0,cy:0};
+const survival=()=>mode==='survival';
+
+function spawn(){for(let i=0;i<1200;i++){const a=i*2.4,r=(i%600)*5,x=Math.round(Math.cos(a)*r),z=Math.round(Math.sin(a)*r),c=column(x,z);
+  let tree=false;for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++)if(hash(x+dx,7,z+dz)<=.075)tree=true;
+  if(!tree&&(i>=600||c.bio==='plains')&&c.h>SEA+1&&c.h<60&&!cave(x,c.h,z,c.h)){P.spawn=[x+.5,c.h+1.01,z+.5];break}}
+  P.p.set(...P.spawn);P.v.set(0,0,0);P.fallY=null}
+function move(a,d){if(!d)return false;const sx=P.p.x,sy=P.p.y,sz=P.p.z,hit=collideMove(P.p,.3,1.8,a,d,()=>{P.ground=true});
+  // 走路時自動跨上半格高的台階與階梯
+  if(hit&&a!==1&&P.canStep){const hx=P.p.x,hz=P.p.z;P.p.set(sx,sy,sz);
+    if(!collideMove(P.p,.3,1.8,1,.55,null)&&!collideMove(P.p,.3,1.8,a,d,null)){collideMove(P.p,.3,1.8,1,-.56,()=>{P.ground=true});return false}
+    P.p.set(hx,sy,hz)}
+  return hit}
+function physics(dt){
+  if(P.riding){if(P.riding.balloon)return;if(keys.Space){keys.Space=false;const mv=ridingHorse()&&(keys.KeyW||joy.y<-.3);if(!(mv&&horseJump(P.riding)))dismount()}return}
+  // 空中再按一次跳躍：展開滑翔翼
+  if(keys.Space&&!P.spaceHeld&&!P.ground&&!P.fly&&!P.water&&!P.ladder&&P.v.y<0)startGlide();P.spaceHeld=!!keys.Space;
+  if(glidePhysics(dt))return;
+  const sh=keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>.96;
+  const fw=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y,st=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
+  P.sprint=sh&&fw>.3&&(!survival()||P.food>6);
+  const sp=P.fly?(sh?26:11):(P.sprint?6.4:4.4)*(P.water?(P.lava?.35:hasTide()?1.1:dolT>0?1.25:.6):1)*(fxOn('speed')?1.35:1)*(blocking()?.45:1)*(P.web?.18:1)*(P.qs?.22:1)*(P.bush?.45:1);
+  let wx=-sy*fw+cy*st,wz=-cy*fw-sy*st;const l=Math.hypot(wx,wz);if(l){const m=Math.min(1,l)*sp/l;wx*=m;wz*=m}
+  const onIce=P.ground&&[ICE,PICE].includes(getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z)));
+  const k=Math.min(1,dt*(P.fly?8:onIce?1.6:P.ground?16:5));P.v.x+=(wx-P.v.x)*k;P.v.z+=(wz-P.v.z)*k;
+  const wasGround=P.ground;
+  if(P.fly){const u=(keys.Space?1:0)-(keys.KeyC?1:0);P.v.y+=(u*sp-P.v.y)*Math.min(1,dt*8)}
+  else if(P.water){P.v.y-=10*dt;if(keys.Space)P.v.y+=24*dt;P.v.y=clamp(P.v.y,-3.5,4)}
+  else{P.v.y-=28*dt;if(keys.Space&&P.ground){P.v.y=fxOn('jump')?11.6:8.7;P.exh+=P.sprint?.2:.05}P.v.y=Math.max(P.v.y,-55)}
+  // 梯子：往前推或按跳躍往上爬，否則慢慢滑下
+  {const b1=getBlock(Math.floor(P.p.x),Math.floor(P.p.y+.1),Math.floor(P.p.z)),b2=getBlock(Math.floor(P.p.x),Math.floor(P.p.y+1),Math.floor(P.p.z));P.ladder=!P.fly&&(b1===LADDER||b2===LADDER||b1===VINE||b2===VINE||b1===SCAFF||b2===SCAFF)}
+  P.web=!P.fly&&inWeb();if(P.web){P.v.y=clamp(P.v.y,-1.2,1.5);P.fallY=null}qsPhys();
+  if(P.ladder){if(fw>.2||keys.Space)P.v.y=3.2;else if(keys.KeyC||sh)P.v.y=0;else P.v.y=Math.max(P.v.y,-2.4);P.fallY=null}
+  const ox=P.p.x,oz=P.p.z;
+  const n=Math.ceil(Math.max(Math.abs(P.v.x),Math.abs(P.v.y),Math.abs(P.v.z))*dt/.35)||1,s=dt/n;P.canStep=wasGround&&!P.fly&&P.v.y<=0;P.ground=false;
+  const vy0=P.v.y;
+  for(let i=0;i<n;i++){if(move(0,P.v.x*s))P.v.x=0;if(move(1,P.v.y*s))P.v.y=0;if(move(2,P.v.z*s))P.v.z=0}
+  // 黏液方塊：落下會彈起來，也不會摔傷
+  if(P.ground&&!P.fly&&getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===SLIMEBLK){P.fallY=null;if(vy0<-3&&!keys.ShiftLeft){P.v.y=-vy0*.82;P.ground=false;snd('jumpslime')}}
+  const fx=Math.floor(P.p.x),fz=Math.floor(P.p.z);
+  const wasWater=P.water,fb=getBlock(fx,Math.floor(P.p.y+.4),fz);P.water=fb===WATER||fb===LAVA||fb===KELP;P.lava=fb===LAVA;
+  if(P.water&&!wasWater&&P.v.y<-6)snd('splash');
+  // 消耗：衝刺與游泳會更快餓
+  const moved=Math.hypot(P.p.x-ox,P.p.z-oz);ST.walk+=moved;P.exh+=moved*(P.sprint?.1:P.water?.015:0);
+  // 摔落傷害
+  if(P.ground&&!wasGround&&P.fallY!==null&&!P.fly&&!P.water){const d=P.fallY-P.p.y-(fxOn('jump')?3:0);const onDrip=getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===DRIPU;if(onDrip&&d>1.2)damage(Math.max(2,Math.floor(d*2-2)),'摔在石筍上');else if(d>3.4)damage(Math.floor(d-3),'從高處摔落')}
+  if(P.fly||P.water||P.ladder)P.fallY=null;else if(P.ground)P.fallY=P.p.y;else if(P.fallY===null||P.p.y>P.fallY)P.fallY=P.p.y;
+  if(P.p.y<-30){if(survival())damage(999,'掉出了世界');else{P.p.set(...P.spawn);toast('你掉出世界了，已傳送回出生點')}}}
+function unstick(){let n=0;while(n++<H&&(SOLID[getBlock(Math.floor(P.p.x),Math.floor(P.p.y),Math.floor(P.p.z))]||SOLID[getBlock(Math.floor(P.p.x),Math.floor(P.p.y+1),Math.floor(P.p.z))]))P.p.y=Math.floor(P.p.y)+1.01}
+
+/* ---------- 生存 ---------- */
+/* 盔甲點數與減傷（只擋生物攻擊） */
+function armorPts(){let p=0;for(const a of armor)if(a)p+=IT[a.id].armor.pts;return p}
+function armorHit(n){n=n>0?Math.max(1,Math.round(n*DIFFK[diff])):0;const p=armorPts();if(!p)return n;let pr=0;for(const a of armor)pr+=enchOf(a,'prot');
+  for(let k=0;k<4;k++){const a=armor[k];if(!a||unbSave(a))continue;a.d--;if(a.d<=0){armor[k]=null;snd('tool');toast(iname(a.id)+'壞掉了')}}
+  statsKey='';return Math.max(1,Math.round(n*Math.max(.2,1-p*.04-pr*.03)))}
+function damage(n,why){
+  if(!survival()||dead||n<=0)return;
+  if(P.hurtT>0&&n<999)return;
+  P.hp=Math.max(0,P.hp-n);P.hurtT=.5;P.exh+=.1;snd('hurt');
+  const h=$('#hurt');h.style.transition='none';h.style.opacity=1;requestAnimationFrame(()=>{h.style.transition='';h.style.opacity=0});
+  const hs=$('#hearts');hs.classList.remove('shake');void hs.offsetWidth;hs.classList.add('shake');
+  camShake=.25;statsDirty=true;
+  if(P.hp<=0)die(why)}
+let camShake=0;
+function survivalTick(dt){
+  P.hurtT=Math.max(0,P.hurtT-dt);
+  if(!survival()){P.air=10;return}
+  // 飢餓
+  while(P.exh>=4){P.exh-=4;if(P.sat>0)P.sat=Math.max(0,P.sat-1);else if(P.food>0){P.food--;statsDirty=true}}
+  if(P.food>=18&&P.hp<20){P.regenT+=dt;if(P.regenT>=4){P.regenT=0;P.hp=Math.min(20,P.hp+1);P.exh+=3;statsDirty=true}}else P.regenT=0;
+  if(P.food<=0){P.starveT+=dt;if(P.starveT>=4){P.starveT=0;if(P.hp>1)damage(1,'餓死了')}}else P.starveT=0;
+  P.exh+=dt*.012;
+  // 氧氣
+  if(P.eyeWater&&!fxOn('breath')&&!hasTide()){const old=Math.ceil(P.air);P.air-=dt*(armor[0]&&armor[0].id===TSHELL?.3:1);if(Math.ceil(P.air)!==old)statsDirty=true;
+    if(P.air<=0){P.air=0;P.drownT+=dt;if(P.drownT>=1){P.drownT=0;damage(2,'溺水了')}}}
+  else if(P.air<10){P.air=Math.min(10,P.air+dt*4);statsDirty=true;P.drownT=0}
+  // 岩漿與著火：碰到岩漿會燒 8 秒，跳進水裡才會熄
+  const inLava=[P.p.y+.1,P.p.y+1,P.p.y+1.6].some(y=>getBlock(Math.floor(P.p.x),Math.floor(y),Math.floor(P.p.z))===LAVA);
+  if(inLava){P.fire=8;if(!fxOn('fire'))damage(4,'掉進岩漿了')}
+  else if(P.fire>0){P.fire-=dt;P.fireT-=dt;if(P.water||P.eyeWater)P.fire=0;else if(P.fireT<=0){P.fireT=1;if(!fxOn('fire'))damage(1,'被燒死了')}}
+  // 仙人掌
+  P.cactusT-=dt;
+  if(P.cactusT<=0){const x0=Math.floor(P.p.x-.35),x1=Math.floor(P.p.x+.35),z0=Math.floor(P.p.z-.35),z1=Math.floor(P.p.z+.35),y0=Math.floor(P.p.y-.05),y1=Math.floor(P.p.y+1.7);
+    outer:for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(getBlock(x,y,z)===CACTUS){damage(1,'被仙人掌刺死了');P.cactusT=.5;break outer}}}
+function eatSick(s){if(IT[s.id].sick&&Math.random()<.6){P.exh+=8;toast('腐肉讓你有點反胃…')}}
+function eat(s){const it=IT[s.id];if(!it||!it.food||!survival())return false;if(P.food>=20){toast('現在不餓');return false}
+  P.food=Math.min(20,P.food+it.food);P.sat=Math.min(P.food,P.sat+it.sat);snd('eat');eatSick(s);if(s.id===COCOA){const b=column(Math.floor(P.p.x),Math.floor(P.p.z)).bio,cold=snowy||b==='taiga'||b==='icespike'||season===3;P.fx.regen=Math.max(P.fx.regen||0,cold?12:5);toast(cold?'☕ 熱可可暖到心裡去了…':'☕ 好喝，但有點熱');if(cold)achieve('cocoa')}if(s.id===ICECREAM){P.fx.fire=Math.max(P.fx.fire||0,40);P.fx.speed=Math.max(P.fx.speed||0,25);toast('好冰！腦袋凍了一下…全身都涼快了');achieve('icecream')}if(s.id===HONEY&&addItem(BOTTLE,1)>0)spawnItem(BOTTLE,1,P.p.x,P.p.y+1,P.p.z);statsDirty=true;return true}
+
+function die(why){if(typeof phoenixRevive==='function'&&phoenixRevive())return;P.lastDeath=[Math.floor(P.p.x),Math.floor(P.p.z),inNether(P.p.x)?1:0];
+  dead=true;ST.deaths++;{const o=wps.findIndex(w=>w.n==='死亡地點');if(o>=0)removeWp(o);addWaypoint('死亡地點',P.p.x,P.p.y,P.p.z,'#a0a0a0')}$('#deathwhy').textContent=why?`你${why}。背包裡的東西掉在死亡地點附近。`:'背包裡的東西掉在死亡地點附近。';
+  const px=P.p.x,py=Math.max(P.p.y,1)+1,pz=P.p.z;
+  for(let i=0;i<inv.length;i++){if(inv[i])spawnItem(inv[i].id,inv[i].n,px,py,pz,(Math.random()-.5)*5,3+Math.random()*3,(Math.random()-.5)*5,inv[i].d,inv[i].e);inv[i]=null}
+  for(let i=0;i<cgrid.length;i++){if(cgrid[i])spawnItem(cgrid[i].id,cgrid[i].n,px,py,pz,undefined,undefined,undefined,cgrid[i].d,cgrid[i].e);cgrid[i]=null}
+  if(held){spawnItem(held.id,held.n,px,py,pz,undefined,undefined,undefined,held.d,held.e);held=null}
+  // 經驗值掉一部分在地上
+  const lost=Math.min(P.lvl*7,100);P.xp=0;P.lvl=0;drawXP();setTimeout(()=>spawnXP(px,py,pz,lost),50);
+  for(let k=0;k<4;k++)if(armor[k]){spawnItem(armor[k].id,1,px,py,pz,undefined,undefined,undefined,armor[k].d,armor[k].e);armor[k]=null}
+  refreshHUD();setUI('death')}
+function respawn(){
+  dead=false;P.fire=0;P.fx={};fxKey="";P.hp=20;P.food=20;P.sat=5;P.air=10;P.exh=0;P.p.set(...P.spawn);P.v.set(0,0,0);P.fallY=null;statsDirty=true;
+  ready=false;tkey='';dirtySave=true}
+
+/* 生命／飽食／氧氣列 */
+let statsDirty=true,statsKey='';
+function drawStats(){
+  const st=$('#stats');st.hidden=!survival();if(!survival())return;
+  const air=P.eyeWater||P.air<10?Math.ceil(P.air):-1,ap=armorPts(),key=P.hp+'|'+P.food+'|'+air+'|'+ap;if(key===statsKey)return;statsKey=key;
+  const row=(n,full,half,empty)=>{let s='';for(let i=0;i<10;i++){const v=n-i*2;s+=`<i style="background-image:url(${v>=2?full:v===1?half:empty})"></i>`}return s};
+  $('#hearts').innerHTML=row(P.hp,STATIC.heart,STATIC.halfheart,STATIC.noheart);
+  $('#armor').innerHTML=ap?row(ap,STATIC.armor,STATIC.halfarmor,STATIC.noarmor):'';
+  $('#food').innerHTML=row(P.food,STATIC.food,STATIC.halffood,STATIC.nofood);
+  let a='';if(air>=0)for(let i=0;i<air;i++)a+=`<i style="background-image:url(${STATIC.bubble})"></i>`;$('#air').innerHTML=a}

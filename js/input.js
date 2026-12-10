@@ -1,0 +1,136 @@
+'use strict';
+/* 介面切換、滑鼠鎖定、鍵盤、滑鼠與觸控 */
+let started=false,locked=false,dragMode=false,everLocked=false,lockedAt=0,fails=0,touchMode=false,lastTouch=0,mineMode=0;
+let mouseHeld=-1,holdT=0,drag=null,holdMsg=0;
+const looks=new Map();
+function msg(t){$('#status').textContent=t;holdMsg=performance.now()+2500}
+
+function setUI(next){
+  const prev=ui;
+  if(prev==='inv'&&next!=='inv')closeInv();
+  ui=next;
+  $('#menu').hidden=next!=='menu';$('#inv').hidden=next!=='inv';$('#death').hidden=next!=='death';$('#signbox').hidden=next!=='sign';$('#wmap').hidden=next!=='wmap';$('#win').hidden=next!=='win';$('#namebox').hidden=next!=='name';$('#letterbox').hidden=next!=='letter';
+  document.body.classList.toggle('playing',next===null);
+  if(next!==null){
+    for(const k in keys)keys[k]=false;breaking=false;mouseHeld=-1;drag=null;looks.clear();joyReset();stopMining();
+    if(locked)document.exitPointerLock();
+    if(next==='menu'){$('#play').textContent=started?'繼續遊玩':'開始遊玩';syncModeButtons();renderStats();renderWps()}
+    save()}
+  else{
+    started=true;
+    if(!dragMode&&!touchMode&&!locked)requestLock();
+    canvas.focus();if(touchMode)touchUI()}}
+function requestLock(){
+  try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>lockFail())}catch(e){lockFail();return}
+  setTimeout(()=>{if(!locked&&!dragMode&&ui===null){dragMode=true;toast('改用拖曳視角：拖曳轉視角，按住挖掘，右鍵放置')}},1200)}
+function lockFail(){
+  if(locked||dragMode)return;
+  if(everLocked&&++fails<2){setUI('menu');msg('瀏覽器還沒準備好鎖定滑鼠，請稍等一秒再按一次。')}
+  else{dragMode=true;if(ui===null)toast('改用拖曳視角：拖曳轉視角，按住挖掘，右鍵放置')}}
+document.addEventListener('pointerlockerror',lockFail);
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;
+  if(locked){everLocked=true;fails=0;lockedAt=performance.now();if(ui==='menu')setUI(null)}
+  else if(ui===null&&!dragMode){if(performance.now()-lockedAt<1500){dragMode=true;toast('滑鼠鎖定被中斷，已改用拖曳視角')}else setUI('menu')}});
+
+$('#play').addEventListener('click',()=>{audioOn();if(touchMode){dragMode=true;setUI(null);toast('左邊搖桿移動，右邊滑動轉視角');return}setUI(null)});
+$('#playdrag').addEventListener('click',()=>{audioOn();dragMode=true;setUI(null);toast('拖曳轉視角，按住挖掘，右鍵放置')});
+$('#respawn').addEventListener('click',()=>{audioOn();respawn();setUI(null)});
+function syncModeButtons(){for(const b of document.querySelectorAll('.mode'))b.classList.toggle('on',b.dataset.mode===mode)}
+for(const b of document.querySelectorAll('.mode'))b.addEventListener('click',()=>{
+  mode=b.dataset.mode;if(survival())P.fly=false;syncModeButtons();statsKey='';dirtySave=true;
+  msg(survival()?'已切換到生存模式：要收集材料、會受傷，也會餓。':'已切換到創造模式：方塊無限、不會受傷，可以飛行。')});
+
+/* ---------- 鍵盤 ---------- */
+addEventListener('keydown',e=>{
+  if(ui==='inv'){if(e.code==='KeyE'||e.code==='Escape'){e.preventDefault();setUI(e.code==='KeyE'?null:'menu')}return}
+  if(ui==='wmap'){if(['Escape','KeyJ','KeyM'].includes(e.code)){e.preventDefault();setUI(null)}return}
+  if(ui==='menu'){if(e.code==='Escape'&&started&&(dragMode||touchMode))setUI(null);return}
+  if(ui==='letter'){if(['Escape','Enter','Space','KeyE'].includes(e.code)){e.preventDefault();setUI(null)}return}
+  if(ui)return;
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F3','Tab'].includes(e.code))e.preventDefault();
+  keys[e.code]=true;if(e.repeat)return;
+  if(e.code.startsWith('Digit')&&e.code!=='Digit0')pick(+e.code.slice(5)-1);
+  else if(e.code==='KeyE')openInv(2);
+  else if(e.code==='KeyQ')dropSelected(e.ctrlKey||e.metaKey);
+  else if(e.code==='KeyF'){if(survival())toast('生存模式不能飛行');else{P.fly=!P.fly;P.v.y=0;toast(P.fly?'飛行模式：開':'飛行模式：關')}}
+  else if(e.code==='KeyM')toggleMap();
+  else if(e.code==='KeyN')quickWp();
+  else if(e.code==='KeyJ')openWorldMap();
+  else if(e.code==='KeyT'){fast=!fast;toast(fast?'時間加速 ×30':'時間恢復正常')}
+  else if(e.code==='F3'||e.code==='Backquote'){const i=$('#info');i.style.display=i.style.display==='block'?'none':'block'}
+  else if(e.code==='Escape'&&!locked)setUI('menu')});
+addEventListener('keyup',e=>{keys[e.code]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouseHeld=-1;breaking=false});
+
+/* ---------- 滑鼠 ---------- */
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('mousedown',e=>{
+  if(ui!==null||performance.now()-lastTouch<1000)return;e.preventDefault();audioOn();
+  if(dragMode&&!locked){drag={x:e.clientX,y:e.clientY,moved:false,btn:e.button};if(e.button===0)breaking=true;return}
+  if(e.button===0)breaking=true;
+  else if(e.button===2){useAction();mouseHeld=2;holdT=.3}
+  else if(e.button===1)pickBlock()});
+addEventListener('mouseup',e=>{
+  if(e.button===0)breaking=false;mouseHeld=-1;
+  if(performance.now()-lastTouch<1000){drag=null;return}
+  if(drag){if(!drag.moved&&ui===null){if(drag.btn===2)useAction();else if(drag.btn===1)pickBlock()}drag=null}});
+addEventListener('mousemove',e=>{
+  if(ui!==null)return;
+  if(locked){const k=sens*(spying()?.25:1);P.yaw-=e.movementX*k;P.pitch-=e.movementY*k}
+  else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){drag.moved=true;breaking=false}
+    if(drag.moved){P.yaw-=dx*sens*1.5;P.pitch-=dy*sens*1.5;drag.x=e.clientX;drag.y=e.clientY}}
+  P.pitch=clamp(P.pitch,-1.55,1.55)});
+addEventListener('wheel',e=>{if(ui!==null)return;e.preventDefault();pick(slot+(e.deltaY>0?1:-1))},{passive:false});
+
+/* ---------- 觸控 ---------- */
+let savedR=false;
+function enableTouch(){if(touchMode)return;touchMode=true;document.body.classList.add('touch');$('#touchnote').hidden=false;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));resize();
+  touchUI();if(!savedR){R=Math.min(R,6);$('#rd').value=R;$('#rdv').textContent=R}}
+addEventListener('touchstart',()=>{lastTouch=performance.now();enableTouch()},{passive:true,capture:true});
+addEventListener('touchend',()=>{lastTouch=performance.now()},{passive:true,capture:true});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+const stick=$('#stick'),knob=$('#knob');
+function joyMove(e){const r0=48;let dx=e.clientX-joy.cx,dy=e.clientY-joy.cy;const l=Math.hypot(dx,dy);if(l>r0){dx*=r0/l;dy*=r0/l}
+  joy.x=dx/r0;joy.y=dy/r0;knob.style.transform=`translate(${dx}px,${dy}px)`}
+function joyReset(){joy.id=null;joy.x=joy.y=0;knob.style.transform=''}
+stick.addEventListener('pointerdown',e=>{e.preventDefault();joy.id=e.pointerId;try{stick.setPointerCapture(e.pointerId)}catch(_){}
+  const r=stick.getBoundingClientRect();joy.cx=r.left+r.width/2;joy.cy=r.top+r.height/2;joyMove(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e)});
+const joyEnd=e=>{if(e.pointerId===joy.id)joyReset()};
+stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
+function holdBtn(el,code){el.addEventListener('pointerdown',e=>{e.preventDefault();keys[code]=true;el.classList.add('on')});
+  const up=()=>{keys[code]=false;el.classList.remove('on')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}
+holdBtn($('#bjump'),'Space');holdBtn($('#bdown'),'KeyC');
+$('#bsneak').addEventListener('pointerdown',e=>{e.preventDefault();keys.ShiftLeft=!keys.ShiftLeft;$('#bsneak').classList.toggle('on',keys.ShiftLeft);toast(keys.ShiftLeft?'蹲下':'站起來')});
+$('#bdrop').addEventListener('pointerdown',e=>{e.preventDefault();dropSelected(false)});
+function touchUI(){$('#bmode').textContent=mineMode?'放':'挖';$('#bmode').classList.toggle('on',!!mineMode);
+  $('#bfly').hidden=survival();$('#bfly').classList.toggle('on',P.fly);$('#bdown').hidden=!(P.fly||P.riding&&P.riding.balloon)}
+$('#bfly').addEventListener('pointerdown',e=>{e.preventDefault();if(survival())return;P.fly=!P.fly;P.v.y=0;toast(P.fly?'飛行模式：開':'飛行模式：關');touchUI()});
+$('#bmode').addEventListener('pointerdown',e=>{e.preventDefault();mineMode^=1;touchUI();toast(mineMode?'點一下：放置、使用、吃東西':'按住畫面：挖掘')});
+$('#bmenu').addEventListener('pointerdown',e=>{e.preventDefault();setUI('menu')});
+$('#binv').addEventListener('pointerdown',e=>{e.preventDefault();openInv(2)});
+for(const el of document.querySelectorAll('.tb'))el.addEventListener('contextmenu',e=>e.preventDefault());
+bar.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const sl=e.target.closest('.slot');if(!sl)return;e.preventDefault();pick([...bar.children].indexOf(sl))});
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||ui!==null)return;e.preventDefault();audioOn();try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+  looks.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:false,next:0});
+  if(!mineMode&&looks.size===1)breaking=true});
+canvas.addEventListener('pointermove',e=>{const L=looks.get(e.pointerId);if(!L)return;const ts=sens*2.4,dx=e.clientX-L.x,dy=e.clientY-L.y;L.x=e.clientX;L.y=e.clientY;
+  if(Math.hypot(e.clientX-L.sx,e.clientY-L.sy)>12&&!L.moved){L.moved=true;breaking=false}
+  P.yaw-=dx*ts;P.pitch=clamp(P.pitch-dy*ts,-1.55,1.55)});
+canvas.addEventListener('pointerup',e=>{const L=looks.get(e.pointerId);if(!L)return;looks.delete(e.pointerId);if(!looks.size)breaking=false;
+  if(ui===null&&mineMode&&!L.moved&&!L.next&&performance.now()-L.t<350)useAction()});
+canvas.addEventListener('pointercancel',e=>{looks.delete(e.pointerId);if(!looks.size)breaking=false});
+function touchTick(){if(!looks.size||ui!==null||!mineMode)return;const now=performance.now();
+  for(const L of looks.values())if(!L.moved&&now-L.t>380&&now>=L.next){useAction();L.next=now+300}}
+
+/* ---------- 設定 ---------- */
+$('#rd').addEventListener('input',e=>{R=+e.target.value;$('#rdv').textContent=R;dirtySave=true});
+$('#sens').addEventListener('input',e=>{sens=e.target.value*.0004;dirtySave=true});
+let confirmNW=0;
+$('#newworld').addEventListener('click',e=>{
+  if(Date.now()-confirmNW>3000){confirmNW=Date.now();e.target.textContent='再按一次確認';setTimeout(()=>e.target.textContent='建立新世界',3000);
+    msg('建立新世界會清除目前世界的所有建造與背包。');return}
+  confirmNW=0;e.target.textContent='建立新世界';
+  const v=$('#seed').value.trim();let s=/^\d+$/.test(v)?+v:0;if(!s){for(const ch of v)s=Math.imul(s^ch.charCodeAt(0),16777619);if(!v)s=Math.random()*4294967295}
+  newWorld(s>>>0);msg('新世界已建立。')});
