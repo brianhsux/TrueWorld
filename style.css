@@ -405,3 +405,8 @@ body:has(#starter:not([hidden]):not(.min)) #daily{top:calc(38% + 98px)}
 #wmapinfo{font-variant-numeric:tabular-nums}
 #wmapinfo:empty{display:none}
 @media(max-width:600px){.wmbar #wmapinfo{order:9;flex-basis:100%;text-align:center;font-size:12px}.wmbar{justify-content:center}}
+/* ===== 載入進度條與就緒提示 ===== */
+#status.loading{position:relative;padding-bottom:16px}
+#status.loading::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;border-radius:5px;border:1px solid #2c1d0f;background:linear-gradient(90deg,#8fdc5e 0,#5fb53a var(--p,0%),rgba(20,12,6,.5) var(--p,0%));box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+#status.ready{color:#b9f29a}
+#status.ready::before{content:"✓ ";font-weight:700}
