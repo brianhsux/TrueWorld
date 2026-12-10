@@ -12,5 +12,9 @@ matW.needsUpdate=true;
 matO.uniforms.uCloud={value:0};
 matO.fragmentShader=matO.fragmentShader.replace('uniform sampler2D map;','uniform sampler2D map;uniform float uCloud;uniform float uT;\nfloat cH(vec2 i){return fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);}\nfloat cN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(cH(i),cH(i+vec2(1.0,0.0)),f.x),mix(cH(i+vec2(0.0,1.0)),cH(i+vec2(1.0,1.0)),f.x),f.y);}')
   .replace('l=max(l,vec3(0.03));','if(uCloud>0.0){vec2 q=mod(vW.xz,4096.0);float c=cN(q/46.0+uT*vec2(0.035,0.02))*0.65+cN(q/17.0+uT*vec2(0.05,0.03))*0.35;l*=1.0-uCloud*vS*smoothstep(0.5,0.68,c);}l=max(l,vec3(0.03));');
+// 水下焦散：海平面以下、照得到天光的地形會映出流動的光紋（從水面上往下看也看得到）
+matO.uniforms.uCaus={value:0};matO.uniforms.uSea={value:SEA};
+matO.fragmentShader=matO.fragmentShader.replace('uniform float uCloud;','uniform float uCloud;uniform float uCaus;uniform float uSea;')
+  .replace('l=max(l,vec3(0.03));for(','if(uCaus>0.0&&vW.y<uSea-0.2){vec2 q=mod(vW.xz,1024.0)*1.6;float a=sin(q.x+sin(q.y*0.8+uT*1.3)+uT*0.9),b=sin(q.y*1.2+sin(q.x*0.7-uT*1.1)-uT*0.7);float c=pow(1.0-abs(a*b),8.0);l+=vec3(0.35,0.5,0.55)*c*uCaus*vS*clamp(1.0-(uSea-vW.y)/14.0,0.0,1.0);}l=max(l,vec3(0.03));for(');
 matO.needsUpdate=true;
-function tickShimmer(dt){shimU.uT.value+=dt;matO.uniforms.uT.value=shimU.uT.value;matO.uniforms.uCloud.value=(gfxQ===0||inNether(P.p.x)||inVoid(P.p.x))?0:.4*daylight*(1-rainAmt*.8);matO.uniforms.uWind.value=(typeof gfxQ!=='undefined'&&gfxQ===0)?0:1+rainAmt*1.6;shimU.uShine.value=(typeof gfxQ!=='undefined'&&gfxQ===0)||inNether(P.p.x)?0:(.1+.35*daylight)*(1-rainAmt*.6)}
+function tickShimmer(dt){shimU.uT.value+=dt;matO.uniforms.uT.value=shimU.uT.value;matO.uniforms.uCloud.value=(gfxQ===0||inNether(P.p.x)||inVoid(P.p.x))?0:.4*daylight*(1-rainAmt*.8);matO.uniforms.uSea.value=inMagic(P.p.x)?MSEA+1:SEA+1;matO.uniforms.uCaus.value=(gfxQ===0||inNether(P.p.x)||inVoid(P.p.x))?0:(.25+.75*daylight)*(1-rainAmt*.5);matO.uniforms.uWind.value=(typeof gfxQ!=='undefined'&&gfxQ===0)?0:1+rainAmt*1.6;shimU.uShine.value=(typeof gfxQ!=='undefined'&&gfxQ===0)||inNether(P.p.x)?0:(.1+.35*daylight)*(1-rainAmt*.6)}
