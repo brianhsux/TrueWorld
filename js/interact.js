@@ -18,7 +18,7 @@ function breakTime(b){
   let s=B.hard*(canHarvest(b)?1.5:5)/(correct?t.speed*(1+enchOf(inv[slot],'eff')*.45):1);
   if(P.water&&!P.ground)s*=3;
   return s}
-function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===LOG)treantChop();if(b===AMCLUSTER)achieve('geode');if(b>CANDLE&&b<=CANDLE+3)return[[CANDLE,b-CANDLE+1]];if(b===GLOWVINE)return[[GBERRY,1+(Math.random()*2|0)]];if(b===MOSS)return[[MOSS,1]];if(b===SUSSAND)return[[SAND,1]];if(b===METEOR){const r=[[IINGOT,2+(Math.random()*3|0)]];if(Math.random()<.5)r.push([GLOWDUST,2]);if(Math.random()<.25)r.push([DIAMOND,1]);return r}if(b===MCAP_R||b===MCAP_B)return Math.random()<.25?[[b===MCAP_R?MUSH_R:MUSH_B,1]]:[];
+function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHARD,1+(Math.random()*2|0)]];if(b===MGRASS)return[[DIRT,1]];if(b===MLEAVES)return Math.random()<.15?[[MANASHARD,1]]:[];if(b===LOG)treantChop();if(b===AMCLUSTER)achieve('geode');if(b>CANDLE&&b<=CANDLE+3)return[[CANDLE,b-CANDLE+1]];if(b===GLOWVINE)return[[GBERRY,1+(Math.random()*2|0)]];if(b===MOSS)return[[MOSS,1]];if(b===SUSSAND)return[[SAND,1]];if(b===METEOR){const r=[[IINGOT,2+(Math.random()*3|0)]];if(Math.random()<.5)r.push([GLOWDUST,2]);if(Math.random()<.25)r.push([DIAMOND,1]);return r}if(b===MCAP_R||b===MCAP_B)return Math.random()<.25?[[b===MCAP_R?MUSH_R:MUSH_B,1]]:[];
 
   switch(b){
     case GRASS:return[[DIRT,1]];
@@ -137,6 +137,8 @@ function useAction(){
   if(s&&s.id===PLANE){throwPlane();return}
   if(s&&s.id===SKYLAN){releaseLantern();return}
   if(s&&wandSpell(s.id)){castWand(s.id);return}
+  if(s&&s.id===RKEY){useRealmKey();return}
+  if(s&&s.id===MANASHARD){useManaShard();return}
   if(s&&s.id===PEARL){usePearl();return}
   if(s&&s.id===SEYE){useEye(h);return}
   if(s&&s.id===EGG){useEgg();return}

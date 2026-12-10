@@ -4,7 +4,7 @@ const canvas=$('#c');
 let gfxQ=+(localStorage.getItem('gfxQ')??1),hdTex=localStorage.getItem('hdTex')==='1';
 const renderer=new THREE.WebGLRenderer({canvas,antialias:gfxQ>=2,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fc8f5);scene.fog=new THREE.Fog(0x8fc8f5,60,120);
+const MAGICC=new THREE.Color();const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fc8f5);scene.fog=new THREE.Fog(0x8fc8f5,60,120);
 const camera=new THREE.PerspectiveCamera(75,1,.05,1200);camera.rotation.order='YXZ';
 const hemi=new THREE.HemisphereLight(0xffffff,0x6b6050,.6),sunL=new THREE.DirectionalLight(0xffffff,.6);scene.add(hemi,sunL);
 const sun=new THREE.Mesh(new THREE.PlaneGeometry(70,70),new THREE.MeshBasicMaterial({color:0xfff1b8,fog:false,transparent:true,depthWrite:false}));
@@ -110,6 +110,8 @@ function sky(dt,eyeWater,eyeLava){
   const far=R*16*.92*(1-ra*.4);
   if(inVoid(P.p.x)&&!eyeLava&&!eyeWater){scene.background.copy(VOIDC);scene.fog.color.copy(VOIDC);scene.fog.near=30;scene.fog.far=Math.min(far,140);
     hemi.intensity=.45;matO.uniforms.day.value=1.15;matO.uniforms.tint.value.setRGB(.86,.78,1);sun.visible=moon.visible=clouds.visible=false;stars.visible=true;return}
+  if(typeof inMagic==='function'&&inMagic(P.p.x)&&!eyeLava&&!eyeWater){MAGICC.setRGB(.2+.16*day,.12+.14*day,.36+.24*day);scene.background.copy(MAGICC);scene.fog.color.copy(MAGICC);scene.fog.near=far*.4;scene.fog.far=far;
+    hemi.intensity=.55;matO.uniforms.day.value=.75+.45*day;matO.uniforms.tint.value.setRGB(.9,.82,1.1);sun.visible=clouds.visible=false;moon.visible=stars.visible=true;return}
   if(inNether(P.p.x)&&!eyeLava&&!eyeWater){scene.background.copy(NETHERC);scene.fog.color.copy(NETHERC);scene.fog.near=6;scene.fog.far=Math.min(far,72);
     hemi.intensity=.5;matO.uniforms.day.value=1.7;matO.uniforms.tint.value.setRGB(1,.55,.42);sun.visible=moon.visible=stars.visible=clouds.visible=false;return}
   sun.visible=moon.visible=stars.visible=clouds.visible=true;

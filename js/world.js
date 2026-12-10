@@ -25,7 +25,7 @@ const chunks=new Map(),edits=new Map();
 function gen(cx,cz){
   const ch={cx,cz,data:new Uint8Array(VOL),hmap:new Uint8Array(CSCS),srcs:new Set(),m:null,wm:null,dirty:true};
   const d=ch.data,X0=cx*CS,Z0=cz*CS;
-  if(inVoid(X0))voidFill(ch);else if(inNether(X0)){netherFill(ch);fortress(ch)}else{
+  if(inVoid(X0))voidFill(ch);else if(inMagic(X0))magicFill(ch);else if(inNether(X0)){netherFill(ch);fortress(ch)}else{
   for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){
     const wx=X0+x,wz=Z0+z,c=column(wx,wz),h=c.h;let top=GRASS,fill=DIRT;
     if(c.bio==='beach'||c.bio==='desert'){top=fill=SAND}
@@ -253,7 +253,7 @@ function build(ch){
         for(let k=0;k<4;k++){const c=F.c[k];W.p.push(x+c[0],y+c[1]-(wTop&&c[1]?.12:0),z+c[2]);W.n.push(n[0],n[1],n[2]);
           W.u.push(U[0]+(U[2]-U[0])*F.uv[k][0],U[1]+(U[3]-U[1])*F.uv[k][1]);W.c.push(lit,lit,lit)}
         W.i.push(base,base+1,base+2,base+2,base+1,base+3);continue}
-      const sk=skyAt(nx,ny,nz),lv=b>=NEON&&b<NEON+5||b===ICELAMP?2:bl?LFALL[bl(nx,ny,nz)]:0,base=O.p.length/3,ao=[3,3,3,3];
+      const sk=skyAt(nx,ny,nz),lv=b>=NEON&&b<NEON+5||b===ICELAMP||b===MCRYST?2:bl?LFALL[bl(nx,ny,nz)]:0,base=O.p.length/3,ao=[3,3,3,3];
       for(let k=0;k<4;k++){
         const c=F.c[k];O.p.push(x+c[0],y+c[1]*bh,z+c[2]);
         O.u.push(U[0]+(U[2]-U[0])*F.uv[k][0],U[1]+(U[3]-U[1])*F.uv[k][1]*(f===2||f===3?1:bh));

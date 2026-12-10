@@ -419,7 +419,7 @@ function nearLight(x,y,z){for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){con
 function tickMobs(dt){
   if(!ready)return;
   // 生成
-  spawnT-=dt;if(spawnT<=0){spawnT=bloodMoon?.45:1;if(inVoid(P.p.x))voidSpawn();else if(inNether(P.p.x))netherSpawn();else trySpawn()}
+  spawnT-=dt;if(spawnT<=0){spawnT=bloodMoon?.45:1;if(inVoid(P.p.x))voidSpawn();else if(inMagic(P.p.x)){if(typeof magicSpawn==='function')magicSpawn()}else if(inNether(P.p.x))netherSpawn();else trySpawn()}
   const pp=P.p,canTarget=survival()&&!dead;
   for(let i=mobs.length-1;i>=0;i--){const mb=mobs[i],D=mb.D,p=mb.p;
     const dx=pp.x-p.x,dz=pp.z-p.z,dist=Math.hypot(dx,dz),dy=pp.y-p.y;
