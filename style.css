@@ -232,3 +232,4 @@ body{background:transparent}
 @keyframes combopulse{from{box-shadow:0 0 6px 1px rgba(255,210,80,.6)}to{box-shadow:0 0 14px 4px rgba(255,220,100,.95)}}
 #spellhud.combo span{color:#ffd84a;text-shadow:0 0 6px #ff9a00,0 0 2px #000}#spellhud.combo span::after{content:' ⚡連擊就緒'}
 #tpflash{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(190,140,255,.85))}
+body.touch #pickfeed{bottom:auto;top:42%}
