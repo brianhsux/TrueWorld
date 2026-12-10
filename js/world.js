@@ -185,10 +185,10 @@ for(const f of FD){const a=[0,1,2].filter(i=>!f.n[i]);f.ao=f.c.map(c=>{const t1=
 const AOV=[.42,.62,.8,1];
 const tex=new THREE.CanvasTexture(atlas);tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;
 const matO=new THREE.ShaderMaterial({
-  uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},day:{value:1},tint:{value:new THREE.Color(1,1,1)}}]),
-  vertexShader:`attribute float ao;attribute float sky;attribute float blk;varying vec2 vUv;varying float vA;varying float vS;varying float vB;
+  uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},day:{value:1},tint:{value:new THREE.Color(1,1,1)},uT:{value:0},uWind:{value:0}}]),
+  vertexShader:`uniform float uT;uniform float uWind;attribute float ao;attribute float sky;attribute float blk;varying vec2 vUv;varying float vA;varying float vS;varying float vB;
 #include <fog_pars_vertex>
-void main(){vUv=uv;vA=ao;vS=sky;vB=blk;vec4 mvPosition=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mvPosition;
+void main(){vUv=uv;vA=ao;vS=sky;vB=blk;vec3 pp=position;if(abs(ao-0.951)<0.0004&&uWind>0.0){vec4 wq=modelMatrix*vec4(position,1.0);float ph=wq.x*0.7+wq.z*0.9;pp.x+=(sin(uT*1.9+ph)+0.4*sin(uT*4.3+ph*2.1))*0.06*uWind;pp.z+=cos(uT*1.6+ph*1.3)*0.045*uWind;}vec4 mvPosition=modelViewMatrix*vec4(pp,1.0);gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
 }`,
   fragmentShader:`uniform sampler2D map;uniform float day;uniform vec3 tint;varying vec2 vUv;varying float vA;varying float vS;varying float vB;
@@ -279,7 +279,7 @@ function crossGeo(O,x,y,z,b,sk,lv){
   const U=UV[FACES[b][0]],Q=[[[0,0],[1,1]],[[1,1],[0,0]],[[0,1],[1,0]],[[1,0],[0,1]]];
   for(const[[ax,az],[bx,bz]]of Q){const base=O.p.length/3;
     const pts=[[ax,0,az,0,0],[bx,0,bz,1,0],[ax,1,az,0,1],[bx,1,bz,1,1]];
-    for(const[px,py,pz,u,v]of pts){O.p.push(x+.15+px*.7,y+py*.9,z+.15+pz*.7);O.u.push(U[0]+(U[2]-U[0])*u,U[1]+(U[3]-U[1])*v);O.a.push(.95);O.s.push(sk);O.l.push(lv)}
+    for(const[px,py,pz,u,v]of pts){O.p.push(x+.15+px*.7,y+py*.9,z+.15+pz*.7);O.u.push(U[0]+(U[2]-U[0])*u,U[1]+(U[3]-U[1])*v);O.a.push(py?.951:.95);O.s.push(sk);O.l.push(lv)}
     O.i.push(base,base+1,base+2,base+2,base+1,base+3)}}
 function torchGeo(O,x,y,z){
   const U=UV[28],tw=(U[2]-U[0]),th=(U[3]-U[1]);
