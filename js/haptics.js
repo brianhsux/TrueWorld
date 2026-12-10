@@ -10,4 +10,8 @@ addEventListener('load',()=>{
   // 設定勾選框：只在觸控裝置顯示
   const anchor=$('#lensfxchk')&&$('#lensfxchk').closest('label');if(anchor){const l=document.createElement('label');l.className='chk';l.id='hapline';
     l.innerHTML='<span>震動回饋（手機）</span><input type="checkbox" id="hapchk">';anchor.after(l);const c=$('#hapchk');c.checked=hapOn;
-    c.addEventListener('change',e=>{hapOn=e.target.checked;localStorage.setItem('haptics',hapOn?1:0);if(hapOn)buzz(30)})}});
+    c.addEventListener('change',e=>{hapOn=e.target.checked;localStorage.setItem('haptics',hapOn?1:0);if(hapOn)buzz(30)})}
+  // 自動跳躍開關（桌面與手機都顯示）
+  if(anchor){const l=document.createElement('label');l.className='chk';l.innerHTML='<span>自動跳躍（走到一格高的方塊前自動跳上去）</span><input type="checkbox" id="ajchk">';anchor.after(l);
+    const c=$('#ajchk');c.checked=autoJumpOn();c.addEventListener('change',e=>localStorage.setItem('autojump',e.target.checked?1:0));
+    addEventListener('touchstart',()=>{if(localStorage.getItem('autojump')===null)c.checked=true},{once:true,passive:true})}});

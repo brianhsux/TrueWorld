@@ -10,11 +10,17 @@ function spawn(){for(let i=0;i<1200;i++){const a=i*2.4,r=(i%600)*5,x=Math.round(
   let tree=false;for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++)if(hash(x+dx,7,z+dz)<=.075)tree=true;
   if(!tree&&(i>=600||c.bio==='plains')&&c.h>SEA+1&&c.h<60&&!cave(x,c.h,z,c.h)){P.spawn=[x+.5,c.h+1.01,z+.5];break}}
   P.p.set(...P.spawn);P.v.set(0,0,0);P.fallY=null}
+// 自動跳躍偏好：沒設定過時，觸控裝置開、桌面關
+function autoJumpOn(){const v=localStorage.getItem('autojump');return v===null?document.body.classList.contains('touch'):v==='1'}
 function move(a,d){if(!d)return false;const sx=P.p.x,sy=P.p.y,sz=P.p.z,hit=collideMove(P.p,.3,1.8,a,d,()=>{P.ground=true});
   // 走路時自動跨上半格高的台階與階梯
   if(hit&&a!==1&&P.canStep){const hx=P.p.x,hz=P.p.z;P.p.set(sx,sy,sz);
     if(!collideMove(P.p,.3,1.8,1,.55,null)&&!collideMove(P.p,.3,1.8,a,d,null)){collideMove(P.p,.3,1.8,1,-.56,()=>{P.ground=true});return false}
-    P.p.set(hx,sy,hz)}
+    P.p.set(hx,sy,hz);
+    // 自動跳躍：前面是一格高的方塊、上方有空間時自動起跳（觸控預設開啟，可在設定切換；蹲下時不跳）
+    if(autoJumpOn()&&!keys.ShiftLeft&&!P.water&&!P.ladder&&P.v.y<=0){P.p.set(sx,sy,sz);
+      const ok=!collideMove(P.p,.3,1.8,1,1.1,null)&&!collideMove(P.p,.3,1.8,a,d,null);P.p.set(hx,sy,hz);
+      if(ok){P.v.y=fxOn('jump')?11.6:8.7;P.canStep=false;P.exh+=.05}}}
   return hit}
 function physics(dt){
   if(P.riding){if(P.riding.balloon)return;if(P.riding.wings){if((keys.ShiftLeft||keys.ShiftRight)&&P.riding.ground)dismount();return}if(keys.Space){keys.Space=false;const mv=ridingHorse()&&(keys.KeyW||joy.y<-.3);if(!(mv&&horseJump(P.riding)))dismount()}return}
