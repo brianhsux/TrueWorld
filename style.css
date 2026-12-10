@@ -237,3 +237,9 @@ body.touch #pickfeed{bottom:auto;top:42%}
 body.photo #hud,body.photo #held,body.photo #daily,body.photo #lowhp,body.photo #touch,body.photo .toast,body.photo #toast{display:none!important}
 #shutter{position:fixed;inset:0;background:#fff;z-index:50;pointer-events:none;animation:shut .45s ease-out forwards}
 @keyframes shut{0%{opacity:.85}100%{opacity:0}}
+/* 法杖輪盤 */
+#swheel{display:none;position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:5}
+#swheel .swc{position:absolute;left:-150px;top:-150px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(30,16,50,.55) 0 38%,rgba(40,20,70,.35) 39% 70%,rgba(40,20,70,0) 71%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f2e8ff;text-shadow:0 1px 3px #000}
+#swheel .swc b{font-size:18px}#swheel .swc span{font-size:12px;opacity:.8;margin-top:3px}
+#swheel .swi{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(20,10,35,.7);border:2px solid rgba(200,170,255,.35);display:flex;align-items:center;justify-content:center;font-size:24px;transition:transform .08s,border-color .08s}
+#swheel .swi.on{transform:scale(1.25);border-color:#ffd76a;box-shadow:0 0 14px rgba(255,215,106,.7);background:rgba(70,40,110,.85)}
