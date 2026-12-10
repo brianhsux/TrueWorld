@@ -106,7 +106,7 @@ function gen(cx,cz){
       for(let dy=th-1;dy<=th+1;dy++){const rad=dy===th+1?2:3;for(let dz=-rad;dz<=rad;dz++)for(let dx=-rad;dx<=rad;dx++){if(dx*dx+dz*dz>rad*rad+(dy===th?2:0))continue;if(dy===th-1&&dx*dx+dz*dz<3)continue;put(wx+dx,h+dy,wz+dz,PINKLEAF,0)}}}
     else if((c.bio==='desert'||c.bio==='badlands'&&h<=SEA+9)&&r<.006){const th=1+(hv*3|0);for(let y=1;y<=th;y++)put(wx,h+y,wz,CACTUS,1)}
   }
-  geode(ch);dungeon(ch);village(ch);treasure(ch);temple(ch);stronghold(ch);shipwreck(ch);mineshaft(ch);skyIsland(ch);oceanRuin(ch);hotSpring(ch);treehouse(ch);igloo(ch);outpost(ch);sussand(ch);lushCave(ch);volcano(ch);shroomIsle(ch);lighthouse(ch);witchHut(ch);windmill(ch);statue(ch);quicksand(ch);geyserGen(ch)}
+  geode(ch);dungeon(ch);village(ch);treasure(ch);temple(ch);stronghold(ch);shipwreck(ch);mineshaft(ch);skyIsland(ch);oceanRuin(ch);hotSpring(ch);treehouse(ch);igloo(ch);outpost(ch);sussand(ch);lushCave(ch);volcano(ch);shroomIsle(ch);lighthouse(ch);witchHut(ch);windmill(ch);statue(ch);quicksand(ch);geyserGen(ch);arcRuin(ch)}
   const e=edits.get(K(cx,cz));if(e)for(const[i,b]of e)d[i]=b;
   for(let i=0;i<VOL;i++)if(LIGHT[d[i]])ch.srcs.add(i);
   for(let i=0;i<CSCS;i++){let hh=0;for(let y=H-1;y>=0;y--)if(!TRANSP[d[i+y*CSCS]]){hh=y+1;break}ch.hmap[i]=hh}
