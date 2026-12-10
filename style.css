@@ -323,3 +323,29 @@ h1::before{content:"";flex:none;width:.95em;height:.95em;background:url("data:im
 @media(max-height:440px){#label{bottom:calc(150px + env(safe-area-inset-bottom))}}
 /* 直式手機：物品名稱放到上方按鈕列下面，不被動作鈕擋住 */
 @media(orientation:portrait) and (min-height:600px){body.touch #label{bottom:auto;top:calc(64px + env(safe-area-inset-top))}body.touch #toast{top:calc(146px + env(safe-area-inset-top));font-size:18px}}
+/* ===== 選單分頁 ===== */
+#mtabs{position:sticky;top:-26px;z-index:3;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:18px -6px 4px;padding:8px 6px;background:linear-gradient(#6c4a2a,#5e4024);border:2px solid #2c1d0f;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+#mtabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;padding:5px 2px;font:inherit;font-size:13px;font-weight:700;color:#f0dcb6;background:transparent;border:2px solid transparent;border-radius:8px;cursor:pointer;transition:background .15s,color .15s}
+#mtabs button i{font-style:normal;font-size:18px;line-height:1}
+#mtabs button:hover{background:rgba(255,231,163,.12)}
+#mtabs button.on{color:#2c1d0f;background:linear-gradient(#ffe7a3,#e8c878);border-color:#2c1d0f;box-shadow:inset 0 2px 0 rgba(255,255,255,.5)}
+.tabhide{display:none!important}
+#menu .board>h2{margin-top:14px}
+/* ===== 設定頁：每一項一張卡片，勾選框改成開關，滑桿與下拉選單統一樣式 ===== */
+.set{gap:8px}
+.set label{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);min-height:48px;padding:8px 12px;background:rgba(20,12,6,.26);border:1px solid rgba(255,231,163,.14);border-radius:10px}
+.set label.chk,.set label:has(>input[type=checkbox]){grid-template-columns:minmax(0,1fr) auto;cursor:pointer}
+@media(max-width:600px){.set label{grid-template-columns:1fr;gap:6px}.set label.chk,.set label:has(>input[type=checkbox]){grid-template-columns:minmax(0,1fr) auto}}
+.set input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;width:50px;height:28px;margin:0;flex:none;border-radius:14px;background:#3a2614;border:2px solid #2c1d0f;box-shadow:inset 0 2px 4px rgba(0,0,0,.45);cursor:pointer;transition:background .18s}
+.set input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:linear-gradient(#fff8e6,#d9c39a);box-shadow:0 2px 3px rgba(0,0,0,.45);transition:transform .18s}
+.set input[type=checkbox]:checked{background:linear-gradient(#6cc048,#4d9a33)}
+.set input[type=checkbox]:checked::after{transform:translateX(22px)}
+.set input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:transparent;cursor:pointer}
+.set input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:#3a2614;border:1px solid #2c1d0f;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.set input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#3a2614;border:1px solid #2c1d0f}
+.set input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:linear-gradient(#8ee060,#4d9a33);border:2px solid #1f3d12;box-shadow:0 2px 4px rgba(0,0,0,.45)}
+.set input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#6cc048;border:2px solid #1f3d12}
+.set select{margin-left:0;width:100%;min-height:38px;padding:6px 10px;border-radius:8px;font-size:15px}
+.seedrow{padding:10px 12px;background:rgba(20,12,6,.26);border:1px solid rgba(255,231,163,.14);border-radius:10px}
+.seedrow input{flex:1;min-height:40px;padding:0 10px;font:inherit;color:#3b2714;background:#f3e2c2;border:2px solid #2c1d0f;border-radius:8px}
+@media(prefers-reduced-motion:reduce){.set input[type=checkbox],.set input[type=checkbox]::after{transition:none}}
