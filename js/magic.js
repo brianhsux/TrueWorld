@@ -13,6 +13,7 @@ function initMagic(){
   SPELLS[WPOLY]={name:'變形',cost:6,col:0xff80c0,col2:0xffe080,dmg:0,cd:1.5};
   SPELLS[WVINE]={name:'藤縛',cost:5,col:0x60d050,col2:0xc0ff80,dmg:3,cd:1.2};
   SPELLS[WGUST]={name:'疾風',cost:4,col:0xd0f0ff,col2:0xffffff,dmg:2,cd:.9};
+  SPELLS[WDRAIN]={name:'汲魂',cost:5,col:0xc01840,col2:0xff8fb0,dmg:5,cd:1};
   SPELLS[WGRAV]={name:'重力',cost:7,col:0x8040ff,col2:0x200040,dmg:8,cd:2.5};
   SPELLS[WEARTH]={name:'大地',cost:5,col:0xa08060,dmg:8,cd:1.1};
   SPELLS[WSTORM]={name:'風暴',cost:6,col:0xfff080,dmg:12,cd:1.2};
@@ -41,7 +42,7 @@ function castWand(id,lvOv){const S0=SPELLS[id];if(!S0||P.castCd>0)return;const L
     glowBurst(P.p.x,P.p.y+1,P.p.z,S.col,16,1.4);P.p.set(tg[0],tg[1],tg[2]);P.v.set(0,0,0);P.fallStart=P.p.y;glowBurst(P.p.x,P.p.y+1,P.p.z,S.col,16,1.4);snd('portal');achieve('blink');return}
   if(id===WSPIRIT){summonSpirit(L);return}
   if(id===WWARD){castWard(L);return}
-  if(id===WEARTH){castEarth(S,L);return}if(id===WGRAV){castGrav(S,L);return}if(id===WTIME){castTime(S,L);return}if(id===WGUST){castGust(S,L);return}if(id===WVINE){if(!castVine(S,L)){if(survival())P.mana+=S.cost;P.castCd=0}return}if(id===WPOLY){if(!castPoly(S,L)){if(survival())P.mana+=S.cost;P.castCd=0}return}
+  if(id===WEARTH){castEarth(S,L);return}if(id===WGRAV){castGrav(S,L);return}if(id===WTIME){castTime(S,L);return}if(id===WGUST){castGust(S,L);return}if(id===WDRAIN){if(!castDrain(S,L)){if(survival())P.mana+=S.cost;P.castCd=0}return}if(id===WVINE){if(!castVine(S,L)){if(survival())P.mana+=S.cost;P.castCd=0}return}if(id===WPOLY){if(!castPoly(S,L)){if(survival())P.mana+=S.cost;P.castCd=0}return}
   if(id===WSTORM){if(!castStorm(S)){if(survival())P.mana+=S.cost;P.castCd=0}return}
   if(id===WSTAR){castStarfall(S);achieve('starfall');return}
   if(id===WHEAL){P.hp=Math.min(20,P.hp+6+3*L);statsDirty=true;for(const m of mobs)if(m.owned&&!m.dead&&m.p.distanceTo(P.p)<8){m.hp=Math.min(m.D.hp,m.hp+6);glowBurst(m.p.x,m.p.y+.8,m.p.z,S.col,8,.8)}
