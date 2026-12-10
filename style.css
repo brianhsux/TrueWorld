@@ -198,3 +198,7 @@ body.touch #playdrag,body.touch .kb{display:none}
 #spellhud i{position:absolute;left:8px;bottom:1px;height:2px;max-width:calc(100% - 16px);background:linear-gradient(90deg,#9b7aff,#7ae0ff);border-radius:2px}
 #react{position:fixed;left:50%;top:38%;transform:translate(-50%,0) scale(.8);font-size:26px;font-weight:bold;text-shadow:0 2px 4px #000,0 0 12px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .25s,transform .25s}
 #react.on{opacity:1;transform:translate(-50%,-10px) scale(1)}
+#quest{position:fixed;left:8px;top:38%;max-width:230px;padding:6px 10px;background:rgba(30,16,60,.6);border:1px solid rgba(180,140,255,.45);border-radius:8px;color:#efe6ff;font-size:13px;line-height:1.35;cursor:pointer;z-index:5}
+#quest[hidden]{display:none}#quest b{display:block;font-size:12px;color:#c9b0ff}#quest span{display:block;font-weight:bold}#quest small{display:block;color:#cdbfe8;font-size:11px;margin-top:2px}
+#quest.min span,#quest.min small{display:none}
+@media(max-width:600px){#quest{top:24%;max-width:180px;font-size:12px}}
