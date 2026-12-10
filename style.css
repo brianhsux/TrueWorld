@@ -206,3 +206,5 @@ body.touch #playdrag,body.touch .kb{display:none}
 #daily[hidden]{display:none}#daily b{display:block;font-size:11px;color:#9fe8d4}#daily.min span{display:none}
 @media(max-width:600px){#daily{top:calc(24% + 70px);max-width:180px}}
 #vignette{position:fixed;inset:0;pointer-events:none;z-index:0;transition:opacity .5s}
+#cdring{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;opacity:0;pointer-events:none;
+  -webkit-mask:radial-gradient(circle,transparent 12.5px,#000 13px,#000 16.5px,transparent 17px);mask:radial-gradient(circle,transparent 12.5px,#000 13px,#000 16.5px,transparent 17px)}
