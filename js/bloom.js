@@ -1,6 +1,6 @@
 'use strict';
 /* 泛光（Bloom）：把畫面中特別亮的地方（火把、岩漿、法術、太陽、發光方塊、月光下的雪……）抽出來模糊後疊回去，
-   讓光源周圍有柔和的光暈；同一道後製也負責調色、水下畫面波動、受擊時的紅藍色散，岩漿與火焰上方的熱浪扭曲，高速移動時的動態模糊、讓材質更清晰的銳化，還有從太陽放射出的光束（被地形擋住時會出現一道道陰影）（偵測畫面下方的橘紅高溫像素）。夜晚與秘境的光暈較強。設定中可以關閉；省電畫質時自動停用 */
+   讓光源周圍有柔和的光暈；同一道後製也負責調色、水下畫面波動、受擊時的紅藍色散，岩漿與火焰上方的熱浪扭曲，高速移動時的動態模糊、讓材質更清晰的銳化，還有從太陽（夜晚是月亮）放射出的光束（被地形擋住時會出現一道道陰影）（偵測畫面下方的橘紅高溫像素）。夜晚與秘境的光暈較強。設定中可以關閉；省電畫質時自動停用 */
 let bloomOn=localStorage.getItem('bloom')!==null?localStorage.getItem('bloom')==='1':!matchMedia('(pointer:coarse)').matches;
 const blm={rtS:null,rtA:null,rtB:null,w:0,h:0,v:new THREE.Vector2(),str:0};
 const blCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),blScene=new THREE.Scene(),blQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));blQuad.frustumCulled=false;blScene.add(blQuad);
@@ -49,11 +49,12 @@ function renderFrame(){if(!bloomOn||gfxQ===0){renderer.setRenderTarget(null);ren
   const nightK=1-clamp(daylight,0,1),magic=inMagic(P.p.x)?1:0;blBright.uniforms.uThr.value=.55+.38*(1-nightK)-magic*.05;
   blm.str+=(((.25+.6*nightK+magic*.15)*(P.eyeWater?.4:1))-blm.str)*.1;blComp.uniforms.uStr.value=blm.str;tickGrade(nightK,magic);tickPostFx(Math.min(.1,(performance.now()-(blm.last||performance.now()))/1000));blm.last=performance.now();
   blBright.uniforms.tD.value=blm.rtS.texture;blPass(blBright,blm.rtA);
-  blSunV.copy(camera.position).addScaledVector(sunDir,600).project(camera);const sx=blSunV.x*.5+.5,sy=blSunV.y*.5+.5,inV=blSunV.z<1&&sx>-.4&&sx<1.4&&sy>-.4&&sy<1.4;
-  const rayK=inV&&!P.eyeWater&&!inNether(P.p.x)&&!inVoid(P.p.x)?clamp(sunDir.y*6,0,1)*(1-clamp(rainAmt*2,0,1))*clamp(1.6-Math.hypot(sx-.5,sy-.5)*1.4,0,1):0;
+  // 白天追太陽，夜晚改追月亮（月光光束偏藍、較弱）
+  const isMoon=sunDir.y<-.05,lsg=isMoon?-1:1;blSunV.copy(camera.position).addScaledVector(sunDir,600*lsg).project(camera);const sx=blSunV.x*.5+.5,sy=blSunV.y*.5+.5,inV=blSunV.z<1&&sx>-.4&&sx<1.4&&sy>-.4&&sy<1.4;
+  const rayK=inV&&!P.eyeWater&&!inNether(P.p.x)&&!inVoid(P.p.x)?clamp(sunDir.y*lsg*6,0,1)*(isMoon?.55:1)*(1-clamp(rainAmt*2,0,1))*clamp(1.6-Math.hypot(sx-.5,sy-.5)*1.4,0,1):0;
   blm.ray=(blm.ray||0)+(rayK-(blm.ray||0))*.15;blComp.uniforms.uRay.value=blm.ray*.9;
   if(blm.ray>.01){blRays.uniforms.tD.value=blm.rtA.texture;blRays.uniforms.uSun.value.set(sx,sy);blPass(blRays,blm.rtC);blComp.uniforms.tR.value=blm.rtC.texture;
-    const set=clamp(1-sunDir.y*3,0,1);blComp.uniforms.uRayC.value.set(1,.92-set*.25,.75-set*.4)}
+    const set=clamp(1-sunDir.y*3,0,1);if(isMoon)blComp.uniforms.uRayC.value.set(.62,.75,1);else blComp.uniforms.uRayC.value.set(1,.92-set*.25,.75-set*.4)}
   for(let i=0;i<2;i++){const s=1+i*1.5;blBlur.uniforms.tD.value=blm.rtA.texture;blBlur.uniforms.uDir.value.set(s/blm.rtA.width,0);blPass(blBlur,blm.rtB);
     blBlur.uniforms.tD.value=blm.rtB.texture;blBlur.uniforms.uDir.value.set(0,s/blm.rtA.height);blPass(blBlur,blm.rtA)}
   blComp.uniforms.uPx.value.set(1/blm.w,1/blm.h);blComp.uniforms.uSh.value=gfxQ>=3?.2:.32;blComp.uniforms.tS.value=blm.rtS.texture;blComp.uniforms.tB.value=blm.rtA.texture;blPass(blComp,null)}
