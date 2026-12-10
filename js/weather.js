@@ -65,7 +65,7 @@ function removeBob(){if(!bob)return;scene.remove(bob.m);scene.remove(bob.ln);bob
 const FISHLOOT=[[FISH,.72],[STRING,.08],[STICK,.06],[ROTTEN,.05],[EMERALD,.04],[BOW,.025],[DIAMOND,.015],[IINGOT,.02]];
 function reelIn(){
   if(!bob)return;
-  if(bob.bite>0){let r=Math.random(),id=FISH;for(const[i,p]of FISHLOOT){if(r<p){id=i;break}r-=p}
+  if(bob.bite>0){let r=Math.random(),id=FISH;for(const[i,p]of FISHLOOT){if(r<p){id=i;break}r-=p}if(inMagic(bob.p.x))id=magicCatch();
     const lk=enchOf(inv[slot],'luck');if(lk&&Math.random()<lk*.07)id=[EMERALD,DIAMOND,IINGOT,GINGOT][Math.random()*4|0];spawnXP(bob.p.x,bob.p.y+.5,bob.p.z,1+Math.random()*3);
     const d=new THREE.Vector3(P.p.x-bob.p.x,P.p.y+1.2-bob.p.y,P.p.z-bob.p.z);
     spawnItem(id,1,bob.p.x,bob.p.y+.3,bob.p.z,d.x*1.1,d.y*1.1+4,d.z*1.1,id===BOW?IT[BOW].dur:undefined);
