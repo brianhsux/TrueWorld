@@ -292,3 +292,5 @@ body.photo #hud,body.photo #held,body.photo #daily,body.photo #lowhp,body.photo 
   body.touch #bwand{right:calc(max(22px,env(safe-area-inset-right)) + 176px);bottom:calc(232px + env(safe-area-inset-bottom))}body.touch #bover{right:calc(max(22px,env(safe-area-inset-right)) + 246px);bottom:calc(232px + env(safe-area-inset-bottom))}}
 /* 震動回饋設定只在觸控裝置顯示 */
 body:not(.touch) #hapline{display:none}
+#shareurl{display:block;width:100%;margin-top:8px;padding:8px 10px;font:13px ui-monospace,Menlo,monospace;color:#3b2714;background:#f3e2c2;border:2px solid #2c1d0f;border-radius:6px;-webkit-user-select:all;user-select:all}
+#shareurl[hidden]{display:none}
