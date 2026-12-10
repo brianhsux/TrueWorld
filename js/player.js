@@ -62,6 +62,7 @@ function armorHit(n){n=n>0?Math.max(1,Math.round(n*DIFFK[diff])):0;const p=armor
 function damage(n,why){
   if(!survival()||dead||n<=0)return;
   if(P.hurtT>0&&n<999)return;
+  if(n<999&&typeof wardAbsorb==='function'){n=wardAbsorb(n);if(n<=0){P.hurtT=.5;return}}
   P.hp=Math.max(0,P.hp-n);P.hurtT=.5;P.exh+=.1;snd('hurt');
   const h=$('#hurt');h.style.transition='none';h.style.opacity=1;requestAnimationFrame(()=>{h.style.transition='';h.style.opacity=0});
   const hs=$('#hearts');hs.classList.remove('shake');void hs.offsetWidth;hs.classList.add('shake');
