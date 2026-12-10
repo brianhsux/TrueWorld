@@ -1,0 +1,91 @@
+/* 活板門：meta 0-3 朝向、4 打開、8 裝在上半格 */
+function trapBox(m){const t=.1875;if(!(m&4))return m&8?[0,1-t,0,1,1,1]:[0,0,0,1,t,1];const f=m&3;return f===0?[0,0,0,1,1,t]:f===1?[1-t,0,0,1,1,1]:f===2?[0,0,1-t,1,1,1]:[0,0,0,t,1,1]}
+'use strict';
+/* 建築方塊：階梯、柵欄、柵欄門的網格與碰撞 */
+// 每個面的貼圖座標對應哪個軸（從 FD 推算，讓局部方塊的貼圖跟整塊對齊）
+const FUV=FD.map(F=>[0,1].map(j=>{for(let i=0;i<3;i++){if(F.n[i])continue;
+  if(F.c.every((c,k)=>F.uv[k][j]===c[i]))return[i,false];if(F.c.every((c,k)=>F.uv[k][j]===1-c[i]))return[i,true]}return[0,false]}));
+function partGeo(O,x,y,z,fc,q,sk,lv){
+  for(let f=0;f<6;f++){const F=FD[f],U=UV[fc[f===3?0:f===2?2:1]],M=FUV[f],base=O.p.length/3;
+    for(let k=0;k<4;k++){const c=F.c[k],L=[q[0]+c[0]*(q[3]-q[0]),q[1]+c[1]*(q[4]-q[1]),q[2]+c[2]*(q[5]-q[2])];
+      O.p.push(x+L[0],y+L[1],z+L[2]);
+      const u=M[0][1]?1-L[M[0][0]]:L[M[0][0]],v=M[1][1]?1-L[M[1][0]]:L[M[1][0]];
+      O.u.push(U[0]+(U[2]-U[0])*u,U[1]+(U[3]-U[1])*v);O.a.push(F.sh);O.s.push(sk);O.l.push(lv)}
+    O.i.push(base,base+1,base+2,base+2,base+1,base+3)}}
+const STAIRTOP=[[.5,.5,0,1,1,1],[0,.5,0,.5,1,1],[0,.5,.5,1,1,1],[0,.5,0,1,1,.5]];
+const fenceLink=b=>b===FENCE||b===FGATE||(SOLID[b]&&AOQ[b]);
+const swapXZ=q=>[q[2],q[1],q[0],q[5],q[4],q[3]];
+// 形狀的網格方塊（0～1 局部座標）
+function shapeParts(wx,y,wz,b){const sh=BL[b].shape,m=meta.get(MK(wx,y,wz))|0;
+  if(sh==='stair')return[[0,0,0,1,.5,1],STAIRTOP[m&3]];
+  if(sh==='fence'){const r=[[.375,0,.375,.625,1,.625]];
+    for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){if(!fenceLink(getBlock(wx+dx,y,wz+dz)))continue;
+      for(const[y0,y1]of[[.375,.5625],[.75,.9375]]){const q=dx?[dx>0?.625:0,y0,.4375,dx>0?1:.375,y1,.5625]:[.4375,y0,dz>0?.625:0,.5625,y1,dz>0?1:.375];r.push(q)}}
+    return r}
+  if(sh==='gate'){let r=[[0,.3125,.4375,.125,1,.5625],[.875,.3125,.4375,1,1,.5625]];
+    if(m&2)r.push([0,.375,.5625,.125,.5625,1],[0,.75,.5625,.125,.9375,1],[.875,.375,.5625,1,.5625,1],[.875,.75,.5625,1,.9375,1]);
+    else r.push([.125,.375,.4375,.875,.5625,.5625],[.125,.75,.4375,.875,.9375,.5625],[.4375,.5625,.4375,.5625,.75,.5625]);
+    return m&1?r.map(swapXZ):r}
+  if(sh==='wire'){const r=[[.36,0,.36,.64,.03,.64]],cn=b2=>isWire(b2)||CIRC.has(b2)&&!isWire(b2)&&b2!==DOOR_TOP;
+    for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){let c=false;for(const dy of[0,1,-1]){const nb=getBlock(wx+dx,y+dy,wz+dz);if(dy===0?cn(nb):isWire(nb))c=true}
+      if(c)r.push(dx?[dx>0?.64:0,0,.42,dx>0?1:.36,.03,.58]:[.42,0,dz>0?.64:0,.58,.03,dz>0?1:.36]);
+      if(isWire(getBlock(wx+dx,y+1,wz+dz)))r.push(dx?[dx>0?.96:0,0,.42,dx>0?1:.04,1.03,.58]:[.42,0,dz>0?.96:0,.58,1.03,dz>0?1:.04])}
+    return r}
+  if(sh==='lever'){const cb=BL[COBBLE].faces[0],pl=BL[LOG].faces[1],on=m&1;return[[.3,0,.25,.7,.14,.75,cb],on?[.45,.1,.55,.55,.62,.65,pl]:[.45,.1,.35,.55,.62,.45,pl]]}
+  if(sh==='button')return[[.34,0,.38,.66,m&1?.05:.12,.62]];
+  if(sh==='plate')return[[.06,0,.06,.94,m&1?.03:.06,.94]];
+  if(sh==='hopper'){const t=BL[HOPPER].faces[1],tp=BL[HOPPER].faces[0];return[[0,.62,0,1,1,.125,t],[0,.62,.875,1,1,1,t],[0,.62,.125,.125,1,.875,t],[.875,.62,.125,1,1,.875,t],[.125,.62,.125,.875,.68,.875,tp],[.25,.25,.25,.75,.62,.75,t],[.375,0,.375,.625,.25,.625,t]]}
+  if(sh==='trap')return[trapBox(m)];
+  if(sh==='carpet')return[[0,0,0,1,.0625,1]];
+  if(sh==='phead')return pheadParts(m);
+  if(sh==='dsen')return[[0,0,0,1,.375,1]];
+  if(sh==='chime'){const w=BL[PLANKS].faces[0];return[[.15,.9,.15,.85,1,.85,w],[.47,.82,.47,.53,.9,.53,w],[.2,.42,.46,.28,.86,.54],[.36,.3,.22,.44,.86,.3],[.56,.5,.7,.64,.86,.78],[.72,.36,.46,.8,.86,.54],[.46,.2,.46,.54,.6,.54],[.44,.12,.44,.56,.18,.56,w]]}
+  if(sh==='tegg'){const P4=[[.3,.3],[.68,.62],[.62,.25],[.28,.7]];return P4.slice(0,(m&3)+1).map(([a,b])=>[a-.12,0,b-.12,a+.12,.3,b+.12])}
+  if(sh==='caul'){const r=[[0,0,0,1,.25,1],[0,.25,0,.125,1,1],[.875,.25,0,1,1,1],[.125,.25,0,.875,1,.125],[.125,.25,.875,.875,1,1]];if(m&3)r.push([.125,.25,.125,.875,.25+(m&3)*.22,.875,BL[WATER].faces[0]]);return r}
+  if(sh==='grind'){const w=BL[GRIND].faces[1],st=BL[GRIND].faces[0];return m&1?[[.25,.18,.12,.75,.88,.88,st],[.05,0,.38,.2,.6,.62,w],[.8,0,.38,.95,.6,.62,w],[.2,.45,.45,.25,.6,.55,w],[.75,.45,.45,.8,.6,.55,w]]:[[.12,.18,.25,.88,.88,.75,st],[.38,0,.05,.62,.6,.2,w],[.38,0,.8,.62,.6,.95,w],[.45,.45,.2,.55,.6,.25,w],[.45,.45,.75,.55,.6,.8,w]]}
+  if(sh==='candle'){const n=b-CANDLE+1,P4=[[.44,.44,.42],[.26,.56,.32],[.6,.6,.36],[.58,.26,.28]],o=[];for(let i=0;i<n;i++){const[a,c,h]=P4[n===1?0:i];o.push([a,0,c,a+.12,h,c+.12],[a+.04,h,c+.04,a+.08,h+.1,c+.08,182])}return o}
+  if(sh==='rod')return[[.44,0,.44,.56,.82,.56],[.39,.82,.39,.61,1,.61]];
+  if(sh==='scaff'){const t=BL[SCAFF].faces[0],r=[[0,.875,0,1,1,1,t]];for(const[a,c]of[[0,0],[.875,0],[0,.875],[.875,.875]])r.push([a,0,c,a+.125,.875,c+.125,t]);return r}
+  if(sh==='drip'){const up=b===DRIPU,R=[[.28,0,.28,.72,.4,.72],[.36,.4,.36,.64,.72,.64],[.44,.72,.44,.56,1,.56]];return up?R:R.map(q=>[q[0],1-q[4],q[2],q[3],1-q[1],q[5]])}
+  if(sh==='pot')return potParts(m);
+  if(sh==='jar'){const lid=BL[FJAR].faces[0];return[[.28,0,.28,.72,.62,.72],[.34,.62,.34,.66,.72,.66,lid]]}
+  if(sh==='anvil'){const r=[[.12,0,.12,.88,.22,.88],[.3,.22,.32,.7,.6,.68],[0,.6,.2,1,1,.8]];return m&1?r.map(swapXZ):r}
+  if(sh==='pole'){const lf=BL[LEAVES].faces[0],r=[[.38,0,.38,.62,1,.62]];if(hash(wx,y,wz)<.45&&getBlock(wx,y+1,wz)!==BAMBOO)r.push([.1,.7,.45,.9,.72,.55,lf]);else if(hash(wx,y+3,wz)<.3)r.push([.45,.5,.1,.55,.52,.9,lf]);return r}
+  if(sh==='compost'){const pl=BL[COMPOSTER].faces[1],fl=147,lv=Math.min(7,m),r=[[0,0,0,1,.125,1,pl],[0,0,0,.125,1,1,pl],[.875,0,0,1,1,1,pl],[.125,0,0,.875,1,.125,pl],[.125,0,.875,.875,1,1,pl]];
+    if(lv)r.push([.125,.125,.125,.875,.125+lv*.11,.875,fl]);return r}
+  if(sh==='bell'){const lg=BL[LOG].faces[1];return[[.25,.18,.25,.75,.72,.75],[.19,.1,.19,.81,.22,.81],[.45,.72,.45,.55,1,.55,lg]]}
+  if(sh==='lantern'){const o=m&1?.38:0,cap=BL[LANTERN].faces[0],ch=BL[CHAIN].faces[0],r=[[.31,o,.31,.69,o+.44,.69],[.375,o+.44,.375,.625,o+.53,.625,cap]];
+    if(m&1)r.push([.46,o+.53,.46,.54,1,.54,cap]);return r}
+  if(sh==='camp'){const lg=BL[LOG].faces[1],fi=BL[LAVA].faces[0];return[[0,0,.15,1,.22,.38,lg],[0,0,.62,1,.22,.85,lg],[.15,.2,0,.38,.42,1,lg],[.62,.2,0,.85,.42,1,lg],[.38,.05,.38,.62,.55,.62,fi]]}
+  return[[0,0,0,1,1,1]]}
+// 碰撞方塊（世界座標）；柵欄與關著的門高 1.5，跳不過去
+function shapeBoxes(x,y,z,b){const sh=BL[b].shape,m=meta.get(MK(x,y,z))|0;let r;
+  if(sh==='stair')r=[[0,0,0,1,.5,1],STAIRTOP[m&3]];
+  else if(sh==='fence'){r=[[.375,0,.375,.625,1.5,.625]];for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(fenceLink(getBlock(x+dx,y,z+dz)))r.push(dx?[dx>0?.625:0,0,.375,dx>0?1:.375,1.5,.625]:[.375,0,dz>0?.625:0,.625,1.5,dz>0?1:.375])}
+  else if(sh==='camp')r=[[0,0,0,1,.45,1]];
+  else if(sh==='trap')r=[trapBox(m)];
+  else if(sh==='carpet')r=[[0,0,0,1,.0625,1]];
+  else if(sh==='grind')r=[[.05,0,.05,.95,.88,.95]];
+  else if(sh==='dsen')r=[[0,0,0,1,.375,1]];
+  else if(sh==='chime')r=[[.15,.12,.15,.85,1,.85]];
+  else if(sh==='tegg')r=[[.15,0,.15,.85,.3,.85]];
+  else if(sh==='caul')r=[[0,0,0,1,.25,1],[0,.25,0,.125,1,1],[.875,.25,0,1,1,1],[.125,.25,0,.875,1,.125],[.125,.25,.875,.875,1,1]];
+  else if(sh==='phead')r=pheadParts(m).map(q=>q.slice(0,6));
+  else if(sh==='candle')r=[[.25,0,.25,.75,.45,.75]];
+  else if(sh==='rod')r=[[.4,0,.4,.6,1,.6]];
+  else if(sh==='drip')r=[[.3,0,.3,.7,1,.7]];
+  else if(sh==='pot')r=[[.31,0,.31,.69,.375,.69]];
+  else if(sh==='jar')r=[[.28,0,.28,.72,.72,.72]];
+  else if(sh==='pole')r=[[.38,0,.38,.62,1,.62]];
+  else if(sh==='bell')r=[[.19,.1,.19,.81,1,.81]];
+  else if(sh==='lantern'){const o=m&1?.38:0;r=[[.31,o,.31,.69,o+.53,.69]]}
+  else if(sh==='gate'){if(m&2)return[];r=[[0,0,.375,1,1.5,.625]];if(m&1)r=r.map(swapXZ)}
+  else r=[[0,0,0,1,1,1]];
+  return r.map(q=>[x+q[0],y+q[1],z+q[2],x+q[3],y+q[4],z+q[5]])}
+function shapeGeo(O,x,y,z,b,wx,wz,sk,lv){for(const q of shapeParts(wx,y,wz,b))partGeo(O,x,y,z,q.length>6?[q[6],q[6],q[6]]:FACES[b],q,b===WIRE_ON?1:sk,b===WIRE_ON?1:lv)}
+const SHAPED=new Set(['stair','fence','gate','wire','lever','button','plate','camp','lantern','bell','compost','pole','anvil','jar','pot','drip','scaff','rod','hopper','candle','trap','carpet','phead','grind','dsen','caul','tegg','chime']);
+// 放置時決定朝向
+function shapeMeta(id,h){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),alongX=Math.abs(fx)>Math.abs(fz);
+  if(BL[id].shape==='stair')return alongX?(fx>0?0:1):(fz>0?2:3);
+  if(BL[id].shape==='gate')return alongX?1:0;return null}
+const SLAB_FULL={[SLAB_P]:PLANKS,[SLAB_C]:COBBLE,[SLAB_S]:STONE};
