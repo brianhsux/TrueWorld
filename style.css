@@ -294,3 +294,14 @@ body.photo #hud,body.photo #held,body.photo #daily,body.photo #lowhp,body.photo 
 body:not(.touch) #hapline{display:none}
 #shareurl{display:block;width:100%;margin-top:8px;padding:8px 10px;font:13px ui-monospace,Menlo,monospace;color:#3b2714;background:#f3e2c2;border:2px solid #2c1d0f;border-radius:6px;-webkit-user-select:all;user-select:all}
 #shareurl[hidden]{display:none}
+/* 指南搜尋框 */
+.gsearch{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.gsearch input{flex:1;min-height:42px;padding:0 12px;font:inherit;font-size:15px;color:#3b2714;background:#f3e2c2;border:2px solid #2c1d0f;border-radius:8px;box-shadow:inset 0 2px 0 rgba(0,0,0,.12);-webkit-user-select:text;user-select:text}
+.gsearch input::placeholder{color:#8a6b47}
+.gsearch span{font-size:13px;color:#f0dcb6;white-space:nowrap}
+.guide details[hidden]{display:none}
+/* 選單開著（還沒進入遊戲或暫停）時，把小地圖、每日委託等遊戲中才需要的 HUD 收起來 */
+body:not(.playing) #map,body:not(.playing) #daily{visibility:hidden}
+/* 標題前的小方塊標誌 */
+h1{display:flex;align-items:center;gap:14px}
+h1::before{content:"";flex:none;width:.95em;height:.95em;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2 30 9v14L16 30 2 23V9z' fill='%233b2714'/><path d='M16 4 28 10 16 16 4 10z' fill='%236cc048'/><path d='M4 10l12 6v12L4 22z' fill='%237d5733'/><path d='M28 10 16 16v12l12-6z' fill='%235c3e22'/><path d='M4 10l12 6 12-6' fill='none' stroke='%238ee060' stroke-width='1.5'/></svg>") center/contain no-repeat;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.35))}
