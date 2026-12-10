@@ -20,7 +20,7 @@ function libGen(ch){const cx=ch.cx,cz=ch.cz;if(!isLib(cx,cz))return;const d=ch.d
   for(const[x,z]of[[5,10],[10,10]]){S(x,h+1,z,CHEST);const key=MK(X0+x,h+1,Z0+z);libKeys.add(key);if(!meta.has(key))meta.set(key,2)}}
 const LLOOT=[[BOOKI,2,6,.8],[PAPER,4,10,.6],[MTOME,1,1,.5],[GRIM,1,1,.35],[RSCROLL,1,3,.6],[PO_MANA,1,2,.5],[EMERALD,2,5,.6],[MANASHARD,3,8,.7],[STARD,1,2,.2],[LPHYL,1,1,.15]];
 function fillLib(c){for(const[id,a,b,p]of LLOOT)if(Math.random()<p){let i;do i=Math.random()*27|0;while(c.s[i]);c.s[i]={id,n:a+Math.floor(Math.random()*(b-a+1))}}
-  if(Math.random()<.6){const ws=[WFIRE,WFROST,WBLINK,WHEAL,WSPIRIT,WEARTH,WSTORM,WGRAV,WPOLY],w=ws[Math.random()*ws.length|0];let i;do i=Math.random()*27|0;while(c.s[i]);c.s[i]={id:w,n:1,e:{arcane:1+(Math.random()<.4?1:0)}}}}
+  if(Math.random()<.6){const ws=[WFIRE,WFROST,WBLINK,WHEAL,WSPIRIT,WEARTH,WSTORM,WGRAV,WPOLY,WTIME],w=ws[Math.random()*ws.length|0];let i;do i=Math.random()*27|0;while(c.s[i]);c.s[i]={id:w,n:1,e:{arcane:1+(Math.random()<.4?1:0)}}}}
 let libT=0;
 function tickLibrary(dt){libT-=dt;if(libT>0)return;libT=.25;if(!inMagic(P.p.x))return;const cx=Math.floor(P.p.x/16),cz=Math.floor(P.p.z/16);if(!isLib(cx,cz))return;
   const h=magicH(cx*16+8,cz*16+8),lx=P.p.x-cx*16,lz=P.p.z-cz*16;if(lx<3||lx>13||lz<3||lz>13||P.p.y<h||P.p.y>h+9)return;
