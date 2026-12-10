@@ -38,7 +38,7 @@ setInterval(save,4000);addEventListener('pagehide',()=>{dirtySave=true;save()});
 /* ---------- 主迴圈 ---------- */
 let last=performance.now(),fps=60,infoT=0;
 function frame(now){
-  requestAnimationFrame(frame);const rdt=Math.min(.05,(now-last)/1000);last=now;fps+=(1/Math.max(rdt,1e-3)-fps)*.05;
+  requestAnimationFrame(frame);const rawDt=(now-last)/1000,rdt=Math.min(.05,rawDt);last=now;fps+=(1/Math.max(Math.min(rawDt,1),1e-3)-fps)*.05; // FPS 用實際幀間隔算（物理步長仍限制在 0.05 秒）
   // 打擊停頓：重擊瞬間遊戲時間放慢到 8%（見 hitstop.js）
   let dt=rdt;if(hitStopT>0){hitStopT-=rdt;dt=rdt*.08}
   stream();
