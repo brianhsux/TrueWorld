@@ -147,6 +147,7 @@ function useAction(){
   if(s&&s.id===STAMU){useAmulet();return}
   if(s&&s.id===RSCROLL){useRecall();return}
   if(s&&s.id===LPHYL){useLichCharm();return}
+  if(s&&s.id===FBOTTLE){usePixie();return}
   if(s&&s.id===MSEED){if(h)plantMoon(h);return}
   if(s&&s.id===RKEY){useRealmKey();return}
   if(s&&s.id===MANASHARD){useManaShard();return}

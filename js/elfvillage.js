@@ -16,7 +16,7 @@ function elfGen(ch){const cx=ch.cx,cz=ch.cz;if(!isElfV(cx,cz))return;const d=ch.
       if(r<2.2)S(x,g,z,PLANKS)}
     S(hx,g+5,hz,MCRYST);S(hx,g+6,hz,MLEAVES);S(hx-1,g+1,hz-1,BOOKSH)}
   for(const[x,z]of[[1,8],[14,8],[8,1]]){S(x,g+1,z,MLOG);S(x,g+2,z,MCRYST)}}
-PROF.elf={name:'精靈',col:0x3aa870,trades:[[[EMERALD,1],[MSEED,6]],[[MPETAL,6],[EMERALD,1]],[[EMERALD,2],[PO_SLOW,1]],[[EMERALD,3],[PO_INVIS,1]],[[EMERALD,1],[MANASHARD,3]],[[EMERALD,2],[PO_MANA,2]],[[EMERALD,4],[WHEAL,1]],[[EMERALD,6],[PWING,1]],[[EMERALD,1],[MSAPL,2]]]};
+PROF.elf={name:'精靈',col:0x3aa870,trades:[[[EMERALD,1],[MSEED,6]],[[EMERALD,6],[FBOTTLE,1]],[[MPETAL,6],[EMERALD,1]],[[EMERALD,2],[PO_SLOW,1]],[[EMERALD,3],[PO_INVIS,1]],[[EMERALD,1],[MANASHARD,3]],[[EMERALD,2],[PO_MANA,2]],[[EMERALD,4],[WHEAL,1]],[[EMERALD,6],[PWING,1]],[[EMERALD,1],[MSAPL,2]]]};
 let elfT=0;
 function tickElves(dt){elfT-=dt;if(elfT>0)return;elfT=3;if(!inMagic(P.p.x))return;const pcx=Math.floor(P.p.x/16),pcz=Math.floor(P.p.z/16);
   for(let cz=pcz-2;cz<=pcz+2;cz++)for(let cx=pcx-2;cx<=pcx+2;cx++){if(!isElfV(cx,cz))continue;const key=cx+','+cz;let list=(elfMobs.get(key)||[]).filter(m=>mobs.includes(m)&&!m.dead);
