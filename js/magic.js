@@ -8,6 +8,7 @@ function initMagic(){
   SPELLS[WFROST]={name:'冰霜',cost:3,col:0x80d8ff,col2:0xffffff,speed:22,dmg:3,cd:.4};
   SPELLS[WBLINK]={name:'閃現',cost:5,col:0xc070ff,cd:.6};
   SPELLS[WHEAL]={name:'治癒',cost:6,col:0x60ff90,cd:1};
+  SPELLS[WARCH]={name:'奧術飛彈',cost:6,col:0x60e0ff,col2:0xe0faff,speed:16,dmg:7,cd:.5};
   SPELLS[WSTAR]={name:'星落',cost:10,col:0xffc040,col2:0xfff6c0,cd:1.5}}
 function maxMana(){return 20+(typeof manaBonus==='function'?manaBonus():0)}
 function tickMana(dt){if(P.mana===undefined)P.mana=maxMana();const mm=maxMana();
@@ -19,6 +20,8 @@ function spendMana(n){if(!survival())return true;if(P.mana<n){toast('法力不�
 function castWand(id){const S=SPELLS[id];if(!S||P.castCd>0)return;
   if(!spendMana(S.cost))return;P.castCd=S.cd;swing();ST.spells=(ST.spells||0)+1;achieve('magic1');if(ST.spells>=100)achieve('magic100');
   const d=new THREE.Vector3();camera.getWorldDirection(d);const o=camera.position.clone().addScaledVector(d,.6);o.y-=.15;
+  if(id===WARCH){for(let i=0;i<3;i++){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.BoxGeometry(.18,.18,.18),new THREE.MeshBasicMaterial({color:S.col2})),new THREE.Mesh(new THREE.BoxGeometry(.32,.32,.32),new THREE.MeshBasicMaterial({color:S.col,transparent:true,opacity:.5})));g.position.copy(o);scene.add(g);
+      const v=d.clone().add(new THREE.Vector3((i-1)*.35,.15,0).applyAxisAngle(new THREE.Vector3(0,1,0),P.yaw)).normalize().multiplyScalar(S.speed);bolts.push({g,kind:id,v,life:3,S})}snd('glide');return}
   if(id===WFIRE||id===WFROST){const g=new THREE.Group();const core=new THREE.Mesh(new THREE.BoxGeometry(.22,.22,.22),new THREE.MeshBasicMaterial({color:S.col2}));
       const halo=new THREE.Mesh(new THREE.BoxGeometry(.38,.38,.38),new THREE.MeshBasicMaterial({color:S.col,transparent:true,opacity:.5}));g.add(core,halo);g.position.copy(o);scene.add(g);
       bolts.push({g,kind:id,v:d.clone().multiplyScalar(S.speed),life:3,S});snd(id===WFIRE?'fire':'glide');return}
@@ -42,6 +45,7 @@ function tickMagic(dt){if(!SPELLS[WFIRE])initMagic();tickMana(dt);
     for(let k=0;k<st&&!hit;k++){p.addScaledVector(b.v,dt/st);const bl=getBlock(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z));
       if(SOLID[bl]||(b.kind===WFROST&&bl===WATER)){hit=true;break}
       if(b.kind===WSTAR)continue;for(const m of mobs){if(m.dead)continue;const dy=p.y-(m.p.y+m.D.h/2);if(Math.abs(dy)<m.D.h/2+.3&&Math.hypot(p.x-m.p.x,p.z-m.p.z)<m.D.w/2+.35){hit=true;mb=m;break}}}
+    if(b.kind===WARCH){let best=null,bd=18;for(const m of mobs)if(!m.dead&&(m.D.hostile||m.angry)&&!m.tame&&!m.owned){const q=m.p.distanceTo(p);if(q<bd){bd=q;best=m}}if(best){const want=new THREE.Vector3(best.p.x,best.p.y+best.D.h/2,best.p.z).sub(p).normalize().multiplyScalar(b.S.speed);b.v.lerp(want,Math.min(1,dt*4))}}
     b.g.rotation.x+=dt*8;b.g.rotation.y+=dt*6;if(Math.random()<dt*40)glowBurst(p.x,p.y,p.z,Math.random()<.5?b.S.col:b.S.col2,1,.3);
     if(hit||b.life<=0){boltHit(b,mb);bolts.splice(i,1)}}
   for(const m of mobs)if(m.frozenT>0){m.frozenT-=dt;m.v.x*=.2;m.v.z*=.2;if(Math.random()<dt*6)glowBurst(m.p.x,m.p.y+m.D.h*.6,m.p.z,0xc0ecff,1,.3)}}

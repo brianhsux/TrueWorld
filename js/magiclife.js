@@ -29,7 +29,7 @@ function wispSteer(mb,dt,dist,dx,dy,dz){const t=performance.now()/1000;mb.shotT=
     const m=new THREE.Mesh(new THREE.BoxGeometry(.25,.25,.25),new THREE.MeshBasicMaterial({color:0xa8f0ff}));m.position.copy(o);scene.add(m);wispOrbs.push({m,v,life:4});snd('glide')}}
 function tickWispOrbs(dt){for(let i=wispOrbs.length-1;i>=0;i--){const o=wispOrbs[i],p=o.m.position;o.life-=dt;p.addScaledVector(o.v,dt);o.m.rotation.y+=dt*6;if(Math.random()<dt*20)glowBurst(p.x,p.y,p.z,0x70c8ff,1,.2);
     const hitP=Math.hypot(p.x-P.p.x,p.y-P.p.y-1,p.z-P.p.z)<.8,hitB=SOLID[getBlock(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z))];
-    if(hitP&&!dead){if(survival()&&!shieldBlock(p.x-o.v.x,p.z-o.v.z)){damage(armorHit(2),'被鬼火的光球擊中了');P.mana=Math.max(0,(P.mana||0)-4);toast('法力被吸走了！')}glowBurst(p.x,p.y,p.z,0x70c8ff,10,1)}
+    if(hitP&&!dead){if(survival()&&!shieldBlock(p.x-o.v.x,p.z-o.v.z)){damage(armorHit(o.dmg??2),o.why||'被鬼火的光球擊中了');if((o.drain??4)>0){P.mana=Math.max(0,(P.mana||0)-(o.drain??4));toast('法力被吸走了！')}}glowBurst(p.x,p.y,p.z,0x70c8ff,10,1)}
     if(hitP||hitB||o.life<=0){scene.remove(o.m);o.m.geometry.dispose();wispOrbs.splice(i,1)}}}
 function magicSpawn(){if(mobs.length>40)return;const night=daylight<.25;
   const a=Math.random()*6.28,r=14+Math.random()*18,x=Math.floor(P.p.x+Math.sin(a)*r),z=Math.floor(P.p.z+Math.cos(a)*r);if(!loadedAt(x,z))return;

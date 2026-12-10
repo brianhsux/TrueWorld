@@ -95,6 +95,9 @@ const MOBDEF={
   snowg:{name:'雪人',hp:4,w:.6,h:1.9,speed:1.2,body:0xf4f8ff,
     face:faceTex(x=>{px8(x,'#e07a20',[[0,0,8,8]]);px8(x,'#3a2006',[[1,2,2,2],[5,2,2,2],[1,5],[2,6],[3,6],[4,6],[5,6],[6,5]]);px8(x,'#ffc040',[[2,3],[5,3]])}),
     drops:[[SNOWBALL,0,4]],sound:[900,600]},
+  colossus:{name:'水晶巨像',hp:220,w:1.2,h:3,speed:1.9,hostile:1,dmg:8,body:0x88d4f8,skin:0xd0f4ff,pants:0x8070d0,boss:1,scale:1.8,
+    face:faceTex(x=>{px8(x,'#8ad0f0',[[0,0,8,8]]);px8(x,'#c8f4ff',[[0,0,8,2]]);px8(x,'#ffffff',[[1,3,2,2],[5,3,2,2]]);px8(x,'#40a0ff',[[2,4],[6,4]]);px8(x,'#5070c0',[[2,6,4,1]])}),
+    drops:[],sound:[180,120],why:'被水晶巨像擊碎了'},
   golem:{name:'熔岩巨像',hp:120,w:1.1,h:3,speed:2,hostile:1,dmg:7,body:0x8a4a30,skin:0xff8a30,pants:0x5a2a1a,fire:1,boss:1,scale:1.6,
     face:faceTex(x=>{px8(x,'#3a2420',[[0,0,8,8]]);px8(x,'#ff7a20',[[1,2,2,2],[5,2,2,2],[2,5,4,1]]);px8(x,'#ffd060',[[1,2],[5,2]]);px8(x,'#ff5010',[[0,7,8,1],[3,0,2,1]])}),
     drops:[[CORE,1,1],[QUARTZ,4,8],[GLOWDUST,4,8]],sound:[90,50],why:'被熔岩巨像打倒了'},
@@ -390,7 +393,7 @@ function buildMob(type){
     for(const x of[-.12,.12]){const p=pivot(x,.45,0);boxM(.2,.45,.22,m,0,-.225,0,p);legs.push(p)}
     boxM(.6,.2,.24,m,0,1.22,.24,root);boxM(.3,.16,.2,skin,0,1.22,.3,root);
     const hp=pivot(0,1.5,0);P2.head=hp;headM(.44,.5,.44,D,skin,0,.25,0,hp);boxM(.1,.2,.12,skin,0,.15,.27,hp)}
-  else if(type==='zombie'||type==='ghoul'||type==='golem'||type==='irong'||type==='witch'||type==='yeti'){
+  else if(type==='zombie'||type==='ghoul'||type==='golem'||type==='colossus'||type==='irong'||type==='witch'||type==='yeti'){
     const shirt=m,pants=mat(D.pants||0x3b3a8a),skin=mat(D.skin||0x5d9b52);mats.push(pants,skin);
     boxM(.5,.7,.26,shirt,0,1.1,0,root);
     for(const x of[-.13,.13]){const p=pivot(x,.75,0);boxM(.24,.75,.24,pants,0,-.375,0,p);legs.push(p)}
@@ -517,7 +520,7 @@ function tickMobs(dt){
     if(mb.R.arms){mb.swing=Math.max(0,(mb.swing||0)-dt);mb.R.arms.forEach((a,j)=>a.rotation.x=-.1+Math.sin(mb.walk*.5+j)*.05-(mb.swing>0?Math.sin(mb.swing/.3*Math.PI)*.8:0))}
     if(mb.R.head){mb.R.head.rotation.x=chasing?clamp(-Math.atan2(dy+1.2-D.h*.8,dist),-.6,.6):0}
     mb.R.root.position.copy(p);mb.R.root.rotation.y=mb.yaw;
-    const red=mb.hurtT>0,glow=mb.type==='ghost'?.45:mb.type==='wisp'?.8:0;if(mb.type==='jelly'){const c=new THREE.Color(mb.jc||0xff7ac8).multiplyScalar(.75);for(const m of mb.R.mats)m.emissive.copy(red?new THREE.Color(.6,0,0):c)}else for(const m of mb.R.mats)m.emissive.setRGB(red?.6:glow*.85,glow*.9,glow)}}
+    const red=mb.hurtT>0,glow=mb.type==='ghost'?.45:mb.type==='wisp'?.8:mb.type==='colossus'?.32:0;if(mb.type==='jelly'){const c=new THREE.Color(mb.jc||0xff7ac8).multiplyScalar(.75);for(const m of mb.R.mats)m.emissive.copy(red?new THREE.Color(.6,0,0):c)}else for(const m of mb.R.mats)m.emissive.setRGB(red?.6:glow*.85,glow*.9,glow)}}
 
 /* 寵物狼會去咬攻擊主人或被主人攻擊的怪物 */
 function petsDefend(foe){if(!foe||foe.dead)return;for(const m of mobs)if(m.tame&&m.type==='wolf'&&!m.sit&&!m.dead&&m!==foe&&!m.target&&m.p.distanceTo(P.p)<20)m.target=foe}
