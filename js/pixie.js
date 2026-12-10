@@ -17,5 +17,6 @@ function tickPixie(dt){if(!pixie&&ST.pixie&&ready)pixie=mkPixie();if(!pixie)retu
   X.scan-=dt;if(!X.tgt&&!X.carry&&X.scan<=0){X.scan=.4;let bd=10;for(const e of ents){if(e.age<1||e.thrown&&e.age<2)continue;const d=Math.hypot(e.p.x-P.p.x,e.p.y-P.p.y,e.p.z-P.p.z);if(d>2.2&&d<bd){bd=d;X.tgt=e}}X.tt=6}
   let goal;if(X.carry){goal=new THREE.Vector3(P.p.x,P.p.y+1.2,P.p.z);X.carry.p.copy(p).y-=.25;X.carry.v.set(0,0,0);if(p.distanceTo(goal)<1){X.carry=null}}
   else if(X.tgt){goal=X.tgt.p.clone();goal.y+=.3;X.tt-=dt;if(X.tt<=0)X.tgt=null;else if(p.distanceTo(goal)<.5){X.carry=X.tgt;X.tgt=null}}
-  else{const a=X.t*1.3;goal=new THREE.Vector3(P.p.x+Math.cos(a)*1.1,P.p.y+1.9+Math.sin(X.t*2.1)*.15,P.p.z+Math.sin(a)*1.1)}
+  else{// 繞得高一點、遠一點，飛到視線正前方時往旁邊偏，避免貼著鏡頭擋住畫面
+    let a=X.t*1.3;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);if(Math.cos(a)*fx+Math.sin(a)*fz>.55)a+=.9;goal=new THREE.Vector3(P.p.x+Math.cos(a)*1.7,P.p.y+2.35+Math.sin(X.t*2.1)*.15,P.p.z+Math.sin(a)*1.7)}
   const d=goal.clone().sub(p),l=d.length(),sp=X.tgt||X.carry?10:6;if(l>.01)p.addScaledVector(d,Math.min(1,sp*dt/l));X.g.lookAt(goal.x,p.y,goal.z)}
