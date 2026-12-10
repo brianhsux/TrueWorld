@@ -253,7 +253,7 @@ function build(ch){
         for(let k=0;k<4;k++){const c=F.c[k];W.p.push(x+c[0],y+c[1]-(wTop&&c[1]?.12:0),z+c[2]);W.n.push(n[0],n[1],n[2]);
           W.u.push(U[0]+(U[2]-U[0])*F.uv[k][0],U[1]+(U[3]-U[1])*F.uv[k][1]);W.c.push(lit,lit,lit)}
         W.i.push(base,base+1,base+2,base+2,base+1,base+3);continue}
-      const sk=skyAt(nx,ny,nz),lv=b>=NEON&&b<NEON+5||b===ICELAMP||b===MCRYST?2:bl?LFALL[bl(nx,ny,nz)]:0,base=O.p.length/3,ao=[3,3,3,3];
+      const sk=skyAt(nx,ny,nz),lv=b>=NEON&&b<NEON+5||b===ICELAMP||b===MCRYST||b===MLAMP?2:bl?LFALL[bl(nx,ny,nz)]:0,base=O.p.length/3,ao=[3,3,3,3];
       for(let k=0;k<4;k++){
         const c=F.c[k];O.p.push(x+c[0],y+c[1]*bh,z+c[2]);
         O.u.push(U[0]+(U[2]-U[0])*F.uv[k][0],U[1]+(U[3]-U[1])*F.uv[k][1]*(f===2||f===3?1:bh));

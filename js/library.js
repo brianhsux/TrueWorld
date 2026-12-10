@@ -14,7 +14,7 @@ function libGen(ch){const cx=ch.cx,cz=ch.cz;if(!isLib(cx,cz))return;const d=ch.d
     S(x,h+9,z,SBRICK)}
   function y0(x,z){return(x+z)%3?BOOKSH:MCRYST}
   for(let k=0;k<5;k++){const a=2+k,b=13-k;for(let z=a;z<=b;z++)for(let x=a;x<=b;x++)if(x===a||x===b||z===a||z===b)S(x,h+10+k,z,AMETHYST)}
-  for(const[x,z]of[[7,7],[8,7],[7,8],[8,8]]){S(x,h+8,z,MCRYST)}
+  for(const[x,z]of[[7,7],[8,7],[7,8],[8,8]]){S(x,h+8,z,MLAMP)}
   for(let y=h+1;y<=h+2;y++){S(7,y,2,AIR);S(8,y,2,AIR);S(7,y,3,AIR);S(8,y,3,AIR)}
   S(7,h+1,8,ENCHANT);S(8,h+1,8,ENCHANT);
   for(const[x,z]of[[5,10],[10,10]]){S(x,h+1,z,CHEST);const key=MK(X0+x,h+1,Z0+z);libKeys.add(key);if(!meta.has(key))meta.set(key,2)}}
