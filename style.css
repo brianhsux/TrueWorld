@@ -217,3 +217,8 @@ body.touch #playdrag,body.touch .kb{display:none}
 body{background:transparent}
 .hitdir{position:absolute;left:50%;top:50%;width:240px;height:240px;border-radius:50%;pointer-events:none;opacity:0;
   background:radial-gradient(circle,transparent 62%,rgba(255,40,40,.85) 66%,rgba(255,40,40,0) 72%);-webkit-mask:conic-gradient(from -30deg,#000 0 60deg,transparent 60deg);mask:conic-gradient(from -30deg,#000 0 60deg,transparent 60deg)}
+#pickfeed{position:absolute;right:14px;bottom:92px;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+#pickfeed .pf{padding:2px 9px;background:rgba(20,14,30,.6);border-left:3px solid #9fe8d4;border-radius:4px;font-size:13px;color:#fff;animation:pfin .25s ease-out}
+#pickfeed .pf.bump{animation:pfbump .2s ease-out}
+@keyframes pfin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}@keyframes pfbump{50%{transform:scale(1.12)}}
+@media(max-width:600px){#pickfeed{bottom:150px}}

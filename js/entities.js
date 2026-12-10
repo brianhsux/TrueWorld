@@ -32,7 +32,7 @@ function stepEnts(dt){
     if(e.age>300){scene.remove(e.mesh);ents.splice(i,1);continue}
     const dx=px-e.p.x,dy=py-e.p.y,dz=pz-e.p.z,dist=Math.hypot(dx,dy,dz);
     if(e.age>(e.thrown?1.2:.5)&&dist<1.8&&!dead){
-      if(dist<.7){const left=addItem(e.id,e.n,e.d,e.e);if(left<e.n){snd('pop');refreshHUD()}
+      if(dist<.7){const left=addItem(e.id,e.n,e.d,e.e);if(left<e.n){snd('pop');refreshHUD();if(typeof pickFeed==='function')pickFeed(e.id,e.n-left)}
         if(left<=0){scene.remove(e.mesh);ents.splice(i,1);continue}e.n=left}
       else{const k=10*dt/dist;e.v.x+=dx*k*2;e.v.y+=dy*k*2;e.v.z+=dz*k*2}}
     e.v.y-=16*dt;e.v.x*=1-2*dt;e.v.z*=1-2*dt;
