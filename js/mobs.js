@@ -82,6 +82,9 @@ const MOBDEF={
   ghoul:{name:'灰燼怪',hp:20,w:.6,h:1.9,speed:2.7,hostile:1,dmg:4,body:0x5a1c12,skin:0xc04a22,pants:0x2a120c,fire:1,
     face:faceTex(x=>{px8(x,'#c04a22',[[0,0,8,8]]);px8(x,'#ffd040',[[1,3,2,1],[5,3,2,1]]);px8(x,'#3a0a04',[[2,6,4,1]]);px8(x,'#ff8a20',[[3,6],[4,6]])}),
     drops:[[GLOWDUST,0,2],[QUARTZ,0,1]],sound:[160,80],why:'被灰燼怪燒倒了'},
+  cgolem:{name:'水晶魔像',hp:70,w:1.1,h:2.6,speed:1.9,body:0x8a6ad8,skin:0xb8a0f0,pants:0x6a4ab8,scale:1.3,
+    face:faceTex(x=>{px8(x,'#b8a0f0',[[0,0,8,8]]);px8(x,'#7a5ac8',[[0,2,8,1]]);px8(x,'#7ff',[[2,3],[5,3]]);px8(x,'#a088e0',[[3,4,2,3]])}),
+    drops:[[AMETHYST,2,4],[MANASHARD,2,4]],sound:[160,240]},
   irong:{name:'鐵魔像',hp:60,w:1.1,h:2.6,speed:1.6,body:0xd8d4cc,skin:0xc8c4bc,pants:0xb0aca4,scale:1.4,
     face:faceTex(x=>{px8(x,'#c8c4bc',[[0,0,8,8]]);px8(x,'#8a8680',[[0,2,8,1]]);px8(x,'#b02020',[[2,3],[5,3]]);px8(x,'#a09c94',[[3,4,2,3]]);px8(x,'#5a8a3a',[[1,6],[6,5]])}),
     drops:[[IINGOT,3,5]],sound:[110,70]},
@@ -402,7 +405,7 @@ function buildMob(type){
     for(const x of[-.12,.12]){const p=pivot(x,.45,0);boxM(.2,.45,.22,m,0,-.225,0,p);legs.push(p)}
     boxM(.6,.2,.24,m,0,1.22,.24,root);boxM(.3,.16,.2,skin,0,1.22,.3,root);
     const hp=pivot(0,1.5,0);P2.head=hp;headM(.44,.5,.44,D,skin,0,.25,0,hp);boxM(.1,.2,.12,skin,0,.15,.27,hp)}
-  else if(type==='zombie'||type==='ghoul'||type==='golem'||type==='colossus'||type==='irong'||type==='witch'||type==='yeti'){
+  else if(type==='zombie'||type==='ghoul'||type==='golem'||type==='colossus'||type==='irong'||type==='cgolem'||type==='witch'||type==='yeti'){
     const shirt=m,pants=mat(D.pants||0x3b3a8a),skin=mat(D.skin||0x5d9b52);mats.push(pants,skin);
     boxM(.5,.7,.26,shirt,0,1.1,0,root);
     for(const x of[-.13,.13]){const p=pivot(x,.75,0);boxM(.24,.75,.24,pants,0,-.375,0,p);legs.push(p)}
@@ -456,7 +459,7 @@ function tickMobs(dt){
     if(mb.type==='cat'){const r=catSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}if(mb.R.tail)mb.R.tail.rotation.x=mb.sit?.9:-.5+Math.sin(performance.now()/300)*.15}
     if((mb.type==='skeleton'||mb.type==='shade')&&!mb.D.boss){const r=catFear(mb);if(r){custom=true;[face,want]=r}}
     if(mb.type==='snowg'){const r=snowSteer(mb,dt);if(r){custom=true;[face,want]=r}}
-    if(mb.type==='irong'){const r=golemSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}}
+    if(mb.type==='irong'||mb.type==='cgolem'){const r=golemSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}}
     if(D.swim||D.fly){custom=true;mb.turnT=(mb.turnT||0)-dt;const inWat=getBlock(Math.floor(p.x),Math.floor(p.y+.2),Math.floor(p.z))===WATER;
       if(D.swim&&!inWat){want=0;face=mb.yaw;mb.dryT=(mb.dryT||0)+dt;if(mb.ground&&Math.random()<dt*2){mb.v.y=4;mb.v.x=(Math.random()-.5)*3;mb.v.z=(Math.random()-.5)*3}if(mb.dryT>6){mb.dryT=4;hurtMob(mb,1,null)}}
       else{if(mb.turnT<=0){mb.turnT=1+Math.random()*2.5;mb.dir=Math.random()*6.28;mb.ty=(Math.random()-.5)*(D.fly?2.4:1.2)}
@@ -529,7 +532,7 @@ function tickMobs(dt){
     if(mb.R.arms){mb.swing=Math.max(0,(mb.swing||0)-dt);mb.R.arms.forEach((a,j)=>a.rotation.x=-.1+Math.sin(mb.walk*.5+j)*.05-(mb.swing>0?Math.sin(mb.swing/.3*Math.PI)*.8:0))}
     if(mb.R.head){mb.R.head.rotation.x=chasing?clamp(-Math.atan2(dy+1.2-D.h*.8,dist),-.6,.6):0}
     mb.R.root.position.copy(p);mb.R.root.rotation.y=mb.yaw;
-    const red=mb.hurtT>0,glow=mb.type==='ghost'?.45:mb.type==='wisp'?.8:mb.type==='colossus'?.32:mb.type==='warden'?.25:mb.type==='mspider'?.12:0;if(mb.type==='jelly'){const c=new THREE.Color(mb.jc||0xff7ac8).multiplyScalar(.75);for(const m of mb.R.mats)m.emissive.copy(red?new THREE.Color(.6,0,0):c)}else for(const m of mb.R.mats)m.emissive.setRGB(red?.6:glow*.85,glow*.9,glow)}}
+    const red=mb.hurtT>0,glow=mb.type==='ghost'?.45:mb.type==='wisp'?.8:mb.type==='colossus'?.32:mb.type==='warden'?.25:mb.type==='mspider'?.12:mb.type==='cgolem'?.18:0;if(mb.type==='jelly'){const c=new THREE.Color(mb.jc||0xff7ac8).multiplyScalar(.75);for(const m of mb.R.mats)m.emissive.copy(red?new THREE.Color(.6,0,0):c)}else for(const m of mb.R.mats)m.emissive.setRGB(red?.6:glow*.85,glow*.9,glow)}}
 
 /* 寵物狼會去咬攻擊主人或被主人攻擊的怪物 */
 function petsDefend(foe){if(!foe||foe.dead)return;for(const m of mobs)if(m.tame&&m.type==='wolf'&&!m.sit&&!m.dead&&m!==foe&&!m.target&&m.p.distanceTo(P.p)<20)m.target=foe}

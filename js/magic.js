@@ -52,7 +52,7 @@ function tickMagic(dt){if(!SPELLS[WFIRE])initMagic();tickMana(dt);tickSpirits(dt
   for(let i=bolts.length-1;i>=0;i--){const b=bolts[i],p=b.g.position;b.life-=dt;let hit=false,mb=null;const st=4;
     for(let k=0;k<st&&!hit;k++){p.addScaledVector(b.v,dt/st);const bl=getBlock(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z));
       if(SOLID[bl]||(b.kind===WFROST&&bl===WATER)){hit=true;break}
-      if(b.kind===WSTAR)continue;for(const m of mobs){if(m.dead)continue;const dy=p.y-(m.p.y+m.D.h/2);if(Math.abs(dy)<m.D.h/2+.3&&Math.hypot(p.x-m.p.x,p.z-m.p.z)<m.D.w/2+.35){hit=true;mb=m;break}}}
+      if(b.kind===WSTAR)continue;for(const m of mobs){if(m.dead||m.tame||m.owned)continue;const dy=p.y-(m.p.y+m.D.h/2);if(Math.abs(dy)<m.D.h/2+.3&&Math.hypot(p.x-m.p.x,p.z-m.p.z)<m.D.w/2+.35){hit=true;mb=m;break}}}
     if(b.kind===WARCH||b.kind===WSPIRIT){let best=null,bd=18;for(const m of mobs)if(!m.dead&&(m.D.hostile||m.angry)&&!m.tame&&!m.owned){const q=m.p.distanceTo(p);if(q<bd){bd=q;best=m}}if(best){const want=new THREE.Vector3(best.p.x,best.p.y+best.D.h/2,best.p.z).sub(p).normalize().multiplyScalar(b.S.speed);b.v.lerp(want,Math.min(1,dt*4))}}
     b.g.rotation.x+=dt*8;b.g.rotation.y+=dt*6;if(Math.random()<dt*40)glowBurst(p.x,p.y,p.z,Math.random()<.5?b.S.col:b.S.col2,1,.3);
     if(hit||b.life<=0){boltHit(b,mb);bolts.splice(i,1)}}
