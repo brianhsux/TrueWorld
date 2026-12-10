@@ -18,7 +18,7 @@ function tickFairies(dt){fairyScan-=dt;const pp=P.p,here=inMagic(pp.x);
     const tgt=d<7?new THREE.Vector3(pp.x+Math.sin(f.t)*1.2,pp.y+1.7+Math.sin(f.t*1.7)*.3,pp.z+Math.cos(f.t)*1.2):f.home.clone().add(new THREE.Vector3(Math.sin(f.t*.7)*2.5,Math.sin(f.t*1.3)*.8,Math.cos(f.t*.9)*2.5));
     p.lerp(tgt,Math.min(1,dt*1.5));f.wings.forEach((w,j)=>w.rotation.y=Math.sin(f.t*30)*.9*(j?1:-1));f.g.rotation.y=f.t;
     if(Math.random()<dt*8)glowBurst(p.x,p.y,p.z,f.col,1,.15);
-    if(d<2.5){f.healT-=dt;if(f.healT<=0){f.healT=4;P.mana=Math.min(maxMana(),(P.mana||0)+3);glowBurst(pp.x,pp.y+1.5,pp.z,f.col,10,.8);snd('xp');achieve('fairy');
+    if(d<2.5){f.healT-=dt;if(f.healT<=0){f.healT=4;P.mana=Math.min(maxMana(),(P.mana||0)+3);glowBurst(p.x,p.y,p.z,f.col,8,.8);glowBurst(pp.x,pp.y+.6,pp.z,f.col,6,.6);snd('xp');achieve('fairy');
         if(f.gift){f.gift=false;spawnItem(MANASHARD,1,p.x,p.y,p.z,0,1,0);toast('🧚 妖精送了你一顆魔力水晶！')}}}}}
 /* 鬼火 */
 function wispSteer(mb,dt,dist,dx,dy,dz){const t=performance.now()/1000;mb.shotT=(mb.shotT??2+Math.random()*2)-dt;
