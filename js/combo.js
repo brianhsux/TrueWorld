@@ -7,3 +7,5 @@ addEventListener('load',()=>{
     if(!comboReady&&new Set(comboHist.map(h=>h[0])).size>=3){comboReady=true;comboHist=[];toast('⚡ 元素連擊就緒：下一發法術威力 +50%');snd('levelup');
       for(const c of[0xff8040,0x80d0ff,0xc0ff80])glowBurst(P.p.x,P.p.y+1,P.p.z,c,8,1.4);ST.combos=(ST.combos||0)+1;dirtySave=true;achieve('combo');if(ST.combos>=25)achieve('combo25')}return v};
   const oa=masteryApply;masteryApply=function(id,S){S=oa(id,S);if(comboReady&&(S.dmg||0)>0){comboReady=false;glowBurst(P.p.x,P.p.y+1.4,P.p.z,0xffffff,16,2);S=Object.assign({},S,{dmg:S.dmg*1.5})}return S}});
+// 連擊就緒時，快捷欄上方的法術列會發出金色光暈，提醒下一發會加成
+function tickComboHud(){const el=document.getElementById('spellhud');if(el)el.classList.toggle('combo',comboReady)}
