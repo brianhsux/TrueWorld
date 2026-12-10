@@ -453,3 +453,8 @@ body:has(#bossbar:not([hidden])) #cbar{display:none}
 #cross.hostile,#cross.friendly{mix-blend-mode:normal;transform:scale(1.25)}
 #cross.hostile::before,#cross.hostile::after{background:#ff4a3a;box-shadow:0 0 5px rgba(255,60,40,.9)}
 #cross.friendly::before,#cross.friendly::after{background:#7be36a;box-shadow:0 0 5px rgba(90,220,90,.8)}
+/* ===== 選單小提示 ===== */
+#menutip{display:flex;gap:10px;align-items:baseline;margin:10px 0 0;padding:8px 12px;min-height:38px;background:rgba(20,12,6,.3);border:1px solid rgba(255,231,163,.12);border-left:3px solid #ffd85a;border-radius:8px;color:#f0dcb6;font-size:13px;line-height:1.45;cursor:pointer}
+#menutip b{flex:none;color:#ffd85a;font-size:12px}
+#menutip span{transition:opacity .25s}
+#menutip.out span{opacity:0}
