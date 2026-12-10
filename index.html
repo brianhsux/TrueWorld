@@ -485,6 +485,13 @@ body:has(#bossbar:not([hidden])) #cbar{display:none}
 #menutip b{flex:none;color:#ffd85a;font-size:12px}
 #menutip span{transition:opacity .25s}
 #menutip.out span{opacity:0}
+/* 命中標記 */
+#cross.hit,#cross.kill{mix-blend-mode:normal;animation:crosshit .17s ease-out}
+#cross.kill{animation:crosskill .32s ease-out}
+#cross.hit::before,#cross.hit::after{background:#fff;box-shadow:0 0 4px rgba(0,0,0,.8)}
+#cross.kill::before,#cross.kill::after{background:#ffd85a;box-shadow:0 0 6px rgba(255,200,60,.9)}
+@keyframes crosshit{0%{transform:rotate(45deg) scale(1.5)}100%{transform:rotate(45deg) scale(1)}}
+@keyframes crosskill{0%{transform:rotate(45deg) scale(2)}100%{transform:rotate(45deg) scale(1.1)}}
 </style>
 </head>
 <body>
@@ -2603,6 +2610,11 @@ addEventListener('load',()=>{const c=$('#cross');if(!c)return;let cur='';
   setInterval(()=>{let k='';if(typeof started!=='undefined'&&started&&ui===null&&!document.hidden){
       try{const s=inv[pick],wand=s&&SPELLS[s.id],r=mobRay(wand?18:reach()+.5);if(r&&r.mob&&!r.mob.dead)k=r.mob.D.hostile&&!r.mob.tame&&!r.mob.owned?'hostile':'friendly'}catch(e){}}
     if(k!==cur){if(cur)c.classList.remove(cur);if(k)c.classList.add(k);cur=k}},120)});
+/* 命中標記：自己造成傷害時準星轉成 ✕ 閃一下（擊殺時是金色、稍大），近戰、弓箭、法術都算 */
+addEventListener('load',()=>{const c=$('#cross');if(!c)return;const _hurt=hurtMob;let t=0;
+  hurtMob=function(mb,n,from){const alive=mb&&!mb.dead,r=_hurt(mb,n,from);
+    if(alive&&from&&n>0){c.classList.remove('hit','kill');void c.offsetWidth;c.classList.add(mb.dead?'kill':'hit');clearTimeout(t);t=setTimeout(()=>c.classList.remove('hit','kill'),mb.dead?320:170)}
+    return r}});
 //# sourceURL=js/crosshair.js
 </script>
 <script>'use strict';

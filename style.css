@@ -458,3 +458,10 @@ body:has(#bossbar:not([hidden])) #cbar{display:none}
 #menutip b{flex:none;color:#ffd85a;font-size:12px}
 #menutip span{transition:opacity .25s}
 #menutip.out span{opacity:0}
+/* 命中標記 */
+#cross.hit,#cross.kill{mix-blend-mode:normal;animation:crosshit .17s ease-out}
+#cross.kill{animation:crosskill .32s ease-out}
+#cross.hit::before,#cross.hit::after{background:#fff;box-shadow:0 0 4px rgba(0,0,0,.8)}
+#cross.kill::before,#cross.kill::after{background:#ffd85a;box-shadow:0 0 6px rgba(255,200,60,.9)}
+@keyframes crosshit{0%{transform:rotate(45deg) scale(1.5)}100%{transform:rotate(45deg) scale(1)}}
+@keyframes crosskill{0%{transform:rotate(45deg) scale(2)}100%{transform:rotate(45deg) scale(1.1)}}

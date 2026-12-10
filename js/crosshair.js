@@ -5,3 +5,8 @@ addEventListener('load',()=>{const c=$('#cross');if(!c)return;let cur='';
   setInterval(()=>{let k='';if(typeof started!=='undefined'&&started&&ui===null&&!document.hidden){
       try{const s=inv[pick],wand=s&&SPELLS[s.id],r=mobRay(wand?18:reach()+.5);if(r&&r.mob&&!r.mob.dead)k=r.mob.D.hostile&&!r.mob.tame&&!r.mob.owned?'hostile':'friendly'}catch(e){}}
     if(k!==cur){if(cur)c.classList.remove(cur);if(k)c.classList.add(k);cur=k}},120)});
+/* 命中標記：自己造成傷害時準星轉成 ✕ 閃一下（擊殺時是金色、稍大），近戰、弓箭、法術都算 */
+addEventListener('load',()=>{const c=$('#cross');if(!c)return;const _hurt=hurtMob;let t=0;
+  hurtMob=function(mb,n,from){const alive=mb&&!mb.dead,r=_hurt(mb,n,from);
+    if(alive&&from&&n>0){c.classList.remove('hit','kill');void c.offsetWidth;c.classList.add(mb.dead?'kill':'hit');clearTimeout(t);t=setTimeout(()=>c.classList.remove('hit','kill'),mb.dead?320:170)}
+    return r}});
