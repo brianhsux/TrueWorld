@@ -205,3 +205,4 @@ body.touch #playdrag,body.touch .kb{display:none}
 #daily{position:fixed;left:8px;top:calc(38% + 74px);max-width:230px;padding:4px 10px;background:rgba(20,40,40,.55);border:1px solid rgba(120,220,200,.4);border-radius:8px;color:#e6fff8;font-size:12px;line-height:1.35;cursor:pointer;z-index:5}
 #daily[hidden]{display:none}#daily b{display:block;font-size:11px;color:#9fe8d4}#daily.min span{display:none}
 @media(max-width:600px){#daily{top:calc(24% + 70px);max-width:180px}}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:0;transition:opacity .5s}
