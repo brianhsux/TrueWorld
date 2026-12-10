@@ -136,6 +136,7 @@ function useAction(){
   if(s&&s.id===BWAND){blowBubbles();return}
   if(s&&s.id===PLANE){throwPlane();return}
   if(s&&s.id===SKYLAN){releaseLantern();return}
+  if(s&&wandSpell(s.id)){castWand(s.id);return}
   if(s&&s.id===PEARL){usePearl();return}
   if(s&&s.id===SEYE){useEye(h);return}
   if(s&&s.id===EGG){useEgg();return}
