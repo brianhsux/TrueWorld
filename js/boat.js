@@ -44,6 +44,7 @@ function outNode(){if(!outG){outG=ac.createGain();outG.gain.value=volume;outG.co
 const SCALE=[0,2,4,7,9,12,14,16,19];
 function tickMusic(dt){
   if(!ac||musicVol<=0||ac.state!=='running')return;musicT-=dt;if(musicT>0)return;
+  if(typeof magicPhrase==='function'&&inMagic(P.p.x)){musicT=9+Math.random()*14;magicPhrase();return}
   musicT=18+Math.random()*30;const neth=inNether(P.p.x),root=neth?110:daylight<.3?147:196,n=4+(Math.random()*4|0);
   let t=0;for(let i=0;i<n;i++){const f=root*Math.pow(2,SCALE[Math.random()*SCALE.length|0]/12);pad(f,t,neth?2.6:2.2);t+=.6+Math.random()*.9}}
 function pad(f,delay,len){const t=ac.currentTime+delay,o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),fl=ac.createBiquadFilter();
