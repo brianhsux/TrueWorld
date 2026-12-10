@@ -1,8 +1,13 @@
 'use strict';
 /* 路標：世界中的光柱＋名稱，小地圖上的彩色點；死亡時自動標記死亡地點 */
 const wps=[];const WPC=['#ff5050','#50c8ff','#ffd040','#70e070','#d070ff','#ff9a40'];let wpN=1;
-function wpLabel(t,col){const c=document.createElement('canvas');c.width=256;c.height=48;const x=c.getContext('2d');x.font='bold 26px sans-serif';const w=Math.min(250,x.measureText(t).width+20);
-  x.fillStyle='rgba(0,0,0,.55)';x.fillRect((256-w)/2,4,w,40);x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(t,128,25);
+// 場景裡的路標名牌：深色膠囊、路標顏色的外框與圖釘圓點、米白色文字
+function wpLabel(t,col){const c=document.createElement('canvas');c.width=256;c.height=48;const x=c.getContext('2d');x.font='bold 22px "PingFang TC","Microsoft JhengHei",sans-serif';
+  const w=Math.min(250,x.measureText(t).width+50),l=(256-w)/2,r=18;
+  x.beginPath();x.moveTo(l+r,6);x.arcTo(l+w,6,l+w,42,r);x.arcTo(l+w,42,l,42,r);x.arcTo(l,42,l,6,r);x.arcTo(l,6,l+w,6,r);x.closePath();
+  x.fillStyle='rgba(24,15,8,.78)';x.fill();x.lineWidth=2.5;x.strokeStyle=col;x.stroke();
+  x.beginPath();x.arc(l+19,24,6.5,0,Math.PI*2);x.fillStyle=col;x.fill();x.lineWidth=1.5;x.strokeStyle='rgba(0,0,0,.6)';x.stroke();
+  x.fillStyle='#fff3d6';x.textAlign='left';x.textBaseline='middle';x.fillText(t,l+33,25,w-42);
   const tx=new THREE.CanvasTexture(c);return new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true,fog:false}))}
 function wpMesh(w){const g=new THREE.Group(),col=new THREE.Color(w.c);
   const beam=new THREE.Mesh(new THREE.BoxGeometry(.25,80,.25),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,depthWrite:false,fog:false}));beam.position.y=40;g.add(beam);
