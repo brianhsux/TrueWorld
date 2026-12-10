@@ -360,3 +360,20 @@ h1::before{content:"";flex:none;width:.95em;height:.95em;background:url("data:im
 #quickrow:empty{display:none}
 #quickrow .btn2{width:100%;margin-top:0;padding:0 6px;font-size:14px;white-space:nowrap}
 #quickrow .btn2[hidden]{display:none}
+/* ===== 成就與圖鑑：卡片式列表，完成的亮金邊、未完成的暗色 ===== */
+.achv{gap:6px 10px;font-size:13px}
+.achv div{position:relative;opacity:1;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;min-height:46px;padding:6px 10px;background:rgba(20,12,6,.3);border:1px solid rgba(255,231,163,.1);border-radius:10px;color:rgba(255,243,214,.5)}
+.achv div b{grid-column:2;font-size:14px;line-height:1.25;color:inherit}
+.achv div small{grid-column:2;font-size:12px;line-height:1.3;opacity:.85}
+.achv div::before{content:"";grid-row:1/span 2;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.35);border:2px solid rgba(255,231,163,.18);box-shadow:inset 0 2px 3px rgba(0,0,0,.4)}
+.achv div.ok{color:#fff3d6;background:linear-gradient(90deg,rgba(255,216,90,.16),rgba(20,12,6,.3) 70%);border-color:rgba(255,216,90,.5)}
+.achv div.ok::before{content:"✓";display:grid;place-items:center;font-size:15px;font-weight:700;color:#3b2714;background:linear-gradient(#ffe7a3,#e0b84a);border-color:#2c1d0f;box-shadow:0 0 8px rgba(255,216,90,.55)}
+/* 進度條（由 achvbar.js 插在標題後面） */
+.pbar{height:10px;margin:2px 0 10px;border-radius:5px;background:rgba(20,12,6,.5);border:1px solid #2c1d0f;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#e0b84a,#ffe7a3);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);transition:width .4s}
+/* 成就卡片：標題與說明之間的全形空白不佔一行 */
+.achv div{font-size:0;display:block;padding-left:48px}
+.achv div::before{position:absolute;left:10px;top:50%;margin-top:-13px}
+.achv div.ok::before{display:grid}
+.achv div b{display:block;font-size:14px}
+.achv div small{display:block;font-size:12px;margin-top:2px}

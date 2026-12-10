@@ -9,7 +9,7 @@ addEventListener('load',()=>{const board=document.querySelector('#menu .board');
     if(el.classList.contains('foot'))cur='set';if(cur){el.dataset.tab=cur;secs.push(el)}}
   const bar=document.createElement('div');bar.id='mtabs';bar.setAttribute('role','tablist');
   bar.innerHTML=TABS.map(([k,ic,n])=>'<button role="tab" data-t="'+k+'"><i>'+ic+'</i><span>'+n+'</span></button>').join('');h2s[0].before(bar);
-  function show(k){if(!TABS.some(t=>t[0]===k))k='guide';for(const el of secs)el.classList.toggle('tabhide',el.dataset.tab!==k);
+  function show(k){if(!TABS.some(t=>t[0]===k))k='guide';for(const el of board.querySelectorAll(':scope>[data-tab]'))el.classList.toggle('tabhide',el.dataset.tab!==k);
     for(const b of bar.children){const on=b.dataset.t===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)}localStorage.setItem('menutab',k)}
   bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.t);
     // 切換後若分頁列已經捲到畫面外，把它拉回頂端
