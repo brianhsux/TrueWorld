@@ -104,7 +104,7 @@ function holdBtn(el,code){el.addEventListener('pointerdown',e=>{e.preventDefault
 holdBtn($('#bjump'),'Space');holdBtn($('#bdown'),'KeyC');
 $('#bsneak').addEventListener('pointerdown',e=>{e.preventDefault();keys.ShiftLeft=!keys.ShiftLeft;$('#bsneak').classList.toggle('on',keys.ShiftLeft);toast(keys.ShiftLeft?'蹲下':'站起來')});
 $('#bdrop').addEventListener('pointerdown',e=>{e.preventDefault();dropSelected(false)});
-function touchUI(){$('#bmode').textContent=mineMode?'放':'挖';$('#bmode').classList.toggle('on',!!mineMode);
+function touchUI(){const bm=$('#bmode');bm.textContent=mineMode?'放':'挖';bm.setAttribute('aria-label',mineMode?'放置模式':'挖掘模式');bm.title=bm.getAttribute('aria-label');$('#bmode').classList.toggle('on',!!mineMode);
   $('#bfly').hidden=survival();$('#bfly').classList.toggle('on',P.fly);$('#bdown').hidden=!(P.fly||P.riding&&P.riding.balloon)}
 $('#bfly').addEventListener('pointerdown',e=>{e.preventDefault();if(survival())return;P.fly=!P.fly;P.v.y=0;toast(P.fly?'飛行模式：開':'飛行模式：關');touchUI()});
 $('#bmode').addEventListener('pointerdown',e=>{e.preventDefault();mineMode^=1;touchUI();toast(mineMode?'點一下：放置、使用、吃東西':'按住畫面：挖掘')});

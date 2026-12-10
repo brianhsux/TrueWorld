@@ -492,6 +492,37 @@ body:has(#bossbar:not([hidden])) #cbar{display:none}
 #cross.kill::before,#cross.kill::after{background:#ffd85a;box-shadow:0 0 6px rgba(255,200,60,.9)}
 @keyframes crosshit{0%{transform:rotate(45deg) scale(1.5)}100%{transform:rotate(45deg) scale(1)}}
 @keyframes crosskill{0%{transform:rotate(45deg) scale(2)}100%{transform:rotate(45deg) scale(1.1)}}
+/* ===== 存檔備份列 ===== */
+.backuprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:10px 12px;background:rgba(20,12,6,.3);border:1px solid rgba(255,231,163,.1);border-radius:10px}
+.backuprow span{flex:1 0 100%;font-weight:700}
+.backuprow .btn2{flex:1 1 0;min-width:0;margin:0;padding:0 8px;font-size:14px;white-space:nowrap}
+.backuprow .btn2.warn{flex-basis:100%;background:linear-gradient(#b5523f,#8a3a2c);white-space:normal}
+/* ===== 遊玩畫面按鈕：純圖示（文字只留給螢幕閱讀器），圖示加大、圓鈕加上內圈光澤 ===== */
+.tb,.tb.small,#bwand,#bover{font-size:0!important;letter-spacing:0;gap:0;color:#fff3d6}
+.tb::before{width:30px;height:30px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8))}
+.tb{background:radial-gradient(circle at 50% 28%,rgba(130,94,58,.78),rgba(30,19,10,.82) 74%);border:2px solid rgba(255,231,163,.6);
+  box-shadow:inset 0 0 0 3px rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.22),inset 0 -4px 0 rgba(0,0,0,.35),0 4px 12px rgba(0,0,0,.4)}
+.tb::after{content:"";position:absolute;inset:4px;border-radius:inherit;background:linear-gradient(rgba(255,255,255,.16),transparent 45%);pointer-events:none}
+#bjump::before{width:36px;height:36px}
+/* 上方的丟、背包、選單：圓形小鈕 */
+.tb.small{width:46px;height:46px;padding:0;border-radius:50%;justify-content:center}
+.tb.small::before{width:24px;height:24px}
+.tb.small::after{inset:3px}
+#binv{right:calc(max(10px,env(safe-area-inset-right)) + 56px)}
+#bdrop{right:calc(max(10px,env(safe-area-inset-right)) + 112px)}
+/* 法杖輪盤與過載：改用同一套線條圖示，不再用表情符號 */
+#bwand::before,#bover::before{display:block}
+#bwand{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20L14 10'/><path d='M17 3l1.2 2.8L21 7l-2.8 1.2L17 11l-1.2-2.8L13 7l2.8-1.2z' fill='black'/><path d='M8 4v3M6.5 5.5h3M20 15v3M18.5 16.5h3'/></svg>")}
+#bover{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M13.5 2L5 13.5h6L9.5 22 19 10h-6.2z' fill='black'/></svg>")}
+#bwand{background:radial-gradient(circle at 50% 28%,rgba(150,100,220,.8),rgba(40,18,70,.85) 74%);border-color:rgba(214,180,255,.7)}
+#bover.on{color:#3b2000}
+.tb.on::before{filter:drop-shadow(0 0 4px rgba(255,255,255,.7))}
+/* 丟：往下掉的方塊（避免和分享圖示混淆） */
+#bdrop{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'><path d='M12 9l6 3v6l-6 3-6-3v-6z'/><path d='M6 12l6 3 6-3M12 15v6'/><path d='M9 3v3M15 3v3M12 2v2'/></svg>")}
+/* 小地圖下方的插路標鈕：線條圖釘圖示 */
+#wpbtn{font-size:0!important;width:34px;height:30px;padding:0;display:grid;place-items:center;border-radius:15px;background:rgba(30,19,10,.72);border:1.5px solid rgba(255,231,163,.5);color:#fff3d6;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#wpbtn::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'><path d='M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z'/><circle cx='12' cy='10' r='2.5' fill='black'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'><path d='M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z'/><circle cx='12' cy='10' r='2.5' fill='black'/></svg>") center/contain no-repeat}
+@media(max-height:440px){body.touch #map{position:absolute}body.touch #wpbtn{position:absolute;left:100px;top:100px;margin:0}}
 </style>
 </head>
 <body>
@@ -512,18 +543,18 @@ body:has(#bossbar:not([hidden])) #cbar{display:none}
   <div id="bossbar" hidden><b id="bossname">熔岩巨像</b><div><i id="bossfill"></i></div></div>
   <div id="xp" hidden><i id="xpfill"></i><b id="xplvl"></b></div>
   <div id="bar"></div>
-  <div id="map"><canvas id="mapc" width="128" height="128"></canvas><span id="mapxy"></span><button id="wpbtn" title="插路標（N）">📍</button></div>
+  <div id="map"><canvas id="mapc" width="128" height="128"></canvas><span id="mapxy"></span><button id="wpbtn" title="插路標（N）" aria-label="插路標">📍</button></div>
 </div>
 <div id="tc" aria-hidden="true">
   <div id="stick"><div id="knob"></div></div>
-  <button class="tb" id="bjump">跳</button>
-  <button class="tb" id="bmode">挖</button>
-  <button class="tb" id="bfly">飛</button>
-  <button class="tb" id="bdown" hidden>降</button>
-  <button class="tb" id="bsneak">蹲</button>
-  <button class="tb small" id="bdrop">丟</button>
-  <button class="tb small" id="binv">背包</button>
-  <button class="tb small" id="bmenu">選單</button>
+  <button class="tb" id="bjump" aria-label="跳" title="跳">跳</button>
+  <button class="tb" id="bmode" aria-label="挖" title="挖">挖</button>
+  <button class="tb" id="bfly" aria-label="飛" title="飛">飛</button>
+  <button class="tb" id="bdown" aria-label="降" title="降" hidden>降</button>
+  <button class="tb" id="bsneak" aria-label="蹲" title="蹲">蹲</button>
+  <button class="tb small" id="bdrop" aria-label="丟" title="丟">丟</button>
+  <button class="tb small" id="binv" aria-label="背包" title="背包">背包</button>
+  <button class="tb small" id="bmenu" aria-label="選單" title="選單">選單</button>
 </div>
 
 <div id="inv" class="ov" hidden>
@@ -2271,7 +2302,7 @@ function tickOvercharge(dt){if(!ocEl){ocEl=document.createElement('div');ocEl.id
 /* 手機版魔法按鈕：觸控模式多兩顆按鈕——「🔮」打開法杖輪盤（直接點選想要的法杖，再點按鈕一次關閉），
    「💥」切換法力過載（只有拿著攻擊型法杖時才會出現） */
 {const tc=$('#tc'),bw=document.createElement('button'),bo=document.createElement('button');
-  bw.className='tb';bw.id='bwand';bw.textContent='🔮';bo.className='tb';bo.id='bover';bo.textContent='💥';bo.hidden=true;tc.append(bw,bo);
+  bw.className='tb';bw.id='bwand';bw.textContent='法杖輪盤';bw.setAttribute('aria-label','法杖輪盤');bo.className='tb';bo.id='bover';bo.textContent='法力過載';bo.setAttribute('aria-label','法力過載');bo.hidden=true;tc.append(bw,bo);
   bw.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(swOpen){swClose(false);return}if(ui!==null||dead)return;swOpenWheel();if(swOpen)swEl.classList.add('tap')});
   bo.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(ui===null&&!dead)ocToggle()})}
 // 觸控時輪盤上的法杖可以直接點
@@ -9109,7 +9140,7 @@ function holdBtn(el,code){el.addEventListener('pointerdown',e=>{e.preventDefault
 holdBtn($('#bjump'),'Space');holdBtn($('#bdown'),'KeyC');
 $('#bsneak').addEventListener('pointerdown',e=>{e.preventDefault();keys.ShiftLeft=!keys.ShiftLeft;$('#bsneak').classList.toggle('on',keys.ShiftLeft);toast(keys.ShiftLeft?'蹲下':'站起來')});
 $('#bdrop').addEventListener('pointerdown',e=>{e.preventDefault();dropSelected(false)});
-function touchUI(){$('#bmode').textContent=mineMode?'放':'挖';$('#bmode').classList.toggle('on',!!mineMode);
+function touchUI(){const bm=$('#bmode');bm.textContent=mineMode?'放':'挖';bm.setAttribute('aria-label',mineMode?'放置模式':'挖掘模式');bm.title=bm.getAttribute('aria-label');$('#bmode').classList.toggle('on',!!mineMode);
   $('#bfly').hidden=survival();$('#bfly').classList.toggle('on',P.fly);$('#bdown').hidden=!(P.fly||P.riding&&P.riding.balloon)}
 $('#bfly').addEventListener('pointerdown',e=>{e.preventDefault();if(survival())return;P.fly=!P.fly;P.v.y=0;toast(P.fly?'飛行模式：開':'飛行模式：關');touchUI()});
 $('#bmode').addEventListener('pointerdown',e=>{e.preventDefault();mineMode^=1;touchUI();toast(mineMode?'點一下：放置、使用、吃東西':'按住畫面：挖掘')});
