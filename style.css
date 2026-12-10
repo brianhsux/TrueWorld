@@ -433,3 +433,9 @@ body.photo #achb{display:none}
 }
 /* 背包工具列：手機上三顆按鈕排成一列 */
 @media(max-width:600px){.invtools{gap:6px;flex-wrap:wrap}.invtools .btn2{flex:1 1 0;min-width:0;padding:0 6px;font-size:13px;white-space:nowrap}.invtools>:not(.btn2){flex:1 0 100%}}
+/* ===== 觸控操作說明：圖示清單 ===== */
+.tnote{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:6px 10px;margin:12px 0 0;padding:10px 12px;background:rgba(20,12,6,.3);border:1px solid rgba(255,231,163,.12);border-radius:10px;color:#f0dcb6;font-size:13px;line-height:1.35}
+.tnote[hidden]{display:none}
+.tnote li{display:flex;gap:8px;align-items:flex-start}
+.tnote i{flex:none;width:22px;text-align:center;font-style:normal;font-size:15px;line-height:1.25}
+.tnote b{color:#ffd85a;margin-right:6px}
