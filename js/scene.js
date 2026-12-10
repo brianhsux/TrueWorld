@@ -1,7 +1,8 @@
 'use strict';
 /* 場景：繪製器、天空、選取框、裂痕、碎屑、音效 */
 const canvas=$('#c');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+let gfxQ=+(localStorage.getItem('gfxQ')??1),hdTex=localStorage.getItem('hdTex')==='1';
+const renderer=new THREE.WebGLRenderer({canvas,antialias:gfxQ>=2,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fc8f5);scene.fog=new THREE.Fog(0x8fc8f5,60,120);
 const camera=new THREE.PerspectiveCamera(75,1,.05,1200);camera.rotation.order='YXZ';

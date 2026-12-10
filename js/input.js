@@ -85,7 +85,7 @@ addEventListener('wheel',e=>{if(ui!==null)return;e.preventDefault();pick(slot+(e
 /* ---------- 觸控 ---------- */
 let savedR=false;
 function enableTouch(){if(touchMode)return;touchMode=true;document.body.classList.add('touch');$('#touchnote').hidden=false;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));resize();
+  applyGfx();
   touchUI();if(!savedR){R=Math.min(R,6);$('#rd').value=R;$('#rdv').textContent=R}}
 addEventListener('touchstart',()=>{lastTouch=performance.now();enableTouch()},{passive:true,capture:true});
 addEventListener('touchend',()=>{lastTouch=performance.now()},{passive:true,capture:true});

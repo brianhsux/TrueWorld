@@ -16,7 +16,7 @@ function applySeason(s){
     else if(s===3)seasonTile(t,(r,g,b)=>[r*.7+g*.15+20,g*.75+10,b*.8+30]);
     else if(s===0&&t===8)seasonTile(t,(r,g,b)=>[Math.min(255,r*1.1+10),Math.min(255,g*1.12+12),b]);
     else seasonTile(t,(r,g,b)=>[r,g,b])}
-  tex.needsUpdate=true}
+  syncAtlasTex()}
 function tickSeason(dt){seasonT-=dt;if(seasonT>0)return;seasonT=2;const s=Math.floor((ST.days||0)/4)%4;if(s===season)return;
   const first=season<0;season=s;applySeason(s);if(!first)toast(SEASONS[s][1],true);seenSeasons.add(s);if(seenSeasons.size>=4)achieve('seasons');
   const el=$('#season');if(el)el.textContent=SEASONS[s][0]}
