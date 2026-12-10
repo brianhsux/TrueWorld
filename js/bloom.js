@@ -24,7 +24,7 @@ const blComp=new THREE.ShaderMaterial({uniforms:{tS:{value:null},tB:{value:null}
    +'else{c=c+b*.9+vec3(.06,.03,.08);c=mix(c,vec3(g),-.2);c=clamp(c,0.,1.);c=mix(c,vec3(1.,.9,.97),.08);}}'
    +'gl_FragColor=vec4(c,1.);}'});
 const gdT=new THREE.Vector3(1,1,1),gdW=new THREE.Vector3(),GD_SET=new THREE.Vector3(1.06,.98,.9),GD_NIGHT=new THREE.Vector3(.92,.97,1.08),GD_MAG=new THREE.Vector3(1.03,.96,1.07),GD_CAVE=new THREE.Vector3(.98,.98,1);
-let blHp=null,blCA=0,blW=0,blMB=0,blRn=0,blFr=0;
+let blHp=null,blCA=0,blW=0,blMB=0,blRn=0,blFr=0,lensFx=localStorage.getItem('lensfx')!=='0';
 function tickPostFx(dt){const u=blComp.uniforms;u.uT.value+=dt;if(blHp!==null&&P.hp<blHp&&!dead)blCA=Math.min(1,blCA+.6+(blHp-P.hp)*.08);blHp=P.hp;
   blCA=Math.max(0,blCA-dt*1.6);const lowHp=survival()&&P.hp<=4&&!dead?.25+.15*Math.sin(u.uT.value*5):0;u.uCA.value=Math.max(blCA,lowHp);
   blW+=((P.eyeWater||P.eyeLava?1:0)-blW)*Math.min(1,dt*4);u.uW.value=blW;
@@ -33,7 +33,8 @@ function tickPostFx(dt){const u=blComp.uniforms;u.uT.value+=dt;if(blHp!==null&&P
   // 鏡頭雨滴：下雨且頭頂是露天時，鏡頭上會出現慢慢滑落、折射背景的水珠；躲進室內或水下就慢慢消失
   const open=!P.eyeWater&&groundAt(Math.floor(P.p.x),Math.floor(P.p.z))<=P.p.y+1.7&&!inNether(P.p.x)&&!snowy,rn=open?clamp(rainAmt*1.3,0,1):0;blRn+=(rn-blRn)*Math.min(1,dt*(rn>blRn?.8:.35));u.uRn.value=blRn<.02?0:blRn;
   // 鏡頭結霜：在寒冷地帶（針葉林、高山、冰刺）或高空中，畫面邊緣慢慢結出冰霜，下雪時更厚；離開後慢慢融化
-  const cold=P.eyeWater||inNether(P.p.x)?0:Math.max(snowy?(rainAmt>.3?.9:.4):0,P.p.y>110?.4:0);blFr+=(cold-blFr)*Math.min(1,dt*(cold>blFr?.15:.4));u.uFr.value=blFr<.02?0:blFr}
+  const cold=P.eyeWater||inNether(P.p.x)?0:Math.max(snowy?(rainAmt>.3?.9:.4):0,P.p.y>110?.4:0);blFr+=(cold-blFr)*Math.min(1,dt*(cold>blFr?.15:.4));u.uFr.value=blFr<.02?0:blFr;
+  if(!lensFx){u.uCA.value=0;u.uW.value=0;u.uMB.value=0;u.uRn.value=0;u.uFr.value=0}}
 function tickGrade(nightK,magic){const set=clamp(1-Math.abs(sunDir.y)/.3,0,1)*(sunDir.y>-.1?1:0),cave=P.p.y<SEA-12&&!inNether(P.p.x)?1:0,want=gdW.set(1,1,1);
   want.lerp(GD_NIGHT,nightK*(1-set)).lerp(GD_SET,set*.9).lerp(GD_MAG,magic*.8).lerp(GD_CAVE,cave*.7);gdT.lerp(want,.05);blComp.uniforms.uTint.value.copy(gdT);
   blComp.uniforms.uSat.value=1.1-cave*.15-nightK*.06+magic*.05;blComp.uniforms.uCon.value=.14-nightK*.05}
@@ -66,6 +67,9 @@ function renderFrame(){if(!bloomOn||gfxQ===0){renderer.setRenderTarget(null);ren
 // 設定選單加一個勾選框
 {const h=$('#hdtex').closest('label'),l=document.createElement('label');l.className='chk';l.innerHTML='<span>泛光與電影調色</span><input type="checkbox" id="bloomchk">';h.after(l);
   const c=$('#bloomchk');c.checked=bloomOn;c.addEventListener('change',e=>{bloomOn=e.target.checked;localStorage.setItem('bloom',bloomOn?1:0)})}
+// 鏡頭特效開關：雨滴、結霜、受擊色散、動態模糊、水下波動（容易暈的玩家可以關掉）
+{const h=$('#bloomchk').closest('label'),l=document.createElement('label');l.className='chk';l.innerHTML='<span>鏡頭特效（雨滴、結霜、色散、動態模糊）</span><input type="checkbox" id="lensfxchk">';h.after(l);
+  const c=$('#lensfxchk');c.checked=lensFx;c.addEventListener('change',e=>{lensFx=e.target.checked;localStorage.setItem('lensfx',lensFx?1:0)})}
 // 拍照濾鏡：F4 依序切換「無、黑白、懷舊、冷調電影、夢幻」，會記住上次的選擇（需要開啟泛光與電影調色）
 const PFILT=['無濾鏡','黑白','懷舊','冷調電影','夢幻'];let pFilt=+(localStorage.getItem('pfilt')||0)%PFILT.length;blComp.uniforms.uF.value=pFilt;
 addEventListener('keydown',e=>{if(e.code!=='F4'||!started||(ui&&ui!=='menu'))return;e.preventDefault();
