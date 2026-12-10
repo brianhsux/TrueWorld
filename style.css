@@ -252,3 +252,41 @@ body.photo #hud,body.photo #held,body.photo #daily,body.photo #lowhp,body.photo 
 #bover.on{background:rgba(255,170,40,.75);border-color:#fff}
 @media(max-height:440px){#bwand{right:calc(max(22px,env(safe-area-inset-right)) + 176px);bottom:calc(178px + env(safe-area-inset-bottom))}#bover{right:calc(max(22px,env(safe-area-inset-right)) + 246px);bottom:calc(150px + env(safe-area-inset-bottom))}}
 #swheel.tap .swi{pointer-events:auto;cursor:pointer}
+
+/* ===== 介面美化：觸控按鈕改成「圖示＋小標籤」的玻璃木框圓鈕，桌面面板按鈕加上立體木紋 ===== */
+.tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;font-size:11px;font-weight:700;letter-spacing:.08em;line-height:1;color:#fff3d6;
+  background:radial-gradient(circle at 50% 30%,rgba(120,86,52,.72),rgba(34,22,12,.78) 72%);border:2px solid rgba(255,231,163,.55);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.35);text-shadow:0 1px 0 #000;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:transform .08s,background .15s,border-color .15s}
+.tb::before{content:"";display:block;width:26px;height:26px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;filter:drop-shadow(0 1px 0 #000)}
+.tb:active{transform:scale(.93)}
+.tb.on{background:radial-gradient(circle at 50% 30%,rgba(140,220,100,.85),rgba(50,120,30,.85) 72%);border-color:#fff}
+#bjump{font-size:12px;--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M6 13l6-6 6 6M6 19l6-6 6 6'/></svg>")}#bjump::before{width:32px;height:32px}
+#bmode{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M3 9q9-7 18 0M13 5.5L7 21'/></svg>")}#bmode.on{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12L4 7.5M12 12v9'/></svg>")}
+#bfly{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M20 4C11 4 6 10 6 18M6 18l-2 2M6 18c6 0 11-4 12-10M10 12h5'/></svg>")}
+#bdown{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4v14M6 12l6 6 6-6'/></svg>")}
+#bsneak{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v10M7 9l5 5 5-5M5 20h14'/></svg>");font-size:10px}#bsneak::before{width:22px;height:22px}
+#bdrop{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M4 14v6h16v-6M12 15V4M7 8l5-5 5 5'/></svg>")}#binv{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M8 8V6a4 4 0 0 1 8 0v2M5 8h14v12H5zM9 13h6'/></svg>")}#bmenu{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7h16M4 12h16M4 17h16'/></svg>")}
+#bwand::before,#bover::before{display:none}
+#bwand,#bover{font-size:24px;letter-spacing:0}
+#bover.on{background:radial-gradient(circle at 50% 30%,rgba(255,200,90,.9),rgba(190,90,10,.85) 72%);border-color:#fff}
+.tb.small{flex-direction:row;gap:6px;height:42px;padding:0 14px 0 11px;border-radius:21px;font-size:14px;letter-spacing:.04em}
+.tb.small::before{width:20px;height:20px}
+#binv{right:calc(max(10px,env(safe-area-inset-right)) + 92px)}
+#bdrop{right:calc(max(10px,env(safe-area-inset-right)) + 190px)}
+@media(max-width:420px){.tb.small{padding:0;font-size:0;gap:0;width:44px;justify-content:center}.tb.small::before{width:22px;height:22px}
+  #binv{right:calc(max(10px,env(safe-area-inset-right)) + 54px)}#bdrop{right:calc(max(10px,env(safe-area-inset-right)) + 108px)}}
+#stick{background:radial-gradient(circle,rgba(255,255,255,.05) 40%,rgba(255,255,255,.16));border:2px solid rgba(255,231,163,.45);box-shadow:inset 0 0 18px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.3)}
+#knob{background:radial-gradient(circle at 40% 35%,#fff8e6,#d9c39a);border-color:#fff;box-shadow:0 4px 8px rgba(0,0,0,.4),inset 0 -3px 0 rgba(0,0,0,.15)}
+.btn2{background:linear-gradient(#6a4727,#4a3119);border:2px solid #2c1d0f;border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,231,163,.3),0 3px 0 #2c1d0f;transition:transform .08s,filter .15s}
+.btn2:hover{filter:brightness(1.15)}.btn2:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,231,163,.3),0 1px 0 #2c1d0f}
+.btn2.on{background:linear-gradient(#6cc048,#4d9a33)}
+.go{border-radius:10px;letter-spacing:.06em;transition:transform .08s,filter .15s}
+#bar{border-radius:10px;background:linear-gradient(rgba(40,28,16,.72),rgba(20,14,8,.72));border-color:rgba(255,231,163,.35);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.slot{border-radius:6px}
+.slot.on{border-color:#ffe7a3;box-shadow:inset 0 0 0 2px #000,0 0 10px rgba(255,231,163,.6)}
+/* 直式手機：狀態列（法力、生命、飽食）較高，把搖桿與動作鈕整體往上移，避免互相遮擋 */
+@media(orientation:portrait) and (min-height:600px){body.touch #stick,body.touch #bjump,body.touch #bmode,body.touch #bfly,body.touch #bdown,body.touch #bsneak,body.touch #bwand,body.touch #bover{margin-bottom:84px}}
+/* 橫式手機：狀態列縮窄並稍微往左，留出右側動作鈕的空間 */
+@media(max-height:440px){body.touch #stats{width:min(360px,calc(100vw - 460px));margin-left:-40px}body.touch #daily{top:calc(8px + env(safe-area-inset-top));left:calc(150px + env(safe-area-inset-left));bottom:auto;right:auto}
+  body.touch #bwand{right:calc(max(22px,env(safe-area-inset-right)) + 176px);bottom:calc(232px + env(safe-area-inset-bottom))}body.touch #bover{right:calc(max(22px,env(safe-area-inset-right)) + 246px);bottom:calc(232px + env(safe-area-inset-bottom))}}
