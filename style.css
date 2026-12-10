@@ -423,3 +423,11 @@ body.photo #tc,body.photo #quest,body.photo #mtabs{display:none!important}
 #achb span{display:block;font-size:12px;opacity:.8;line-height:1.3}
 body.photo #achb{display:none}
 @media(max-width:600px){body.touch #achb{top:calc(62px + env(safe-area-inset-top));left:calc(50% + 40px);max-width:calc(100vw - 130px)}}
+/* 橫向手機：起步與魔導之路提示移到小地圖右邊，避開搖桿；每日委託排在它們下面 */
+@media(max-height:440px){
+  body.touch #starter,body.touch #quest{top:calc(8px + env(safe-area-inset-top));left:calc(150px + env(safe-area-inset-left));max-width:168px;font-size:12px;padding:5px 9px}
+  body.touch #starter small,body.touch #quest small{font-size:10.5px;line-height:1.3}
+  body.touch:has(#starter:not([hidden]):not(.min)) #daily,body.touch:has(#quest:not([hidden]):not(.min)) #daily{top:calc(100px + env(safe-area-inset-top))}
+  body.touch:has(#starter.min:not([hidden])) #daily,body.touch:has(#quest.min:not([hidden])) #daily{top:calc(40px + env(safe-area-inset-top))}
+  body.touch #achb{left:calc(50% + 30px)}
+}
