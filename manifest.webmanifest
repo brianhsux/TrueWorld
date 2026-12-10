@@ -1,0 +1,16 @@
+{
+  "name": "方塊荒原",
+  "short_name": "方塊荒原",
+  "description": "在瀏覽器裡玩的 3D 體素沙盒：挖掘、建造、生存，還有魔法世界。",
+  "lang": "zh-Hant",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#8fc8f5",
+  "theme_color": "#3b2714",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
