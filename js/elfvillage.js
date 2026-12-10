@@ -20,7 +20,7 @@ PROF.elf={name:'精靈',col:0x3aa870,trades:[[[EMERALD,1],[MSEED,6]],[[EMERALD,6
 let elfT=0;
 function tickElves(dt){elfT-=dt;if(elfT>0)return;elfT=3;if(!inMagic(P.p.x))return;const pcx=Math.floor(P.p.x/16),pcz=Math.floor(P.p.z/16);
   for(let cz=pcz-2;cz<=pcz+2;cz++)for(let cx=pcx-2;cx<=pcx+2;cx++){if(!isElfV(cx,cz))continue;const key=cx+','+cz;let list=(elfMobs.get(key)||[]).filter(m=>mobs.includes(m)&&!m.dead);
-    const X=cx*16+8,Z=cz*16+8,g=magicH(X,Z);if(!loadedAt(X,Z)){elfMobs.set(key,list);continue}if(!ST.elfSeen){ST.elfSeen=1;toast('🧝 你發現了一座精靈村落！',true);achieve('elfvillage')}
+    const X=cx*16+8,Z=cz*16+8,g=magicH(X,Z);if(!loadedAt(X,Z)){elfMobs.set(key,list);continue}if(typeof addPOI==='function')addPOI('🧝 精靈村',X,Z);if(!ST.elfSeen){ST.elfSeen=1;toast('🧝 你發現了一座精靈村落！',true);achieve('elfvillage')}
     while(list.length<2){const i=list.length,mb=spawnMob('villager',X+(i?2.5:-2.5)+.5,g+1.05,Z+3.5);if(!mb)break;mb.prof='elf';mb.R.mats[0].color.setHex(PROF.elf.col);mb.home=[X+.5,g+1,Z+.5];
       const em=new THREE.MeshLambertMaterial({color:0xf0c8a0}),hd=mb.R.head||mb.R.root,hy=mb.R.head?.25:1.8;for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.BoxGeometry(.08,.1,.35),em);e.position.set(s*.3,hy+.08,-.02);e.rotation.set(.5,0,s*.5);hd.add(e)}
       const cap=new THREE.Mesh(new THREE.BoxGeometry(.56,.12,.56),new THREE.MeshLambertMaterial({color:0x2a7a50}));cap.position.y=mb.R.head?.55:2.05;hd.add(cap);list.push(mb)}
