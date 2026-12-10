@@ -233,3 +233,7 @@ body{background:transparent}
 #spellhud.combo span{color:#ffd84a;text-shadow:0 0 6px #ff9a00,0 0 2px #000}#spellhud.combo span::after{content:' ⚡連擊就緒'}
 #tpflash{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(190,140,255,.85))}
 body.touch #pickfeed{bottom:auto;top:42%}
+/* 拍照模式：隱藏介面 */
+body.photo #hud,body.photo #held,body.photo #daily,body.photo #lowhp,body.photo #touch,body.photo .toast,body.photo #toast{display:none!important}
+#shutter{position:fixed;inset:0;background:#fff;z-index:50;pointer-events:none;animation:shut .45s ease-out forwards}
+@keyframes shut{0%{opacity:.85}100%{opacity:0}}

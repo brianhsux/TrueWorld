@@ -71,7 +71,7 @@ function updateHand(dt,moving){
   swingT=Math.max(0,swingT-dt);const sw=swingT>0?Math.sin((1-swingT/.28)*Math.PI):0;
   const hw=.52*Math.tan(camera.fov*Math.PI/360)*camera.aspect;
   hand.position.set(Math.min(.36,hw*.62)+Math.cos(bobT)*.012*(moving?1:0),-.32+Math.abs(Math.sin(bobT))*.02*(moving?1:0)-sw*.08,-.52+sw*.06);
-  hand.rotation.set(-sw*.9,sw*.3,0);if(blocking()){hand.position.x-=.2;hand.position.y+=.08;hand.position.z+=.08;hand.rotation.set(0,.5,0)}hand.visible=ui===null&&!dead&&!spying();
+  hand.rotation.set(-sw*.9,sw*.3,0);if(blocking()){hand.position.x-=.2;hand.position.y+=.08;hand.position.z+=.08;hand.rotation.set(0,.5,0)}hand.visible=ui===null&&!dead&&!spying()&&!document.body.classList.contains('photo');
   // 手持物亮度跟著日夜，拿火把就全亮
   const br=id===TORCH?1:.3+.7*daylight;
   if(handObj.material===skinMat)skinMat.color.copy(SKIN).multiplyScalar(br);else handObj.material.color.setScalar(br)}
