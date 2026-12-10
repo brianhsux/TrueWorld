@@ -305,3 +305,21 @@ body:not(.playing) #map,body:not(.playing) #daily{visibility:hidden}
 /* 標題前的小方塊標誌 */
 h1{display:flex;align-items:center;gap:14px}
 h1::before{content:"";flex:none;width:.95em;height:.95em;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2 30 9v14L16 30 2 23V9z' fill='%233b2714'/><path d='M16 4 28 10 16 16 4 10z' fill='%236cc048'/><path d='M4 10l12 6v12L4 22z' fill='%237d5733'/><path d='M28 10 16 16v12l12-6z' fill='%235c3e22'/><path d='M4 10l12 6 12-6' fill='none' stroke='%238ee060' stroke-width='1.5'/></svg>") center/contain no-repeat;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.35))}
+/* ===== HUD 美化：法力條、經驗條、提示文字與物品名稱 ===== */
+#mana{height:12px;border:2px solid rgba(10,6,24,.9);border-radius:7px;background:rgba(14,8,34,.7);box-shadow:0 0 0 1px rgba(150,170,255,.35),0 2px 6px rgba(0,0,0,.35)}
+#mana b{background:linear-gradient(90deg,#3a60e0,#7ab8ff 55%,#c9a8ff);box-shadow:inset 0 2px 0 rgba(255,255,255,.35);border-radius:4px;position:relative;overflow:hidden}
+#mana b::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);background-size:220% 100%;animation:manashine 3.2s linear infinite}
+@keyframes manashine{from{background-position:120% 0}to{background-position:-120% 0}}
+#xp{height:7px;border-radius:4px;border-color:rgba(0,0,0,.8);box-shadow:0 0 0 1px rgba(200,255,106,.25)}
+#xpfill{border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+#toast{padding:6px 16px;border-radius:18px;background:rgba(24,16,8,.55);border:1px solid rgba(255,231,163,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);max-width:calc(100vw - 24px);white-space:normal;text-align:center;text-wrap:balance}
+#label{padding:3px 12px;border-radius:14px;background:rgba(24,16,8,.45);border:1px solid rgba(255,231,163,.25)}
+#spellhud{padding:3px 12px 5px;border-radius:12px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#daily{border-radius:10px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+@media(prefers-reduced-motion:reduce){#mana b::after{animation:none}}
+#toast{width:max-content}
+/* 物品名稱移到法術列上方，避免壓到法力條與生命列 */
+#label{bottom:calc(206px + env(safe-area-inset-bottom))}
+@media(max-height:440px){#label{bottom:calc(150px + env(safe-area-inset-bottom))}}
+/* 直式手機：物品名稱放到上方按鈕列下面，不被動作鈕擋住 */
+@media(orientation:portrait) and (min-height:600px){body.touch #label{bottom:auto;top:calc(64px + env(safe-area-inset-top))}body.touch #toast{top:calc(146px + env(safe-area-inset-top));font-size:18px}}
