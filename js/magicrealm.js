@@ -7,7 +7,7 @@ function magicFill(ch){const d=ch.data,X0=ch.cx*CS,Z0=ch.cz*CS,S=(x,y,z,b)=>{if(
     for(let y=0;y<=h;y++){let b;if(y===0)b=BEDROCK;else if(y<h-3){b=STONE;const r=hash(wx,y,wz);if(r<.014&&y<h-5)b=MCRYST;else if(r<.02&&y<40)b=AMETHYST}else if(y<h)b=DIRT;else b=h<=MSEA?SAND:MGRASS;d[x+z*CS+y*CSCS]=b}
     for(let y=h+1;y<=MSEA;y++)d[x+z*CS+y*CSCS]=WATER;
     // 浮空島
-    const fi=N.c.n3(wx/38,9,wz/38);if(fi>.42){const th=Math.floor((fi-.42)*40),top=74+Math.floor(N.d.n3(wx/30,2,wz/30)*6);for(let y=top-th;y<=top;y++)d[x+z*CS+y*CSCS]=y===top?MGRASS:y>top-2?DIRT:(hash(wx,y,wz)<.05?MCRYST:STONE)}
+    const fi=Math.hypot(wx-MX+70,wz-MZ-50)<34?0:N.c.n3(wx/38,9,wz/38);if(fi>.42){const th=Math.floor((fi-.42)*40),top=74+Math.floor(N.d.n3(wx/30,2,wz/30)*6);for(let y=top-th;y<=top;y++)d[x+z*CS+y*CSCS]=y===top?MGRASS:y>top-2?DIRT:(hash(wx,y,wz)<.05?MCRYST:STONE)}
     // 地表裝飾
     if(h>MSEA){const r=hash(wx,51,wz);if(r<.005)S(x,h+1,z,MCRYST);else if(r<.05)S(x,h+1,z,[FLOWER_B,FLOWER_Y,TALLGRASS,TALLGRASS][Math.floor(r*80)%4])}}
   // 水晶樹：鄰近區塊的樹也要畫進來，才不會被切掉
@@ -15,7 +15,7 @@ function magicFill(ch){const d=ch.data,X0=ch.cx*CS,Z0=ch.cz*CS,S=(x,y,z,b)=>{if(
     const th=5+Math.floor(hash(wx,78,wz)*3),lx=wx-X0,lz=wz-Z0;
     for(let dy=-2;dy<=2;dy++){const rad=dy===2?1:dy===-2?2:3;for(let dz=-rad;dz<=rad;dz++)for(let dx=-rad;dx<=rad;dx++){if(dx*dx+dz*dz+dy*dy>rad*rad+2)continue;const X=lx+dx,Y=h+th+dy,Z=lz+dz;if(X>=0&&X<CS&&Z>=0&&Z<CS&&d[X+Z*CS+Y*CSCS]===AIR)S(X,Y,Z,MLEAVES)}}
     for(let y=1;y<=th;y++)S(lx,h+y,lz,MLOG)}
-  wizardTower(ch);vaultGen(ch)}
+  wizardTower(ch);vaultGen(ch);skyCity(ch)}
 /* 進出秘境 */
 let pendingMagic=null;
 function useRealmKey(){if(P.riding||dead)return;const back=inMagic(P.p.x);const to=back?{x:P.spawn[0]+.5,z:P.spawn[2]+.5}:{x:MX+.5,z:MZ+.5};
