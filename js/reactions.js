@@ -2,8 +2,9 @@
 /* 元素反應：不同屬性的法術打在同一隻怪物身上會產生反應。
    融化：火焰打中冰凍的怪物，傷害 ×2｜汽化：冰霜打中著火的怪物，傷害 ×1.5 並冒出蒸氣｜碎冰：大地或雷電打中冰凍的怪物，傷害 ×2
    超載：雷電打中著火的怪物，引發爆炸波及周圍｜感電：雷電打中泡在水裡或淋雨的怪物，電流會跳到附近其他濕掉的怪物
-   奇點：雷電打中被黑洞吸住的怪物，黑洞會立刻坍縮成大爆炸｜停滯：在時間結界裡被冰霜打中，凍結時間加倍 */
-const REACT={melt:['融化','#ff9a40'],vapor:['汽化','#a0e8ff'],shatter:['碎冰','#c8f0ff'],overload:['超載','#ff60c0'],conduct:['感電','#c080ff'],singular:['奇點','#b070ff'],stasis:['停滯','#e0f0ff'],wildfire:['野火','#ffb040']};
+   奇點：雷電打中被黑洞吸住的怪物，黑洞會立刻坍縮成大爆炸｜停滯：在時間結界裡被冰霜打中，凍結時間加倍
+   火旋風：疾風吹到著火的怪物，火勢會擴散到附近所有敵人｜暴風雪：疾風吹到冰凍的怪物，冰屑噴濺讓周圍敵人一起凍住 */
+const REACT={melt:['融化','#ff9a40'],vapor:['汽化','#a0e8ff'],shatter:['碎冰','#c8f0ff'],overload:['超載','#ff60c0'],conduct:['感電','#c080ff'],singular:['奇點','#b070ff'],stasis:['停滯','#e0f0ff'],wildfire:['野火','#ffb040'],firestorm:['火旋風','#ff7040'],blizzard:['暴風雪','#d8f4ff']};
 let reactEl=null,reactTO=0;
 function reactShow(k,mb,mult){const[n,c]=REACT[k];if(!reactEl){reactEl=document.createElement('div');reactEl.id='react';document.body.appendChild(reactEl)}
   reactEl.textContent=n+(mult?' ×'+mult:'')+'！';reactEl.style.color=c;reactEl.classList.remove('on');void reactEl.offsetWidth;reactEl.classList.add('on');clearTimeout(reactTO);reactTO=setTimeout(()=>reactEl.classList.remove('on'),900);
