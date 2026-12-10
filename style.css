@@ -243,3 +243,6 @@ body.photo #hud,body.photo #held,body.photo #daily,body.photo #lowhp,body.photo 
 #swheel .swc b{font-size:18px}#swheel .swc span{font-size:12px;opacity:.8;margin-top:3px}
 #swheel .swi{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(20,10,35,.7);border:2px solid rgba(200,170,255,.35);display:flex;align-items:center;justify-content:center;font-size:24px;transition:transform .08s,border-color .08s}
 #swheel .swi.on{transform:scale(1.25);border-color:#ffd76a;box-shadow:0 0 14px rgba(255,215,106,.7);background:rgba(70,40,110,.85)}
+/* 法力過載提示 */
+#ocind{position:absolute;left:50%;top:calc(50% + 46px);transform:translateX(-50%);color:#ffe27a;font-weight:700;font-size:14px;text-shadow:0 0 8px #ff9a20,0 1px 2px #000;opacity:0;transition:opacity .15s;pointer-events:none;animation:ocp .5s ease-in-out infinite alternate}
+@keyframes ocp{from{filter:brightness(1)}to{filter:brightness(1.6)}}
