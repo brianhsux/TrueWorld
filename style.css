@@ -202,3 +202,6 @@ body.touch #playdrag,body.touch .kb{display:none}
 #quest[hidden]{display:none}#quest b{display:block;font-size:12px;color:#c9b0ff}#quest span{display:block;font-weight:bold}#quest small{display:block;color:#cdbfe8;font-size:11px;margin-top:2px}
 #quest.min span,#quest.min small{display:none}
 @media(max-width:600px){#quest{top:24%;max-width:180px;font-size:12px}}
+#daily{position:fixed;left:8px;top:calc(38% + 74px);max-width:230px;padding:4px 10px;background:rgba(20,40,40,.55);border:1px solid rgba(120,220,200,.4);border-radius:8px;color:#e6fff8;font-size:12px;line-height:1.35;cursor:pointer;z-index:5}
+#daily[hidden]{display:none}#daily b{display:block;font-size:11px;color:#9fe8d4}#daily.min span{display:none}
+@media(max-width:600px){#daily{top:calc(24% + 70px);max-width:180px}}
