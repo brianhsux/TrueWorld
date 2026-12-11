@@ -127,7 +127,7 @@ function openInv(size,furnKey,chestKey){
   curFurn=furnKey?getFurnace(furnKey):null;curChest=chestKey?getChest(chestKey):null;
   craftSize=size;$('#invtitle').textContent=curFurn?'熔爐':curChest?'箱子':size===3?'工作台':'背包';
   $('#craftbox').hidden=!!(curFurn||curChest||curTrade||curEnch);$('#furnbox').hidden=!curFurn;$('#chestbox').hidden=!curChest;
-  $('#creative').hidden=survival()||!!(curFurn||curChest||curTrade||curEnch);$('#single').textContent='一次放一個：'+(single?'開':'關');$('#single').classList.toggle('on',single);
+  $('#creative').hidden=survival()||!!(curFurn||curChest||curTrade||curEnch);$('#single').setAttribute('aria-pressed',single);$('#single').classList.toggle('on',single);
   renderInv();setUI('inv')}
 function closeInv(){
   for(let i=0;i<9;i++)if(cgrid[i]){const l=addItem(cgrid[i].id,cgrid[i].n,cgrid[i].d,cgrid[i].e);if(l>0)spawnItem(cgrid[i].id,l,P.p.x,P.p.y+1.4,P.p.z,undefined,undefined,undefined,cgrid[i].d,cgrid[i].e);cgrid[i]=null}
@@ -200,4 +200,4 @@ addEventListener('pointermove',e=>{if(ui!=='inv')return;hx=e.clientX;hy=e.client
   if(c){const k=c.dataset.k,i=+c.dataset.i;const A=k==='ch'&&curChest?curChest.s:k==='f'&&curFurn?curFurn.s:k==='arm'?armor:k==='inv'?inv:k==='c'?cgrid:null;st=A?A[i]:k==='en'?enchSlot:null;id=st?st.id:k==='pal'?PAL[i]:k==='out'?(matchRecipe()||{}).out:0}
   if(id&&!held){const et=enchText(st);tip.textContent=iname(id)+(et?'（'+et+'）':'');tip.style.display='block';tip.style.left=(hx+14)+'px';tip.style.top=(hy-30)+'px'}else tip.style.display='none'});
 $('#invclose').addEventListener('click',()=>setUI(null,true));
-$('#single').addEventListener('click',()=>{single=!single;$('#single').textContent='一次放一個：'+(single?'開':'關');$('#single').classList.toggle('on',single)});
+$('#single').addEventListener('click',()=>{single=!single;$('#single').setAttribute('aria-pressed',single);$('#single').classList.toggle('on',single)});

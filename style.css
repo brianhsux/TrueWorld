@@ -653,3 +653,56 @@ body.touch #menu .mbody>h2{font-size:19px}
   body.touch #menu #mtabs button{min-height:44px;padding:4px 0}
 }
 h1 small,h2 small{font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
+
+/* ===== 觸控背包 ===== */
+#invinfo{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;color:#ffe7a3}
+#bookrow{display:flex;gap:8px}#bookrow #bookq{flex:1;min-width:0}#bookcan{flex:none;margin:0;min-height:40px;padding:0 12px;font-size:13px;white-space:nowrap}
+#single.on,#bookcan.on{background:#5a8a3a}
+#book.canonly .rcell:is(.dim,.big){display:none}
+#inv.nocraft #bookbtn{display:none}
+.fcol .cell:empty::after{content:attr(data-hint);font-size:11px;color:rgba(255,240,210,.45)}
+#death h1{text-align:center;justify-content:center}
+body.touch:has(#death:not([hidden])) :is(#stats,#bar,#xp,#hudcards){visibility:hidden}
+/* 手指可以滑動的清單；面板裡點快一點也不會放大畫面 */
+.pal .cell,.trow{touch-action:pan-y}
+body.touch .ov{touch-action:manipulation}
+/* 拿在手上的東西浮在手指上方，不會被擋住 */
+body.touch #held{width:52px;height:52px;margin:-64px 0 0 -26px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.6))}
+body.touch #held img{width:46px;height:46px}
+body.touch #inv .cell img{width:88%;height:88%}
+body.touch #inv .furn{justify-content:center;padding:4px 0}
+body.touch #inv.bookopen:not(.nocraft) #armcol{display:none}
+body.touch #inv.bookopen .craft{justify-content:center}
+body.touch #blist{grid-template-columns:repeat(auto-fill,minmax(46px,1fr));overscroll-behavior:contain}
+body.touch #trows{min-width:0;overscroll-behavior:contain}body.touch .trow{min-height:52px}
+/* 小於 16px 的輸入框在 iPhone 點下去會自動放大整個畫面 */
+body.touch :is(input:not([type=range]):not([type=checkbox]),textarea,select){font-size:16px}
+@media(orientation:portrait){body.touch #inv #blist{max-height:clamp(120px,calc(100dvh - 600px),330px)}}
+#invclose{place-content:center}
+.invtools .btn2::before{content:"";display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-4px;background:currentColor;-webkit-mask:var(--ti) center/contain no-repeat;mask:var(--ti) center/contain no-repeat}
+#single{--ti:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='4' width='16' height='16' rx='3'/><path d='M12 9v6M9 12h6'/></svg>")}
+#bookbtn{--ti:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 6c-2-1.600-5-2-8-2v14c3 0 6 .4 8 2 2-1.600 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14'/></svg>")}
+#sortbtn{--ti:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6h16M4 12h11M4 18h6'/></svg>")}
+/* 開著背包時，成就通知靠左縮小，不蓋住關閉鈕 */
+body.touch:has(#inv:not([hidden])) #achb{top:calc(4px + env(safe-area-inset-top));left:8px;right:auto;max-width:calc(100vw - 84px);transform:scale(.8);transform-origin:0 0;pointer-events:none}
+/* 橫式：工具鈕收進標題列；打開合成書時，左邊整欄給配方、右邊是合成格和背包 */
+@media(max-height:440px){
+  body.touch #inv .board{position:relative;padding:10px 14px}
+  body.touch #inv .board::before,body.touch #inv .board::after{display:none}
+  body.touch #inv .invhead{min-height:44px}
+  body.touch #inv .invtools{position:absolute;top:10px;right:68px;margin:0;gap:6px;flex-wrap:nowrap}
+  body.touch #inv .invtools .btn2{flex:none;min-height:40px;margin:0;padding:0 12px;font-size:13px}
+  body.touch #invhint{display:none}
+  body.touch #invinfo{max-width:calc(100% - 480px)}
+  body.touch #inv.bookopen:not(.nocraft) .invmain{grid-template-columns:minmax(0,1fr) auto;gap:8px 16px}
+  body.touch #inv.bookopen:not(.nocraft) .invmain>div:first-child{display:contents}
+  body.touch #inv.bookopen:not(.nocraft) #book{grid-column:1;grid-row:1/3;margin:0}
+  body.touch #inv.bookopen:not(.nocraft) #craftbox{grid-column:2;grid-row:1}
+  body.touch #inv.bookopen:not(.nocraft) .invmain>div:last-child{grid-column:2;grid-row:2}
+  body.touch #inv.bookopen:not(.nocraft) .g9{grid-template-columns:repeat(9,34px)}
+  body.touch #inv.bookopen:not(.nocraft) .hotrow{margin-top:5px}
+  body.touch #inv.bookopen:not(.nocraft) :is(.g2,.g3) .cell{height:32px;width:32px}
+  body.touch #inv.bookopen:not(.nocraft) .g2{grid-template-columns:repeat(2,32px)}body.touch #inv.bookopen:not(.nocraft) .g3{grid-template-columns:repeat(3,32px)}
+  body.touch #blist{max-height:calc(100dvh - 190px)}
+  body.touch #inv.bookopen #creative{display:none}
+}
