@@ -5,7 +5,7 @@ const DLN=6;
 (()=>{const u=matO.uniforms;u.dlP={value:[...Array(DLN)].map(()=>new THREE.Vector4(0,-999,0,0))};u.dlC={value:[...Array(DLN)].map(()=>new THREE.Vector3())};
   matO.vertexShader=matO.vertexShader.replace('varying vec2 vUv;','varying vec2 vUv;varying vec3 vW;').replace('void main(){vUv=uv;','void main(){vUv=uv;vW=(modelMatrix*vec4(position,1.0)).xyz;');
   matO.fragmentShader=matO.fragmentShader.replace('uniform sampler2D map;','uniform sampler2D map;uniform vec4 dlP['+DLN+'];uniform vec3 dlC['+DLN+'];varying vec3 vW;')
-    .replace('l=max(l,vec3(0.03));','l=max(l,vec3(0.03));for(int i=0;i<'+DLN+';i++){float f=clamp(1.0-distance(vW,dlP[i].xyz)/max(dlP[i].w,0.001),0.0,1.0);l+=dlC[i]*f*f;}');
+    .replace('l=max(l,vec3(0.86,0.93,1.0)*amb);','l=max(l,vec3(0.86,0.93,1.0)*amb);for(int i=0;i<'+DLN+';i++){float f=clamp(1.0-distance(vW,dlP[i].xyz)/max(dlP[i].w,0.001),0.0,1.0);l+=dlC[i]*f*f;}');
   matO.needsUpdate=true})();
 const dlCand=[],dlTmp=new THREE.Color();
 function dlAdd(x,y,z,col,r,k){dlTmp.setHex(col);dlCand.push([x,y,z,r,dlTmp.r*k,dlTmp.g*k,dlTmp.b*k])}

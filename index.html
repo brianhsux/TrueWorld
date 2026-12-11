@@ -636,6 +636,50 @@ body.touch:has(#inv:not([hidden])) :is(#stats,#bar,#xp,#hudcards){visibility:hid
   body.touch #bfly.on:not([hidden])~#bdown{right:calc(var(--cr) + 160px);bottom:calc(106px + env(safe-area-inset-bottom));width:54px;height:54px}
   body.touch #bfly.on:not([hidden])~#bsneak{display:none}
 }
+
+/* ===== 主選單重排 ===== */
+#mtabs button i{font-size:0;width:22px;height:22px;background:currentColor;-webkit-mask:var(--ti) center/contain no-repeat;mask:var(--ti) center/contain no-repeat}
+#mtabs [data-t=guide]{--ti:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'><path d='M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14'/></svg>")}
+#mtabs [data-t=achv]{--ti:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'><path d='M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.500 5 3.500 5M17 6h3c0 3-1.500 5-3.500 5M12 14v4M8 20h8'/></svg>")}
+#mtabs [data-t=codex]{--ti:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'><path d='M5 4h4v16H5zM9 6h4v14H9zM14 7l4-1 3 13-4 1z'/></svg>")}
+#mtabs [data-t=way]{--ti:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21s7-6.500 7-11.500a7 7 0 0 0-14 0C5 14.500 12 21 12 21z'/><circle cx='12' cy='9.500' r='2.500'/></svg>")}
+#mtabs [data-t=stat]{--ti:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20h16M7 20v-7M12 20V5M17 20v-10'/></svg>")}
+#mtabs [data-t=set]{--ti:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7h9M17 7h3M4 17h3M11 17h9'/><circle cx='15' cy='7' r='2'/><circle cx='9' cy='17' r='2'/></svg>")}
+#menu .mbody>h2{margin-top:14px}
+.tnote.tabhide{display:none}
+#worldchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}#worldchips[hidden]{display:none}
+#worldchips span{padding:3px 11px;border-radius:12px;background:rgba(20,12,6,.34);border:1px solid rgba(255,231,163,.18);color:#f7e8c8;font-size:13px;font-weight:600}
+.set h3{margin:12px 2px 0;font-size:14px;font-weight:700;color:#ffe7a3;letter-spacing:.08em}.set h3:first-child{margin-top:2px}
+/* 模式：做成一組切換鈕 */
+#menu .moderow{flex-wrap:nowrap;gap:4px;padding:4px;margin-top:10px;border-radius:12px;background:rgba(20,12,6,.36);border:1px solid rgba(255,231,163,.14)}
+#menu .moderow .btn2{flex:1;margin:0;min-height:40px;border-radius:9px;border-color:transparent;background:transparent;box-shadow:none;color:#e9d6b0}
+#menu .moderow .btn2.on{background:linear-gradient(#6cc048,#4d9a33);border-color:#2c5a1c;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+/* 手機：面板幾乎滿版、標題置中，開啟選單時藏起底下的快捷欄 */
+body.touch:has(#menu:not([hidden])) :is(#stats,#bar,#xp){visibility:hidden}
+body.touch #menu{padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
+body.touch #menu .board{height:100%;max-height:none;padding:16px 14px;border-width:3px;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+body.touch #menu .board::before,body.touch #menu .board::after{display:none}
+body.touch #menu #mtabs{top:-16px;margin:16px -4px 6px;padding:5px;border-radius:14px;border-color:rgba(0,0,0,.35)}
+body.touch #menu #mtabs button{min-height:50px;padding:6px 0;font-size:12px;border-radius:10px;border-color:transparent}
+body.touch #menu .mbody>h2{font-size:19px}
+@media(orientation:portrait){
+  body.touch #menu h1{justify-content:center;text-align:center;font-size:38px}
+  body.touch #menu .sub{font-size:14px;margin:6px 0 14px}
+  body.touch #worldchips{justify-content:center}
+  body.touch #status{text-align:center;font-size:13px}
+  body.touch #status.loading{text-align:left}
+}
+/* 橫拿：左邊開始遊玩，右邊分頁內容，各自捲動 */
+@media(max-height:440px){
+  body.touch #menu .board{width:min(860px,100%);display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:16px;overflow:hidden;padding:12px 14px}
+  body.touch #menu :is(.mhead,.mbody){min-height:0;overflow:auto;overscroll-behavior:contain}
+  body.touch #menu h1{font-size:30px}
+  body.touch #worldchips{margin:6px 0 10px}body.touch #menu .sub{font-size:13px;margin:4px 0 10px}
+  body.touch #menu .go{min-height:50px}
+  body.touch #menu #mtabs{top:0;margin:0 0 6px}
+  body.touch #menu #mtabs button{min-height:44px;padding:4px 0}
+}
+h1 small,h2 small{font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -1857,16 +1901,16 @@ for(const f of FD){const a=[0,1,2].filter(i=>!f.n[i]);f.ao=f.c.map(c=>{const t1=
 const AOV=[.42,.62,.8,1];
 const tex=new THREE.CanvasTexture(atlas);tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;
 const matO=new THREE.ShaderMaterial({
-  uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},day:{value:1},tint:{value:new THREE.Color(1,1,1)},nv:{value:0},uT:{value:0},uWind:{value:0}}]),
+  uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},day:{value:1},tint:{value:new THREE.Color(1,1,1)},nv:{value:0},amb:{value:.1},uT:{value:0},uWind:{value:0}}]),
   vertexShader:`uniform float uT;uniform float uWind;attribute float ao;attribute float sky;attribute float blk;varying vec2 vUv;varying float vA;varying float vS;varying float vB;
 #include <fog_pars_vertex>
 void main(){vUv=uv;vA=ao;vS=sky;vB=blk;vec3 pp=position;if(abs(ao-0.951)<0.0004&&uWind>0.0){vec4 wq=modelMatrix*vec4(position,1.0);float ph=wq.x*0.7+wq.z*0.9;pp.x+=(sin(uT*1.9+ph)+0.4*sin(uT*4.3+ph*2.1))*0.06*uWind;pp.z+=cos(uT*1.6+ph*1.3)*0.045*uWind;}vec4 mvPosition=modelViewMatrix*vec4(pp,1.0);gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
 }`,
-  fragmentShader:`uniform sampler2D map;uniform float day;uniform float nv;uniform vec3 tint;varying vec2 vUv;varying float vA;varying float vS;varying float vB;
+  fragmentShader:`uniform sampler2D map;uniform float day;uniform float nv;uniform float amb;uniform vec3 tint;varying vec2 vUv;varying float vA;varying float vS;varying float vB;
 #include <fog_pars_fragment>
 void main(){vec4 t=texture2D(map,vUv);if(t.a<0.5)discard;
-vec3 l=max(tint*(vS*day),vec3(1.0,0.83,0.62)*vB);l=max(l,vec3(0.72,0.8,0.86)*nv);l=max(l,vec3(0.03));
+vec3 l=max(tint*(vS*day),vec3(1.0,0.83,0.62)*vB);l=max(l,vec3(0.72,0.8,0.86)*nv);l=max(l,vec3(0.86,0.93,1.0)*amb);
 gl_FragColor=vB>1.5?vec4(t.rgb*1.1,1.0):vec4(t.rgb*vA*l,1.0);
 #include <fog_fragment>
 }`,fog:true});
@@ -2111,8 +2155,8 @@ function sky(dt,eyeWater,eyeLava){
   if(eyeLava){scene.background.copy(LAVAC);scene.fog.color.copy(LAVAC);scene.fog.near=.2;scene.fog.far=2.5}
   else if(eyeWater){scene.background.copy(WATERC).multiplyScalar(.4+.6*day);scene.fog.color.copy(scene.background);scene.fog.near=1;scene.fog.far=20}
   else{scene.background.copy(skyCol);scene.fog.color.copy(skyCol);scene.fog.near=far*.45;scene.fog.far=far;if(typeof sandFog==='function')sandFog(day)}
-  hemi.intensity=.22+.6*day;if(typeof nvK!=='undefined'&&nvK>0)hemi.intensity=Math.max(hemi.intensity,.8*nvK);hemi.color.copy(skyCol).lerp(WHITE,.5);
-  matO.uniforms.day.value=(.07+.98*day)*(1-ra*.32)+fl*.6;if(P.fx&&P.fx.night>0)matO.uniforms.day.value=Math.max(matO.uniforms.day.value,.95);matO.uniforms.tint.value.setRGB(1,1,1).lerp(DUSK,ss*.35).lerp(NIGHTTINT,1-day);if(bloodMoon)matO.uniforms.tint.value.lerp(BLOODTINT,(1-day)*.55);
+  hemi.intensity=nightHemi()+(.82-nightHemi())*day;if(typeof nvK!=='undefined'&&nvK>0)hemi.intensity=Math.max(hemi.intensity,.8*nvK);hemi.color.copy(skyCol).lerp(WHITE,.5);
+  matO.uniforms.day.value=(nightDay()+(1.05-nightDay())*day)*(1-ra*.32)+fl*.6;if(P.fx&&P.fx.night>0)matO.uniforms.day.value=Math.max(matO.uniforms.day.value,.95);matO.uniforms.tint.value.setRGB(1,1,1).lerp(DUSK,ss*.35).lerp(NIGHTTINT,1-day);if(bloodMoon)matO.uniforms.tint.value.lerp(BLOODTINT,(1-day)*.55);
   const night=sunDir.y<0;sunL.position.copy(sunDir).multiplyScalar(night?-1:1);sunL.intensity=night?.12:.65*day;sunL.color.set(night?0x9fb4ff:0xffffff);
   const c=camera.position;sun.position.copy(c).addScaledVector(sunDir,600);sun.lookAt(c);moon.position.copy(c).addScaledVector(sunDir,-600);moon.lookAt(c);
   stars.position.copy(c);stars.material.opacity=Math.max(0,1-day*1.4)*(1-ra);sun.material.opacity=moon.material.opacity=1-ra*.9;
@@ -2156,7 +2200,7 @@ const DLN=6;
 (()=>{const u=matO.uniforms;u.dlP={value:[...Array(DLN)].map(()=>new THREE.Vector4(0,-999,0,0))};u.dlC={value:[...Array(DLN)].map(()=>new THREE.Vector3())};
   matO.vertexShader=matO.vertexShader.replace('varying vec2 vUv;','varying vec2 vUv;varying vec3 vW;').replace('void main(){vUv=uv;','void main(){vUv=uv;vW=(modelMatrix*vec4(position,1.0)).xyz;');
   matO.fragmentShader=matO.fragmentShader.replace('uniform sampler2D map;','uniform sampler2D map;uniform vec4 dlP['+DLN+'];uniform vec3 dlC['+DLN+'];varying vec3 vW;')
-    .replace('l=max(l,vec3(0.03));','l=max(l,vec3(0.03));for(int i=0;i<'+DLN+';i++){float f=clamp(1.0-distance(vW,dlP[i].xyz)/max(dlP[i].w,0.001),0.0,1.0);l+=dlC[i]*f*f;}');
+    .replace('l=max(l,vec3(0.86,0.93,1.0)*amb);','l=max(l,vec3(0.86,0.93,1.0)*amb);for(int i=0;i<'+DLN+';i++){float f=clamp(1.0-distance(vW,dlP[i].xyz)/max(dlP[i].w,0.001),0.0,1.0);l+=dlC[i]*f*f;}');
   matO.needsUpdate=true})();
 const dlCand=[],dlTmp=new THREE.Color();
 function dlAdd(x,y,z,col,r,k){dlTmp.setHex(col);dlCand.push([x,y,z,r,dlTmp.r*k,dlTmp.g*k,dlTmp.b*k])}
@@ -2687,7 +2731,7 @@ addEventListener('load',()=>{const board=document.querySelector('#menu .board');
     if(el.classList.contains('foot'))cur='set';if(cur){el.dataset.tab=cur;secs.push(el)}}
   const bar=document.createElement('div');bar.id='mtabs';bar.setAttribute('role','tablist');
   bar.innerHTML=TABS.map(([k,ic,n])=>'<button role="tab" data-t="'+k+'"><i>'+ic+'</i><span>'+n+'</span></button>').join('');h2s[0].before(bar);
-  function show(k){if(!TABS.some(t=>t[0]===k))k='guide';for(const el of board.querySelectorAll(':scope>[data-tab]'))el.classList.toggle('tabhide',el.dataset.tab!==k);
+  function show(k){if(!TABS.some(t=>t[0]===k))k='guide';for(const el of board.querySelectorAll('[data-tab]'))el.classList.toggle('tabhide',el.dataset.tab!==k);
     for(const b of bar.children){const on=b.dataset.t===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)}localStorage.setItem('menutab',k)}
   bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.t);
     // 切換後若分頁列已經捲到畫面外，把它拉回頂端
@@ -2963,6 +3007,49 @@ addEventListener('load',()=>{const hint=()=>{$('#invhint').textContent='點一�
 //# sourceURL=js/mobileui.js
 </script>
 <script>'use strict';
+/* 夜晚與洞穴亮度：以前夜晚地形只有白天的 7%、洞穴最低只有 3%，手機上幾乎全黑。
+   設定裡的滑桿（0～10，預設 7）控制夜晚與沒有光的地方的最低亮度；0 就是原本的全黑，適合想要挑戰的人。
+   前三個夜晚天快黑時會提醒玩家怎麼照明 */
+let bright=(()=>{const v=localStorage.getItem('bright');return v===null?7:clamp(+v||0,0,10)})();
+const NIGHT0=new THREE.Color(0x0a1028),NIGHT1=new THREE.Color(0x31446f);
+const nightDay=()=>.07+.09*bright,nightHemi=()=>.22+.045*bright;
+function applyBright(){matO.uniforms.amb.value=.03+.022*bright;NIGHT.copy(NIGHT0).lerp(NIGHT1,bright*.06);NIGHTTINT.setRGB(.55+.02*bright,.65+.016*bright,1)}
+applyBright();
+let duskWas=true;
+function tickDuskTip(){const dark=daylight<.4;if(dark===duskWas)return;duskWas=dark;
+  if(!dark||!survival()||ui!==null||dead||inNether(P.p.x)||inVoid(P.p.x)||inMagic(P.p.x))return;
+  const n=+(localStorage.getItem('dusktip')||0);if(n>=3)return;localStorage.setItem('dusktip',n+1);
+  toast(['🌙 天黑了：手上拿著火把，周圍就會亮起來','🛏️ 天黑後可以睡床，直接跳到早上','⚙️ 還是太暗？設定裡可以調高「夜晚與洞穴亮度」'][n])}
+addEventListener('load',()=>{const l=document.createElement('label');l.innerHTML='<span>夜晚與洞穴亮度 <output id="brv"></output></span><input type="range" id="bright" min="0" max="10">';
+  document.querySelector('.set').prepend(l);const r=$('#bright'),o=$('#brv'),show=()=>{o.textContent=bright===0?'全黑':bright};r.value=bright;show();
+  r.addEventListener('input',()=>{bright=+r.value;localStorage.setItem('bright',bright);applyBright();show()});duskWas=daylight<.4});
+//# sourceURL=js/brightness.js
+</script>
+<script>'use strict';
+/* 主選單排版：上半部（標題、開始、模式、狀態）包成 .mhead，分頁與內容包成 .mbody，橫拿手機時左右並排；
+   有存檔的玩家看到「繼續遊玩」和世界摘要，不再顯示介紹文字；觸控操作說明收進「指南」分頁；設定依用途分組 */
+addEventListener('load',()=>{const board=document.querySelector('#menu .board'),tabs=$('#mtabs');if(!board||!tabs)return;
+  const head=document.createElement('div'),body=document.createElement('div');head.className='mhead';body.className='mbody';
+  for(const el of [...board.childNodes]){if(el===tabs)break;head.appendChild(el)}
+  for(const el of [...board.childNodes])body.appendChild(el);board.append(head,body);
+  // 觸控操作說明 → 指南分頁的第一張卡
+  const tn=$('#touchnote');tabs.after(tn);tn.dataset.tab='guide';tn.classList.toggle('tabhide',!tabs.querySelector('[data-t=guide]').classList.contains('on'));
+  tabs.addEventListener('click',()=>{body.scrollTop=0});
+  // 世界摘要
+  const sub=head.querySelector('.sub'),chips=document.createElement('div');chips.id='worldchips';sub.after(chips);
+  const fresh=()=>{const old=shHadSave||started;sub.hidden=old;chips.hidden=!old;if(old)$('#play').textContent='繼續遊玩';
+    const n=$('#achvn').textContent;chips.innerHTML='<span>第 '+((ST.days||0)+1)+' 天</span><span>'+(survival()?'生存':'創造')+'</span><span>等級 '+(P.lvl||0)+'</span><span>成就 '+achieved.size+'</span>'};
+  const _setUI=setUI;setUI=function(n){const r=_setUI.apply(this,arguments);if(n==='menu')fresh();return r};
+  for(const b of head.querySelectorAll('.mode'))b.addEventListener('click',()=>setTimeout(fresh,0));fresh();
+  // 設定分組
+  const set=body.querySelector('.set'),row=id=>{const e=document.getElementById(id);return e&&[...set.children].find(c=>c.contains(e))};
+  const G=[['畫面',['bright','rd','fov','gfxq','hdtex','bloomchk','lensfxchk']],['操作',['sens','ajchk','hapchk']],['聲音',['vol','mus']],['世界',['diff','seed','bkexp']]];
+  const left=new Set(set.children);
+  for(const [name,ids] of G){const h=document.createElement('h3');h.textContent=name;set.appendChild(h);for(const id of ids){const e=row(id);if(e){set.appendChild(e);left.delete(e)}}}
+  for(const e of left)set.appendChild(e)});
+//# sourceURL=js/menuui.js
+</script>
+<script>'use strict';
 /* 受擊方向：被附近的敵對生物打到時，畫面中央周圍會出現一道紅色弧光，指向攻擊者所在的方向（背後的攻擊會出現在下方），1 秒後淡出 */
 const hdList=[];
 addEventListener('load',()=>{const od=damage;damage=function(n,why,...r){const h0=P.hp;const v=od(n,why,...r);
@@ -3085,7 +3172,7 @@ function updateHand(dt,moving){
   hand.position.set(Math.min(.36,hw*.62)+Math.cos(bobT)*.012*(moving?1:0),-.32+Math.abs(Math.sin(bobT))*.02*(moving?1:0)-sw*.08,-.52+sw*.06);
   hand.rotation.set(-sw*.9,sw*.3,0);if(blocking()){hand.position.x-=.2;hand.position.y+=.08;hand.position.z+=.08;hand.rotation.set(0,.5,0)}hand.visible=ui===null&&!dead&&!spying()&&!document.body.classList.contains('photo');
   // 手持物亮度跟著日夜，拿火把就全亮
-  const br=id===TORCH?1:.3+.7*daylight;
+  const nb=Math.max(.3,nightDay()),br=id===TORCH?1:nb+(1-nb)*daylight;
   if(handObj.material===skinMat)skinMat.color.copy(SKIN).multiplyScalar(br);else handObj.material.color.setScalar(br)}
 const _tileTex=new Map();
 function tileTex(t){if(_tileTex.has(t))return _tileTex.get(t);const c=document.createElement('canvas');c.width=c.height=16;c.getContext('2d').drawImage(atlas,(t%AW)*16,(t/AW|0)*16,16,16,0,0,16,16);
@@ -9534,7 +9621,7 @@ function frame(now){
   const wv=$('#water');wv.style.display=P.eyeWater||P.eyeLava?'block':'none';wv.classList.toggle('lava',P.eyeLava);
   $('#fire').style.opacity=survival()&&P.fire>0&&!dead?1:0;
   sky(dt,P.eyeWater,P.eyeLava);stepParts(dt);stepEnts(dt);drawStats();tickFurnaces(dt);if(uf%30===0)drawXP();if(ui!=='menu'){tickMobs(dt);tickPlants(dt);tickFalling(dt);tickMap(dt);tickArrows(dt);tickAchv(dt);tickWater(dt);tickSpawners(dt);tickVillages(dt);tickWeather(dt);tickFishing(dt);tickOrbs(dt);tickCarts(dt)}
-  tickPortal(dt);tickBoats(dt);tickMusic(dt);tickTNT(dt);tickCircuit(dt);tickBrews(dt);tickEffects(dt);tickBoss(dt);tickRockets(dt);stepGlow(dt);tickCompass();tickStats(dt,live);tickFireflies(dt);tickShield(dt);tickBees(dt);tickSpy(dt);tickCamps(dt);tickTemple();rideSync();tickGolemVillages(dt);tickJukes(dt);tickWps();tickBalls(dt);tickExplore(dt);tickEyes(dt);tickVoidPortal(dt);tickDragon(dt);tickHens(dt);tickBloodMoon();tickNames();tickPoison(dt);tickCaveSpiders(dt);tickBells(dt);tickBeacons(dt);tickBears(dt);tickTrader(dt);tickBerry(dt);tickFoxes(dt);tickBestiary(dt);tickTridents(dt);tickSandstorm(dt);tickSprings(dt);tickMeteors(dt);tickHoppers(dt);tickSeason(dt);tickWildlife(dt);tickDolphins(dt);tickOutposts(dt);tickSquid(dt);tickAxolotl(dt);tickCopper(dt);tickGoat(dt);tickBanners(dt);tickRainbow(dt);tickAurora(dt);tickLeaffall(dt);tickDaySensors(dt);tickTargets(dt);tickCauldrons(dt);tickVolcano(dt);tickCrows(dt);tickObservers(dt);tickBottles(dt);tickIsle(dt);tickTurtleEggs(dt);tickLighthouse(dt);tickKite(dt);tickGhosts(dt);tickWitch(dt);tickWindmill(dt);tickChimes(dt);tickLizards(dt);tickEcho(dt);tickSnails(dt);tickRaccoon(dt);tickQuicksand(dt);tickGeyser(dt);tickGhostShip(dt);tickYeti(dt);tickFountains(dt);tickWhale(dt);tickOwls(dt);tickTumble(dt);tickTornado(dt);tickEclipse(dt);tickQuake(dt);tickDragonflies(dt);tickFireplace(dt);tickXmas(dt);tickSanta(dt);tickSnowfight(dt);tickShootStar(dt);tickHummingbirds(dt);tickBubbles(dt);tickPlanes(dt);tickSloths(dt);tickPhoenix(dt);tickUnicorn(dt);tickOtters(dt);tickLanterns(dt);tickMagic(dt);tickMagicRealm(dt);tickMagicLife(dt);tickWizard(dt);tickColossus(dt);tickArcane(dt);tickVaults(dt);tickBroom(dt);tickMoonFx(dt);tickSkyCity(dt);tickWaystones(dt);tickDrake(dt);tickWarden(dt);tickElves(dt);tickPegasus(dt);tickDynLights();tickShimmer(dt);tickSpellHud();tickStarRain(dt);tickQuests(dt);tickRecall(dt);tickCGolems(dt);tickTide(dt);tickWells(dt);tickPoly(dt);tickLibrary(dt);tickRunes(dt);tickMagSky(dt);tickLich(dt);tickRobe(dt);tickTimeField(dt);tickFlare(dt);tickPixie(dt);tickSplash(dt);tickWandGlow(dt);tickManaWell(dt);tickIslandDust(dt);tickDaily(dt);tickMist(dt);tickButterflies(dt);tickVignette(dt);tickCastCircle(dt);tickManaStorm(dt);tickMoon(dt);tickSunGlow(dt);tickMilkyWay(dt);tickFootprints(dt);tickBreath(dt);tickWet(dt);tickCdRing(dt);tickDmgNum(dt);tickMobBars(dt);tickLowHp(dt);tickHitDir(dt);tickPickFeed(dt);tickKillStreak(dt);tickAreaTitle(dt);tickNoMana(dt);tickTargetInfo(dt);tickComboHud(dt);tickTpFlash(dt);tickGodRay(dt);tickGlint(dt);tickOvercharge(dt);tickTouchMagic(dt);tickTrails(dt);tickMotes(dt);tickMiasma(dt);tickNightVision(dt);
+  tickPortal(dt);tickBoats(dt);tickMusic(dt);tickTNT(dt);tickCircuit(dt);tickBrews(dt);tickEffects(dt);tickBoss(dt);tickRockets(dt);stepGlow(dt);tickCompass();tickStats(dt,live);tickFireflies(dt);tickShield(dt);tickBees(dt);tickSpy(dt);tickCamps(dt);tickTemple();rideSync();tickGolemVillages(dt);tickJukes(dt);tickWps();tickBalls(dt);tickExplore(dt);tickEyes(dt);tickVoidPortal(dt);tickDragon(dt);tickHens(dt);tickBloodMoon();tickNames();tickPoison(dt);tickCaveSpiders(dt);tickBells(dt);tickBeacons(dt);tickBears(dt);tickTrader(dt);tickBerry(dt);tickFoxes(dt);tickBestiary(dt);tickTridents(dt);tickSandstorm(dt);tickSprings(dt);tickMeteors(dt);tickHoppers(dt);tickSeason(dt);tickWildlife(dt);tickDolphins(dt);tickOutposts(dt);tickSquid(dt);tickAxolotl(dt);tickCopper(dt);tickGoat(dt);tickBanners(dt);tickRainbow(dt);tickAurora(dt);tickLeaffall(dt);tickDaySensors(dt);tickTargets(dt);tickCauldrons(dt);tickVolcano(dt);tickCrows(dt);tickObservers(dt);tickBottles(dt);tickIsle(dt);tickTurtleEggs(dt);tickLighthouse(dt);tickKite(dt);tickGhosts(dt);tickWitch(dt);tickWindmill(dt);tickChimes(dt);tickLizards(dt);tickEcho(dt);tickSnails(dt);tickRaccoon(dt);tickQuicksand(dt);tickGeyser(dt);tickGhostShip(dt);tickYeti(dt);tickFountains(dt);tickWhale(dt);tickOwls(dt);tickTumble(dt);tickTornado(dt);tickEclipse(dt);tickQuake(dt);tickDragonflies(dt);tickFireplace(dt);tickXmas(dt);tickSanta(dt);tickSnowfight(dt);tickShootStar(dt);tickHummingbirds(dt);tickBubbles(dt);tickPlanes(dt);tickSloths(dt);tickPhoenix(dt);tickUnicorn(dt);tickOtters(dt);tickLanterns(dt);tickMagic(dt);tickMagicRealm(dt);tickMagicLife(dt);tickWizard(dt);tickColossus(dt);tickArcane(dt);tickVaults(dt);tickBroom(dt);tickMoonFx(dt);tickSkyCity(dt);tickWaystones(dt);tickDrake(dt);tickWarden(dt);tickElves(dt);tickPegasus(dt);tickDynLights();tickShimmer(dt);tickSpellHud();tickStarRain(dt);tickQuests(dt);tickRecall(dt);tickCGolems(dt);tickTide(dt);tickWells(dt);tickPoly(dt);tickLibrary(dt);tickRunes(dt);tickMagSky(dt);tickLich(dt);tickRobe(dt);tickTimeField(dt);tickFlare(dt);tickPixie(dt);tickSplash(dt);tickWandGlow(dt);tickManaWell(dt);tickIslandDust(dt);tickDaily(dt);tickMist(dt);tickButterflies(dt);tickVignette(dt);tickCastCircle(dt);tickManaStorm(dt);tickMoon(dt);tickSunGlow(dt);tickMilkyWay(dt);tickFootprints(dt);tickBreath(dt);tickWet(dt);tickCdRing(dt);tickDmgNum(dt);tickMobBars(dt);tickLowHp(dt);tickHitDir(dt);tickPickFeed(dt);tickKillStreak(dt);tickAreaTitle(dt);tickNoMana(dt);tickTargetInfo(dt);tickComboHud(dt);tickTpFlash(dt);tickGodRay(dt);tickGlint(dt);tickOvercharge(dt);tickTouchMagic(dt);tickTrails(dt);tickMotes(dt);tickMiasma(dt);tickNightVision(dt);tickDuskTip();
   updateHand(dt,live&&P.ground&&Math.hypot(P.v.x,P.v.z)>1);
   const h=live?ray(reach()):null;sel.visible=!!h;if(h)sel.position.set(h.x+.5,h.y+.5,h.z+.5);
   renderFrame();

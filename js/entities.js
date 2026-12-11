@@ -73,7 +73,7 @@ function updateHand(dt,moving){
   hand.position.set(Math.min(.36,hw*.62)+Math.cos(bobT)*.012*(moving?1:0),-.32+Math.abs(Math.sin(bobT))*.02*(moving?1:0)-sw*.08,-.52+sw*.06);
   hand.rotation.set(-sw*.9,sw*.3,0);if(blocking()){hand.position.x-=.2;hand.position.y+=.08;hand.position.z+=.08;hand.rotation.set(0,.5,0)}hand.visible=ui===null&&!dead&&!spying()&&!document.body.classList.contains('photo');
   // 手持物亮度跟著日夜，拿火把就全亮
-  const br=id===TORCH?1:.3+.7*daylight;
+  const nb=Math.max(.3,nightDay()),br=id===TORCH?1:nb+(1-nb)*daylight;
   if(handObj.material===skinMat)skinMat.color.copy(SKIN).multiplyScalar(br);else handObj.material.color.setScalar(br)}
 const _tileTex=new Map();
 function tileTex(t){if(_tileTex.has(t))return _tileTex.get(t);const c=document.createElement('canvas');c.width=c.height=16;c.getContext('2d').drawImage(atlas,(t%AW)*16,(t/AW|0)*16,16,16,0,0,16,16);
