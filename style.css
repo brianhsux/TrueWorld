@@ -706,3 +706,21 @@ body.touch:has(#inv:not([hidden])) #achb{top:calc(4px + env(safe-area-inset-top)
   body.touch #blist{max-height:calc(100dvh - 190px)}
   body.touch #inv.bookopen #creative{display:none}
 }
+
+/* ===== 手機遊玩操作 ===== */
+/* 搖桿的感應範圍：比圓圈大很多，按在哪裡搖桿就移到哪裡 */
+#stickzone{position:absolute;left:0;bottom:calc(var(--cb,92px) - 50px);width:46vw;height:260px;pointer-events:auto;touch-action:none}
+@media(max-height:440px){#stickzone{bottom:calc(84px + env(safe-area-inset-bottom));width:34vw;height:170px}}
+#stick{transition:border-color .15s,box-shadow .15s}
+#stick.run{border-color:#ffe08a;box-shadow:inset 0 0 22px rgba(255,200,80,.35),0 0 14px rgba(255,200,80,.45)}
+/* 鎬子按鈕：按住時發亮；對準怪物時換成劍 */
+#bmode.dig{border-color:#fff;background:radial-gradient(circle at 50% 30%,rgba(255,200,90,.9),rgba(150,80,20,.88) 74%);transform:scale(.94)}
+.smart #bmode.foe{border-color:#ffb0a0;--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'><path d='M20 4l-1 5-9 8-3-3 8-9zM5 12l7 7M8 16l-4 4'/></svg>")}
+body.smart .smartoff,body:not(.smart) .smarton{display:none}
+body:not(.touch) #smartline{display:none}
+/* 直式選單開著時，成就通知改從底部出現，不蓋住標題與「繼續遊玩」 */
+@media(orientation:portrait){body.touch:has(#menu:not([hidden])) #achb{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;max-width:calc(100vw - 24px)}}
+/* 橫式：提示文字放在提示卡與準星之間，不和成就通知重疊 */
+@media(max-height:440px){body.touch #toast{top:108px;font-size:14px;padding:4px 12px;max-width:min(420px,52vw)}}
+/* 矮的直式螢幕：操作鍵往下靠，讓出準星；提示文字縮小 */
+@media(orientation:portrait) and (max-height:700px){body.touch{--cb:calc(124px + env(safe-area-inset-bottom))}body.touch #toast{top:calc(196px + env(safe-area-inset-top));font-size:13px;padding:4px 12px}#stickzone{height:200px}}

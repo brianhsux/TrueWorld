@@ -16,7 +16,7 @@ addEventListener('load',()=>{const board=document.querySelector('#menu .board'),
   for(const b of head.querySelectorAll('.mode'))b.addEventListener('click',()=>setTimeout(fresh,0));fresh();
   // 設定分組
   const set=body.querySelector('.set'),row=id=>{const e=document.getElementById(id);return e&&[...set.children].find(c=>c.contains(e))};
-  const G=[['畫面',['bright','rd','fov','gfxq','hdtex','bloomchk','lensfxchk']],['操作',['sens','ajchk','hapchk']],['聲音',['vol','mus']],['世界',['diff','seed','bkexp']]];
+  const G=[['畫面',['bright','rd','fov','gfxq','hdtex','bloomchk','lensfxchk']],['操作',['smartchk','sens','ajchk','hapchk']],['聲音',['vol','mus']],['世界',['diff','seed','bkexp']]];
   const left=new Set(set.children);
   for(const [name,ids] of G){const h=document.createElement('h3');h.textContent=name;set.appendChild(h);for(const id of ids){const e=row(id);if(e){set.appendChild(e);left.delete(e)}}}
   for(const e of left)set.appendChild(e)});

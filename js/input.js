@@ -12,7 +12,7 @@ function setUI(next){
   $('#menu').hidden=next!=='menu';$('#inv').hidden=next!=='inv';$('#death').hidden=next!=='death';$('#signbox').hidden=next!=='sign';$('#wmap').hidden=next!=='wmap';$('#win').hidden=next!=='win';$('#namebox').hidden=next!=='name';$('#letterbox').hidden=next!=='letter';
   document.body.classList.toggle('playing',next===null);
   if(next!==null){
-    for(const k in keys)keys[k]=false;breaking=false;mouseHeld=-1;drag=null;looks.clear();joyReset();stopMining();
+    for(const k in keys)keys[k]=false;breaking=false;mouseHeld=-1;drag=null;looks.clear();digId=null;joyReset();stopMining();
     if(locked)document.exitPointerLock();
     if(next==='menu'){$('#play').textContent=started?'繼續遊玩':'開始遊玩';syncModeButtons();renderStats();renderWps()}
     save()}
@@ -32,7 +32,7 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
   if(locked){everLocked=true;fails=0;lockedAt=performance.now();if(ui==='menu')setUI(null)}
   else if(ui===null&&!dragMode){if(performance.now()-lockedAt<1500){dragMode=true;toast('滑鼠鎖定被中斷，已改用拖曳視角')}else setUI('menu')}});
 
-$('#play').addEventListener('click',()=>{audioOn();if(touchMode){dragMode=true;setUI(null);toast('左邊搖桿移動，右邊滑動轉視角');return}setUI(null)});
+$('#play').addEventListener('click',()=>{audioOn();if(touchMode){dragMode=true;setUI(null);touchIntro();return}setUI(null)});
 $('#playdrag').addEventListener('click',()=>{audioOn();dragMode=true;setUI(null);toast('拖曳轉視角，按住挖掘，右鍵放置')});
 $('#respawn').addEventListener('click',()=>{audioOn();respawn();setUI(null)});
 function syncModeButtons(){for(const b of document.querySelectorAll('.mode'))b.classList.toggle('on',b.dataset.mode===mode)}
@@ -60,7 +60,7 @@ addEventListener('keydown',e=>{
   else if(e.code==='F3'||e.code==='Backquote'){const i=$('#info');i.style.display=i.style.display==='block'?'none':'block'}
   else if(e.code==='Escape'&&!locked)setUI('menu')});
 addEventListener('keyup',e=>{keys[e.code]=false});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouseHeld=-1;breaking=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouseHeld=-1;looks.clear();digId=null;joyReset();breaking=false});
 
 /* ---------- 滑鼠 ---------- */
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
@@ -90,39 +90,53 @@ function enableTouch(){if(touchMode)return;touchMode=true;document.body.classLis
 addEventListener('touchstart',()=>{lastTouch=performance.now();enableTouch()},{passive:true,capture:true});
 addEventListener('touchend',()=>{lastTouch=performance.now()},{passive:true,capture:true});
 document.addEventListener('gesturestart',e=>e.preventDefault());
-const stick=$('#stick'),knob=$('#knob');
+const stick=$('#stick'),knob=$('#knob'),stickZone=$('#stickzone');
 function joyMove(e){const r0=48;let dx=e.clientX-joy.cx,dy=e.clientY-joy.cy;const l=Math.hypot(dx,dy);if(l>r0){dx*=r0/l;dy*=r0/l}
-  joy.x=dx/r0;joy.y=dy/r0;knob.style.transform=`translate(${dx}px,${dy}px)`}
-function joyReset(){joy.id=null;joy.x=joy.y=0;knob.style.transform=''}
-stick.addEventListener('pointerdown',e=>{e.preventDefault();joy.id=e.pointerId;try{stick.setPointerCapture(e.pointerId)}catch(_){}
-  const r=stick.getBoundingClientRect();joy.cx=r.left+r.width/2;joy.cy=r.top+r.height/2;joyMove(e)});
-stick.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e)});
-const joyEnd=e=>{if(e.pointerId===joy.id)joyReset()};
-stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
+  // 中心留一點死區，手指放著不動時不會慢慢漂移
+  const live=l>6;joy.x=live?dx/r0:0;joy.y=live?dy/r0:0;knob.style.transform=`translate(${dx}px,${dy}px)`;
+  const run=l>=r0*.96&&dy<-r0*.3;if(run!==stick.classList.contains('run')){stick.classList.toggle('run',run);if(run)buzz(8)}}
+function joyReset(){joy.id=null;joy.x=joy.y=0;knob.style.transform=stick.style.transform='';stick.classList.remove('run')}
+/* 搖桿：按在圓圈裡照舊；按在圓圈外、左下角的範圍內，搖桿會移到手指底下。輕點一下不算搖桿，當成點畫面 */
+let joyTap=null;
+function joyDown(e){if(e.pointerType==='mouse'&&e.button||joy.id!==null)return;e.preventDefault();joy.id=e.pointerId;try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
+  const r=stick.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,far=Math.hypot(e.clientX-x,e.clientY-y)>r.width/2;
+  joyTap=far?{x:e.clientX,y:e.clientY,t:performance.now()}:null;
+  joy.cx=far?e.clientX:x;joy.cy=far?e.clientY:y;if(far)stick.style.transform=`translate(${e.clientX-x}px,${e.clientY-y}px)`;joyMove(e)}
+const joyDrag=e=>{if(e.pointerId!==joy.id)return;if(joyTap&&Math.hypot(e.clientX-joyTap.x,e.clientY-joyTap.y)>10)joyTap=null;joyMove(e)};
+const joyEnd=e=>{if(e.pointerId!==joy.id)return;const tap=joyTap&&e.type==='pointerup'&&performance.now()-joyTap.t<200;joyTap=null;joyReset();if(tap&&ui===null&&(smartTouch||mineMode))tapAction()};
+for(const el of [stick,stickZone]){el.addEventListener('pointerdown',joyDown);el.addEventListener('pointermove',joyDrag);el.addEventListener('pointerup',joyEnd);el.addEventListener('pointercancel',joyEnd)}
 function holdBtn(el,code){el.addEventListener('pointerdown',e=>{e.preventDefault();keys[code]=true;el.classList.add('on')});
   const up=()=>{keys[code]=false;el.classList.remove('on')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}
 holdBtn($('#bjump'),'Space');holdBtn($('#bdown'),'KeyC');
 $('#bsneak').addEventListener('pointerdown',e=>{e.preventDefault();keys.ShiftLeft=!keys.ShiftLeft;$('#bsneak').classList.toggle('on',keys.ShiftLeft);toast(keys.ShiftLeft?'蹲下':'站起來')});
 $('#bdrop').addEventListener('pointerdown',e=>{e.preventDefault();dropSelected(false)});
-function touchUI(){const bm=$('#bmode');bm.textContent=mineMode?'放':'挖';bm.setAttribute('aria-label',mineMode?'放置模式':'挖掘模式');bm.title=bm.getAttribute('aria-label');$('#bmode').classList.toggle('on',!!mineMode);
+function touchUI(){const bm=$('#bmode');if(smartTouch){mineMode=0;bm.title='按住挖掘、攻擊';bm.setAttribute('aria-label',bm.title);bm.classList.remove('on')}else{bm.textContent=mineMode?'放':'挖';bm.setAttribute('aria-label',mineMode?'放置模式':'挖掘模式');bm.title=bm.getAttribute('aria-label');bm.classList.toggle('on',!!mineMode)}
   $('#bfly').hidden=survival();$('#bfly').classList.toggle('on',P.fly);$('#bdown').hidden=!(P.fly||P.riding&&P.riding.balloon)}
 $('#bfly').addEventListener('pointerdown',e=>{e.preventDefault();if(survival())return;P.fly=!P.fly;P.v.y=0;toast(P.fly?'飛行模式：開':'飛行模式：關');touchUI()});
-$('#bmode').addEventListener('pointerdown',e=>{e.preventDefault();mineMode^=1;touchUI();toast(mineMode?'點一下：放置、使用、吃東西':'按住畫面：挖掘')});
+$('#bmode').addEventListener('pointerdown',e=>{e.preventDefault();if(smartTouch){digDown(e);return}mineMode^=1;touchUI();toast(mineMode?'點一下：放置、使用、吃東西':'按住畫面：挖掘')});
 $('#bmenu').addEventListener('pointerdown',e=>{e.preventDefault();setUI('menu')});
 $('#binv').addEventListener('pointerdown',e=>{e.preventDefault();openInv(2)});
 for(const el of document.querySelectorAll('.tb'))el.addEventListener('contextmenu',e=>e.preventDefault());
-bar.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const sl=e.target.closest('.slot');if(!sl)return;e.preventDefault();pick([...bar.children].indexOf(sl))});
+bar.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const sl=e.target.closest('.slot');if(!sl)return;e.preventDefault();barDown(e);pick([...bar.children].indexOf(sl))});
+/* 畫面觸控：
+   智慧操作（預設）：點一下＝放置／使用／攻擊，按住＝挖掘（拿法杖、弓這類道具時是連續使用），按住之後仍可滑動轉視角。
+   傳統操作：用「挖／放」按鈕切換模式 */
+const HOLD_MS=230;
+function syncDig(){breaking=digId!==null||[...looks.values()].some(L=>L.dig)}
+function turnBy(dx,dy){const ts=sens*2.4*(spying()?.35:1);P.yaw-=dx*ts;P.pitch=clamp(P.pitch-dy*ts,-1.55,1.55)}
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||ui!==null)return;e.preventDefault();audioOn();try{canvas.setPointerCapture(e.pointerId)}catch(_){}
-  looks.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:false,next:0});
-  if(!mineMode&&looks.size===1)breaking=true});
-canvas.addEventListener('pointermove',e=>{const L=looks.get(e.pointerId);if(!L)return;const ts=sens*2.4,dx=e.clientX-L.x,dy=e.clientY-L.y;L.x=e.clientX;L.y=e.clientY;
-  if(Math.hypot(e.clientX-L.sx,e.clientY-L.sy)>12&&!L.moved){L.moved=true;breaking=false}
-  P.yaw-=dx*ts;P.pitch=clamp(P.pitch-dy*ts,-1.55,1.55)});
-canvas.addEventListener('pointerup',e=>{const L=looks.get(e.pointerId);if(!L)return;looks.delete(e.pointerId);if(!looks.size)breaking=false;
-  if(ui===null&&mineMode&&!L.moved&&!L.next&&performance.now()-L.t<350)useAction()});
-canvas.addEventListener('pointercancel',e=>{looks.delete(e.pointerId);if(!looks.size)breaking=false});
-function touchTick(){if(!looks.size||ui!==null||!mineMode)return;const now=performance.now();
-  for(const L of looks.values())if(!L.moved&&now-L.t>380&&now>=L.next){useAction();L.next=now+300}}
+  looks.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:false,next:0,dig:!smartTouch&&!mineMode&&!looks.size});syncDig()});
+canvas.addEventListener('pointermove',e=>{const L=looks.get(e.pointerId);if(!L)return;const dx=e.clientX-L.x,dy=e.clientY-L.y;L.x=e.clientX;L.y=e.clientY;
+  if(Math.hypot(e.clientX-L.sx,e.clientY-L.sy)>12&&!L.moved){L.moved=true;if(!smartTouch&&L.dig){L.dig=false;syncDig()}}
+  turnBy(dx,dy)});
+canvas.addEventListener('pointerup',e=>{const L=looks.get(e.pointerId);if(!L)return;looks.delete(e.pointerId);syncDig();
+  if(ui!==null||L.moved||L.next||L.dig)return;const t=performance.now()-L.t;
+  if(smartTouch?t<HOLD_MS+60:mineMode&&t<350)tapAction()});
+canvas.addEventListener('pointercancel',e=>{looks.delete(e.pointerId);syncDig()});
+function touchTick(){if(!looks.size||ui!==null)return;const now=performance.now();
+  for(const L of looks.values()){if(L.dig)continue;
+    if(smartTouch){if(L.next?now>=L.next:!L.moved&&now-L.t>=HOLD_MS){if(holdUses()){useAction();L.next=now+300}else if(!L.next){L.dig=true;buzz(6);syncDig()}}}
+    else if(mineMode&&!L.moved&&now-L.t>380&&now>=L.next){useAction();L.next=now+300}}}
 
 /* ---------- 設定 ---------- */
 $('#rd').addEventListener('input',e=>{R=+e.target.value;$('#rdv').textContent=R;dirtySave=true});

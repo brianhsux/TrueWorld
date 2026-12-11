@@ -733,6 +733,24 @@ body.touch:has(#inv:not([hidden])) #achb{top:calc(4px + env(safe-area-inset-top)
   body.touch #blist{max-height:calc(100dvh - 190px)}
   body.touch #inv.bookopen #creative{display:none}
 }
+
+/* ===== 手機遊玩操作 ===== */
+/* 搖桿的感應範圍：比圓圈大很多，按在哪裡搖桿就移到哪裡 */
+#stickzone{position:absolute;left:0;bottom:calc(var(--cb,92px) - 50px);width:46vw;height:260px;pointer-events:auto;touch-action:none}
+@media(max-height:440px){#stickzone{bottom:calc(84px + env(safe-area-inset-bottom));width:34vw;height:170px}}
+#stick{transition:border-color .15s,box-shadow .15s}
+#stick.run{border-color:#ffe08a;box-shadow:inset 0 0 22px rgba(255,200,80,.35),0 0 14px rgba(255,200,80,.45)}
+/* 鎬子按鈕：按住時發亮；對準怪物時換成劍 */
+#bmode.dig{border-color:#fff;background:radial-gradient(circle at 50% 30%,rgba(255,200,90,.9),rgba(150,80,20,.88) 74%);transform:scale(.94)}
+.smart #bmode.foe{border-color:#ffb0a0;--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'><path d='M20 4l-1 5-9 8-3-3 8-9zM5 12l7 7M8 16l-4 4'/></svg>")}
+body.smart .smartoff,body:not(.smart) .smarton{display:none}
+body:not(.touch) #smartline{display:none}
+/* 直式選單開著時，成就通知改從底部出現，不蓋住標題與「繼續遊玩」 */
+@media(orientation:portrait){body.touch:has(#menu:not([hidden])) #achb{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;max-width:calc(100vw - 24px)}}
+/* 橫式：提示文字放在提示卡與準星之間，不和成就通知重疊 */
+@media(max-height:440px){body.touch #toast{top:108px;font-size:14px;padding:4px 12px;max-width:min(420px,52vw)}}
+/* 矮的直式螢幕：操作鍵往下靠，讓出準星；提示文字縮小 */
+@media(orientation:portrait) and (max-height:700px){body.touch{--cb:calc(124px + env(safe-area-inset-bottom))}body.touch #toast{top:calc(196px + env(safe-area-inset-top));font-size:13px;padding:4px 12px}#stickzone{height:200px}}
 </style>
 </head>
 <body>
@@ -756,6 +774,7 @@ body.touch:has(#inv:not([hidden])) #achb{top:calc(4px + env(safe-area-inset-top)
   <div id="map"><canvas id="mapc" width="128" height="128"></canvas><span id="mapxy"></span><button id="wpbtn" title="插路標（N）" aria-label="插路標">📍</button></div>
 </div>
 <div id="tc" aria-hidden="true">
+  <div id="stickzone"></div>
   <div id="stick"><div id="knob"></div></div>
   <button class="tb" id="bjump" aria-label="跳" title="跳">跳</button>
   <button class="tb" id="bmode" aria-label="挖" title="挖">挖</button>
@@ -804,10 +823,13 @@ body.touch:has(#inv:not([hidden])) #achb{top:calc(4px + env(safe-area-inset-top)
     <button id="playdrag" class="btn2 alt">滑鼠無法鎖定？改用拖曳視角遊玩</button>
     <p id="status">正在生成地形…</p>
     <ul class="note tnote" id="touchnote" hidden>
-      <li><i>🕹️</i><span><b>移動</b>左下搖桿，推到底會衝刺</span></li>
+      <li><i>🕹️</i><span><b>移動</b>左下搖桿，按在附近它會移過來。往前推到底會衝刺</span></li>
       <li><i>👆</i><span><b>轉視角</b>在畫面右半邊滑動</span></li>
-      <li><i>⛏️</i><span><b>挖</b>「挖」模式按住畫面</span></li>
-      <li><i>🧱</i><span><b>放</b>「放」模式點一下：放方塊、用工作台、吃東西</span></li>
+      <li class="smarton"><i>⛏️</i><span><b>挖</b>準星對準，長按畫面；也可以按住鎬子按鈕，用同一根手指滑動轉向</span></li>
+      <li class="smartoff"><i>⛏️</i><span><b>挖</b>鎬子按鈕切到「挖」，按住畫面</span></li>
+      <li class="smarton"><i>🧱</i><span><b>放／用／打</b>點一下畫面：放方塊、開工作台、吃東西、攻擊怪物</span></li>
+      <li class="smartoff"><i>🧱</i><span><b>放</b>鎬子按鈕切到「放」，點一下畫面：放方塊、用工作台、吃東西</span></li>
+      <li><i>🔢</i><span><b>換物品</b>點快捷欄，或在上面左右滑</span></li>
       <li><i>🎒</i><span><b>背包</b>右上角。拖曳搬動、點兩下快速移動、長按拿一半，拖到外面就丟掉</span></li>
       <li><i>⬇️</i><span><b>蹲</b>切換蹲下（種莓果、靠近狐狸時用）</span></li>
       <li><i>📱</i><span><b>建議</b>橫向持握，可加入主畫面全螢幕玩</span></li>
@@ -3095,7 +3117,7 @@ addEventListener('load',()=>{const board=document.querySelector('#menu .board'),
   for(const b of head.querySelectorAll('.mode'))b.addEventListener('click',()=>setTimeout(fresh,0));fresh();
   // 設定分組
   const set=body.querySelector('.set'),row=id=>{const e=document.getElementById(id);return e&&[...set.children].find(c=>c.contains(e))};
-  const G=[['畫面',['bright','rd','fov','gfxq','hdtex','bloomchk','lensfxchk']],['操作',['sens','ajchk','hapchk']],['聲音',['vol','mus']],['世界',['diff','seed','bkexp']]];
+  const G=[['畫面',['bright','rd','fov','gfxq','hdtex','bloomchk','lensfxchk']],['操作',['smartchk','sens','ajchk','hapchk']],['聲音',['vol','mus']],['世界',['diff','seed','bkexp']]];
   const left=new Set(set.children);
   for(const [name,ids] of G){const h=document.createElement('h3');h.textContent=name;set.appendChild(h);for(const id of ids){const e=row(id);if(e){set.appendChild(e);left.delete(e)}}}
   for(const e of left)set.appendChild(e)});
@@ -3158,6 +3180,46 @@ addEventListener('load',()=>{const board=document.querySelector('#menu .board'),
   const bb=$('#bookbtn');bb.addEventListener('click',()=>box.classList.toggle('bookopen',bookOn));
   cellsF[0].dataset.hint='材料';cellsF[1].dataset.hint='燃料'})})();
 //# sourceURL=js/touchinv.js
+</script>
+<script>'use strict';
+/* 手機遊玩操作：點一下該做什麼（放置、使用或攻擊）、按住鎬子按鈕挖掘並轉向、快捷欄左右滑動換物品，
+   以及「智慧操作」開關。畫面手勢本身在 input.js */
+let smartTouch=localStorage.getItem('smarttouch')!=='0',digId=null,digX=0,digY=0,barId=null;
+document.body.classList.toggle('smart',smartTouch);
+/* 按住時應該連續使用、而不是挖方塊的道具 */
+function holdUses(){const s=inv[slot];return!!s&&(!!wandSpell(s.id)||[BOW,TRIDENT,SNOWBALL,SHIELD,BWAND].includes(s.id))}
+/* 拿著這些東西時，點怪物或動物仍然是「使用」 */
+function tapUses(s){const I=IT[s.id];return holdUses()||!!POTIONS[s.id]||!!(I&&I.food)||[BUCKET,BOTTLE,PEARL,EGG,MILK,FROD,SEEDS,WHEATI,SLIMEBALL,BONE,NAMETAG,PWING,SPYGLASS,ROCKET,FIRE].includes(s.id)}
+/* 準星對準、而且比方塊近的生物 */
+function aimMob(){const m=mobRay(reach()-1.4);if(!m)return null;const h=ray(reach());return!h||m.t<h.t?m.mob:null}
+/* 點一下會攻擊的生物；村民、坐騎、寵物和可以餵食交朋友的動物不打 */
+const TAPFRIEND=new Set(['villager','cat','parrot','squirrel','seal','monkey']);
+function tapTarget(){const mb=aimMob();if(!mb||mb===P.riding||mb.tame||TAPFRIEND.has(mb.type)||RIDE.has(mb.type))return null;const s=inv[slot];
+  return s&&(tapUses(s)||isBlock(s.id)&&[CACTUS,BAMBOO].includes(s.id)&&!mb.D.hostile)?null:mb}
+function tapAction(){if(dead)return;
+  if(smartTouch){const mb=tapTarget();if(mb){if(attackCool<=0)attackMob(mb);return}}
+  useAction()}
+/* 鎬子按鈕：按住挖掘或攻擊，同一根手指滑動可以轉視角 */
+function digDown(e){if(ui!==null||digId!==null)return;audioOn();digId=e.pointerId;digX=e.clientX;digY=e.clientY;const b=$('#bmode');try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('dig');syncDig()}
+{const b=$('#bmode'),end=e=>{if(e.pointerId!==digId)return;digId=null;syncDig()};
+  b.addEventListener('pointermove',e=>{if(e.pointerId!==digId)return;turnBy(e.clientX-digX,e.clientY-digY);digX=e.clientX;digY=e.clientY});
+  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end)}
+/* 快捷欄：按住後左右滑動換物品 */
+function barDown(e){barId=e.pointerId;try{bar.setPointerCapture(e.pointerId)}catch(_){}}
+addEventListener('load',()=>{
+  bar.addEventListener('pointermove',e=>{if(e.pointerId!==barId||ui!==null)return;const i=[...bar.children].findIndex(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right});if(i>=0&&i!==slot){pick(i);buzz(6)}});
+  const end=e=>{if(e.pointerId===barId)barId=null};bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
+  const a=$('#hapline');if(a){const l=document.createElement('label');l.className='chk';l.id='smartline';
+    l.innerHTML='<span>智慧操作：點一下放置或攻擊，長按挖掘（關閉後用按鈕切換挖／放）</span><input type="checkbox" id="smartchk">';a.before(l);
+    const c=$('#smartchk');c.checked=smartTouch;c.addEventListener('change',()=>{smartTouch=c.checked;localStorage.setItem('smarttouch',smartTouch?1:0);document.body.classList.toggle('smart',smartTouch);looks.clear();digId=null;syncDig();touchUI()})}});
+/* 剛開始玩的前三次才提示操作方式 */
+function touchIntro(){const n=+localStorage.getItem('touchintro')||0;if(n>=3)return;localStorage.setItem('touchintro',n+1);
+  toast(smartTouch?'點一下放置或使用，長按挖掘':'左邊搖桿移動，右邊滑動轉視角')}
+/* 準星對到會攻擊的生物時，鎬子按鈕換成劍 */
+let aimT=0;
+function tickTouchPlay(dt){if(!touchMode||ui!==null)return;const b=$('#bmode');if(digId===null)b.classList.remove('dig');
+  if((aimT-=dt)>0)return;aimT=.12;b.classList.toggle('foe',smartTouch&&!!tapTarget())}
+//# sourceURL=js/touchplay.js
 </script>
 <script>'use strict';
 /* 受擊方向：被附近的敵對生物打到時，畫面中央周圍會出現一道紅色弧光，指向攻擊者所在的方向（背後的攻擊會出現在下方），1 秒後淡出 */
@@ -9545,7 +9607,7 @@ function setUI(next){
   $('#menu').hidden=next!=='menu';$('#inv').hidden=next!=='inv';$('#death').hidden=next!=='death';$('#signbox').hidden=next!=='sign';$('#wmap').hidden=next!=='wmap';$('#win').hidden=next!=='win';$('#namebox').hidden=next!=='name';$('#letterbox').hidden=next!=='letter';
   document.body.classList.toggle('playing',next===null);
   if(next!==null){
-    for(const k in keys)keys[k]=false;breaking=false;mouseHeld=-1;drag=null;looks.clear();joyReset();stopMining();
+    for(const k in keys)keys[k]=false;breaking=false;mouseHeld=-1;drag=null;looks.clear();digId=null;joyReset();stopMining();
     if(locked)document.exitPointerLock();
     if(next==='menu'){$('#play').textContent=started?'繼續遊玩':'開始遊玩';syncModeButtons();renderStats();renderWps()}
     save()}
@@ -9565,7 +9627,7 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
   if(locked){everLocked=true;fails=0;lockedAt=performance.now();if(ui==='menu')setUI(null)}
   else if(ui===null&&!dragMode){if(performance.now()-lockedAt<1500){dragMode=true;toast('滑鼠鎖定被中斷，已改用拖曳視角')}else setUI('menu')}});
 
-$('#play').addEventListener('click',()=>{audioOn();if(touchMode){dragMode=true;setUI(null);toast('左邊搖桿移動，右邊滑動轉視角');return}setUI(null)});
+$('#play').addEventListener('click',()=>{audioOn();if(touchMode){dragMode=true;setUI(null);touchIntro();return}setUI(null)});
 $('#playdrag').addEventListener('click',()=>{audioOn();dragMode=true;setUI(null);toast('拖曳轉視角，按住挖掘，右鍵放置')});
 $('#respawn').addEventListener('click',()=>{audioOn();respawn();setUI(null)});
 function syncModeButtons(){for(const b of document.querySelectorAll('.mode'))b.classList.toggle('on',b.dataset.mode===mode)}
@@ -9593,7 +9655,7 @@ addEventListener('keydown',e=>{
   else if(e.code==='F3'||e.code==='Backquote'){const i=$('#info');i.style.display=i.style.display==='block'?'none':'block'}
   else if(e.code==='Escape'&&!locked)setUI('menu')});
 addEventListener('keyup',e=>{keys[e.code]=false});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouseHeld=-1;breaking=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouseHeld=-1;looks.clear();digId=null;joyReset();breaking=false});
 
 /* ---------- 滑鼠 ---------- */
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
@@ -9623,39 +9685,53 @@ function enableTouch(){if(touchMode)return;touchMode=true;document.body.classLis
 addEventListener('touchstart',()=>{lastTouch=performance.now();enableTouch()},{passive:true,capture:true});
 addEventListener('touchend',()=>{lastTouch=performance.now()},{passive:true,capture:true});
 document.addEventListener('gesturestart',e=>e.preventDefault());
-const stick=$('#stick'),knob=$('#knob');
+const stick=$('#stick'),knob=$('#knob'),stickZone=$('#stickzone');
 function joyMove(e){const r0=48;let dx=e.clientX-joy.cx,dy=e.clientY-joy.cy;const l=Math.hypot(dx,dy);if(l>r0){dx*=r0/l;dy*=r0/l}
-  joy.x=dx/r0;joy.y=dy/r0;knob.style.transform=`translate(${dx}px,${dy}px)`}
-function joyReset(){joy.id=null;joy.x=joy.y=0;knob.style.transform=''}
-stick.addEventListener('pointerdown',e=>{e.preventDefault();joy.id=e.pointerId;try{stick.setPointerCapture(e.pointerId)}catch(_){}
-  const r=stick.getBoundingClientRect();joy.cx=r.left+r.width/2;joy.cy=r.top+r.height/2;joyMove(e)});
-stick.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e)});
-const joyEnd=e=>{if(e.pointerId===joy.id)joyReset()};
-stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
+  // 中心留一點死區，手指放著不動時不會慢慢漂移
+  const live=l>6;joy.x=live?dx/r0:0;joy.y=live?dy/r0:0;knob.style.transform=`translate(${dx}px,${dy}px)`;
+  const run=l>=r0*.96&&dy<-r0*.3;if(run!==stick.classList.contains('run')){stick.classList.toggle('run',run);if(run)buzz(8)}}
+function joyReset(){joy.id=null;joy.x=joy.y=0;knob.style.transform=stick.style.transform='';stick.classList.remove('run')}
+/* 搖桿：按在圓圈裡照舊；按在圓圈外、左下角的範圍內，搖桿會移到手指底下。輕點一下不算搖桿，當成點畫面 */
+let joyTap=null;
+function joyDown(e){if(e.pointerType==='mouse'&&e.button||joy.id!==null)return;e.preventDefault();joy.id=e.pointerId;try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
+  const r=stick.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,far=Math.hypot(e.clientX-x,e.clientY-y)>r.width/2;
+  joyTap=far?{x:e.clientX,y:e.clientY,t:performance.now()}:null;
+  joy.cx=far?e.clientX:x;joy.cy=far?e.clientY:y;if(far)stick.style.transform=`translate(${e.clientX-x}px,${e.clientY-y}px)`;joyMove(e)}
+const joyDrag=e=>{if(e.pointerId!==joy.id)return;if(joyTap&&Math.hypot(e.clientX-joyTap.x,e.clientY-joyTap.y)>10)joyTap=null;joyMove(e)};
+const joyEnd=e=>{if(e.pointerId!==joy.id)return;const tap=joyTap&&e.type==='pointerup'&&performance.now()-joyTap.t<200;joyTap=null;joyReset();if(tap&&ui===null&&(smartTouch||mineMode))tapAction()};
+for(const el of [stick,stickZone]){el.addEventListener('pointerdown',joyDown);el.addEventListener('pointermove',joyDrag);el.addEventListener('pointerup',joyEnd);el.addEventListener('pointercancel',joyEnd)}
 function holdBtn(el,code){el.addEventListener('pointerdown',e=>{e.preventDefault();keys[code]=true;el.classList.add('on')});
   const up=()=>{keys[code]=false;el.classList.remove('on')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}
 holdBtn($('#bjump'),'Space');holdBtn($('#bdown'),'KeyC');
 $('#bsneak').addEventListener('pointerdown',e=>{e.preventDefault();keys.ShiftLeft=!keys.ShiftLeft;$('#bsneak').classList.toggle('on',keys.ShiftLeft);toast(keys.ShiftLeft?'蹲下':'站起來')});
 $('#bdrop').addEventListener('pointerdown',e=>{e.preventDefault();dropSelected(false)});
-function touchUI(){const bm=$('#bmode');bm.textContent=mineMode?'放':'挖';bm.setAttribute('aria-label',mineMode?'放置模式':'挖掘模式');bm.title=bm.getAttribute('aria-label');$('#bmode').classList.toggle('on',!!mineMode);
+function touchUI(){const bm=$('#bmode');if(smartTouch){mineMode=0;bm.title='按住挖掘、攻擊';bm.setAttribute('aria-label',bm.title);bm.classList.remove('on')}else{bm.textContent=mineMode?'放':'挖';bm.setAttribute('aria-label',mineMode?'放置模式':'挖掘模式');bm.title=bm.getAttribute('aria-label');bm.classList.toggle('on',!!mineMode)}
   $('#bfly').hidden=survival();$('#bfly').classList.toggle('on',P.fly);$('#bdown').hidden=!(P.fly||P.riding&&P.riding.balloon)}
 $('#bfly').addEventListener('pointerdown',e=>{e.preventDefault();if(survival())return;P.fly=!P.fly;P.v.y=0;toast(P.fly?'飛行模式：開':'飛行模式：關');touchUI()});
-$('#bmode').addEventListener('pointerdown',e=>{e.preventDefault();mineMode^=1;touchUI();toast(mineMode?'點一下：放置、使用、吃東西':'按住畫面：挖掘')});
+$('#bmode').addEventListener('pointerdown',e=>{e.preventDefault();if(smartTouch){digDown(e);return}mineMode^=1;touchUI();toast(mineMode?'點一下：放置、使用、吃東西':'按住畫面：挖掘')});
 $('#bmenu').addEventListener('pointerdown',e=>{e.preventDefault();setUI('menu')});
 $('#binv').addEventListener('pointerdown',e=>{e.preventDefault();openInv(2)});
 for(const el of document.querySelectorAll('.tb'))el.addEventListener('contextmenu',e=>e.preventDefault());
-bar.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const sl=e.target.closest('.slot');if(!sl)return;e.preventDefault();pick([...bar.children].indexOf(sl))});
+bar.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const sl=e.target.closest('.slot');if(!sl)return;e.preventDefault();barDown(e);pick([...bar.children].indexOf(sl))});
+/* 畫面觸控：
+   智慧操作（預設）：點一下＝放置／使用／攻擊，按住＝挖掘（拿法杖、弓這類道具時是連續使用），按住之後仍可滑動轉視角。
+   傳統操作：用「挖／放」按鈕切換模式 */
+const HOLD_MS=230;
+function syncDig(){breaking=digId!==null||[...looks.values()].some(L=>L.dig)}
+function turnBy(dx,dy){const ts=sens*2.4*(spying()?.35:1);P.yaw-=dx*ts;P.pitch=clamp(P.pitch-dy*ts,-1.55,1.55)}
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||ui!==null)return;e.preventDefault();audioOn();try{canvas.setPointerCapture(e.pointerId)}catch(_){}
-  looks.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:false,next:0});
-  if(!mineMode&&looks.size===1)breaking=true});
-canvas.addEventListener('pointermove',e=>{const L=looks.get(e.pointerId);if(!L)return;const ts=sens*2.4,dx=e.clientX-L.x,dy=e.clientY-L.y;L.x=e.clientX;L.y=e.clientY;
-  if(Math.hypot(e.clientX-L.sx,e.clientY-L.sy)>12&&!L.moved){L.moved=true;breaking=false}
-  P.yaw-=dx*ts;P.pitch=clamp(P.pitch-dy*ts,-1.55,1.55)});
-canvas.addEventListener('pointerup',e=>{const L=looks.get(e.pointerId);if(!L)return;looks.delete(e.pointerId);if(!looks.size)breaking=false;
-  if(ui===null&&mineMode&&!L.moved&&!L.next&&performance.now()-L.t<350)useAction()});
-canvas.addEventListener('pointercancel',e=>{looks.delete(e.pointerId);if(!looks.size)breaking=false});
-function touchTick(){if(!looks.size||ui!==null||!mineMode)return;const now=performance.now();
-  for(const L of looks.values())if(!L.moved&&now-L.t>380&&now>=L.next){useAction();L.next=now+300}}
+  looks.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:false,next:0,dig:!smartTouch&&!mineMode&&!looks.size});syncDig()});
+canvas.addEventListener('pointermove',e=>{const L=looks.get(e.pointerId);if(!L)return;const dx=e.clientX-L.x,dy=e.clientY-L.y;L.x=e.clientX;L.y=e.clientY;
+  if(Math.hypot(e.clientX-L.sx,e.clientY-L.sy)>12&&!L.moved){L.moved=true;if(!smartTouch&&L.dig){L.dig=false;syncDig()}}
+  turnBy(dx,dy)});
+canvas.addEventListener('pointerup',e=>{const L=looks.get(e.pointerId);if(!L)return;looks.delete(e.pointerId);syncDig();
+  if(ui!==null||L.moved||L.next||L.dig)return;const t=performance.now()-L.t;
+  if(smartTouch?t<HOLD_MS+60:mineMode&&t<350)tapAction()});
+canvas.addEventListener('pointercancel',e=>{looks.delete(e.pointerId);syncDig()});
+function touchTick(){if(!looks.size||ui!==null)return;const now=performance.now();
+  for(const L of looks.values()){if(L.dig)continue;
+    if(smartTouch){if(L.next?now>=L.next:!L.moved&&now-L.t>=HOLD_MS){if(holdUses()){useAction();L.next=now+300}else if(!L.next){L.dig=true;buzz(6);syncDig()}}}
+    else if(mineMode&&!L.moved&&now-L.t>380&&now>=L.next){useAction();L.next=now+300}}}
 
 /* ---------- 設定 ---------- */
 $('#rd').addEventListener('input',e=>{R=+e.target.value;$('#rdv').textContent=R;dirtySave=true});
@@ -9731,7 +9807,7 @@ function frame(now){
   const wv=$('#water');wv.style.display=P.eyeWater||P.eyeLava?'block':'none';wv.classList.toggle('lava',P.eyeLava);
   $('#fire').style.opacity=survival()&&P.fire>0&&!dead?1:0;
   sky(dt,P.eyeWater,P.eyeLava);stepParts(dt);stepEnts(dt);drawStats();tickFurnaces(dt);if(uf%30===0)drawXP();if(ui!=='menu'){tickMobs(dt);tickPlants(dt);tickFalling(dt);tickMap(dt);tickArrows(dt);tickAchv(dt);tickWater(dt);tickSpawners(dt);tickVillages(dt);tickWeather(dt);tickFishing(dt);tickOrbs(dt);tickCarts(dt)}
-  tickPortal(dt);tickBoats(dt);tickMusic(dt);tickTNT(dt);tickCircuit(dt);tickBrews(dt);tickEffects(dt);tickBoss(dt);tickRockets(dt);stepGlow(dt);tickCompass();tickStats(dt,live);tickFireflies(dt);tickShield(dt);tickBees(dt);tickSpy(dt);tickCamps(dt);tickTemple();rideSync();tickGolemVillages(dt);tickJukes(dt);tickWps();tickBalls(dt);tickExplore(dt);tickEyes(dt);tickVoidPortal(dt);tickDragon(dt);tickHens(dt);tickBloodMoon();tickNames();tickPoison(dt);tickCaveSpiders(dt);tickBells(dt);tickBeacons(dt);tickBears(dt);tickTrader(dt);tickBerry(dt);tickFoxes(dt);tickBestiary(dt);tickTridents(dt);tickSandstorm(dt);tickSprings(dt);tickMeteors(dt);tickHoppers(dt);tickSeason(dt);tickWildlife(dt);tickDolphins(dt);tickOutposts(dt);tickSquid(dt);tickAxolotl(dt);tickCopper(dt);tickGoat(dt);tickBanners(dt);tickRainbow(dt);tickAurora(dt);tickLeaffall(dt);tickDaySensors(dt);tickTargets(dt);tickCauldrons(dt);tickVolcano(dt);tickCrows(dt);tickObservers(dt);tickBottles(dt);tickIsle(dt);tickTurtleEggs(dt);tickLighthouse(dt);tickKite(dt);tickGhosts(dt);tickWitch(dt);tickWindmill(dt);tickChimes(dt);tickLizards(dt);tickEcho(dt);tickSnails(dt);tickRaccoon(dt);tickQuicksand(dt);tickGeyser(dt);tickGhostShip(dt);tickYeti(dt);tickFountains(dt);tickWhale(dt);tickOwls(dt);tickTumble(dt);tickTornado(dt);tickEclipse(dt);tickQuake(dt);tickDragonflies(dt);tickFireplace(dt);tickXmas(dt);tickSanta(dt);tickSnowfight(dt);tickShootStar(dt);tickHummingbirds(dt);tickBubbles(dt);tickPlanes(dt);tickSloths(dt);tickPhoenix(dt);tickUnicorn(dt);tickOtters(dt);tickLanterns(dt);tickMagic(dt);tickMagicRealm(dt);tickMagicLife(dt);tickWizard(dt);tickColossus(dt);tickArcane(dt);tickVaults(dt);tickBroom(dt);tickMoonFx(dt);tickSkyCity(dt);tickWaystones(dt);tickDrake(dt);tickWarden(dt);tickElves(dt);tickPegasus(dt);tickDynLights();tickShimmer(dt);tickSpellHud();tickStarRain(dt);tickQuests(dt);tickRecall(dt);tickCGolems(dt);tickTide(dt);tickWells(dt);tickPoly(dt);tickLibrary(dt);tickRunes(dt);tickMagSky(dt);tickLich(dt);tickRobe(dt);tickTimeField(dt);tickFlare(dt);tickPixie(dt);tickSplash(dt);tickWandGlow(dt);tickManaWell(dt);tickIslandDust(dt);tickDaily(dt);tickMist(dt);tickButterflies(dt);tickVignette(dt);tickCastCircle(dt);tickManaStorm(dt);tickMoon(dt);tickSunGlow(dt);tickMilkyWay(dt);tickFootprints(dt);tickBreath(dt);tickWet(dt);tickCdRing(dt);tickDmgNum(dt);tickMobBars(dt);tickLowHp(dt);tickHitDir(dt);tickPickFeed(dt);tickKillStreak(dt);tickAreaTitle(dt);tickNoMana(dt);tickTargetInfo(dt);tickComboHud(dt);tickTpFlash(dt);tickGodRay(dt);tickGlint(dt);tickOvercharge(dt);tickTouchMagic(dt);tickTrails(dt);tickMotes(dt);tickMiasma(dt);tickNightVision(dt);tickDuskTip();
+  tickPortal(dt);tickBoats(dt);tickMusic(dt);tickTNT(dt);tickCircuit(dt);tickBrews(dt);tickEffects(dt);tickBoss(dt);tickRockets(dt);stepGlow(dt);tickCompass();tickStats(dt,live);tickFireflies(dt);tickShield(dt);tickBees(dt);tickSpy(dt);tickCamps(dt);tickTemple();rideSync();tickGolemVillages(dt);tickJukes(dt);tickWps();tickBalls(dt);tickExplore(dt);tickEyes(dt);tickVoidPortal(dt);tickDragon(dt);tickHens(dt);tickBloodMoon();tickNames();tickPoison(dt);tickCaveSpiders(dt);tickBells(dt);tickBeacons(dt);tickBears(dt);tickTrader(dt);tickBerry(dt);tickFoxes(dt);tickBestiary(dt);tickTridents(dt);tickSandstorm(dt);tickSprings(dt);tickMeteors(dt);tickHoppers(dt);tickSeason(dt);tickWildlife(dt);tickDolphins(dt);tickOutposts(dt);tickSquid(dt);tickAxolotl(dt);tickCopper(dt);tickGoat(dt);tickBanners(dt);tickRainbow(dt);tickAurora(dt);tickLeaffall(dt);tickDaySensors(dt);tickTargets(dt);tickCauldrons(dt);tickVolcano(dt);tickCrows(dt);tickObservers(dt);tickBottles(dt);tickIsle(dt);tickTurtleEggs(dt);tickLighthouse(dt);tickKite(dt);tickGhosts(dt);tickWitch(dt);tickWindmill(dt);tickChimes(dt);tickLizards(dt);tickEcho(dt);tickSnails(dt);tickRaccoon(dt);tickQuicksand(dt);tickGeyser(dt);tickGhostShip(dt);tickYeti(dt);tickFountains(dt);tickWhale(dt);tickOwls(dt);tickTumble(dt);tickTornado(dt);tickEclipse(dt);tickQuake(dt);tickDragonflies(dt);tickFireplace(dt);tickXmas(dt);tickSanta(dt);tickSnowfight(dt);tickShootStar(dt);tickHummingbirds(dt);tickBubbles(dt);tickPlanes(dt);tickSloths(dt);tickPhoenix(dt);tickUnicorn(dt);tickOtters(dt);tickLanterns(dt);tickMagic(dt);tickMagicRealm(dt);tickMagicLife(dt);tickWizard(dt);tickColossus(dt);tickArcane(dt);tickVaults(dt);tickBroom(dt);tickMoonFx(dt);tickSkyCity(dt);tickWaystones(dt);tickDrake(dt);tickWarden(dt);tickElves(dt);tickPegasus(dt);tickDynLights();tickShimmer(dt);tickSpellHud();tickStarRain(dt);tickQuests(dt);tickRecall(dt);tickCGolems(dt);tickTide(dt);tickWells(dt);tickPoly(dt);tickLibrary(dt);tickRunes(dt);tickMagSky(dt);tickLich(dt);tickRobe(dt);tickTimeField(dt);tickFlare(dt);tickPixie(dt);tickSplash(dt);tickWandGlow(dt);tickManaWell(dt);tickIslandDust(dt);tickDaily(dt);tickMist(dt);tickButterflies(dt);tickVignette(dt);tickCastCircle(dt);tickManaStorm(dt);tickMoon(dt);tickSunGlow(dt);tickMilkyWay(dt);tickFootprints(dt);tickBreath(dt);tickWet(dt);tickCdRing(dt);tickDmgNum(dt);tickMobBars(dt);tickLowHp(dt);tickHitDir(dt);tickPickFeed(dt);tickKillStreak(dt);tickAreaTitle(dt);tickNoMana(dt);tickTargetInfo(dt);tickComboHud(dt);tickTpFlash(dt);tickGodRay(dt);tickGlint(dt);tickOvercharge(dt);tickTouchMagic(dt);tickTrails(dt);tickMotes(dt);tickMiasma(dt);tickNightVision(dt);tickDuskTip();tickTouchPlay(dt);
   updateHand(dt,live&&P.ground&&Math.hypot(P.v.x,P.v.z)>1);
   const h=live?ray(reach()):null;sel.visible=!!h;if(h)sel.position.set(h.x+.5,h.y+.5,h.z+.5);
   renderFrame();
