@@ -10,6 +10,6 @@ function tickDaily(dt){dT-=dt;if(dT>0)return;dT=1;if(!survival()){if(dEl)dEl.hid
   const q=DAILY[D.k],n=Math.min(q[1],(ST[q[0]]||0)-D.base);
   if(!D.done&&n>=q[1]){D.done=1;for(const[id,c]of q[3]){const r=addItem(id,c);if(r>0)spawnItem(id,r,P.p.x,P.p.y+1,P.p.z)}spawnXP(P.p.x,P.p.y+1,P.p.z,20);
     toast('📋 每日委託完成：'+q[2]+'！獲得 '+q[3].map(([id,c])=>(IT[id]||BL[id]).name+'×'+c).join('、'),true);snd('levelup');ST.dailyN=(ST.dailyN||0)+1;dirtySave=true;achieve('daily');if(ST.dailyN>=7)achieve('daily7')}
-  if(!dEl){dEl=document.createElement('div');dEl.id='daily';dEl.onclick=()=>dEl.classList.toggle('min');document.body.appendChild(dEl)}
+  if(!dEl){dEl=document.createElement('div');dEl.id='daily';dEl.onclick=()=>dEl.classList.toggle('min');hudCards().appendChild(dEl)}
   const vis=ui===null;dEl.hidden=!vis;const key=D.k+'|'+n+'|'+D.done;if(key===dKey)return;dKey=key;
   dEl.innerHTML='<b>📋 每日委託</b><span>'+(D.done?'✅ 今天的委託完成了，明天再來':q[2]+'　'+n+'/'+q[1])+'</span>'}

@@ -18,6 +18,6 @@ let qEl=null,qT=0,qShown=-1;
 function questVisible(){if(inMagic(P.p.x)||(ST.quest||0)>0)return true;for(const s of inv)if(s&&(SPELLS[s.id]||s.id===RKEY||s.id===MANASHARD))return true;return false}
 function tickQuests(dt){qT-=dt;if(qT>0)return;qT=1;if(!survival()){if(qEl)qEl.hidden=true;return}let i=ST.quest||0;
   while(i<QUESTS.length&&achieved.has(QUESTS[i][0])){const q=QUESTS[i];for(const[id,n]of q[3]){const r=addItem(id,n);if(r>0)spawnItem(id,r,P.p.x,P.p.y+1,P.p.z)}toast('📜 魔導之路完成：'+q[1]+'！獲得 '+q[3].map(([id,n])=>(IT[id]||BL[id]).name+'×'+n).join('、'),true);snd('levelup');i++;ST.quest=i;dirtySave=true;if(i>=QUESTS.length)achieve('questall')}
-  if(!qEl){qEl=document.createElement('div');qEl.id='quest';qEl.innerHTML='<b>📜 魔導之路</b><span></span><small></small>';qEl.onclick=()=>{qEl.classList.toggle('min')};document.body.appendChild(qEl)}
+  if(!qEl){qEl=document.createElement('div');qEl.id='quest';qEl.innerHTML='<b>📜 魔導之路</b><span></span><small></small>';qEl.onclick=()=>{qEl.classList.toggle('min')};hudCards().appendChild(qEl)}
   const vis=i<QUESTS.length&&questVisible()&&ui===null;qEl.hidden=!vis;if(!vis||qShown===i)return;qShown=i;const q=QUESTS[i];
   qEl.children[1].textContent=(i+1)+'/'+QUESTS.length+'　'+q[1];qEl.children[2].textContent=q[2]}

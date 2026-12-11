@@ -1,5 +1,5 @@
 'use strict';
-/* 水獺：在河流與海邊的水面上仰躺漂浮，兩兩手牽手不會漂散，偶爾在肚子上敲貝殼。丟一條生魚到牠附近的水裡，牠會翻身潛下去抓，然後送你一顆貝殼（海晶石碎片或泥土裡挖到的寶） */
+/* 水獺：在河流與海邊的水面上仰躺漂浮，兩兩手牽手不會漂散，偶爾在肚子上敲貝殼。丟一條生魚到牠附近的水裡，牠會翻身潛下去抓，然後送你一份禮物（龜殼片、海晶石碎片，偶爾是傳送珍珠） */
 const otters=[];let otterScan=0;
 function makeOtter(){const g=new THREE.Group(),M=c=>new THREE.MeshLambertMaterial({color:c}),B=(w,h,d,m,x,y,z,p)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);(p||g).add(b);return b};
   const fur=M(0x6a4a2c),belly=M(0xb8946a),dk=M(0x2a1a10),sh=M(0xe8d8c0);
@@ -23,7 +23,7 @@ function tickOtters(dt){otterScan-=dt;const pp=P.p;
     else{o.yaw+=Math.sin(o.t*.2)*dt*.15;const nx=o.x+Math.sin(o.yaw)*dt*.15,nz=o.z+Math.cos(o.yaw)*dt*.15;if(getBlock(Math.floor(nx),SEA,Math.floor(nz))===WATER){o.x=nx;o.z=nz}else o.yaw+=Math.PI}
     let y=SEA+.92+Math.sin(o.t*1.3)*.03,roll=Math.PI;
     if(o.dive){o.dive-=dt;y-=Math.sin(Math.min(1,o.dive/1.6)*Math.PI)*.9;roll=Math.PI*(1-Math.min(1,o.dive/.4));
-      if(o.dive<=0){o.dive=0;const r=Math.random(),loot=r<.12?PEARL:r<.3?PRISM:SHELL;spawnItem(loot,1,o.x,SEA+1.4,o.z,(pp.x-o.x)*.6,3,(pp.z-o.z)*.6);glowBurst(o.x,SEA+1,o.z,0xa0d8ff,6,.5);toast('🦦 水獺浮上來，送你一份禮物！');achieve('otter')}}
+      if(o.dive<=0){o.dive=0;const r=Math.random(),loot=r<.12?PEARL:r<.3?PRISM:SCUTE;spawnItem(loot,1,o.x,SEA+1.4,o.z,(pp.x-o.x)*.6,3,(pp.z-o.z)*.6);glowBurst(o.x,SEA+1,o.z,0xa0d8ff,6,.5);toast('🦦 水獺浮上來，送你一份禮物！');achieve('otter')}}
     o.g.position.set(o.x,y,o.z);o.g.rotation.set(0,o.yaw,0);o.body.rotation.z=roll;
     // 敲貝殼
     const knock=!o.dive&&(o.t%14)<3;o.shell.visible=knock;o.paws.forEach((p,j)=>p.rotation.x=knock?-.6+Math.abs(Math.sin(o.t*10))*.5:(o.mate?-.2:0));

@@ -15,7 +15,7 @@ addEventListener('load',()=>{setInterval(()=>{if(typeof started==='undefined'||!
   const vis=survival()&&i<STARTER.length&&ui===null&&!busy&&!inNether(P.p.x)&&!inVoid(P.p.x);
   if(!stEl){if(!vis)return;stEl=document.createElement('div');stEl.id='starter';stEl.innerHTML='<b>🌱 起步</b><span></span><small></small>';
     if(localStorage.getItem('startermin')==='1')stEl.classList.add('min');
-    stEl.onclick=()=>{localStorage.setItem('startermin',stEl.classList.toggle('min')?1:0)};document.body.appendChild(stEl)}
+    stEl.onclick=()=>{localStorage.setItem('startermin',stEl.classList.toggle('min')?1:0)};hudCards().appendChild(stEl)}
   stEl.hidden=!vis;if(!vis||stShown===i)return;
   if(stShown>=0&&i>stShown){stEl.classList.remove('pop');void stEl.offsetWidth;stEl.classList.add('pop')}
   stShown=i;const s=STARTER[i];stEl.children[1].textContent=(i+1)+'/'+STARTER.length+'　'+s[1];stEl.children[2].textContent=s[2]},1000)});

@@ -559,6 +559,83 @@ body.photo #nvveil{display:none}
 #bksize{font-weight:400;font-size:12px;opacity:.7}
 /* 啟動閘門還沒放行前（通常只有幾十毫秒），先別讓人按開始 */
 html.booting .go{pointer-events:none;opacity:.6}
+/* ===== 字型：像素字只留給大標題；其他文字用系統字型（像素字的 2、5、7 在小尺寸很難辨認） ===== */
+html,body{font-family:system-ui,"PingFang TC","Noto Sans TC",sans-serif}
+h1,h2{font-family:"Pixelify Sans","PingFang TC","Noto Sans TC",system-ui,sans-serif}
+.slot .n,.cell .n{font-variant-numeric:tabular-nums}
+#label:empty{display:none}
+#hudcards{display:contents}
+#invclose{flex:none;min-height:0}
+
+/* ===== 觸控版遊玩介面 ===== */
+/* 狀態列：空的護甲／氧氣列收起來，兩者共用一行，整組貼近快捷欄 */
+body.touch #stats{bottom:calc(86px + env(safe-area-inset-bottom));row-gap:3px}
+body.touch #stats .row{height:17px;order:2}
+body.touch #stats .row:not([id]),body.touch #stats .row:empty{display:none}
+body.touch #stats #armor{order:1;grid-column:1}body.touch #stats #air{order:1;grid-column:2}
+body.touch #hearts{grid-column:1}body.touch #food{grid-column:2}
+body.touch #xp{bottom:calc(76px + env(safe-area-inset-bottom));height:5px}
+/* 快捷欄：觸控用不到 1～9 的數字 */
+body.touch .slot>b{display:none}
+/* 座標做成小標籤，插路標鈕貼在小地圖右下角 */
+body.touch #mapxy{font:600 10px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:4px 8px;border-radius:9px;background:rgba(24,16,8,.55);text-shadow:none;white-space:nowrap}
+body.touch #wpbtn{position:absolute;margin:0;left:auto;right:-8px;top:62px;width:34px;height:34px;border-radius:50%}
+/* 提示卡：小地圖右邊，一行標題＋一行說明，不再擋住畫面中央 */
+body.touch #hudcards{position:fixed;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;top:calc(66px + env(safe-area-inset-top));left:calc(120px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right))}
+body.touch #hudcards>*{position:static;max-width:100%;padding:5px 10px 5px 9px;pointer-events:auto;font-size:12.5px;line-height:1.35;border-left-width:3px}
+body.touch #hudcards>#daily{order:2}
+body.touch #hudcards>:not(.min)>b{display:none}
+body.touch #hudcards small{margin-top:0;font-size:11px;line-height:1.35;opacity:.85}
+body.touch:has(#bossbar:not([hidden])) #hudcards{display:none}
+/* 打開背包時，底下的狀態列與快捷欄先藏起來 */
+body.touch:has(#inv:not([hidden])) :is(#stats,#bar,#xp,#hudcards){visibility:hidden}
+
+/* 直式：以跳躍鍵為中心排兩欄，避開搖桿與準星 */
+@media(orientation:portrait){
+  body.touch{--cb:calc(176px + env(safe-area-inset-bottom));--cr:max(18px,env(safe-area-inset-right))}
+  body.touch #stick{margin:0;left:max(16px,env(safe-area-inset-left));bottom:var(--cb);width:120px;height:120px}
+  body.touch #knob{width:52px;height:52px;margin:-26px 0 0 -26px}
+  body.touch :is(#bjump,#bmode,#bsneak,#bwand,#bover,#bfly,#bdown){margin:0}
+  body.touch #bjump{width:78px;height:78px;right:var(--cr);bottom:var(--cb)}
+  body.touch #bmode{width:62px;height:62px;right:calc(var(--cr) + 88px);bottom:var(--cb)}
+  body.touch :is(#bsneak,#bwand,#bover,#bfly,#bdown){width:52px;height:52px}
+  body.touch :is(#bsneak,#bwand,#bover,#bfly,#bdown)::before{width:24px;height:24px}
+  body.touch #bsneak{right:calc(var(--cr) + 13px);bottom:calc(var(--cb) + 88px)}
+  body.touch #bwand{right:calc(var(--cr) + 80px);bottom:calc(var(--cb) + 74px)}
+  body.touch #bover{right:calc(var(--cr) + 13px);bottom:calc(var(--cb) + 150px)}
+  body.touch #bfly{right:calc(var(--cr) + 80px);bottom:calc(var(--cb) + 136px)}
+  /* 下降：飛行時取代蹲下的位置；搭熱氣球時放在挖／放左邊 */
+  body.touch #bdown{right:calc(var(--cr) + 160px);bottom:var(--cb)}
+  body.touch #bfly.on:not([hidden])~#bdown{right:calc(var(--cr) + 13px);bottom:calc(var(--cb) + 88px)}
+  body.touch #bfly.on:not([hidden])~#bsneak{display:none}
+  body.touch #label{top:calc(182px + env(safe-area-inset-top));bottom:auto}
+  body.touch #toast{top:calc(216px + env(safe-area-inset-top));font-size:16px}
+  /* 背包：貼底的面板，格子放到最大，拇指比較好按 */
+  body.touch #inv{place-items:end center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  body.touch #inv .board{padding:12px 10px;border-width:3px;border-radius:16px}
+  body.touch #inv .board::before,body.touch #inv .board::after{display:none}
+  body.touch #inv .g9{gap:2px}
+  body.touch #invhint{margin:6px 2px 0;font-size:12px;line-height:1.45;opacity:.8}
+}
+@media(max-width:600px){.invtools .btn2{flex:1 1 auto;border-radius:10px}}
+/* 橫式：提示卡在小地圖與羅盤之間 */
+@media(max-height:440px){
+  body.touch #hudcards{top:calc(8px + env(safe-area-inset-top));left:calc(142px + env(safe-area-inset-left));right:auto;width:176px}
+  body.touch #wpbtn{left:auto;right:-10px;top:96px}
+}
+@media(orientation:portrait){body.touch #areatitle{top:max(22%,172px)}}
+/* 快捷欄格子較大的螢幕（橫式、平板）：經驗條與狀態列跟著往上一點 */
+@media(min-width:601px){body.touch #xp{bottom:calc(82px + env(safe-area-inset-bottom))}body.touch #stats{bottom:calc(92px + env(safe-area-inset-bottom))}}
+/* 橫式：法杖兩鍵收進右手拇指範圍；飛行時下降取代蹲下 */
+@media(max-height:440px){
+  body.touch{--cr:max(22px,env(safe-area-inset-right))}
+  body.touch :is(#bwand,#bover,#bsneak){width:52px;height:52px}
+  body.touch #bwand{right:calc(var(--cr) + 90px);bottom:calc(174px + env(safe-area-inset-bottom))}
+  body.touch #bover{right:calc(var(--cr) + 152px);bottom:calc(166px + env(safe-area-inset-bottom))}
+  body.touch #bdown{right:calc(var(--cr) + 85px);bottom:calc(234px + env(safe-area-inset-bottom))}
+  body.touch #bfly.on:not([hidden])~#bdown{right:calc(var(--cr) + 160px);bottom:calc(106px + env(safe-area-inset-bottom));width:54px;height:54px}
+  body.touch #bfly.on:not([hidden])~#bsneak{display:none}
+}
 </style>
 </head>
 <body>
@@ -2680,7 +2757,7 @@ addEventListener('load',()=>{setInterval(()=>{if(typeof started==='undefined'||!
   const vis=survival()&&i<STARTER.length&&ui===null&&!busy&&!inNether(P.p.x)&&!inVoid(P.p.x);
   if(!stEl){if(!vis)return;stEl=document.createElement('div');stEl.id='starter';stEl.innerHTML='<b>🌱 起步</b><span></span><small></small>';
     if(localStorage.getItem('startermin')==='1')stEl.classList.add('min');
-    stEl.onclick=()=>{localStorage.setItem('startermin',stEl.classList.toggle('min')?1:0)};document.body.appendChild(stEl)}
+    stEl.onclick=()=>{localStorage.setItem('startermin',stEl.classList.toggle('min')?1:0)};hudCards().appendChild(stEl)}
   stEl.hidden=!vis;if(!vis||stShown===i)return;
   if(stShown>=0&&i>stShown){stEl.classList.remove('pop');void stEl.offsetWidth;stEl.classList.add('pop')}
   stShown=i;const s=STARTER[i];stEl.children[1].textContent=(i+1)+'/'+STARTER.length+'　'+s[1];stEl.children[2].textContent=s[2]},1000)});
@@ -2876,6 +2953,14 @@ function tickNightVision(dt){const t=(P.fx&&P.fx.night)||0;let want=0;
   const v=$('#nvveil');if(v)v.style.opacity=(nvK*.9).toFixed(3)}
 addEventListener('load',()=>{const v=document.createElement('div');v.id='nvveil';document.body.appendChild(v)});
 //# sourceURL=js/nightvision.js
+</script>
+<script>'use strict';
+/* 手機介面：起步、魔導之路、每日委託三張提示卡放進同一個容器，由 CSS 自動往下排，不必各自算位置（桌面版容器是 display:contents，位置照舊）；
+   背包說明在觸控時改成觸控的操作方式 */
+function hudCards(){let c=$('#hudcards');if(!c){c=document.createElement('div');c.id='hudcards';document.body.appendChild(c)}return c}
+addEventListener('load',()=>{const hint=()=>{$('#invhint').textContent='點一下拿起整組，再點格子放下；點面板外面可以丟掉。開啟「一次放一個」可以拆分。'};
+  if(touchMode)hint();else{const _en=enableTouch;enableTouch=function(){_en();hint()}}});
+//# sourceURL=js/mobileui.js
 </script>
 <script>'use strict';
 /* 受擊方向：被附近的敵對生物打到時，畫面中央周圍會出現一道紅色弧光，指向攻擊者所在的方向（背後的攻擊會出現在下方），1 秒後淡出 */
@@ -6567,7 +6652,7 @@ let qEl=null,qT=0,qShown=-1;
 function questVisible(){if(inMagic(P.p.x)||(ST.quest||0)>0)return true;for(const s of inv)if(s&&(SPELLS[s.id]||s.id===RKEY||s.id===MANASHARD))return true;return false}
 function tickQuests(dt){qT-=dt;if(qT>0)return;qT=1;if(!survival()){if(qEl)qEl.hidden=true;return}let i=ST.quest||0;
   while(i<QUESTS.length&&achieved.has(QUESTS[i][0])){const q=QUESTS[i];for(const[id,n]of q[3]){const r=addItem(id,n);if(r>0)spawnItem(id,r,P.p.x,P.p.y+1,P.p.z)}toast('📜 魔導之路完成：'+q[1]+'！獲得 '+q[3].map(([id,n])=>(IT[id]||BL[id]).name+'×'+n).join('、'),true);snd('levelup');i++;ST.quest=i;dirtySave=true;if(i>=QUESTS.length)achieve('questall')}
-  if(!qEl){qEl=document.createElement('div');qEl.id='quest';qEl.innerHTML='<b>📜 魔導之路</b><span></span><small></small>';qEl.onclick=()=>{qEl.classList.toggle('min')};document.body.appendChild(qEl)}
+  if(!qEl){qEl=document.createElement('div');qEl.id='quest';qEl.innerHTML='<b>📜 魔導之路</b><span></span><small></small>';qEl.onclick=()=>{qEl.classList.toggle('min')};hudCards().appendChild(qEl)}
   const vis=i<QUESTS.length&&questVisible()&&ui===null;qEl.hidden=!vis;if(!vis||qShown===i)return;qShown=i;const q=QUESTS[i];
   qEl.children[1].textContent=(i+1)+'/'+QUESTS.length+'　'+q[1];qEl.children[2].textContent=q[2]}
 //# sourceURL=js/quests.js
@@ -6584,7 +6669,7 @@ function tickDaily(dt){dT-=dt;if(dT>0)return;dT=1;if(!survival()){if(dEl)dEl.hid
   const q=DAILY[D.k],n=Math.min(q[1],(ST[q[0]]||0)-D.base);
   if(!D.done&&n>=q[1]){D.done=1;for(const[id,c]of q[3]){const r=addItem(id,c);if(r>0)spawnItem(id,r,P.p.x,P.p.y+1,P.p.z)}spawnXP(P.p.x,P.p.y+1,P.p.z,20);
     toast('📋 每日委託完成：'+q[2]+'！獲得 '+q[3].map(([id,c])=>(IT[id]||BL[id]).name+'×'+c).join('、'),true);snd('levelup');ST.dailyN=(ST.dailyN||0)+1;dirtySave=true;achieve('daily');if(ST.dailyN>=7)achieve('daily7')}
-  if(!dEl){dEl=document.createElement('div');dEl.id='daily';dEl.onclick=()=>dEl.classList.toggle('min');document.body.appendChild(dEl)}
+  if(!dEl){dEl=document.createElement('div');dEl.id='daily';dEl.onclick=()=>dEl.classList.toggle('min');hudCards().appendChild(dEl)}
   const vis=ui===null;dEl.hidden=!vis;const key=D.k+'|'+n+'|'+D.done;if(key===dKey)return;dKey=key;
   dEl.innerHTML='<b>📋 每日委託</b><span>'+(D.done?'✅ 今天的委託完成了，明天再來':q[2]+'　'+n+'/'+q[1])+'</span>'}
 //# sourceURL=js/daily.js
@@ -8267,7 +8352,7 @@ function tickSloths(dt){slothScan-=dt;const pp=P.p;
 //# sourceURL=js/sloth.js
 </script>
 <script>'use strict';
-/* 水獺：在河流與海邊的水面上仰躺漂浮，兩兩手牽手不會漂散，偶爾在肚子上敲貝殼。丟一條生魚到牠附近的水裡，牠會翻身潛下去抓，然後送你一顆貝殼（海晶石碎片或泥土裡挖到的寶） */
+/* 水獺：在河流與海邊的水面上仰躺漂浮，兩兩手牽手不會漂散，偶爾在肚子上敲貝殼。丟一條生魚到牠附近的水裡，牠會翻身潛下去抓，然後送你一份禮物（龜殼片、海晶石碎片，偶爾是傳送珍珠） */
 const otters=[];let otterScan=0;
 function makeOtter(){const g=new THREE.Group(),M=c=>new THREE.MeshLambertMaterial({color:c}),B=(w,h,d,m,x,y,z,p)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);(p||g).add(b);return b};
   const fur=M(0x6a4a2c),belly=M(0xb8946a),dk=M(0x2a1a10),sh=M(0xe8d8c0);
@@ -8291,7 +8376,7 @@ function tickOtters(dt){otterScan-=dt;const pp=P.p;
     else{o.yaw+=Math.sin(o.t*.2)*dt*.15;const nx=o.x+Math.sin(o.yaw)*dt*.15,nz=o.z+Math.cos(o.yaw)*dt*.15;if(getBlock(Math.floor(nx),SEA,Math.floor(nz))===WATER){o.x=nx;o.z=nz}else o.yaw+=Math.PI}
     let y=SEA+.92+Math.sin(o.t*1.3)*.03,roll=Math.PI;
     if(o.dive){o.dive-=dt;y-=Math.sin(Math.min(1,o.dive/1.6)*Math.PI)*.9;roll=Math.PI*(1-Math.min(1,o.dive/.4));
-      if(o.dive<=0){o.dive=0;const r=Math.random(),loot=r<.12?PEARL:r<.3?PRISM:SHELL;spawnItem(loot,1,o.x,SEA+1.4,o.z,(pp.x-o.x)*.6,3,(pp.z-o.z)*.6);glowBurst(o.x,SEA+1,o.z,0xa0d8ff,6,.5);toast('🦦 水獺浮上來，送你一份禮物！');achieve('otter')}}
+      if(o.dive<=0){o.dive=0;const r=Math.random(),loot=r<.12?PEARL:r<.3?PRISM:SCUTE;spawnItem(loot,1,o.x,SEA+1.4,o.z,(pp.x-o.x)*.6,3,(pp.z-o.z)*.6);glowBurst(o.x,SEA+1,o.z,0xa0d8ff,6,.5);toast('🦦 水獺浮上來，送你一份禮物！');achieve('otter')}}
     o.g.position.set(o.x,y,o.z);o.g.rotation.set(0,o.yaw,0);o.body.rotation.z=roll;
     // 敲貝殼
     const knock=!o.dive&&(o.t%14)<3;o.shell.visible=knock;o.paws.forEach((p,j)=>p.rotation.x=knock?-.6+Math.abs(Math.sin(o.t*10))*.5:(o.mate?-.2:0));
