@@ -3374,6 +3374,12 @@ function move(a,d){if(!d)return false;const sx=P.p.x,sy=P.p.y,sz=P.p.z,hit=colli
     if(autoJumpOn()&&!keys.ShiftLeft&&!P.water&&!P.ladder&&P.v.y<=0){P.p.set(sx,sy,sz);
       const ok=!collideMove(P.p,.3,1.8,1,1.1,null)&&!collideMove(P.p,.3,1.8,a,d,null);P.p.set(hx,sy,hz);
       if(ok){P.v.y=fxOn('jump')?11.6:8.7;P.canStep=false;P.exh+=.05}}}
+  // 從水裡上岸：在水中往岸邊推、岸上有空間時往上一蹬（水中的上浮速度太慢，單靠游泳爬不上一格高的岸）
+  // 找出岸頂比腳高多少（最多 2 格，跟游到水面時的高度差差不多），依高度給剛好夠的起跳速度；貼著岸壁時也會慢慢往上游
+  if(hit&&a!==1&&P.water&&!(P.wexit>0)&&!P.fly&&!keys.ShiftLeft){const hx=P.p.x,hz=P.p.z;P.wallSwim=true;
+    for(let up=.25;up<=2.01;up+=.25){P.p.set(sx,sy,sz);if(collideMove(P.p,.3,1.8,1,up,null))break;
+      if(!collideMove(P.p,.3,1.8,a,d+Math.sign(d)*.15,null)){P.wexit=.5;P.v.y=Math.max(P.v.y,Math.sqrt(56*(up+.2)));break}}
+    P.p.set(hx,sy,hz)}
   return hit}
 function physics(dt){
   if(P.riding){if(P.riding.balloon)return;if(P.riding.wings){if((keys.ShiftLeft||keys.ShiftRight)&&P.riding.ground)dismount();return}if(keys.Space){keys.Space=false;const mv=ridingHorse()&&(keys.KeyW||joy.y<-.3);if(!(mv&&horseJump(P.riding)))dismount()}return}
@@ -3389,15 +3395,15 @@ function physics(dt){
   const k=Math.min(1,dt*(P.fly?8:onIce?1.6:P.ground?16:5));P.v.x+=(wx-P.v.x)*k;P.v.z+=(wz-P.v.z)*k;
   const wasGround=P.ground;
   if(P.fly){const u=(keys.Space?1:0)-(keys.KeyC?1:0);let ty=u*sp;if(P.broom&&fw>0)ty+=Math.sin(P.pitch)*sp*fw;P.v.y+=(ty-P.v.y)*Math.min(1,dt*8)}
-  else if(P.water){P.v.y-=10*dt;if(keys.Space)P.v.y+=24*dt;P.v.y=clamp(P.v.y,-3.5,4)}
-  else{P.v.y-=28*dt;if(keys.Space&&P.ground){P.v.y=fxOn('jump')?11.6:8.7;P.exh+=P.sprint?.2:.05}P.v.y=Math.max(P.v.y,fxOn('slowfall')?-3:-55)}
+  else if(P.water&&!(P.wexit>0)){P.v.y-=10*dt;if(keys.Space||P.wallSwim)P.v.y+=24*dt;P.v.y=clamp(P.v.y,-3.5,4)}
+  else{if(P.wexit>0)P.wexit-=dt;P.v.y-=28*dt;if(keys.Space&&P.ground){P.v.y=fxOn('jump')?11.6:8.7;P.exh+=P.sprint?.2:.05}P.v.y=Math.max(P.v.y,fxOn('slowfall')?-3:-55)}
   // 梯子：往前推或按跳躍往上爬，否則慢慢滑下
   {const b1=getBlock(Math.floor(P.p.x),Math.floor(P.p.y+.1),Math.floor(P.p.z)),b2=getBlock(Math.floor(P.p.x),Math.floor(P.p.y+1),Math.floor(P.p.z));P.ladder=!P.fly&&(b1===LADDER||b2===LADDER||b1===VINE||b2===VINE||b1===SCAFF||b2===SCAFF)}
   P.web=!P.fly&&inWeb();if(P.web){P.v.y=clamp(P.v.y,-1.2,1.5);P.fallY=null}qsPhys();
   if(P.ladder){if(fw>.2||keys.Space)P.v.y=3.2;else if(keys.KeyC||sh)P.v.y=0;else P.v.y=Math.max(P.v.y,-2.4);P.fallY=null}
   const ox=P.p.x,oz=P.p.z;
   const n=Math.ceil(Math.max(Math.abs(P.v.x),Math.abs(P.v.y),Math.abs(P.v.z))*dt/.35)||1,s=dt/n;P.canStep=wasGround&&!P.fly&&P.v.y<=0;P.ground=false;
-  const vy0=P.v.y;
+  const vy0=P.v.y;P.wallSwim=false;
   for(let i=0;i<n;i++){if(move(0,P.v.x*s))P.v.x=0;if(move(1,P.v.y*s))P.v.y=0;if(move(2,P.v.z*s))P.v.z=0}
   // 黏液方塊：落下會彈起來，也不會摔傷
   if(P.ground&&!P.fly&&getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===SLIMEBLK){P.fallY=null;if(vy0<-3&&!keys.ShiftLeft){P.v.y=-vy0*.82;P.ground=false;snd('jumpslime')}}
