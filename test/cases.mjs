@@ -246,6 +246,15 @@ export const cases=[
     const r=await pg.eval(()=>{const b=document.querySelector('#bootfail'),k=b.querySelector('button').getBoundingClientRect(),v=s=>{const e=document.querySelector(s);return!!e&&e.offsetHeight>0};return{webgl:b.innerText.includes('WebGL'),btn:k.height>=40&&k.bottom<=innerHeight,play:v('#play'),status:v('#status'),tabs:v('#mtabs'),toast:document.querySelector('#toast').textContent,frame:typeof frame}});
     eq(r,{webgl:true,btn:true,play:false,status:false,tabs:false,toast:'',frame:'undefined'},'說明畫面');
     pg.errors=pg.errors.filter(e=>!e.includes('THREE.WebGLRenderer'));eq(pg.errors,[],'連帶錯誤')}},
+  {name:'摺疊手機展開：真的點一下背包鈕會打開並保持打開；羅盤不壓到按鈕；四顆快捷鈕的字不貼邊',mobile:true,async run(pg){
+    for(const[w,h]of[[673,711],[673,841],[392,820]]){await pg.size(w,h);await pg.load();await pg.play();await pg.eval(()=>{T.calm();T.pad();localStorage.setItem('qc2',1)});await pg.sleep(300);const S=w+'×'+h+' ';
+      const c=s=>pg.eval(s=>{const r=$(s).getBoundingClientRect();return[(r.left+r.right)/2,(r.top+r.bottom)/2]},s);
+      await pg.tap(await c('#binv'));await pg.sleep(500);eq(await pg.eval('ui'),'inv',S+'點背包鈕之後');
+      await pg.tap(await c('#invclose'));await pg.sleep(500);eq(await pg.eval('ui'),null,S+'點關閉鈕之後');
+      await pg.tap(await c('#bmenu'));await pg.sleep(500);eq(await pg.eval('ui'),'menu',S+'點選單鈕之後');
+      none(await pg.eval(()=>{const bad=[],R=e=>e.getBoundingClientRect(),q=$('#quickrow');while([...q.children].filter(b=>!b.hidden).length<4){const b=document.createElement('button');b.className='btn2 alt';b.textContent='安裝';q.append(b)}
+        for(const b of q.children){if(b.hidden)continue;const g=document.createRange();g.selectNodeContents(b);const t=g.getBoundingClientRect(),r=R(b);if(t.left-r.left<5||r.right-t.right<5)bad.push(b.textContent+' 的字貼邊')}
+        setUI(null);const a=R($('#cbar')),d=R($('#bdrop'));if(a.width&&a.right>d.left-2)bad.push('羅盤壓到丟東西鈕 '+Math.round(a.right-d.left));return bad}),S)}}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

@@ -1171,6 +1171,23 @@ html.bootfail #menu #bootfail{display:block}
 #bootfail b{font-size:18px;color:#ffe7a3}
 #bootfail p{margin:6px 0}#bootfail ul{margin:6px 0 16px;padding-left:1.3em}#bootfail li{margin:4px 0}
 #bootfail .go{pointer-events:auto;opacity:1}
+
+/* ===== 摺疊手機展開（接近正方形的直式） ===== */
+/* 上方中間的羅盤縮短，不壓到右上角三顆按鈕 */
+@media(orientation:portrait) and (min-width:601px) and (max-width:767px){body.touch #cbar canvas{width:180px;height:26px}}
+/* 背包格子依高度縮小，整頁不用捲動 */
+@media(orientation:portrait) and (min-width:601px) and (max-height:900px){
+  body.touch #inv .g9{grid-template-columns:repeat(9,minmax(0,1fr))}
+  body.touch #inv .g9 .cell{aspect-ratio:auto;height:clamp(40px,calc((100dvh - 640px)/4),56px)}
+  body.touch #inv .g9 .cell img{width:auto;height:78%;aspect-ratio:1}
+  body.touch #invhint{display:none}
+}
+/* 選單快捷鈕有四顆時（Android 多一顆「安裝」），直拿手機改成圖示在上、文字在下 */
+@media(orientation:portrait) and (max-width:480px){
+  body.touch #quickrow:has(>.btn2:not([hidden])~.btn2:not([hidden])~.btn2:not([hidden])~.btn2:not([hidden])){gap:6px}
+  body.touch #quickrow:has(>.btn2:not([hidden])~.btn2:not([hidden])~.btn2:not([hidden])~.btn2:not([hidden])) .btn2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:6px 2px;font-size:13px;letter-spacing:0}
+  body.touch #quickrow:has(>.btn2:not([hidden])~.btn2:not([hidden])~.btn2:not([hidden])~.btn2:not([hidden])) .btn2 u-i{margin:0}
+}
 </style>
 </head>
 <body>
@@ -10685,6 +10702,17 @@ $('#newworld').addEventListener('click',e=>{
   const v=$('#seed').value.trim();let s=/^\d+$/.test(v)?+v:0;if(!s){for(const ch of v)s=Math.imul(s^ch.charCodeAt(0),16777619);if(!v)s=Math.random()*4294967295}
   newWorld(s>>>0);msg('新世界已建立。')});
 //# sourceURL=js/input.js
+</script>
+<script>'use strict';
+/* 擋掉「穿透點擊」：背包鈕、選單鈕在手指按下時就打開畫面，放開時瀏覽器還會補一個 click，
+   落在剛出現的畫面上。摺疊手機展開時，背包的關閉鈕剛好在背包鈕的位置，背包一打開就被關掉。
+   規則：按下到放開之間換了畫面，而且 click 落在別的元件上，就不是玩家想按的，直接忽略 */
+{let el=null,was=null,up=0;
+  addEventListener('pointerdown',e=>{el=e.isPrimary?e.target:null;was=ui},true);
+  addEventListener('pointerup',()=>{up=performance.now()},true);
+  addEventListener('click',e=>{const d=el;el=null;if(!d||!e.isTrusted||!e.detail||ui===was||performance.now()-up>700)return;
+    if(d===e.target||d.contains(e.target))return;e.preventDefault();e.stopImmediatePropagation()},true)}
+//# sourceURL=js/ghostclick.js
 </script>
 <script>'use strict';
 /* 存檔、新世界、主迴圈 */

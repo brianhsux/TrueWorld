@@ -1144,3 +1144,20 @@ html.bootfail #menu #bootfail{display:block}
 #bootfail b{font-size:18px;color:#ffe7a3}
 #bootfail p{margin:6px 0}#bootfail ul{margin:6px 0 16px;padding-left:1.3em}#bootfail li{margin:4px 0}
 #bootfail .go{pointer-events:auto;opacity:1}
+
+/* ===== 摺疊手機展開（接近正方形的直式） ===== */
+/* 上方中間的羅盤縮短，不壓到右上角三顆按鈕 */
+@media(orientation:portrait) and (min-width:601px) and (max-width:767px){body.touch #cbar canvas{width:180px;height:26px}}
+/* 背包格子依高度縮小，整頁不用捲動 */
+@media(orientation:portrait) and (min-width:601px) and (max-height:900px){
+  body.touch #inv .g9{grid-template-columns:repeat(9,minmax(0,1fr))}
+  body.touch #inv .g9 .cell{aspect-ratio:auto;height:clamp(40px,calc((100dvh - 640px)/4),56px)}
+  body.touch #inv .g9 .cell img{width:auto;height:78%;aspect-ratio:1}
+  body.touch #invhint{display:none}
+}
+/* 選單快捷鈕有四顆時（Android 多一顆「安裝」），直拿手機改成圖示在上、文字在下 */
+@media(orientation:portrait) and (max-width:480px){
+  body.touch #quickrow:has(>.btn2:not([hidden])~.btn2:not([hidden])~.btn2:not([hidden])~.btn2:not([hidden])){gap:6px}
+  body.touch #quickrow:has(>.btn2:not([hidden])~.btn2:not([hidden])~.btn2:not([hidden])~.btn2:not([hidden])) .btn2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:6px 2px;font-size:13px;letter-spacing:0}
+  body.touch #quickrow:has(>.btn2:not([hidden])~.btn2:not([hidden])~.btn2:not([hidden])~.btn2:not([hidden])) .btn2 u-i{margin:0}
+}
