@@ -20,7 +20,7 @@ function tickWps(){for(const w of wps){const same=inNether(w.x)===inNether(P.p.x
   const d=Math.hypot(w.x+.5-P.p.x,w.z+.5-P.p.z),sp=w.m.userData.sp,s=clamp(d*.14,1.4,24);sp.scale.set(s*2.6,s*.5,1);sp.position.y=Math.min(P.p.y-w.y+2+d*.03,60)}}
 function wpMapDots(){for(const w of wps){if(inNether(w.x)!==inNether(P.p.x))continue;let dx=(w.x-P.p.x)*2,dz=(w.z-P.p.z)*2;const l=Math.hypot(dx,dz);if(l>58){dx*=58/l;dz*=58/l}
   mctx.fillStyle=w.c;mctx.strokeStyle='#000';mctx.lineWidth=1;mctx.beginPath();mctx.arc(64+dx,64+dz,3.5,0,7);mctx.fill();mctx.stroke()}}
-function renderWps(){const el=$('#wplist');if(!el)return;if(!wps.length){el.innerHTML='<p class="hint">還沒有路標。遊戲中按 N（手機點小地圖下方的 📍）就能在所在位置插一個。</p>';return}
+function renderWps(){const el=$('#wplist');if(!el)return;if(!wps.length){el.innerHTML='<p class="hint">'+touchText('還沒有路標。遊戲中按 N（手機點小地圖下方的 📍）就能在所在位置插一個。')+'</p>';return}
   el.innerHTML=wps.map((w,i)=>`<div class="wp"><i style="background:${w.c}"></i><input data-i="${i}" value="${w.n.replace(/"/g,'&quot;')}" maxlength="16"><small>${w.x}, ${w.y}, ${w.z}${inNether(w.x)?'（異界）':''}　${Math.round(Math.hypot(w.x-P.p.x,w.z-P.p.z))} 格</small><button data-del="${i}">刪除</button></div>`).join('')}
 $('#wplist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)removeWp(+b.dataset.del)});
 $('#wplist').addEventListener('change',e=>{const inp=e.target.closest('input[data-i]');if(!inp)return;const w=wps[+inp.dataset.i];if(!w)return;w.n=inp.value.trim()||w.n;

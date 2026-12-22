@@ -889,3 +889,30 @@ body.coaching[data-coach=tap] #coachhand{animation:coachtap 1.2s ease-out infini
 @media(prefers-reduced-motion:reduce){#coachhand,body.coaching #stick,body.coaching #binv{animation-duration:4s!important}}
 #coachagain{width:100%;margin:10px 0 0}
 @media(orientation:portrait) and (max-height:700px){body.coaching.playing #coach{top:calc(138px + env(safe-area-inset-top));padding:9px 16px 3px}}
+
+/* ===== 創造模式物品列 ===== */
+#palrow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}#palq{flex:1 1 130px;min-width:0;min-height:40px;box-sizing:border-box;padding:0 12px;font:16px/1.2 system-ui,sans-serif;color:#2a1a0c;background:#f2e2c0;border:2px solid #3b2714;border-radius:8px}
+#palkinds{display:flex;gap:4px;flex:1 1 260px}#palkinds .btn2{flex:1;margin:0;min-height:40px;padding:0 6px;font-size:13px;white-space:nowrap}#palkinds .btn2.on{color:#2c1d0f;background:linear-gradient(#ffe7a3,#e8c878)}
+.pal .cell[hidden]{display:none}#palnone{text-align:center;padding:14px 0}
+#inv.palonly :is(#craftbox,#book,#bookbtn){display:none!important}
+body.touch #inv.palonly #creative{display:block}
+@media(orientation:portrait){body.touch #inv.palonly #cpal{max-height:none;height:clamp(150px,calc(100dvh - 470px),520px);align-content:start}}
+@media(max-height:440px){body.touch #inv.palonly #cpal{max-height:none;height:calc(100dvh - 176px);align-content:start}body.touch #inv.palonly #palrow{gap:6px;margin-bottom:6px}}
+/* ===== 手機暫停選單：玩到一半打開時，上半部收短，讓分頁內容有地方放 ===== */
+body.touch.playing2 #menutip,body.touch.playing2 #status:not(.loading){display:none}
+body.touch.playing2 #menu .mhead h1{font-size:26px;margin:0}
+body.touch.playing2 #worldchips{margin:6px 0 10px}
+.set>.moderow{margin:0}
+@media(max-height:440px){
+  body.touch #inv.palonly .invmain,body.touch #inv.palonly.bookopen:not(.nocraft) .invmain{grid-template-columns:minmax(0,1fr) auto;gap:8px 14px}
+  body.touch #inv.palonly .invmain>div:first-child,body.touch #inv.palonly.bookopen:not(.nocraft) .invmain>div:first-child{display:block;min-width:0}
+  body.touch #inv.palonly .invmain>div:last-child{grid-column:2;grid-row:1}
+  body.touch #inv.palonly #palkinds .btn2{padding:0 4px;min-width:36px}
+}
+@media(max-height:440px) and (max-width:700px){body.touch #inv.palonly #palkinds{flex-basis:100%;gap:2px}body.touch #inv.palonly #palkinds .btn2{font-size:12px;padding:0 1px}body.touch #inv.palonly :is(#ingrid,#inhot){grid-template-columns:repeat(9,26px);gap:2px}}
+/* 小螢幕開合成書：格子縮一點，背包和快捷欄整個看得到 */
+@media(max-height:350px){body.touch #inv.bookopen:not(.nocraft) :is(.g2,.g3) .cell{height:26px;width:26px}body.touch #inv.bookopen:not(.nocraft) .g2{grid-template-columns:repeat(2,26px)}body.touch #inv.bookopen:not(.nocraft) .g3{grid-template-columns:repeat(3,26px)}
+  body.touch #inv.bookopen:not(.nocraft) .g9{grid-template-columns:repeat(9,29px)}body.touch #blist{max-height:calc(100dvh - 176px)}}
+@media(orientation:portrait) and (max-height:600px){body.touch #inv #blist{max-height:96px}}
+/* 任務卡一次只顯示一張 */
+body.touch:has(#quest:not([hidden])) #starter{display:none}

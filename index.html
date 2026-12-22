@@ -916,6 +916,33 @@ body.coaching[data-coach=tap] #coachhand{animation:coachtap 1.2s ease-out infini
 @media(prefers-reduced-motion:reduce){#coachhand,body.coaching #stick,body.coaching #binv{animation-duration:4s!important}}
 #coachagain{width:100%;margin:10px 0 0}
 @media(orientation:portrait) and (max-height:700px){body.coaching.playing #coach{top:calc(138px + env(safe-area-inset-top));padding:9px 16px 3px}}
+
+/* ===== 創造模式物品列 ===== */
+#palrow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}#palq{flex:1 1 130px;min-width:0;min-height:40px;box-sizing:border-box;padding:0 12px;font:16px/1.2 system-ui,sans-serif;color:#2a1a0c;background:#f2e2c0;border:2px solid #3b2714;border-radius:8px}
+#palkinds{display:flex;gap:4px;flex:1 1 260px}#palkinds .btn2{flex:1;margin:0;min-height:40px;padding:0 6px;font-size:13px;white-space:nowrap}#palkinds .btn2.on{color:#2c1d0f;background:linear-gradient(#ffe7a3,#e8c878)}
+.pal .cell[hidden]{display:none}#palnone{text-align:center;padding:14px 0}
+#inv.palonly :is(#craftbox,#book,#bookbtn){display:none!important}
+body.touch #inv.palonly #creative{display:block}
+@media(orientation:portrait){body.touch #inv.palonly #cpal{max-height:none;height:clamp(150px,calc(100dvh - 470px),520px);align-content:start}}
+@media(max-height:440px){body.touch #inv.palonly #cpal{max-height:none;height:calc(100dvh - 176px);align-content:start}body.touch #inv.palonly #palrow{gap:6px;margin-bottom:6px}}
+/* ===== 手機暫停選單：玩到一半打開時，上半部收短，讓分頁內容有地方放 ===== */
+body.touch.playing2 #menutip,body.touch.playing2 #status:not(.loading){display:none}
+body.touch.playing2 #menu .mhead h1{font-size:26px;margin:0}
+body.touch.playing2 #worldchips{margin:6px 0 10px}
+.set>.moderow{margin:0}
+@media(max-height:440px){
+  body.touch #inv.palonly .invmain,body.touch #inv.palonly.bookopen:not(.nocraft) .invmain{grid-template-columns:minmax(0,1fr) auto;gap:8px 14px}
+  body.touch #inv.palonly .invmain>div:first-child,body.touch #inv.palonly.bookopen:not(.nocraft) .invmain>div:first-child{display:block;min-width:0}
+  body.touch #inv.palonly .invmain>div:last-child{grid-column:2;grid-row:1}
+  body.touch #inv.palonly #palkinds .btn2{padding:0 4px;min-width:36px}
+}
+@media(max-height:440px) and (max-width:700px){body.touch #inv.palonly #palkinds{flex-basis:100%;gap:2px}body.touch #inv.palonly #palkinds .btn2{font-size:12px;padding:0 1px}body.touch #inv.palonly :is(#ingrid,#inhot){grid-template-columns:repeat(9,26px);gap:2px}}
+/* 小螢幕開合成書：格子縮一點，背包和快捷欄整個看得到 */
+@media(max-height:350px){body.touch #inv.bookopen:not(.nocraft) :is(.g2,.g3) .cell{height:26px;width:26px}body.touch #inv.bookopen:not(.nocraft) .g2{grid-template-columns:repeat(2,26px)}body.touch #inv.bookopen:not(.nocraft) .g3{grid-template-columns:repeat(3,26px)}
+  body.touch #inv.bookopen:not(.nocraft) .g9{grid-template-columns:repeat(9,29px)}body.touch #blist{max-height:calc(100dvh - 176px)}}
+@media(orientation:portrait) and (max-height:600px){body.touch #inv #blist{max-height:96px}}
+/* 任務卡一次只顯示一張 */
+body.touch:has(#quest:not([hidden])) #starter{display:none}
 </style>
 </head>
 <body>
@@ -961,7 +988,7 @@ body.coaching[data-coach=tap] #coachhand{animation:coachtap 1.2s ease-out infini
         <div id="tradebox" hidden><div id="trows"></div></div>
         <div id="chestbox" hidden><div class="grid g9" id="chgrid"></div></div>
         <div class="craft" id="craftbox"><div id="armcol" class="grid armcol"></div><div id="cgrid" class="grid g2"></div><div class="arrow">→</div><div id="cout"></div></div>
-        <div id="book" hidden><input id="bookq" placeholder="搜尋配方或材料，例如：鐵、劍" aria-label="搜尋配方"><div id="blist"></div><p id="binfo" class="hint"></p></div>
+        <div id="book" hidden><input id="bookq" placeholder="搜尋配方或材料" aria-label="搜尋配方"><div id="blist"></div><p id="binfo" class="hint"></p></div>
         <div id="creative" hidden><p class="hint">創造模式物品：點一下拿起一組。</p><div id="cpal" class="grid pal"></div></div>
       </div>
       <div><div id="ingrid" class="grid g9"></div><div id="inhot" class="grid g9 hotrow"></div></div>
@@ -3286,9 +3313,11 @@ addEventListener('load',()=>{const board=document.querySelector('#menu .board'),
   // 世界摘要
   const sub=head.querySelector('.sub'),chips=document.createElement('div');chips.id='worldchips';sub.after(chips);
   const fresh=()=>{const old=everPlayed||started;sub.hidden=old;chips.hidden=!old;if(old)$('#play').textContent='繼續遊玩';
+    // 手機上玩過之後，模式切換收進「設定 → 世界」：平常用不到，也避免誤觸
+    document.body.classList.toggle('playing2',old&&started);if(touchMode&&old){const r=body.querySelector('.set'),m=head.querySelector('.moderow'),d=document.getElementById('diff');if(r&&m&&d){const c=[...r.children].find(c=>c.contains(d));if(c)c.before(m)}}
     const n=$('#achvn').textContent;chips.innerHTML='<span>第 '+((ST.days||0)+1)+' 天</span><span>'+(survival()?'生存':'創造')+'</span><span>等級 '+(P.lvl||0)+'</span><span>成就 '+achieved.size+'</span>'};
   const _setUI=setUI;setUI=function(n){const r=_setUI.apply(this,arguments);if(n==='menu')fresh();return r};
-  for(const b of head.querySelectorAll('.mode'))b.addEventListener('click',()=>setTimeout(fresh,0));fresh();
+  for(const b of head.querySelectorAll('.mode'))b.addEventListener('click',()=>setTimeout(fresh,0));setTimeout(fresh,0);
   // 設定分組
   const set=body.querySelector('.set'),row=id=>{const e=document.getElementById(id);return e&&[...set.children].find(c=>c.contains(e))};
   const G=[['畫面',['bright','rd','fov','gfxq','hdtex','bloomchk','lensfxchk']],['操作',['smartchk','sens','ajchk','hapchk']],['聲音',['vol','mus']],['世界',['diff','seed','bkexp']]];
@@ -3459,6 +3488,20 @@ addEventListener('load',()=>{document.addEventListener('visibilitychange',()=>{
   // iPhone 被來電打斷後，要等下一次碰螢幕才能恢復聲音
   addEventListener('pointerup',()=>{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})},true)});
 //# sourceURL=js/lifecycle.js
+</script>
+<script>'use strict';
+/* 創造模式物品列：搜尋與分類。手機上創造模式不需要合成，把合成格收起來，整個畫面都給物品列 */
+addEventListener('load',()=>{const cp=$('#cpal'),row=document.createElement('div');row.id='palrow';
+  const KINDS=[['全部',()=>true],['方塊',id=>isBlock(id)],['裝備',id=>!isBlock(id)&&!!(IT[id].dur||IT[id].tool||IT[id].stack===1)],['食物',id=>!isBlock(id)&&!!IT[id].food],['材料',id=>!isBlock(id)&&!IT[id].food&&!IT[id].dur&&!IT[id].tool&&IT[id].stack!==1]];
+  row.innerHTML='<input id="palq" type="search" enterkeyhint="done" autocomplete="off" placeholder="搜尋物品" aria-label="搜尋創造模式物品"><div id="palkinds" role="group" aria-label="物品分類">'+KINDS.map((k,i)=>'<button type="button" class="btn2" data-i="'+i+'">'+k[0]+'</button>').join('')+'</div>';
+  const none=document.createElement('p');none.id='palnone';none.className='hint';none.textContent='找不到這個物品，換個名字試試。';none.hidden=true;
+  $('#creative .hint').replaceWith(row);cp.after(none);const q=$('#palq');let kind=0;
+  const show=()=>{const s=q.value.trim().toLowerCase();let n=0;PAL.forEach((id,i)=>{const ok=KINDS[kind][1](id)&&(!s||iname(id).toLowerCase().includes(s));cellsPal[i].hidden=!ok;if(ok)n++});none.hidden=n>0;cp.scrollTop=0;
+    row.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===kind);b.setAttribute('aria-pressed',i===kind)})};
+  q.addEventListener('input',show);q.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape')q.blur()});
+  $('#palkinds').addEventListener('click',e=>{const b=e.target.closest('button');if(b){kind=+b.dataset.i;show()}});show();
+  const o=openInv;openInv=function(size){const r=o.apply(this,arguments);const c=$('#inv').classList,only=touchMode&&size===2&&!$('#creative').hidden;c.toggle('palonly',only);if(touchMode)c.toggle('bookopen',bookOn&&!only);return r}});
+//# sourceURL=js/palette.js
 </script>
 <script>'use strict';
 /* 手機拍照：從選單按「拍照」後先取景再拍。世界暫停，一指滑動轉方向、兩指拉近拉遠，下方是離開、快門、換濾鏡 */
@@ -6294,7 +6337,7 @@ function tickWps(){for(const w of wps){const same=inNether(w.x)===inNether(P.p.x
   const d=Math.hypot(w.x+.5-P.p.x,w.z+.5-P.p.z),sp=w.m.userData.sp,s=clamp(d*.14,1.4,24);sp.scale.set(s*2.6,s*.5,1);sp.position.y=Math.min(P.p.y-w.y+2+d*.03,60)}}
 function wpMapDots(){for(const w of wps){if(inNether(w.x)!==inNether(P.p.x))continue;let dx=(w.x-P.p.x)*2,dz=(w.z-P.p.z)*2;const l=Math.hypot(dx,dz);if(l>58){dx*=58/l;dz*=58/l}
   mctx.fillStyle=w.c;mctx.strokeStyle='#000';mctx.lineWidth=1;mctx.beginPath();mctx.arc(64+dx,64+dz,3.5,0,7);mctx.fill();mctx.stroke()}}
-function renderWps(){const el=$('#wplist');if(!el)return;if(!wps.length){el.innerHTML='<p class="hint">還沒有路標。遊戲中按 N（手機點小地圖下方的 📍）就能在所在位置插一個。</p>';return}
+function renderWps(){const el=$('#wplist');if(!el)return;if(!wps.length){el.innerHTML='<p class="hint">'+touchText('還沒有路標。遊戲中按 N（手機點小地圖下方的 📍）就能在所在位置插一個。')+'</p>';return}
   el.innerHTML=wps.map((w,i)=>`<div class="wp"><i style="background:${w.c}"></i><input data-i="${i}" value="${w.n.replace(/"/g,'&quot;')}" maxlength="16"><small>${w.x}, ${w.y}, ${w.z}${inNether(w.x)?'（異界）':''}　${Math.round(Math.hypot(w.x-P.p.x,w.z-P.p.z))} 格</small><button data-del="${i}">刪除</button></div>`).join('')}
 $('#wplist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)removeWp(+b.dataset.del)});
 $('#wplist').addEventListener('change',e=>{const inp=e.target.closest('input[data-i]');if(!inp)return;const w=wps[+inp.dataset.i];if(!w)return;w.n=inp.value.trim()||w.n;

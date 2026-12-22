@@ -79,7 +79,7 @@ export const cases=[
   await pg.eval(()=>{inv.fill(null);const x=Math.floor(P.p.x),y=Math.floor(P.p.y),z=Math.floor(P.p.z);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)setBlock(x+a,y-1,z+b,DIRT);P.yaw=0;P.pitch=-1});await pg.touch('Start',[200,420]);await go(3);await pg.touch('End');
   await pg.eval(()=>{inv[0]={id:DIRT,n:5};slot=0;refreshHUD()});await pg.sleep(150);await pg.touch('Start',[200,420]);await pg.touch('End');await go(4);
   await pg.touch('Start',await mid('#binv'));await pg.touch('End');await go(-1);eq(await pg.eval("[ui,localStorage.getItem('coach'),coachStart()]"),['inv','1',false],'教學結束')}},
-{name:'手機文字：指南、提示、任務沒有滑鼠鍵盤用語',mobile:true,async run(pg){await pg.load();await pg.play();
+{name:'手機文字：指南、提示、任務沒有滑鼠鍵盤用語',mobile:true,async run(pg){await pg.load();await pg.play();await pg.eval("setUI('menu')");
   none(await pg.eval(()=>{const re=/右鍵|左鍵|Shift|空白鍵|滑鼠|滾輪|按 [A-Z]\b|Enter/,bad=[];for(const el of document.querySelectorAll('.guide,.set,#achv,#touchnote,#wplist')){const w=document.createTreeWalker(el,4);for(let n;n=w.nextNode();){const m=re.exec(n.data);if(m&&(n.parentElement.getClientRects().length||n.parentElement.closest('details,[data-tab]'))&&!n.parentElement.closest('.keys'))bad.push(n.data.slice(Math.max(0,m.index-12),m.index+12))}}
     for(const s of [...STARTER.map(s=>s[2]),...QUESTS.map(q=>q[2])])if(re.test(s))bad.push(s);toast('拿水瓶右鍵放進去');if(re.test($('#toast').textContent))bad.push($('#toast').textContent);return bad}),'文字')}},
 {name:'手機：切到別的 App 會存檔並暫停，顯示卡資源被收回也能恢復畫面',mobile:true,async run(pg){await pg.load();await pg.eval('T.calm();T.pad()');await pg.play();
@@ -96,6 +96,11 @@ export const cases=[
   const n=()=>pg.eval("[document.querySelectorAll('#cpal img').length,PAL.length]");eq((await n())[0],0,'還沒打開背包就畫了');
   await pg.eval(()=>{document.querySelector('.mode[data-m=creative]')?.click();mode='creative';openInv(2)});await pg.sleep(400);const a=await n();ok(a[0]>10&&a[0]<a[1],'打開後畫了 '+a);
   const miss=await pg.eval(async()=>{const c=[...document.querySelectorAll('#cpal .cell[data-k=pal]')],bad=[];for(let i=0;i<c.length;i+=12)c[i].scrollIntoView(),await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,20)));c.at(-1).scrollIntoView();await new Promise(r=>setTimeout(r,200));for(const x of c)if(!x.firstChild)bad.push(x.dataset.i);return bad});none(miss,'物品圖示')}},
+{name:'創造模式物品可以搜尋和分類，每樣東西至少屬於一類',mobile:true,async run(pg){await pg.load();await pg.play();
+  const r=await pg.eval(()=>{mode='creative';openInv(2);const n=()=>cellsPal.filter(c=>!c.hidden).length,q=$('#palq'),k=[...document.querySelectorAll('#palkinds button')],o={all:n()===PAL.length};const seen=new Set();
+    for(const b of k.slice(1)){b.click();const v=cellsPal.map((c,i)=>c.hidden?-1:i).filter(i=>i>=0);if(!v.length)o.empty=b.textContent;v.forEach(i=>seen.add(i))}o.cover=seen.size===PAL.length;
+    k[0].click();q.value='火把';q.dispatchEvent(new Event('input'));o.torch=n()>0&&cellsPal.every((c,i)=>c.hidden||iname(PAL[i]).includes('火把'));q.value='沒這東西';q.dispatchEvent(new Event('input'));o.none=n()===0&&!$('#palnone').hidden;q.value='';q.dispatchEvent(new Event('input'));o.back=n()===PAL.length;o.craft=!!$('#craftbox').offsetParent;return o});
+  eq(r,{all:true,cover:true,torch:true,none:true,back:true,craft:false},'搜尋與分類')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},
