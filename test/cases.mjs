@@ -165,6 +165,8 @@ export const cases=[
 {name:'存檔：資料庫連線被系統關掉會自動重連；離開頁面時背景寫入中斷不誤報',mobile:true,async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(async()=>{idbDB.close();inv[3]={id:DIRT,n:37};dirtySave=true;save(true);await new Promise(r=>setTimeout(r,1200));const db=await idbReopen(),rec=await new Promise(r=>{const q=db.transaction('save').objectStore('save').get('main');q.onsuccess=()=>r(q.result)});db.close();return[JSON.stringify(idbDecode(rec)).includes('37'),!!$('#savewarn')]});eq(r,[true,false],'重新連線後存進資料庫');
   eq(await pg.eval(async()=>{const o=writeAll;writeAll=()=>Promise.reject(new Error('中斷'));const w=console.warn;console.warn=()=>{};dirtySave=true;save(true);await new Promise(r=>setTimeout(r,200));const a=[!!$('#savewarn'),dirtySave];writeAll=o;console.warn=w;return a}),[false,true],'有保險檔就不警告，之後重存')}},
+{name:'手機橫拿開鍵盤只剩一小條時，告示牌輸入框和完成鈕都看得到',mobile:true,async run(pg){await pg.load();await pg.play();await pg.size(852,310);
+  const r=await pg.eval(()=>{openSign({text:'一\n二\n三'});const h=document.documentElement;h.style.setProperty('--vvh','47px');h.classList.add('kbtiny');const o=['#signtext','#signdone'].map(s=>{const r=$(s).getBoundingClientRect();return r.top>=0&&r.bottom<=47&&r.height>=36});h.classList.remove('kbtiny');return o});eq(r,[true,true],'都在鍵盤上方')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},

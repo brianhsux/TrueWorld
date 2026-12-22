@@ -13,4 +13,6 @@ function chestMove(kind){const c=curChest;if(!c||ui!=='inv')return 0;let moved=0
   b.addEventListener('click',e=>{const t=e.target.closest('button');if(t)chestMove(t.dataset.m)})}
 
 /* 手機鍵盤彈出時，輸入視窗只用鍵盤以上的空間 */
-if(window.visualViewport){const v=visualViewport,f=()=>{const s=document.documentElement.style;s.setProperty('--vvh',v.height+'px');s.setProperty('--vvt',v.offsetTop+'px')};v.addEventListener('resize',f);v.addEventListener('scroll',f);f()}
+if(window.visualViewport){const v=visualViewport,f=()=>{const s=document.documentElement.style;s.setProperty('--vvh',v.height+'px');s.setProperty('--vvt',v.offsetTop+'px');const h=document.documentElement,t=v.height<150,was=h.classList.contains('kbtiny');h.classList.toggle('kbtiny',t);
+  // 剛縮成一條時，把游標所在的那一行捲進來
+  const x=document.activeElement;if(t&&!was&&x&&x.id==='signtext')x.scrollTop=(x.value.slice(0,x.selectionStart).split('\n').length-1)*27};v.addEventListener('resize',f);v.addEventListener('scroll',f);f()}
