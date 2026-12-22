@@ -172,6 +172,11 @@ export const cases=[
     inv[4]={id:LOG,n:9};renderInv();const b=[...l.children],o=[a.length>50,b.length===a.length&&b.every((x,i)=>x===a[i]),d0,c.classList.contains('dim')];
     $('#bookq').value='木板';renderBook();const n=l.childElementCount;$('#bookq').value='';renderBook();return[...o,n>0&&n<a.length,l.childElementCount===a.length,[...l.children].every(x=>x.classList.contains('rcell'))]});
   eq(r,[true,true,true,false,true,true,true],'格子')}},
+{name:'手機背包：長按拿一半，接著拖到別格放開就放下；原地放開則留在手上',mobile:true,async run(pg){await pg.load();await pg.play();
+  await pg.eval(()=>{T.calm();T.pad();inv.fill(null);inv[0]={id:SAND,n:20};openInv(2)});
+  const mid=i=>pg.eval(i=>{const r=document.querySelector(`#inv .cell[data-k="inv"][data-i="${i}"]`).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},i),st=()=>pg.eval('[inv[0]&&inv[0].n,inv[4]&&inv[4].n,held&&held.n]'),a=await mid(0),b=await mid(4);
+  await pg.touch('Start',a);await pg.until('held','長按拿一半');for(let k=1;k<=6;k++)await pg.touch('Move',[a[0]+(b[0]-a[0])*k/6,a[1]+(b[1]-a[1])*k/6]);await pg.touch('End');eq(await st(),[10,10,null],'拖過去放下');
+  await pg.sleep(400);await pg.touch('Start',a);await pg.until('held','再長按');await pg.touch('End');eq(await st(),[5,10,5],'原地放開留在手上')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},

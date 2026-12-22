@@ -21,7 +21,7 @@
     const empty=!held;slotClick(k,i,0);say(held||s);
     last=empty&&held&&k!=='pal'&&k!=='trash'?{k,i,t:now}:null}
   function long(){if(!g||g.mode)return;const{k,i}=g,s=at(k,i);if(!s||held||!['inv','ch','c','out'].includes(k)&&!(k==='f'&&i<2))return;
-    g.mode='done';last=null;if(k==='out'){slotClick(k,i,0,true);say(s,'全部做完：')}else{slotClick(k,i,2);say(held)}
+    g.mode='done';last=null;if(k==='out'){slotClick(k,i,0,true);say(s,'全部做完：')}else{slotClick(k,i,2);say(held);g.mode='half'}
     buzz(12)}
   function finish(){if(g){clearTimeout(g.timer);g=null}}
   box.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const el=e.target.closest('.cell,.trow,.enop');if(!el)return;
@@ -29,6 +29,7 @@
     const c=el.classList.contains('cell'),k=c?el.dataset.k:'row';if(k!=='pal'&&k!=='row')e.preventDefault();follow(e);
     g={id:e.pointerId,el,k,i:+el.dataset.i,x:e.clientX,y:e.clientY,mode:''};if(c&&k!=='pal')g.timer=setTimeout(long,LONG)},true);
   addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;if(ui!=='inv'){finish();return}
+    if(g.mode==='half'&&held&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>=TAP*2){g.mode='place';g.half=true;return}   // 長按拿一半後接著拖：放開就放下
     if(g.mode||Math.hypot(e.clientX-g.x,e.clientY-g.y)<TAP)return;clearTimeout(g.timer);
     if(held&&g.k!=='row'&&g.k!=='pal'){g.mode='place';return}   // 手上已有東西：放到手指離開的那一格
     if(g.k==='row'||g.k==='pal'||g.k==='trash'||!at(g.k,g.i)){g.mode='done';return}
@@ -41,7 +42,7 @@
       // 換出來的、放不下的：先回原本的格子，再不行就收進背包
       if(held){const a=arrOf(s.k);if(a&&!a[s.i]&&!(s.k==='f'&&s.i===2)&&s.k!=='arm')whole(()=>slotClick(s.k,s.i,0));else stash()}
       return}
-    if(s.mode==='place'){const c=cellAt(e);if(c&&c.dataset.k!=='pal'){last=null;slotClick(c.dataset.k,+c.dataset.i,0);say(held)}return}
+    if(s.mode==='place'){const c=cellAt(e);if(c&&c.dataset.k!=='pal'&&!(s.half&&c.dataset.k===s.k&&+c.dataset.i===s.i)){last=null;const f=()=>slotClick(c.dataset.k,+c.dataset.i,0);s.half?whole(f):f();say(held)}return}
     if(s.mode)return;
     if(s.k==='row'){if(s.el.classList.contains('enop'))doEnchant(s.i);else if(s.el.dataset.q)doQuest();else if(s.el.dataset.i!=null)doTrade(s.i);return}
     tap(s.k,s.i)});
