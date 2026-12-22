@@ -29,3 +29,12 @@ python3 -m http.server 8766
 - `style.css`：介面樣式
 - `js/`：各系統模組（傳統 script，依 `index.html` 的載入順序共用全域範圍）
 - `sw.js`、`manifest.webmanifest`、`icons/`：離線支援與加入主畫面
+- `test/`：自動測試（不會載入到遊戲裡）
+
+## 測試
+
+```bash
+node test/run.mjs
+```
+
+會在背景開 Google Chrome 實際跑遊戲，約 30 秒，不需要安裝套件（Node 22 以上）。只跑一部分用 `--only=關鍵字`，題目寫在 `test/cases.mjs`。測試對象是 `index.html`。

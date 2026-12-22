@@ -1,0 +1,47 @@
+/* 測試題目。修好一個問題就在這裡加一題，避免同樣的問題再發生。
+   run(pg)：pg.load() 開遊戲、pg.play() 進入、pg.eval(函式, 參數…) 在遊戲裡執行、pg.touch() 送出真的觸控事件。
+   函式會在瀏覽器裡執行，不能用外面的變數。任何未處理的錯誤或 console.error 都會自動算失敗 */
+import assert from'node:assert/strict';
+const eq=(a,b,m)=>assert.deepEqual(a,b,`${m}：應該是 ${JSON.stringify(b)}，實際是 ${JSON.stringify(a)}`),ok=(v,m)=>assert.ok(v,m);
+/* 收集一批項目各自的錯誤，一次列出來 */
+const none=(bad,what)=>ok(!bad.length,`${what}有 ${bad.length} 個出錯：\n`+bad.slice(0,8).join('\n'));
+export const cases=[
+{name:'啟動並進入遊戲',quick:true,async run(pg){await pg.load(true);await pg.play();const r=await pg.eval(()=>{T.step(30);return{hp:P.hp,chunks:chunks.size,calls:renderer.info.render.calls}});ok(r.hp>0&&r.chunks>0&&r.calls>0,'沒有畫出世界 '+JSON.stringify(r))}},
+{name:'只開過首頁的人仍看到「開始遊玩」，玩過才是「繼續遊玩」',async run(pg){
+  const look=()=>pg.eval(()=>[hasSave(),$('#play').textContent,document.querySelector('#menu .sub').hidden]);
+  await pg.load();eq((await look())[1],'開始遊玩','第一次開');await pg.load();eq(await look(),[true,'開始遊玩',false],'沒玩過就重新整理');
+  await pg.play();await pg.load();eq((await look()).slice(1),['繼續遊玩',true],'玩過之後重新整理')}},
+{name:'存檔後重開，背包、箱子和建築都還在',async run(pg){await pg.load();await pg.play();
+  const at=await pg.eval(()=>{T.calm();const[x,y,z]=T.pad();inv.fill(null);inv[3]={id:PLANKS,n:17};setBlock(x+2,y,z,BRICK);setBlock(x-2,y,z,CHEST);openInv(2,null,MK(x-2,y,z));curChest.s[5]={id:STICK,n:9};setUI(null);dirtySave=true;return[x,y,z]});
+  await pg.load();const r=await pg.eval((x,y,z)=>{const c=chests.get(MK(x-2,y,z));return{inv:inv[3]&&[inv[3].id===PLANKS,inv[3].n],brick:getBlock(x+2,y,z)===BRICK,chest:c&&c.s[5]&&[c.s[5].id===STICK,c.s[5].n]}},...at);
+  eq(r,{inv:[true,17],brick:true,chest:[true,9]},'重開後的世界')}},
+{name:'從水裡上岸：高一格上得去，高兩格或有牆擋住上不去',async run(pg){await pg.load();await pg.play();
+  const r=await pg.eval(()=>{T.calm();const[X,S,Z]=T.pad();const go=(bank,jump,wall)=>{
+      batch(()=>{for(let a=-4;a<=4;a++)for(let b=-6;b<=5;b++){const land=b<=-2;for(let y=S-4;y<S;y++)setBlock(X+a,y,Z+b,land?STONE:WATER);for(let y=S;y<S+7;y++)setBlock(X+a,y,Z+b,land&&(y<S+bank||wall&&b===-2&&y<S+bank+3)?STONE:AIR)}});
+      P.p.set(X+.5,S-1.4,Z+2.5);P.v.set(0,0,0);P.yaw=0;P.pitch=0;P.wexit=0;keys.KeyW=true;keys.Space=!!jump;let up=false;
+      for(let i=0;i<480&&!up;i++){physics(1/60);up=P.p.z<Z-1.6&&!P.water}keys.KeyW=keys.Space=false;return up};
+    return{flat:go(0),one:go(1),oneJump:go(1,1),two:go(2),twoJump:go(2,1),wall:go(1,1,1)}});
+  eq(r,{flat:true,one:true,oneJump:true,two:false,twoJump:false,wall:false},'各種岸邊')}},
+{name:'手機：點一下放置，長按挖掘，滑動只轉視角',mobile:true,solo:true,async run(pg){await pg.load();await pg.play();
+  const at=await pg.eval(()=>{T.calm();const[x,y,z]=T.pad();time=.4;P.yaw=0;P.pitch=-.7;inv.fill(null);inv[0]={id:DIRT,n:20};pick(0);return[touchMode,x,y,z]});ok(at[0],'沒有進入觸控模式');await pg.sleep(500);
+  const st=()=>pg.eval(()=>{const h=ray(reach());return{n:inv[0].n,b:h&&h.b,dirt:h&&h.b===DIRT,yaw:P.yaw}});
+  await pg.touch('Start',[250,300]);await pg.sleep(60);await pg.touch('End');await pg.sleep(150);let s=await st();eq([s.n,s.dirt],[19,true],'點一下（剩餘數量、準星前是泥土）');
+  await Promise.all([pg.touch('Start',[250,300]),pg.touch('Move',[290,300])]);await pg.sleep(600);eq(await pg.eval('breaking'),false,'滑動時在挖掘');await pg.touch('End');const t=await st();eq(t.n,19,'滑動後的數量');ok(Math.abs(t.yaw-s.yaw)>.02,'滑動沒有轉視角');
+  await pg.eval(()=>{P.yaw=0;P.pitch=-.7});await pg.sleep(100);await pg.touch('Start',[250,300]);await pg.sleep(400);eq(await pg.eval('breaking'),true,'長按時在挖掘');await pg.until('(()=>{const h=ray(reach());return h&&h.b!==DIRT})()','長按把泥土挖掉',15000);await pg.touch('End');await pg.sleep(100);eq(await pg.eval('breaking'),false,'放開後在挖掘')}},
+{name:'手機：有法杖才顯示法杖按鈕',mobile:true,async run(pg){await pg.load();await pg.play();
+  const r=await pg.eval(()=>{const see=()=>{T.step(2);return!!$('#bwand').offsetParent};inv.fill(null);const a=see();inv[20]={id:+Object.keys(SPELLS)[0],n:1};const b=see();inv[20]=null;return[a,b,see()]});eq(r,[false,true,false],'沒有／拿到／丟掉法杖')}},
+{name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
+  const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
+  eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},
+{name:'所有生物：生成、行動、受傷、死亡',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(()=>{T.calm();T.pad();const bad=[];for(const t of Object.keys(MOBDEF)){try{P.yaw=0;P.pitch=-.1;const m=spawnMob(t,P.p.x,P.p.y,P.p.z-3);T.step(40,()=>{P.hp=20});if(mobs.includes(m)){attackMob(m);T.step(5);hurtMob(m,9999,P.p);T.step(15,()=>{P.hp=20})}if(dead)respawn();if(ui!==null)setUI(null)}catch(e){bad.push(t+'：'+e.message)}clearMobs();T.pad()}return bad}),'生物')}},
+{name:'所有物品和方塊：使用、放置、挖掘',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(()=>{T.calm();T.pad();const bad=[],ids=[...Object.keys(BL),...Object.keys(IT)].map(Number).filter(i=>i>0);if(ids.length<300)return['只找到 '+ids.length+' 種物品'];
+    ids.forEach((id,k)=>{try{if(P.riding)dismount();if(k%10===0){clearMobs();T.pad()}inv.fill(null);inv[0]={id,n:8};slot=0;for(const p of[-.8,.2]){P.pitch=p;P.yaw=k*.7;useAction();T.step(3,()=>{P.hp=20});if(ui!==null)setUI(null)}P.pitch=-.8;breaking=true;T.step(3);breaking=false;if(dead)respawn()}catch(e){bad.push(iname(id)+'：'+e.message);breaking=false;ui!==null&&setUI(null)}});return bad}),'物品')}},
+{name:'所有介面：打開、關閉、死亡重生',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(()=>{T.calm();const bad=[],go=(n,f,want)=>{try{f();if(want&&ui!==want)bad.push(n+'：沒有打開');T.step(3);setUI(null)}catch(e){bad.push(n+'：'+e.message);try{setUI(null)}catch{}}};
+    go('背包',()=>openInv(2),'inv');go('工作台',()=>openInv(3),'inv');go('箱子',()=>openInv(2,null,'1,1,1'),'inv');go('熔爐',()=>openInv(2,'2,2,2'),'inv');go('世界地圖',()=>setUI('wmap'),'wmap');
+    for(const k of Object.keys(PROF))go('交易 '+k,()=>{const m=spawnMob('villager',P.p.x+2,P.p.y,P.p.z);m.prof=k;openTrade(m)},'inv');
+    go('選單分頁',()=>{setUI('menu');for(const b of document.querySelectorAll('#mtabs button'))b.click()},'menu');
+    try{P.hurtT=0;damage(999,'測試');if(!dead)bad.push('死亡：沒有死');T.step(3);respawn();setUI(null);if(dead||P.hp<=0)bad.push('重生：沒有活過來')}catch(e){bad.push('死亡重生：'+e.message)}return bad}),'介面')}},
+];
