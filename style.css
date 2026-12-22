@@ -1089,3 +1089,49 @@ body.touch #xplvl{left:-28px;transform:translateY(-50%)}
 #wmap::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(92,56,20,.42));box-shadow:inset 0 0 60px rgba(92,56,20,.35)}
 .wmbar{z-index:1}
 @media(orientation:portrait) and (max-width:360px){body.touch #menu #mtabs.stuck{padding:5px 0 5px 48px;gap:0;margin-left:-8px;margin-right:-8px}body.touch #menu #mplay{width:42px;left:-4px}}
+
+/* ===== 橫拿手機：背包、箱子、熔爐、交易的格子放大 =====
+   --lc 是格子上限，依螢幕高度算，最多五排也放得下；窄螢幕改成一排 7 格，快捷欄維持 9 格 */
+@media(max-height:440px){
+  body.touch #inv{--lc:min(48px,calc((100dvh - 100px)/5))}
+  body.touch #inv .board{width:min(860px,100%)}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)) .g9{grid-template-columns:repeat(9,minmax(0,var(--lc)));justify-content:end}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)) .g9 .cell{max-width:none}
+  body.touch #inv .invmain:has(#chestbox:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  body.touch #inv .invmain:has(#chestbox:not([hidden])) #chgrid{justify-content:start}
+  body.touch #inv .invmain:has(#furnbox:not([hidden])){grid-template-columns:minmax(0,1fr) min(54%,440px)}
+  body.touch #inv .invmain:has(#tradebox:not([hidden])) #ingrid{grid-template-columns:repeat(7,minmax(0,var(--lc)));justify-content:stretch}
+  body.touch #inv .invmain:has(#tradebox:not([hidden])) #inhot .cell{aspect-ratio:auto;height:42px}
+  body.touch #inv .invmain:has(#tradebox:not([hidden])) #inhot .cell img{width:30px;height:30px;max-width:94%;object-fit:contain}
+}
+@media(max-height:440px) and (min-width:800px){
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)) #craftbox :is(.g2,.g3,.armcol) .cell{width:44px;height:44px;max-width:none}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)) #craftbox .g2{grid-template-columns:repeat(2,44px)}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)) #craftbox .g3{grid-template-columns:repeat(3,44px)}
+}
+@media(max-height:440px) and (min-height:370px) and (min-width:800px){
+  body.touch #inv.bookopen:not(.nocraft):not(.palonly) .g9{grid-template-columns:repeat(9,40px)}
+  body.touch #inv.bookopen:not(.nocraft):not(.palonly) .g9 .cell{max-width:none}
+}
+@media(max-height:440px) and (max-width:760px){
+  body.touch #inv .invmain:has(:is(#chestbox,#furnbox):not([hidden])) :is(#ingrid,#chgrid){grid-template-columns:repeat(7,minmax(0,var(--lc)));justify-content:stretch}
+  body.touch #inv .invmain:has(:is(#chestbox,#furnbox):not([hidden])) #inhot .cell{aspect-ratio:auto;height:40px}
+  body.touch #inv .invmain:has(:is(#chestbox,#furnbox):not([hidden])) #inhot .cell img{width:28px;height:28px;max-width:94%;object-fit:contain}
+}
+/* 成就與圖鑑：還沒完成的也要看得清楚 */
+.achv div{color:rgba(255,243,214,.82)}
+.achv div small{opacity:.9}
+/* 路標：好按的欄位與刪除鈕，刪除要按兩次 */
+body.touch .wp input{height:44px;font-size:16px}
+body.touch .wp button{height:44px;min-width:60px}
+.wp button.sure{background:linear-gradient(#ffcf4a,#e09a1e);color:#3b2714;font-weight:700}
+@media(max-height:330px){
+  body.touch #inv{--lc:min(48px,calc((100dvh - 118px)/5))}
+  body.touch #inv .invmain:has(#tradebox:not([hidden])) #inhot .cell{height:36px}
+}
+@media(max-height:440px) and (max-width:620px){
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)) #ingrid{grid-template-columns:repeat(7,minmax(0,var(--lc)));justify-content:stretch}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)) #inhot .cell{aspect-ratio:auto;height:40px}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)) #inhot .cell img{width:28px;height:28px;max-width:94%;object-fit:contain}
+}
+@media(max-height:330px){body.touch #inv.qcon.bookopen:not(.nocraft) #qc{min-height:68px}body.touch #inv.bookopen:not(.nocraft) .board{padding-top:6px;padding-bottom:6px}body.touch #inv.bookopen:not(.nocraft) .invtools{top:6px}}

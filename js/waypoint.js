@@ -22,7 +22,10 @@ function wpMapDots(){for(const w of wps){if(inNether(w.x)!==inNether(P.p.x))cont
   mctx.fillStyle=w.c;mctx.strokeStyle='#000';mctx.lineWidth=1;mctx.beginPath();mctx.arc(64+dx,64+dz,3.5,0,7);mctx.fill();mctx.stroke()}}
 function renderWps(){const el=$('#wplist');if(!el)return;if(!wps.length){el.innerHTML='<p class="hint">'+touchText('還沒有路標。遊戲中按 N（手機點小地圖旁的路標鈕）就能在所在位置插一個。')+'</p>';return}
   el.innerHTML=wps.map((w,i)=>`<div class="wp"><i style="background:${w.c}"></i><input data-i="${i}" value="${w.n.replace(/"/g,'&quot;')}" maxlength="16"><small>${w.x}, ${w.y}, ${w.z}${inNether(w.x)?'（異界）':''}　${Math.round(Math.hypot(w.x-P.p.x,w.z-P.p.z))} 格</small><button data-del="${i}">刪除</button></div>`).join('')}
-$('#wplist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)removeWp(+b.dataset.del)});
+$('#wplist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');for(const o of document.querySelectorAll('#wplist .sure'))if(o!==b){o.classList.remove('sure');o.textContent='刪除'}
+  if(!b)return;if(b.classList.contains('sure'))return removeWp(+b.dataset.del);
+  // 刪掉就找不回來，所以第一下只問，3 秒內再按一次才刪
+  b.classList.add('sure');b.textContent='確定？';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='刪除'}},3000)});
 $('#wplist').addEventListener('change',e=>{const inp=e.target.closest('input[data-i]');if(!inp)return;const w=wps[+inp.dataset.i];if(!w)return;w.n=inp.value.trim()||w.n;
   const g=w.m,old=g.userData.sp;g.remove(old);old.material.map.dispose();old.material.dispose();const sp=wpLabel(w.n,w.c);sp.renderOrder=30;g.add(sp);g.userData.sp=sp;dirtySave=true});
 $('#wpbtn').addEventListener('click',e=>{e.stopPropagation();quickWp()});

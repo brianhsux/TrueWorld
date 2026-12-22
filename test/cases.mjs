@@ -233,6 +233,13 @@ export const cases=[
       openWorldMap();const c=$('#wmapc'),d=c.getContext('2d').getImageData(8,8,1,1).data;if(!(d[0]>180&&d[0]>d[1]&&d[1]>d[2]))bad.push('沒走過的地方不是羊皮紙色 '+[...d]);
       const t0=performance.now();for(let i=0;i<20;i++)drawWorldMap();const ms=(performance.now()-t0)/20;if(ms>40)bad.push('大地圖畫太慢 '+ms.toFixed(1));setUI(null);
       return bad}),'選單與地圖')}},
+  {name:'橫拿手機：背包、箱子、熔爐格子夠大而且不用捲動；路標要按兩次才刪',mobile:true,async run(pg){await pg.load();await pg.play();
+    for(const[w,h,min]of[[852,393,42],[667,375,36],[812,320,38],[568,320,36]]){await pg.size(w,h);await pg.sleep(150);
+      none(await pg.eval(min=>{const bad=[];T.calm();T.pad();setUI(null);const chk=k=>{const b=$('#inv .board'),r=b.getBoundingClientRect(),c=cellsInv[9].getBoundingClientRect();if(c.width<min)bad.push(k+' 格子太小 '+c.width.toFixed(1));if(b.scrollHeight>b.clientHeight+2)bad.push(k+' 要捲動 '+(b.scrollHeight-b.clientHeight));
+          for(const i of[0,8,9,35]){const q=cellsInv[i].getBoundingClientRect();if(q.right>r.right||q.left<r.left||q.bottom>r.bottom)bad.push(k+' 第 '+i+' 格超出面板')}};
+        localStorage.setItem('qc2',0);openInv(2);if($('#inv').classList.contains('bookopen'))$('#bookbtn').click();chk('背包');closeInv();setUI(null);openInv(3);if($('#inv').classList.contains('bookopen'))$('#bookbtn').click();chk('工作台');closeInv();setUI(null);return bad},min),w+'×'+h)}
+    none(await pg.eval(()=>{const bad=[],n=wps.length;addWaypoint('甲',0,60,0);addWaypoint('乙',9,60,0);setUI('menu');const D=()=>[...document.querySelectorAll('#wplist [data-del]')];
+      D()[n].click();if(wps.length!==n+2)bad.push('按一次就刪掉了');D()[n+1].click();if(D()[n].textContent!=='刪除'||wps.length!==n+2)bad.push('換按別的沒有取消');D()[n+1].click();if(wps.length!==n+1||wps[n].n!=='甲')bad.push('按兩次刪錯或沒刪');D()[n].click();D()[n].click();if(wps.length!==n)bad.push('沒有刪掉');setUI(null);return bad}),'路標')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
