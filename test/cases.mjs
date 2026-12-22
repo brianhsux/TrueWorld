@@ -255,6 +255,11 @@ export const cases=[
       none(await pg.eval(()=>{const bad=[],R=e=>e.getBoundingClientRect(),q=$('#quickrow');while([...q.children].filter(b=>!b.hidden).length<4){const b=document.createElement('button');b.className='btn2 alt';b.textContent='安裝';q.append(b)}
         for(const b of q.children){if(b.hidden)continue;const g=document.createRange();g.selectNodeContents(b);const t=g.getBoundingClientRect(),r=R(b);if(t.left-r.left<5||r.right-t.right<5)bad.push(b.textContent+' 的字貼邊')}
         setUI(null);const a=R($('#cbar')),d=R($('#bdrop'));if(a.width&&a.right>d.left-2)bad.push('羅盤壓到丟東西鈕 '+Math.round(a.right-d.left));return bad}),S)}}},
+  {name:'摺疊手機展開後橫拿：背包和選單左右兩欄、不用捲動',mobile:true,async run(pg){await pg.load();await pg.play();
+    for(const[w,h]of[[841,540],[841,673],[1024,700]]){await pg.size(w,h);await pg.sleep(200);none(await pg.eval(()=>{const bad=[],B=s=>$(s).getBoundingClientRect();T.calm();T.pad();setUI(null);localStorage.setItem('qc2',0);
+      const chk=k=>{const b=$('#inv .board'),c=cellsInv[9].getBoundingClientRect(),h=cellsInv[8].getBoundingClientRect(),r=b.getBoundingClientRect();if(b.scrollHeight>b.clientHeight+2)bad.push(k+' 要捲動 '+(b.scrollHeight-b.clientHeight));if(c.width<38)bad.push(k+' 格子太小 '+c.width.toFixed(1));if(h.right>r.right||h.bottom>r.bottom)bad.push(k+' 快捷欄超出面板');if(c.left<r.left+r.width*.38)bad.push(k+' 不是左右兩欄')};
+      openInv(2);if($('#inv').classList.contains('bookopen'))$('#bookbtn').click();chk('背包');$('#bookbtn').click();chk('合成書');$('#bookbtn').click();closeInv();setUI(null);
+      setUI('menu');if(B('#mtabs').left<B('#play').right)bad.push('選單不是左右兩欄');setUI(null);return bad}),w+'×'+h)}}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
