@@ -18,8 +18,8 @@ addEventListener('load',()=>{const card=document.createElement('div');card.id='q
     _render();const o=on();$('#inv').classList.toggle('qcon',o);if(!o){rank=null;return}
     // 排序只在打開或搜尋時決定，做東西時清單不會跳動
     const list=$('#blist'),cells=[...list.children],q=$('#bookq').value+craftSize;
-    if(!rank||rq!==q){rq=q;rank=new Map(cells.map((c,j)=>[c.dataset.r,j+(c.classList.contains('dim')?2e4:c.classList.contains('big')?1e4:0)]))}
-    list.append(...cells.sort((a,b)=>(rank.get(a.dataset.r)??9e4)-(rank.get(b.dataset.r)??9e4)));
+    if(!rank||rq!==q){rq=q;rank=new Map(cells.map(c=>[c.dataset.r,+c.dataset.r+(c.classList.contains('dim')?2e4:c.classList.contains('big')?1e4:0)]))}
+    const by=[...cells].sort((a,b)=>(rank.get(a.dataset.r)??9e4)-(rank.get(b.dataset.r)??9e4));if(by.some((c,j)=>c!==cells[j]))list.append(...by);
     const rc=RECIPES[bookSel];if(!rc){card.className='empty';card.innerHTML='<p>點一個配方，看需要哪些材料。<br>亮的現在就能做。</p>';return}
     const free=!survival(),m=qcMax(rc),fit=fits(rc),all=m>0?qcAll(rc):0;card.className=fit&&m>0?'':'no';
     card.innerHTML=`<div class="qh"><img src="${iconURL(rc.out,48)}" alt=""><b>${iname(rc.out)}${rc.n>1?' ×'+rc.n:''}</b></div><div class="qm">`+

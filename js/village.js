@@ -90,7 +90,8 @@ function openTrade(mb){curTrade=mb;openInv(2);$('#invtitle').textContent=mb.prof
 function renderTrade(){
   const box=$('#tradebox');box.hidden=!curTrade;if(!curTrade)return;
   const ic=s=>`<span class="ti">${stackHTML(mkStack(s[0],s[1]),40).replace(/<img/,'<img title="'+iname(s[0])+'"')}${s[1]>1?'':''}</span>`;
-  $('#trows').innerHTML=questRow()+PROF[curTrade.prof].trades.map((t,i)=>`<div class="trow${canTrade(t)?'':' no'}" data-i="${i}">${ic(t[0])}<b>→</b>${ic(t[1])}<small><strong>${iname(t[1][0])}${t[1][1]>1?' ×'+t[1][1]:''}</strong><em>要 ${iname(t[0][0])} ×${t[0][1]}（有 ${countItem(t[0][0])}）</em></small></div>`).join('')}
+  const h=questRow()+PROF[curTrade.prof].trades.map((t,i)=>`<div class="trow${canTrade(t)?'':' no'}" data-i="${i}">${ic(t[0])}<b>→</b>${ic(t[1])}<small><strong>${iname(t[1][0])}${t[1][1]>1?' ×'+t[1][1]:''}</strong><em>要 ${iname(t[0][0])} ×${t[0][1]}（有 ${countItem(t[0][0])}）</em></small></div>`).join('');
+  if(box._h!==h)$('#trows').innerHTML=box._h=h}
 function doTrade(i){
   if(!curTrade)return;const t=PROF[curTrade.prof].trades[i];
   if(!canTrade(t)&&survival()){toast('材料不夠：需要 '+iname(t[0][0])+' ×'+t[0][1]);return}

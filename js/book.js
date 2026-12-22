@@ -7,12 +7,16 @@ function canMake(rc){if(!survival())return true;for(const[id,n]of needOf(rc))if(
 function fits(rc){return rc.pat.length<=craftSize&&rc.pat[0].length<=craftSize}
 function renderBook(){
   const box=$('#book');box.hidden=!bookOn||!!(curFurn||curChest||curTrade||curEnch);if(box.hidden)return;
-  const q=$('#bookq').value.trim(),list=$('#blist');list.innerHTML='';
+  const q=$('#bookq').value.trim(),list=$('#blist'),want=[];
   const seen=new Set();
   RECIPES.forEach((rc,i)=>{const nm=iname(rc.out);if(q&&!nm.includes(q)&&![...needOf(rc).keys()].some(id=>iname(id).includes(q)))return;
     const key=rc.out+'|'+rc.pat.join('/')+'|'+JSON.stringify(rc.key);if(seen.has(key))return;seen.add(key);
-    const d=document.createElement('div');d.className='rcell'+(canMake(rc)?'':' dim')+(fits(rc)?'':' big')+(bookSel===i?' sel':'');d.dataset.r=i;d.title=nm;
-    d.innerHTML=iconImg(rc.out,40,list.childElementCount<21)+(rc.n>1?`<b>${rc.n}</b>`:'');list.append(d)});
+    want.push([i,rc,nm])});
+  // 配方沒增減就沿用原本的格子、只改亮暗：不用每動一次背包就重建兩百多格，手指按著的那格也不會被換掉
+  const old=new Map([...list.children].map(c=>[+c.dataset.r,c]));let same=old.size===want.length&&want.every(w=>old.has(w[0]));
+  if(!same){list.innerHTML='';old.clear();for(const[i,rc,nm]of want){const d=document.createElement('div');d.dataset.r=i;d.title=nm;
+    d.innerHTML=iconImg(rc.out,40,list.childElementCount<21)+(rc.n>1?`<b>${rc.n}</b>`:'');list.append(d);old.set(i,d)}}
+  for(const[i,rc]of want){const c='rcell'+(canMake(rc)?'':' dim')+(fits(rc)?'':' big')+(bookSel===i?' sel':''),d=old.get(i);if(d.className!==c)d.className=c}
   const sel=RECIPES[bookSel];
   $('#binfo').innerHTML=sel?`<b>${iname(sel.out)}${sel.n>1?' ×'+sel.n:''}</b>：`+[...needOf(sel)].map(([id,n])=>`${iname(id)}×${n}`).join('、')+(fits(sel)?'':'（要用工作台）')+(canMake(sel)?'':'　<i>材料不夠</i>'):'點一下配方：材料夠就會自動排進合成格。'}
 function useRecipe(i){const rc=RECIPES[i];bookSel=i;
