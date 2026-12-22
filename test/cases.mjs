@@ -82,6 +82,20 @@ export const cases=[
 {name:'手機文字：指南、提示、任務沒有滑鼠鍵盤用語',mobile:true,async run(pg){await pg.load();await pg.play();
   none(await pg.eval(()=>{const re=/右鍵|左鍵|Shift|空白鍵|滑鼠|滾輪|按 [A-Z]\b|Enter/,bad=[];for(const el of document.querySelectorAll('.guide,.set,#achv,#touchnote,#wplist')){const w=document.createTreeWalker(el,4);for(let n;n=w.nextNode();){const m=re.exec(n.data);if(m&&(n.parentElement.getClientRects().length||n.parentElement.closest('details,[data-tab]'))&&!n.parentElement.closest('.keys'))bad.push(n.data.slice(Math.max(0,m.index-12),m.index+12))}}
     for(const s of [...STARTER.map(s=>s[2]),...QUESTS.map(q=>q[2])])if(re.test(s))bad.push(s);toast('拿水瓶右鍵放進去');if(re.test($('#toast').textContent))bad.push($('#toast').textContent);return bad}),'文字')}},
+{name:'手機：切到別的 App 會存檔並暫停，顯示卡資源被收回也能恢復畫面',mobile:true,async run(pg){await pg.load();await pg.eval('T.calm();T.pad()');await pg.play();
+  const lum=()=>pg.eval(()=>{renderFrame(0);const g=renderer.getContext(),w=g.drawingBufferWidth,h=g.drawingBufferHeight,b=new Uint8Array(4),s=new Set();for(let i=1;i<9;i++)for(let j=1;j<9;j++){g.readPixels(w*i/9|0,h*j/9|0,1,1,g.RGBA,g.UNSIGNED_BYTE,b);s.add(b.join())}return s.size});
+  const before=await lum();ok(before>3,'原本就沒有畫面：'+before);
+  await pg.eval(()=>{window.__lx=renderer.getContext().getExtension('WEBGL_lose_context');__lx.loseContext()});await pg.sleep(300);await pg.eval('__lx.restoreContext()');await pg.sleep(800);
+  const after=await lum();ok(after>3,'恢復後畫面是空的：'+after);
+  await pg.eval(()=>{keys.KeyW=true;P.lvl=7;dirtySave=true;Object.defineProperty(document,'hidden',{value:true,configurable:true});Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'))});
+  eq(await pg.eval('[ui,!!keys.KeyW,dirtySave]'),['menu',false,false],'切走要暫停、放開按鍵、當下存檔');await pg.sleep(400);await pg.load(true);eq(await pg.eval('P.lvl'),7,'切走前的進度')}},
+{name:'手機：開著選單時少畫幾次，回到遊戲馬上恢復',mobile:true,async run(pg){await pg.load();await pg.play();
+  const rate=()=>pg.eval(async()=>{const r=renderFrame;let n=0,f=0;renderFrame=function(){n++;return r.apply(this,arguments)};await new Promise(d=>{const g=()=>++f<60?requestAnimationFrame(g):d();requestAnimationFrame(g)});renderFrame=r;return n/60});
+  const a=await rate();await pg.eval("setUI('menu')");const b=await rate();await pg.eval('setUI(null)');const c=await rate();ok(a>.9&&c>.9&&b<.35&&b>.15,'每幀繪製次數 '+[a,b,c])}},
+{name:'創造模式物品圖示：看得到的才畫，捲到底也都有圖',mobile:true,async run(pg){await pg.load();await pg.play();
+  const n=()=>pg.eval("[document.querySelectorAll('#cpal img').length,PAL.length]");eq((await n())[0],0,'還沒打開背包就畫了');
+  await pg.eval(()=>{document.querySelector('.mode[data-m=creative]')?.click();mode='creative';openInv(2)});await pg.sleep(400);const a=await n();ok(a[0]>10&&a[0]<a[1],'打開後畫了 '+a);
+  const miss=await pg.eval(async()=>{const c=[...document.querySelectorAll('#cpal .cell[data-k=pal]')],bad=[];for(let i=0;i<c.length;i+=12)c[i].scrollIntoView(),await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,20)));c.at(-1).scrollIntoView();await new Promise(r=>setTimeout(r,200));for(const x of c)if(!x.firstChild)bad.push(x.dataset.i);return bad});none(miss,'物品圖示')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},

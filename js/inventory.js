@@ -104,7 +104,9 @@ function mkCell(k,i,extra=''){const d=document.createElement('div');d.className=
   const cg=$('#cgrid');for(let i=0;i<9;i++){const c=mkCell('c',i);cellsC[i]=c;cg.append(c)}
   cellOut=mkCell('out',0,' out');$('#cout').append(cellOut);
   const cp=$('#cpal');cellTrash=mkCell('trash',0,' trash');cellTrash.title='丟掉手上的物品';cp.append(cellTrash);
-  PAL.forEach((id,i)=>{const c=mkCell('pal',i);c.innerHTML=`<img src="${iconURL(id,40)}" alt="">`;cellsPal[i]=c;cp.append(c)});
+  // 圖示看得到才畫：一次畫完兩百多個會拖慢啟動，生存模式又用不到
+  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const c=e.target;io.unobserve(c);c.innerHTML=`<img src="${iconURL(PAL[c.dataset.i],40)}" alt="">`}});
+  PAL.forEach((id,i)=>{const c=mkCell('pal',i);cellsPal[i]=c;cp.append(c);io.observe(c)});
   for(let i=0;i<4;i++){cellsArm[i]=mkCell('arm',i);cellsArm[i].dataset.hint=ARMOR_SLOTS[i];$('#armcol').append(cellsArm[i])}
   for(let i=0;i<27;i++){cellsCh[i]=mkCell('ch',i);$('#chgrid').append(cellsCh[i])}
   cellEn=mkCell('en',0);$('#enin').append(cellEn);

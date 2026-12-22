@@ -37,4 +37,4 @@ python3 -m http.server 8766
 node test/run.mjs
 ```
 
-會在背景開 Google Chrome 實際跑遊戲，約 30 秒，不需要安裝套件（Node 22 以上）。只跑一部分用 `--only=關鍵字`，題目寫在 `test/cases.mjs`。測試對象是 `index.html`。
+會在背景開 Google Chrome 實際跑遊戲，約一分鐘，不需要安裝套件（Node 22 以上）。只跑一部分用 `--only=關鍵字`，題目寫在 `test/cases.mjs`。測試對象是 `index.html`。
