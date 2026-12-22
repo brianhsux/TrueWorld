@@ -14,6 +14,7 @@
   function stash(){if(!held)return;const l=addItem(held.id,held.n,held.d,held.e);if(l>0)held.n=l;else held=null;renderInv();drawBar()}
   function tap(k,i){const now=performance.now(),s=at(k,i);
     if(k==='out'){if(!s)return;if(held){slotClick(k,i,0);return}slotClick(k,i,0);stash();say(s,held?'':'已放進背包：');return}
+    if(k==='f'&&i===2&&s&&!held){slotClick(k,i,0,true);say(s,'已放進背包：');drawBar();return}
     if(last&&last.k===k&&last.i===i&&now-last.t<DBL&&held){last=null;
       if(k==='f'&&i===2)stash();else whole(()=>{slotClick(k,i,0);if(!held)slotClick(k,i,0,true)});drawBar();return}
     const empty=!held;slotClick(k,i,0);say(held||s);

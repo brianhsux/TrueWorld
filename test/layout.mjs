@@ -14,7 +14,7 @@ export const SCREENS={
   bookSel:()=>{inv[0]={id:LOG,n:20};openInv(3);if(!bookOn)$('#bookbtn').click();useRecipe(RECIPES.findIndex(r=>iname(r.out)==='木板'))},
   bookMany:()=>{openInv(3);if(!bookOn)$('#bookbtn').click();useRecipe(RECIPES.reduce((b,r,i)=>needOf(r).size>needOf(RECIPES[b]).size?i:b,0))},
   bagCreative:()=>{mode='creative';openInv(2)},
-  chest:()=>openInv(2,null,'1,1,1'),furnace:()=>openInv(2,'2,2,2'),
+  chest:()=>openInv(2,null,'1,1,1'),furnace:()=>openInv(2,'2,2,2'),furnaceFull:()=>{[COBBLE,SAND,LOG,COALI,PLANKS,STICK,PORK,FISH,IRON,GOLD,CACTUS].forEach((id,i)=>inv[i]={id,n:20});openInv(2,'2,2,2')},
   enchant:()=>{P.lvl=30;curEnch=true;enchPos=[P.p.x|0,P.p.y|0,P.p.z|0];openInv(2)},
   trade:()=>{const m=spawnMob('villager',P.p.x+2,P.p.y,P.p.z);m.prof=Object.keys(PROF)[0];openTrade(m)},
   map:()=>openWorldMap(),photo:()=>openPhoto(),

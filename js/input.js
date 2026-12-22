@@ -98,12 +98,14 @@ function joyMove(e){const r0=48*touchScale;let dx=e.clientX-joy.cx,dy=e.clientY-
 function joyReset(){joy.id=null;joy.x=joy.y=0;knob.style.transform=stick.style.transform='';stick.classList.remove('run')}
 /* 搖桿：按在圓圈裡照舊；按在圓圈外、左下角的範圍內，搖桿會移到手指底下。輕點一下不算搖桿，當成點畫面 */
 let joyTap=null;
+/* 手指真正碰到螢幕的時間。畫面卡頓時事件會晚一點才輪到處理，用 performance.now() 會把快速的一點誤判成長按 */
+const touchAt=e=>{const n=performance.now();return e.timeStamp>0&&e.timeStamp<=n+1&&n-e.timeStamp<5000?e.timeStamp:n};
 function joyDown(e){if(e.pointerType==='mouse'&&e.button||joy.id!==null)return;e.preventDefault();joy.id=e.pointerId;try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
   const r=stick.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,far=Math.hypot(e.clientX-x,e.clientY-y)>r.width/2;
-  joyTap=far?{x:e.clientX,y:e.clientY,t:performance.now()}:null;
+  joyTap=far?{x:e.clientX,y:e.clientY,t:touchAt(e)}:null;
   joy.cx=far?e.clientX:x;joy.cy=far?e.clientY:y;if(far)stick.style.transform=`translate(${(e.clientX-x)/touchScale}px,${(e.clientY-y)/touchScale}px)`;joyMove(e)}
 const joyDrag=e=>{if(e.pointerId!==joy.id)return;if(joyTap&&Math.hypot(e.clientX-joyTap.x,e.clientY-joyTap.y)>10)joyTap=null;joyMove(e)};
-const joyEnd=e=>{if(e.pointerId!==joy.id)return;const tap=joyTap&&e.type==='pointerup'&&performance.now()-joyTap.t<200;joyTap=null;joyReset();if(tap&&ui===null&&(smartTouch||mineMode))tapAt(e.clientX,e.clientY)};
+const joyEnd=e=>{if(e.pointerId!==joy.id)return;const tap=joyTap&&e.type==='pointerup'&&touchAt(e)-joyTap.t<200;joyTap=null;joyReset();if(tap&&ui===null&&(smartTouch||mineMode))tapAt(e.clientX,e.clientY)};
 for(const el of [stick,stickZone]){el.addEventListener('pointerdown',joyDown);el.addEventListener('pointermove',joyDrag);el.addEventListener('pointerup',joyEnd);el.addEventListener('pointercancel',joyEnd)}
 function holdBtn(el,code){el.addEventListener('pointerdown',e=>{e.preventDefault();keys[code]=true;el.classList.add('on')});
   const up=()=>{keys[code]=false;el.classList.remove('on')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}
@@ -128,18 +130,20 @@ const HOLD_MS=230;
 function syncDig(){breaking=digId!==null||[...looks.values()].some(L=>L.dig)}
 function turnBy(dx,dy){const ts=sens*2.4*(spying()?.35:1);P.yaw-=dx*ts;P.pitch=clamp(P.pitch-dy*ts,-1.55,1.55)}
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||ui!==null)return;e.preventDefault();audioOn();try{canvas.setPointerCapture(e.pointerId)}catch(_){}
-  looks.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:false,next:0,dig:!smartTouch&&!mineMode&&!looks.size});syncDig()});
+  looks.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:touchAt(e),held:0,moved:false,next:0,dig:!smartTouch&&!mineMode&&!looks.size});syncDig()});
 canvas.addEventListener('pointermove',e=>{const L=looks.get(e.pointerId);if(!L)return;const dx=e.clientX-L.x,dy=e.clientY-L.y;L.x=e.clientX;L.y=e.clientY;
   if(Math.hypot(e.clientX-L.sx,e.clientY-L.sy)>12&&!L.moved){L.moved=true;if(!smartTouch&&L.dig){L.dig=false;syncDig()}}
   turnBy(dx,dy)});
 canvas.addEventListener('pointerup',e=>{const L=looks.get(e.pointerId);if(!L)return;looks.delete(e.pointerId);syncDig();
-  if(ui!==null||L.moved||L.next||L.dig)return;const t=performance.now()-L.t;
+  if(ui!==null||L.moved||L.next||L.dig)return;const t=touchAt(e)-L.t;
   if(smartTouch?t<HOLD_MS+60:mineMode&&t<350)tapAt(e.clientX,e.clientY)});
 canvas.addEventListener('pointercancel',e=>{looks.delete(e.pointerId);syncDig()});
-function touchTick(){if(!looks.size||ui!==null)return;const now=performance.now();
-  for(const L of looks.values()){if(L.dig)continue;
-    if(smartTouch){if(L.next?now>=L.next:!L.moved&&now-L.t>=HOLD_MS){if(holdUses()){useAction();L.next=now+300}else if(!L.next){L.dig=true;buzz(6);syncDig()}}}
-    else if(mineMode&&!L.moved&&now-L.t>380&&now>=L.next){useAction();L.next=now+300}}}
+/* 按住多久是逐幀累計的，每幀最多算 60 毫秒：畫面卡一大下時，不會把還沒處理到放開的一點當成長按 */
+let tickAt=0;
+function touchTick(){const now=performance.now(),step=Math.min(60,now-tickAt);tickAt=now;if(!looks.size||ui!==null)return;
+  for(const L of looks.values()){if(L.dig)continue;L.held+=Math.min(step,now-L.t);
+    if(smartTouch){if(L.next?now>=L.next:!L.moved&&L.held>=HOLD_MS){if(holdUses()){useAction();L.next=now+300}else if(!L.next){L.dig=true;buzz(6);syncDig()}}}
+    else if(mineMode&&!L.moved&&L.held>380&&now>=L.next){useAction();L.next=now+300}}}
 
 /* ---------- 設定 ---------- */
 $('#rd').addEventListener('input',e=>{R=+e.target.value;$('#rdv').textContent=R;dirtySave=true});

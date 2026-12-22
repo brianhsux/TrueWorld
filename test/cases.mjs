@@ -119,6 +119,8 @@ export const cases=[
   const at=(x,y,z)=>pg.eval((x,y,z)=>{camera.updateMatrixWorld();const v=new THREE.Vector3(x,y,z).project(camera);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},x,y,z),tap=async p=>{await pg.touch('Start',p);await pg.sleep(40);await pg.touch('End');await pg.sleep(120)};
   const zombie="M=spawnMob('zombie',x+1.3,y,z-2.2);M.hp=20";
   await set(`(x,y,z)=>{${zombie}}`);await pg.sleep(200);let[x,y,z]=await pg.eval('B');const m=await at(x+1.3,y+1.2,z-2.2);ok(Math.abs(m[0]-187)>30,'測試要點在準星以外 '+m);await tap(m);ok(await pg.eval('M.hp<20'),'點殭屍沒有打到');
+  // 畫面卡住 400 毫秒時，快速的一點仍然算點一下
+  await set(`(x,y,z)=>{${zombie}}`);await pg.sleep(200);await pg.eval("addEventListener('pointerdown',()=>{const t=performance.now();while(performance.now()-t<400);},{once:true})");await Promise.all([pg.touch('Start',m),pg.sleep(40).then(()=>pg.touch('End'))]);await pg.sleep(300);ok(await pg.eval('M.hp<20'),'畫面卡頓時快速點殭屍沒有打到');
   await set(`(x,y,z)=>{${zombie};for(let a=-2;a<=4;a++)for(let c=0;c<4;c++)setBlock(x+a,y+c,z-1,STONE)}`);await pg.sleep(300);await tap(m);eq(await pg.eval('M.hp'),20,'隔著牆');
   await set(`(x,y,z)=>{setBlock(x+1,y+1,z-4,CHEST)}`);await pg.sleep(300);const c=await at(x+1.5,y+1.6,z-3.4);await tap(c);eq(await pg.eval('[ui,!!curChest]'),['inv',true],'點箱子');
   await pg.eval('setUI(null)');await set(`(x,y,z)=>{inv[0]={id:DIRT,n:5};setBlock(x+1,y+1,z-4,CHEST);P.pitch=-.5}`);await pg.sleep(300);await tap(await at(x+1.5,y+1.6,z-3.4));eq(await pg.eval('[ui,inv[0].n]'),[null,4],'拿著泥土點箱子的位置');
@@ -134,6 +136,16 @@ export const cases=[
   eq(await pg.eval("$('#keepsafe').hidden"),true,'Android 新玩家不顯示');await pg.play();
   const r=await pg.eval(()=>{const see=()=>!$('#keepsafe').hidden;ST.play=70*60;setUI('menu');const a=see();$('#keepsafe [data-k=later]').click();const b=see();localStorage.removeItem('kssnooze');setUI(null);setUI('menu');const c=see();let n=0;$('#bkexp').addEventListener('click',()=>n++);navigator.canShare=()=>false;$('#keepsafe .yes').click();return[a,b,c,n]});eq(r,[true,false,true,1],'顯示、關掉、再顯示、按備份');
   await pg.sleep(100);eq(await pg.eval("$('#keepsafe').hidden"),true,'備份之後')}},
+{name:'手機熔爐：點一下放材料和燃料，燒好點一下收進背包，東西不會變多或變少',mobile:true,async run(pg){await pg.load();await pg.play();
+  await pg.eval(()=>{T.calm();const[x,y,z]=T.pad();setBlock(x+1,y,z,FURNACE);inv.fill(null);inv[0]={id:COBBLE,n:3};inv[12]={id:COBBLE,n:5};inv[2]={id:COALI,n:2};inv[3]={id:SAND,n:4};inv[4]={id:PLANKS,n:6};openInv(2,MK(x+1,y,z))});
+  const mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),tap=async sel=>{await pg.touch('Start',await mid(sel));await pg.touch('End');await pg.sleep(100)},all=()=>pg.eval(()=>{const o={};for(const s of [...inv,...curFurn.s])if(s)o[s.id]=(o[s.id]||0)+s.n;return JSON.stringify(o)});
+  const id=await pg.eval('({c:COBBLE,k:COALI,s:SAND,st:STONE})'),t0=await all();
+  await tap(`#fquick [data-to="0"][data-id="${id.c}"]`);eq(await pg.eval('curFurn.s[0].n'),8,'鵝卵石整組放入');
+  await tap(`#fquick [data-to="0"][data-id="${id.s}"]`);eq(await pg.eval('[curFurn.s[0].id===SAND,curFurn.s[0].n,invCount(COBBLE)]'),[true,4,8],'換成沙子，鵝卵石回背包');
+  await tap(`#fquick [data-to="1"][data-id="${id.k}"]`);eq(await pg.eval('curFurn.s[1].id===COALI'),true,'煤炭當燃料');ok((await pg.eval('curFurn.burn'))>0||await all()===t0,'東西數量變了');
+  await pg.eval(()=>{for(let i=0;i<900;i++)tickFurnaces(1/30)});ok(await pg.eval('curFurn.s[2]&&curFurn.s[2].id===GLASS&&curFurn.s[2].n===4'),'應該燒出 4 塊玻璃');await pg.eval('renderInv()');
+  await tap('#fout .cell');eq(await pg.eval('[curFurn.s[2],invCount(GLASS),held]'),[null,4,null],'點成品收進背包');
+  eq(await pg.eval(()=>{inv.fill({id:DIRT,n:64});inv[0]={id:COBBLE,n:9};curFurn.s[0]={id:SAND,n:3};const r=fqPut(COBBLE,0);return[r,curFurn.s[0].id===SAND,curFurn.s[0].n]}),[0,true,3],'背包滿的時候不能換')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},
