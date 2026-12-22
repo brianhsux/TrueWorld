@@ -222,6 +222,17 @@ export const cases=[
       inv[20]={id:DIRT,n:3};inv[30]={id:DIRT,n:4};renderInv();$('#gridsort').click();if(!inv[9]||inv[9].n!==7||inv[20]||inv[30])bad.push('整理鈕沒有作用');
       $('#bookbtn').click();if(W()>42||cellsInv[9].getBoundingClientRect().height<44)bad.push('合成書打開時格子大小不對');{const b=$('#inv .board');if(b.scrollHeight>b.clientHeight+2)bad.push('合成書打開時面板要捲動 '+(b.scrollHeight-b.clientHeight))}$('#bookbtn').click();closeInv();setUI(null);
       return bad}),'背包')}},
+  {name:'手機選單：點分頁收起上半部並出現繼續鈕，重新打開恢復；大地圖沒走過的地方是羊皮紙色',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(async()=>{const bad=[],wait=ms=>new Promise(r=>setTimeout(r,ms)),B=s=>$(s).getBoundingClientRect(),board=$('#menu .board');T.calm();T.pad();setUI('menu');await wait(60);
+      if($('#mtabs').classList.contains('stuck')||B('#play').top<0)bad.push('剛打開就收起來了');
+      for(const k of['set','way','guide']){board.scrollTop=0;await wait(60);$('#mtabs [data-t='+k+']').click();await wait(260);if(B('#play').bottom>B('#menu .board').top+4)bad.push(k+' 沒有收起上半部');
+        const p=B('#mplay'),t=B('#mtabs'),e=document.elementFromPoint((p.left+p.right)/2,(p.top+p.bottom)/2);if(!e||!e.closest('#mplay'))bad.push(k+' 的繼續鈕點不到');if(p.right>B('#mtabs button').left)bad.push('繼續鈕壓到分頁');{const o=t.top-B('#menu .board').top;if(o<-2||o>8)bad.push(k+' 分頁列沒有貼齊頂端 '+Math.round(o))}}
+      board.scrollTop=0;await wait(60);if($('#mtabs').classList.contains('stuck'))bad.push('捲回去沒有恢復');
+      $('#mtabs [data-t=set]').click();$('#mplay').click();await wait(60);if(ui!==null)bad.push('繼續鈕沒有回到遊戲');
+      setUI('menu');await wait(60);if(board.scrollTop||$('#mtabs').classList.contains('stuck'))bad.push('重新打開沒有回到最上面');setUI(null);
+      openWorldMap();const c=$('#wmapc'),d=c.getContext('2d').getImageData(8,8,1,1).data;if(!(d[0]>180&&d[0]>d[1]&&d[1]>d[2]))bad.push('沒走過的地方不是羊皮紙色 '+[...d]);
+      const t0=performance.now();for(let i=0;i<20;i++)drawWorldMap();const ms=(performance.now()-t0)/20;if(ms>40)bad.push('大地圖畫太慢 '+ms.toFixed(1));setUI(null);
+      return bad}),'選單與地圖')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
