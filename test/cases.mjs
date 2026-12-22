@@ -55,6 +55,14 @@ export const cases=[
   await pg.touch('Start',[150,300],[230,300]);await pg.touch('Move',[110,300],[270,300]);await pg.touch('End');ok((await st()).zoom>1.5,'兩指拉開沒有拉近');
   await tap(await mid('#phfilt'));eq(await pg.eval('[pFilt,bloomOn]'),[1,true],'換到第一個濾鏡');
   await tap(await mid('#phsnap'));eq((await st()).photos,1,'按快門拍一張');await tap(await mid('#phclose'));const c=await st();eq([c.ui,c.hud,await pg.eval("/photo|shooting/.test(document.body.className)"),await pg.eval('bloomOn')],[null,true,false,false],'離開後恢復')}},
+{name:'箱子整批搬運：放同類、全部放入、全部拿出，數量不變',async run(pg){await pg.load();await pg.play();
+  const r=await pg.eval(()=>{T.calm();T.pad();inv.fill(null);const SW=+Object.keys(IT).find(k=>IT[k].dur||IT[k].tool);openInv(2,null,'1,1,1');const c=curChest;c.s.fill(null);
+    c.s[0]={id:DIRT,n:60};inv[0]={id:DIRT,n:5};inv[9]={id:DIRT,n:30};inv[10]={id:STONE,n:20};inv[11]={id:SW,n:1,d:7,e:{x:1}};
+    const n=(a,id)=>a.reduce((t,s)=>t+(s&&s.id===id?s.n:0),0),st=()=>[n(inv,DIRT),n(c.s,DIRT),n(inv,STONE),n(c.s,STONE),n(inv,SW),n(c.s,SW)],hit=m=>$('#chmove [data-m='+m+']').click(),o={};
+    hit('same');o.same=st();hit('all');o.all=st();const t=c.s.find(s=>s&&s.id===SW);o.tool=[t.d,JSON.stringify(t.e)];hit('take');o.take=st();
+    // 背包滿了：拿不下的要留在箱子裡
+    inv.fill(null);for(let i=0;i<36;i++)inv[i]={id:STONE,n:64};inv[5]={id:DIRT,n:60};c.s.fill(null);c.s[3]={id:DIRT,n:10};hit('take');o.full=[n(inv,DIRT),n(c.s,DIRT)];return o});
+  eq(r,{same:[5,90,20,0,1,0],all:[5,90,0,20,0,1],tool:[7,'{"x":1}'],take:[95,0,20,0,1,0],full:[64,6]},'箱子與背包的數量')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},

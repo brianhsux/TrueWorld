@@ -703,7 +703,7 @@ body.touch #inv.bookopen .craft{justify-content:center}
 body.touch #blist{grid-template-columns:repeat(auto-fill,minmax(46px,1fr));overscroll-behavior:contain}
 body.touch #trows{min-width:0;overscroll-behavior:contain}body.touch .trow{min-height:52px}
 /* 小於 16px 的輸入框在 iPhone 點下去會自動放大整個畫面 */
-body.touch :is(input:not([type=range]):not([type=checkbox]),textarea,select){font-size:16px}
+body.touch :is(input:not([type=range]):not([type=checkbox]),textarea,select){font-size:16px!important}
 @media(orientation:portrait){body.touch #inv #blist{max-height:clamp(120px,calc(100dvh - 600px),330px)}}
 #invclose{place-content:center}
 .invtools .btn2::before{content:"";display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-4px;background:currentColor;-webkit-mask:var(--ti) center/contain no-repeat;mask:var(--ti) center/contain no-repeat}
@@ -804,6 +804,24 @@ body.shooting #photobar{position:fixed;z-index:60;left:0;right:0;bottom:0;displa
 #achv[data-f=ok]:not(:has(.ok))::after{content:'還沒有完成的成就，先去砍一棵樹吧。';grid-column:1/-1;padding:14px;color:#e8d6b0}
 /* 很小的直式螢幕：法術名稱會被按鈕蓋住，移到搖桿上方 */
 @media(orientation:portrait) and (max-height:600px){body.touch #spellhud{translate:-92px -122px}}
+
+/* ===== 箱子整批搬運、死亡與結局視窗、輸入視窗避開鍵盤 ===== */
+#chmove{display:flex;gap:6px;margin-top:8px}
+#chmove .btn2{flex:1 1 0;min-width:0;min-height:40px;margin:0;padding:0 6px;font-size:13px;white-space:nowrap}
+#deathwhy{white-space:pre-line;line-height:1.7}
+#win .board{width:min(520px,calc(100% - 24px));box-sizing:border-box;max-height:calc(100% - 24px);overflow:auto}
+#win h1{display:block;text-align:center;font-size:clamp(26px,7.4vw,38px);line-height:1.25;margin:4px 0 10px;text-wrap:balance}
+#win h1::before{display:none}
+#win .hint{line-height:1.7}#win #winbtn{margin-top:14px}
+#signtext::placeholder{color:#5c3f1f;opacity:1}
+body.touch :is(#signbox,#namebox){top:var(--vvt,0);bottom:auto;height:var(--vvh,100dvh);box-sizing:border-box}
+/* 橫式加上鍵盤只剩一小條：標題收起來，輸入框和完成鈕並排 */
+@media(max-height:440px){body.touch :is(#signbox,#namebox){place-items:start center;padding-top:8px}
+  body.touch :is(#signbox,#namebox) .board{width:min(560px,calc(100% - 24px));padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:center}
+  body.touch :is(#signbox,#namebox) h2{display:none}body.touch #signtext{height:116px;margin:0}body.touch :is(#signbox,#namebox) .go{margin:0;font-size:18px}
+  body.touch #chmove{margin-top:9px}}
+/* 新手任務還在進行時，先不顯示每日委託，免得一開始就看到做不到的事 */
+body.touch:has(#starter:not([hidden])) #daily{display:none!important}
 </style>
 </head>
 <body>
@@ -818,7 +836,7 @@ body.shooting #photobar{position:fixed;z-index:60;left:0;right:0;bottom:0;displa
   <div id="stats"><div id="mana" hidden><b></b><span></span></div><div id="armor" class="row"></div><div class="row"></div><div id="hearts" class="row"></div><div id="food" class="row"></div><div id="air" class="row"></div></div>
   <div id="fx"></div>
   <div id="compass" hidden></div>
-  <div id="win" hidden><div class="board"><h1>你擊敗了虛空龍！</h1><p class="hint">黑曜石柱間的風停了。基岩盆裡的傳送門重新亮起，可以回家了。<br>這個世界還很大，繼續蓋你的家、探索、冒險吧。</p><p id="winstats" class="hint"></p><button id="winbtn">繼續遊玩</button></div></div>
+  <div id="win" hidden><div class="board"><h1>你擊敗了虛空龍！</h1><p class="hint">黑曜石柱間的風停了。基岩盆裡的傳送門重新亮起，可以回家了。<br>這個世界還很大，繼續蓋你的家、探索、冒險吧。</p><p id="winstats" class="hint"></p><button id="winbtn" class="go">繼續遊玩</button></div></div>
   <div id="wmap" hidden><canvas id="wmapc"></canvas><div class="wmbar"><button id="wmout" aria-label="縮小" title="縮小"></button><button id="wmin" aria-label="放大" title="放大"></button><button id="wmme" aria-label="回到我的位置" title="回到我的位置"></button><span id="wmapinfo"></span><button id="wmclose" aria-label="關閉地圖" title="關閉地圖"></button></div></div>
   <div id="spy" hidden></div>
   <div id="bossbar" hidden><b id="bossname">熔岩巨像</b><div><i id="bossfill"></i></div></div>
@@ -883,7 +901,7 @@ body.shooting #photobar{position:fixed;z-index:60;left:0;right:0;bottom:0;displa
       <li class="smarton"><i>🧱</i><span><b>放／用／打</b>點一下畫面：放方塊、開工作台、吃東西、攻擊怪物</span></li>
       <li class="smartoff"><i>🧱</i><span><b>放</b>鎬子按鈕切到「放」，點一下畫面：放方塊、用工作台、吃東西</span></li>
       <li><i>🔢</i><span><b>換物品</b>點快捷欄，或在上面左右滑</span></li>
-      <li><i>🎒</i><span><b>背包</b>右上角。拖曳搬動、點兩下快速移動、長按拿一半，拖到外面就丟掉</span></li>
+      <li><i>🎒</i><span><b>背包</b>右上角。拖曳搬動、點兩下快速移動、長按拿一半，拖到外面就丟掉。箱子下方可以整批放入或拿出</span></li>
       <li><i>📦</i><span><b>丟東西</b>右上角方塊按鈕，點一下丟一個，長按丟整組</span></li>
       <li><i>📷</i><span><b>拍照</b>在選單按「拍照」，滑動取景、兩指縮放，右邊按鈕換濾鏡</span></li>
       <li><i>🗺️</i><span><b>地圖</b>點左上角小地圖，兩指縮放</span></li>
@@ -3311,6 +3329,24 @@ addEventListener('load',()=>{const o=setUI;setUI=function(n,...a){if(n!=='photo'
 //# sourceURL=js/touchphoto.js
 </script>
 <script>'use strict';
+/* 箱子的整批搬運：放同類（只放箱子裡已經有的東西）、全部放入、全部拿出。快捷欄的東西不會被放進去 */
+function chestMove(kind){const c=curChest;if(!c||ui!=='inv')return 0;let moved=0;
+  if(kind==='take'){for(let i=0;i<27;i++){const s=c.s[i];if(!s)continue;const l=addItem(s.id,s.n,s.d,s.e);moved+=s.n-l;if(l>0)s.n=l;else c.s[i]=null}}
+  else{const have=new Set(c.s.filter(Boolean).map(s=>s.id));
+    for(let i=9;i<36;i++){const s=inv[i];if(!s||kind==='same'&&!have.has(s.id))continue;const l=putInto(c,s.id,s.n,s.d,s.e);moved+=s.n-l;if(l>0)s.n=l;else inv[i]=null}}
+  const left=kind==='take'?c.s.some(Boolean):kind==='same'?inv.some((s,i)=>i>=9&&s&&c.s.some(q=>q&&q.id===s.id)):inv.some((s,i)=>i>=9&&s);
+  renderInv();drawBar();if(moved){dirtySave=true;snd('pop');buzz(10)}
+  // 觸控時顯示在標題旁邊，才不會被面板擋住
+  const say=t=>{const i=$('#invinfo');if(touchMode&&i)i.textContent=t;else toast(t)};
+  say(moved?(kind==='take'?'拿出 ':'放入 ')+moved+' 個'+(left?'，'+(kind==='take'?'背包':'箱子')+'滿了':''):kind==='take'?(left?'背包滿了':'箱子是空的'):left?'箱子滿了':kind==='same'?'沒有同類的東西':'背包裡沒有東西');return moved}
+{const b=document.createElement('div');b.id='chmove';b.innerHTML='<button class="btn2" data-m="same">放同類</button><button class="btn2" data-m="all">全部放入</button><button class="btn2" data-m="take">全部拿出</button>';$('#chgrid').after(b);
+  b.addEventListener('click',e=>{const t=e.target.closest('button');if(t)chestMove(t.dataset.m)})}
+
+/* 手機鍵盤彈出時，輸入視窗只用鍵盤以上的空間 */
+if(window.visualViewport){const v=visualViewport,f=()=>{const s=document.documentElement.style;s.setProperty('--vvh',v.height+'px');s.setProperty('--vvt',v.offsetTop+'px')};v.addEventListener('resize',f);v.addEventListener('scroll',f);f()}
+//# sourceURL=js/chestmove.js
+</script>
+<script>'use strict';
 /* 受擊方向：被附近的敵對生物打到時，畫面中央周圍會出現一道紅色弧光，指向攻擊者所在的方向（背後的攻擊會出現在下方），1 秒後淡出 */
 const hdList=[];
 addEventListener('load',()=>{const od=damage;damage=function(n,why,...r){const h0=P.hp;const v=od(n,why,...r);
@@ -3548,7 +3584,7 @@ function eat(s){const it=IT[s.id];if(!it||!it.food||!survival())return false;if(
   P.food=Math.min(20,P.food+it.food);P.sat=Math.min(P.food,P.sat+it.sat);snd('eat');eatSick(s);eatMagicFish(s.id);if(s.id===GSTEW){P.fx.night=Math.max(P.fx.night||0,90);P.mana=Math.min(maxMana(),(P.mana||0)+5);glowBurst(P.p.x,P.p.y+1.2,P.p.z,0x80e8ff,10,.7);toast('🍄 眼前亮了起來，法力也回復了');achieve('gstew')}if(s.id===COCOA){const b=column(Math.floor(P.p.x),Math.floor(P.p.z)).bio,cold=snowy||b==='taiga'||b==='icespike'||season===3;P.fx.regen=Math.max(P.fx.regen||0,cold?12:5);toast(cold?'☕ 熱可可暖到心裡去了…':'☕ 好喝，但有點熱');if(cold)achieve('cocoa')}if(s.id===ICECREAM){P.fx.fire=Math.max(P.fx.fire||0,40);P.fx.speed=Math.max(P.fx.speed||0,25);toast('好冰！腦袋凍了一下…全身都涼快了');achieve('icecream')}if(s.id===HONEY&&addItem(BOTTLE,1)>0)spawnItem(BOTTLE,1,P.p.x,P.p.y+1,P.p.z);statsDirty=true;return true}
 
 function die(why){if(typeof phoenixRevive==='function'&&phoenixRevive())return;P.lastDeath=[Math.floor(P.p.x),Math.floor(P.p.z),inNether(P.p.x)?1:0];
-  dead=true;ST.deaths++;{const o=wps.findIndex(w=>w.n==='死亡地點');if(o>=0)removeWp(o);addWaypoint('死亡地點',P.p.x,P.p.y,P.p.z,'#a0a0a0')}$('#deathwhy').textContent=why?`你${why}。背包裡的東西掉在死亡地點附近。`:'背包裡的東西掉在死亡地點附近。';
+  dead=true;ST.deaths++;{const o=wps.findIndex(w=>w.n==='死亡地點');if(o>=0)removeWp(o);addWaypoint('死亡地點',P.p.x,P.p.y,P.p.z,'#a0a0a0')}$('#deathwhy').textContent=(why?`你${why}。\n`:'')+'東西掉在原地，已插上灰色路標。\n5 分鐘內回去撿，不然會消失。';
   const px=P.p.x,py=Math.max(P.p.y,1)+1,pz=P.p.z;
   for(let i=0;i<inv.length;i++){if(inv[i])spawnItem(inv[i].id,inv[i].n,px,py,pz,(Math.random()-.5)*5,3+Math.random()*3,(Math.random()-.5)*5,inv[i].d,inv[i].e);inv[i]=null}
   for(let i=0;i<cgrid.length;i++){if(cgrid[i])spawnItem(cgrid[i].id,cgrid[i].n,px,py,pz,undefined,undefined,undefined,cgrid[i].d,cgrid[i].e);cgrid[i]=null}

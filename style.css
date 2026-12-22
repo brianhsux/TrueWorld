@@ -676,7 +676,7 @@ body.touch #inv.bookopen .craft{justify-content:center}
 body.touch #blist{grid-template-columns:repeat(auto-fill,minmax(46px,1fr));overscroll-behavior:contain}
 body.touch #trows{min-width:0;overscroll-behavior:contain}body.touch .trow{min-height:52px}
 /* 小於 16px 的輸入框在 iPhone 點下去會自動放大整個畫面 */
-body.touch :is(input:not([type=range]):not([type=checkbox]),textarea,select){font-size:16px}
+body.touch :is(input:not([type=range]):not([type=checkbox]),textarea,select){font-size:16px!important}
 @media(orientation:portrait){body.touch #inv #blist{max-height:clamp(120px,calc(100dvh - 600px),330px)}}
 #invclose{place-content:center}
 .invtools .btn2::before{content:"";display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-4px;background:currentColor;-webkit-mask:var(--ti) center/contain no-repeat;mask:var(--ti) center/contain no-repeat}
@@ -777,3 +777,21 @@ body.shooting #photobar{position:fixed;z-index:60;left:0;right:0;bottom:0;displa
 #achv[data-f=ok]:not(:has(.ok))::after{content:'還沒有完成的成就，先去砍一棵樹吧。';grid-column:1/-1;padding:14px;color:#e8d6b0}
 /* 很小的直式螢幕：法術名稱會被按鈕蓋住，移到搖桿上方 */
 @media(orientation:portrait) and (max-height:600px){body.touch #spellhud{translate:-92px -122px}}
+
+/* ===== 箱子整批搬運、死亡與結局視窗、輸入視窗避開鍵盤 ===== */
+#chmove{display:flex;gap:6px;margin-top:8px}
+#chmove .btn2{flex:1 1 0;min-width:0;min-height:40px;margin:0;padding:0 6px;font-size:13px;white-space:nowrap}
+#deathwhy{white-space:pre-line;line-height:1.7}
+#win .board{width:min(520px,calc(100% - 24px));box-sizing:border-box;max-height:calc(100% - 24px);overflow:auto}
+#win h1{display:block;text-align:center;font-size:clamp(26px,7.4vw,38px);line-height:1.25;margin:4px 0 10px;text-wrap:balance}
+#win h1::before{display:none}
+#win .hint{line-height:1.7}#win #winbtn{margin-top:14px}
+#signtext::placeholder{color:#5c3f1f;opacity:1}
+body.touch :is(#signbox,#namebox){top:var(--vvt,0);bottom:auto;height:var(--vvh,100dvh);box-sizing:border-box}
+/* 橫式加上鍵盤只剩一小條：標題收起來，輸入框和完成鈕並排 */
+@media(max-height:440px){body.touch :is(#signbox,#namebox){place-items:start center;padding-top:8px}
+  body.touch :is(#signbox,#namebox) .board{width:min(560px,calc(100% - 24px));padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:center}
+  body.touch :is(#signbox,#namebox) h2{display:none}body.touch #signtext{height:116px;margin:0}body.touch :is(#signbox,#namebox) .go{margin:0;font-size:18px}
+  body.touch #chmove{margin-top:9px}}
+/* 新手任務還在進行時，先不顯示每日委託，免得一開始就看到做不到的事 */
+body.touch:has(#starter:not([hidden])) #daily{display:none!important}
