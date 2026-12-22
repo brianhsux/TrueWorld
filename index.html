@@ -975,6 +975,17 @@ body.touch:has(#quest:not([hidden])) #starter{display:none}
 @media(max-height:440px){body.touch:has(#menu:not([hidden])) #achb{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:calc(20px + env(safe-area-inset-left));transform:none}}
 @media(max-height:440px){body.touch #inv .invmain:has(#furnbox:not([hidden])){grid-template-columns:minmax(0,1fr) min(50%,330px)}body.touch #inv .invmain:has(#furnbox:not([hidden]))>div{min-width:0}#fquick>div{min-height:40px}#fquick button{width:40px;height:40px}#fquick{gap:3px}}
 @media(max-height:440px) and (max-width:700px){#fquick small{min-width:0;width:28px;font-size:11px;line-height:1.2}}
+
+/* ===== 交易與附魔：看得清楚要什麼、有多少 ===== */
+.trow small{display:grid;text-align:right;line-height:1.35;opacity:1}.trow small strong{font-size:14px;color:#ffe7a3}.trow small em{font-style:normal;font-size:12px;color:#a9e07f}
+.trow.no{opacity:1}.trow.no .ti,.trow.no>b{opacity:.45}.trow.no small em{color:#ffa58c}.trow.no small strong{color:#d8c39a}
+body.touch .trow{gap:6px;padding:4px 8px}
+#equick{grid-column:1/3;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;min-height:46px;min-width:0}#equick[hidden]{display:none}#equick small{flex:none;font-size:13px;color:#ffe7a3}#equick em{font-style:normal;font-size:13px;color:#e2cda4}
+#equick button{position:relative;flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;background:rgba(40,20,60,.55);border:1px solid rgba(190,140,255,.5);border-radius:9px}#equick img{width:32px;height:32px;image-rendering:pixelated}
+#equick{order:-1}
+@media(max-height:440px){body.touch #trows{max-height:calc(100dvh - 104px)}body.touch .trow{min-height:44px;margin:2px 0;padding:2px 8px}body.touch #inv .invmain:has(#tradebox:not([hidden])){grid-template-columns:minmax(0,1fr) min(48%,310px)}body.touch #inv .invmain:has(#tradebox:not([hidden]))>div{min-width:0}
+  body.touch .enop{padding:3px 8px;margin-bottom:3px}body.touch #enchbox:not([hidden]){gap:4px 10px;padding:0 2px}body.touch #shelfn{font-size:12px}}
+@media(max-height:440px) and (max-width:700px){body.touch .trow small strong{font-size:13px}body.touch .trow small em{font-size:11px}body.touch .trow .ti{width:32px}body.touch .trow{gap:3px;padding:2px 5px}body.touch .trow b{font-size:15px}}
 </style>
 </head>
 <body>
@@ -3392,6 +3403,7 @@ addEventListener('load',()=>{const board=document.querySelector('#menu .board'),
   function stash(){if(!held)return;const l=addItem(held.id,held.n,held.d,held.e);if(l>0)held.n=l;else held=null;renderInv();drawBar()}
   function tap(k,i){const now=performance.now(),s=at(k,i);
     if(k==='out'){if(!s)return;if(held){slotClick(k,i,0);return}slotClick(k,i,0);stash();say(s,held?'':'已放進背包：');return}
+    if(k==='en'&&s&&!held){slotClick(k,i,0,true);say(s,'已放回背包：');drawBar();return}
     if(k==='f'&&i===2&&s&&!held){slotClick(k,i,0,true);say(s,'已放進背包：');drawBar();return}
     if(last&&last.k===k&&last.i===i&&now-last.t<DBL&&held){last=null;
       if(k==='f'&&i===2)stash();else whole(()=>{slotClick(k,i,0);if(!held)slotClick(k,i,0,true)});drawBar();return}
@@ -3696,6 +3708,16 @@ addEventListener('load',()=>{const box=document.createElement('div');box.id='fqu
     // 熱值高的燃料排前面；木板、原木這些還有別的用處，排後面
     const a=list(SMELT),b=list(FUEL).sort((x,y)=>FUEL[y[0]]-FUEL[x[0]]),k=JSON.stringify([a,b]);if(k!==key){key=k;box.innerHTML=row('材料',0,a,'背包裡沒有能燒的東西')+row('燃料',1,b,'找些煤炭或木頭當燃料')}return r};
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)fqPut(+b.dataset.id,+b.dataset.to)})});
+
+/* 附魔台：把背包裡可以附魔的東西列出來，點一下放上去；點台上的東西就收回背包（在 touchinv.js） */
+function eqPut(i){const s=inv[i];if(!curEnch||!s||!enchKind(s.id))return false;
+  if(enchSlot){const e=enchSlot;inv[i]=null;const l=addItem(e.id,e.n,e.d,e.e);if(l>0){inv[i]=s;renderInv();return false}}else inv[i]=null;
+  enchSlot=s;snd('pop');buzz(8);dirtySave=true;renderInv();drawBar();return true}
+addEventListener('load',()=>{const box=document.createElement('div');box.id='equick';$('#enchbox').append(box);
+  const _r=renderEnch;renderEnch=function(){const r=_r.apply(this,arguments);box.hidden=!curEnch||!touchMode;if(box.hidden)return r;
+    const L=inv.map((s,i)=>[s,i]).filter(([s])=>s&&enchKind(s.id));
+    box.innerHTML='<small>可附魔</small>'+(L.length?L.map(([s,i])=>`<button type="button" data-i="${i}" aria-label="附魔${iname(s.id)}">${stackHTML(s,36)}</button>`).join(''):'<em>'+(enchSlot?'背包裡沒有其他能附魔的東西':'背包裡沒有能附魔的東西')+'</em>');return r};
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)eqPut(+b.dataset.i)})});
 //# sourceURL=js/furnquick.js
 </script>
 <script>'use strict';
@@ -5112,7 +5134,7 @@ function openTrade(mb){curTrade=mb;openInv(2);$('#invtitle').textContent=mb.prof
 function renderTrade(){
   const box=$('#tradebox');box.hidden=!curTrade;if(!curTrade)return;
   const ic=s=>`<span class="ti">${stackHTML(mkStack(s[0],s[1]),40).replace(/<img/,'<img title="'+iname(s[0])+'"')}${s[1]>1?'':''}</span>`;
-  $('#trows').innerHTML=questRow()+PROF[curTrade.prof].trades.map((t,i)=>`<div class="trow${canTrade(t)?'':' no'}" data-i="${i}">${ic(t[0])}<b>→</b>${ic(t[1])}<small>${iname(t[1][0])}</small></div>`).join('')}
+  $('#trows').innerHTML=questRow()+PROF[curTrade.prof].trades.map((t,i)=>`<div class="trow${canTrade(t)?'':' no'}" data-i="${i}">${ic(t[0])}<b>→</b>${ic(t[1])}<small><strong>${iname(t[1][0])}${t[1][1]>1?' ×'+t[1][1]:''}</strong><em>要 ${iname(t[0][0])} ×${t[0][1]}（有 ${countItem(t[0][0])}）</em></small></div>`).join('')}
 function doTrade(i){
   if(!curTrade)return;const t=PROF[curTrade.prof].trades[i];
   if(!canTrade(t)&&survival()){toast('材料不夠：需要 '+iname(t[0][0])+' ×'+t[0][1]);return}

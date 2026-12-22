@@ -146,6 +146,12 @@ export const cases=[
   await pg.eval(()=>{for(let i=0;i<900;i++)tickFurnaces(1/30)});ok(await pg.eval('curFurn.s[2]&&curFurn.s[2].id===GLASS&&curFurn.s[2].n===4'),'應該燒出 4 塊玻璃');await pg.eval('renderInv()');
   await tap('#fout .cell');eq(await pg.eval('[curFurn.s[2],invCount(GLASS),held]'),[null,4,null],'點成品收進背包');
   eq(await pg.eval(()=>{inv.fill({id:DIRT,n:64});inv[0]={id:COBBLE,n:9};curFurn.s[0]={id:SAND,n:3};const r=fqPut(COBBLE,0);return[r,curFurn.s[0].id===SAND,curFurn.s[0].n]}),[0,true,3],'背包滿的時候不能換')}},
+{name:'手機附魔台：點一下放上去、附魔、再點一下收回，附魔和耐久都留著',mobile:true,async run(pg){await pg.load();await pg.play();
+  const mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),tap=async sel=>{await pg.touch('Start',await mid(sel));await pg.touch('End');await pg.sleep(100)};
+  await pg.eval(()=>{T.calm();T.pad();inv.fill(null);inv[0]={id:257,n:1,d:31};inv[5]={id:266,n:1,d:22};inv[6]={id:DIRT,n:9};P.lvl=30;curEnch=true;enchPos=[P.p.x|0,P.p.y|0,P.p.z|0];openInv(2)});
+  eq(await pg.eval("document.querySelectorAll('#equick button').length"),2,'只列出能附魔的');await tap('#equick [data-i="0"]');eq(await pg.eval('[enchSlot.id,enchSlot.d,inv[0]]'),[257,31,null],'放上木鎬');
+  await tap('#equick [data-i="5"]');eq(await pg.eval('[enchSlot.id,inv.filter(s=>s&&s.id===257&&s.d===31).length]'),[266,1],'換成木劍，木鎬回背包');
+  await tap('#enops .enop');ok(await pg.eval('Object.keys(enchSlot.e||{}).length>0'),'沒有附魔');await tap('#enin .cell');eq(await pg.eval('[enchSlot,held,inv.filter(s=>s&&s.id===266&&s.d===22&&s.e).length]'),[null,null,1],'收回背包')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},

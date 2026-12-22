@@ -13,3 +13,13 @@ addEventListener('load',()=>{const box=document.createElement('div');box.id='fqu
     // 熱值高的燃料排前面；木板、原木這些還有別的用處，排後面
     const a=list(SMELT),b=list(FUEL).sort((x,y)=>FUEL[y[0]]-FUEL[x[0]]),k=JSON.stringify([a,b]);if(k!==key){key=k;box.innerHTML=row('材料',0,a,'背包裡沒有能燒的東西')+row('燃料',1,b,'找些煤炭或木頭當燃料')}return r};
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)fqPut(+b.dataset.id,+b.dataset.to)})});
+
+/* 附魔台：把背包裡可以附魔的東西列出來，點一下放上去；點台上的東西就收回背包（在 touchinv.js） */
+function eqPut(i){const s=inv[i];if(!curEnch||!s||!enchKind(s.id))return false;
+  if(enchSlot){const e=enchSlot;inv[i]=null;const l=addItem(e.id,e.n,e.d,e.e);if(l>0){inv[i]=s;renderInv();return false}}else inv[i]=null;
+  enchSlot=s;snd('pop');buzz(8);dirtySave=true;renderInv();drawBar();return true}
+addEventListener('load',()=>{const box=document.createElement('div');box.id='equick';$('#enchbox').append(box);
+  const _r=renderEnch;renderEnch=function(){const r=_r.apply(this,arguments);box.hidden=!curEnch||!touchMode;if(box.hidden)return r;
+    const L=inv.map((s,i)=>[s,i]).filter(([s])=>s&&enchKind(s.id));
+    box.innerHTML='<small>可附魔</small>'+(L.length?L.map(([s,i])=>`<button type="button" data-i="${i}" aria-label="附魔${iname(s.id)}">${stackHTML(s,36)}</button>`).join(''):'<em>'+(enchSlot?'背包裡沒有其他能附魔的東西':'背包裡沒有能附魔的東西')+'</em>');return r};
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)eqPut(+b.dataset.i)})});
