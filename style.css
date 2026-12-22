@@ -1031,3 +1031,43 @@ body.touch #xplvl{left:-28px;transform:translateY(-50%)}
 @media(max-height:440px){body.touch #xp{--xw:min(470px,100vw - 20px)}}
 @media(orientation:portrait) and (max-width:600px){body.touch #hudcards{left:calc(130px + env(safe-area-inset-left))}body.touch #bossbar{left:calc(130px + env(safe-area-inset-left))}}
 #touchnote u-i{width:20px;height:20px;color:#ffe7a3}
+
+/* ===== 背包：大格子與輪廓圖示 ===== */
+.cell.ghosted:empty::after{content:"";width:62%;height:62%;background:rgba(255,240,210,.3);-webkit-mask:var(--gi) center/contain no-repeat;mask:var(--gi) center/contain no-repeat}
+#inv.notips #invhint{display:none}
+#gridsort{display:none}
+/* 直拿平板：九格一排，格子加大 */
+@media(orientation:portrait) and (min-width:601px){body.touch #inv .g9{grid-template-columns:repeat(9,minmax(0,1fr))}body.touch #inv .g9 .cell{max-width:none}}
+/* 直拿手機：背包和箱子改成一排 7 格；快捷欄維持 9 格（和遊玩畫面一樣），加高比較好按。
+   合成書、交易、創造物品那幾頁要留空間給清單，維持 9 格 */
+@media(orientation:portrait) and (max-width:600px) and (min-height:620px){
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) :is(#ingrid,#chgrid){grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) :is(#ingrid,#chgrid,#inhot) .cell{max-width:none}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) #inhot .cell{aspect-ratio:auto;height:46px}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) #inhot .cell img{width:auto;height:auto;max-width:92%;max-height:80%;aspect-ratio:1}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) #inhot .cell img{width:34px}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) .g2{grid-template-columns:repeat(2,54px)}body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) .g2 .cell{max-width:none}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) .g3{grid-template-columns:repeat(3,48px)}body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) .g3 .cell{max-width:none}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) #gridsort{display:grid;place-items:center;padding:0;margin:0;aspect-ratio:1;width:100%;border-radius:6px;border:2px solid rgba(255,231,163,.45);background:rgba(255,231,163,.14);color:#ffe7a3;cursor:pointer}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) #gridsort:active{background:rgba(255,231,163,.32)}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) #gridsort svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) #sortbtn{display:none}
+  /* 附魔用不到「一次放一個」 */
+  body.touch #inv:has(#enchbox:not([hidden])) .invtools{display:none}
+}
+@media(orientation:portrait) and (max-height:700px){body.touch #inv .invhead{margin-bottom:4px}}
+/* 合成書打開時（背包預設的畫面）要留空間給配方，格子寬度不變，改成加高 */
+@media(orientation:portrait) and (max-width:600px) and (min-height:620px){
+  body.touch #inv.bookopen:not(.nocraft):not(.palonly) :is(#ingrid,#inhot) .cell{aspect-ratio:auto;height:45px}
+  body.touch #inv.bookopen:not(.nocraft):not(.palonly) :is(#ingrid,#inhot) .cell img{width:34px;height:34px}
+  body.touch #inv.bookopen:not(.nocraft):not(.palonly) #blist{max-height:clamp(120px,calc(100dvh - 630px),330px)}
+  body.touch #inv.bookopen:not(.nocraft):not(.palonly) #invhint{display:none}
+}
+/* 有網址列時高度比較緊：箱子有兩份 27 格，說明和間距先讓開 */
+@media(orientation:portrait) and (max-height:700px){
+  body.touch #inv:has(:is(#chestbox,#furnbox):not([hidden])) #invhint{display:none}
+  body.touch #inv:has(#chestbox:not([hidden])) .board{padding:8px 10px}
+  body.touch #inv:has(#chestbox:not([hidden])) :is(#chmove,.hotrow){margin-top:6px}
+  body.touch #inv:has(#chestbox:not([hidden])) .invtools{margin-top:8px}
+  body.touch #inv:has(#chestbox:not([hidden])) .invmain{gap:8px}
+}

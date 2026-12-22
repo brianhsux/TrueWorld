@@ -1058,6 +1058,46 @@ body.touch #xplvl{left:-28px;transform:translateY(-50%)}
 @media(max-height:440px){body.touch #xp{--xw:min(470px,100vw - 20px)}}
 @media(orientation:portrait) and (max-width:600px){body.touch #hudcards{left:calc(130px + env(safe-area-inset-left))}body.touch #bossbar{left:calc(130px + env(safe-area-inset-left))}}
 #touchnote u-i{width:20px;height:20px;color:#ffe7a3}
+
+/* ===== 背包：大格子與輪廓圖示 ===== */
+.cell.ghosted:empty::after{content:"";width:62%;height:62%;background:rgba(255,240,210,.3);-webkit-mask:var(--gi) center/contain no-repeat;mask:var(--gi) center/contain no-repeat}
+#inv.notips #invhint{display:none}
+#gridsort{display:none}
+/* 直拿平板：九格一排，格子加大 */
+@media(orientation:portrait) and (min-width:601px){body.touch #inv .g9{grid-template-columns:repeat(9,minmax(0,1fr))}body.touch #inv .g9 .cell{max-width:none}}
+/* 直拿手機：背包和箱子改成一排 7 格；快捷欄維持 9 格（和遊玩畫面一樣），加高比較好按。
+   合成書、交易、創造物品那幾頁要留空間給清單，維持 9 格 */
+@media(orientation:portrait) and (max-width:600px) and (min-height:620px){
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) :is(#ingrid,#chgrid){grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) :is(#ingrid,#chgrid,#inhot) .cell{max-width:none}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) #inhot .cell{aspect-ratio:auto;height:46px}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) #inhot .cell img{width:auto;height:auto;max-width:92%;max-height:80%;aspect-ratio:1}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) #inhot .cell img{width:34px}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) .g2{grid-template-columns:repeat(2,54px)}body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) .g2 .cell{max-width:none}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) .g3{grid-template-columns:repeat(3,48px)}body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) .g3 .cell{max-width:none}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) #gridsort{display:grid;place-items:center;padding:0;margin:0;aspect-ratio:1;width:100%;border-radius:6px;border:2px solid rgba(255,231,163,.45);background:rgba(255,231,163,.14);color:#ffe7a3;cursor:pointer}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) #gridsort:active{background:rgba(255,231,163,.32)}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) #gridsort svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+  body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)):not(:has(#tradebox:not([hidden]))) #sortbtn{display:none}
+  /* 附魔用不到「一次放一個」 */
+  body.touch #inv:has(#enchbox:not([hidden])) .invtools{display:none}
+}
+@media(orientation:portrait) and (max-height:700px){body.touch #inv .invhead{margin-bottom:4px}}
+/* 合成書打開時（背包預設的畫面）要留空間給配方，格子寬度不變，改成加高 */
+@media(orientation:portrait) and (max-width:600px) and (min-height:620px){
+  body.touch #inv.bookopen:not(.nocraft):not(.palonly) :is(#ingrid,#inhot) .cell{aspect-ratio:auto;height:45px}
+  body.touch #inv.bookopen:not(.nocraft):not(.palonly) :is(#ingrid,#inhot) .cell img{width:34px;height:34px}
+  body.touch #inv.bookopen:not(.nocraft):not(.palonly) #blist{max-height:clamp(120px,calc(100dvh - 630px),330px)}
+  body.touch #inv.bookopen:not(.nocraft):not(.palonly) #invhint{display:none}
+}
+/* 有網址列時高度比較緊：箱子有兩份 27 格，說明和間距先讓開 */
+@media(orientation:portrait) and (max-height:700px){
+  body.touch #inv:has(:is(#chestbox,#furnbox):not([hidden])) #invhint{display:none}
+  body.touch #inv:has(#chestbox:not([hidden])) .board{padding:8px 10px}
+  body.touch #inv:has(#chestbox:not([hidden])) :is(#chmove,.hotrow){margin-top:6px}
+  body.touch #inv:has(#chestbox:not([hidden])) .invtools{margin-top:8px}
+  body.touch #inv:has(#chestbox:not([hidden])) .invmain{gap:8px}
+}
 </style>
 </head>
 <body>
@@ -3526,6 +3566,19 @@ function hudCards(){let c=$('#hudcards');if(!c){c=document.createElement('div');
 addEventListener('load',()=>{const hint=()=>{$('#invhint').textContent='拖曳搬動，點兩下快速移動，長按拿一半。拖到面板外會丟掉。'};
   if(touchMode)hint();else{const _en=enableTouch;enableTouch=function(){_en();hint()}}});
 //# sourceURL=js/mobileui.js
+</script>
+<script>'use strict';
+/* 背包外觀：空的裝備格與熔爐格用淡淡的輪廓圖示代替小字；直拿手機時格子放大成一排 7 格（排版在 style.css），
+   27 格剛好空出第 28 格，拿來放「整理」；操作說明打開背包幾次之後就收起來 */
+Object.assign(UI_ICON,{helm:'M4.500 19.500V12a7.500 7.500 0 0 1 15 0v7.500H15V14H9v5.500z',chest:'M8 4L3 6.500l1.800 5L7 10.700V20h10v-9.300l2.200.8 1.800-5L16 4c-1 2.200-7 2.200-8 0z',legs:'M6.500 4h11l1 16.500h-4.700L12 10l-1.800 10.500H5.500zM6.300 7.500h11.400',boots:'M4.500 5H9v9.500l1.500 1.500v3.500h-8V15.500l2-1.500zM19.500 5H15v9.500L13.500 16v3.500h8v-4l-2-1.500z',
+  tidy:'M4 6h16M4 12h11M4 18h6'});
+const BAG_TIPS=5;
+addEventListener('load',()=>{const H=[...cellsArm.map((c,i)=>[c,['helm','chest','legs','boots'][i]]),[cellsF[0],'rock'],[cellsF[1],'flame']];
+  for(const[c,n]of H){c.classList.add('ghosted');c.setAttribute('aria-label',c.dataset.hint);
+    c.style.setProperty('--gi',`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='${UI_ICON[n]}'/></svg>`)}")`)}
+  const b=document.createElement('button');b.type='button';b.id='gridsort';b.setAttribute('aria-label','整理背包');b.innerHTML=uiSvg('tidy');$('#ingrid').append(b);b.addEventListener('click',sortInv);
+  const _o=openInv;openInv=function(){const r=_o.apply(this,arguments);if(touchMode){const n=(+localStorage.getItem('bagtips')||0)+1;if(n<=BAG_TIPS+1)localStorage.setItem('bagtips',n);$('#inv').classList.toggle('notips',n>BAG_TIPS)}return r}});
+//# sourceURL=js/bagui.js
 </script>
 <script>'use strict';
 /* 夜晚與洞穴亮度：以前夜晚地形只有白天的 7%、洞穴最低只有 3%，手機上幾乎全黑。

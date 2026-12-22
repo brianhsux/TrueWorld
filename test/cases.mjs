@@ -213,6 +213,15 @@ export const cases=[
       setUI('menu');for(const b of document.querySelectorAll('#mtabs button')){b.click();await tick();look('選單 '+b.textContent)}
       const g=document.createElement('canvas').getContext('2d');g.font='12px sans-serif';uiText(g,'🏠 村莊',80,40,12,'#fff');if(!g.getImageData(0,0,160,80).data.some(v=>v))bad.push('地圖文字沒有畫出來');
       return bad}),'介面圖示')}},
+  {name:'手機背包：直拿格子加大、空格用輪廓圖示、說明看過幾次就收起來',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(async()=>{const bad=[],B=s=>$(s).getBoundingClientRect(),W=()=>Math.round(cellsInv[9].getBoundingClientRect().width);T.calm();T.pad();localStorage.removeItem('bagtips');localStorage.setItem('qc2',0);inv.fill(null);armor.fill(null);
+      for(let n=1;n<=6;n++){openInv(2);const on=$('#invhint').offsetHeight>0;if(on!==(n<=5))bad.push('第 '+n+' 次打開，說明'+(on?'還在':'不見了'));if(n<6)closeInv(),setUI(null)}
+      if(W()<46)bad.push('背包格子太小 '+W());if(cellsInv[0].getBoundingClientRect().height<44)bad.push('快捷欄格子太矮');if(new Set(cellsInv.slice(9,36).map(c=>Math.round(c.getBoundingClientRect().top))).size!==4)bad.push('背包不是 4 排');
+      for(const c of cellsArm){const s=getComputedStyle(c,'::after');if(s.content!=='""'||!/svg/.test(s.maskImage||s.webkitMaskImage))bad.push(c.dataset.hint+' 沒有輪廓圖示');if(!c.getAttribute('aria-label'))bad.push('裝備格沒有名稱')}
+      armor[0]={id:ARMOR,n:1};renderInv();if(getComputedStyle(cellsArm[0],'::after').content==='""')bad.push('穿上裝備後輪廓還在');armor[0]=null;
+      inv[20]={id:DIRT,n:3};inv[30]={id:DIRT,n:4};renderInv();$('#gridsort').click();if(!inv[9]||inv[9].n!==7||inv[20]||inv[30])bad.push('整理鈕沒有作用');
+      $('#bookbtn').click();if(W()>42||cellsInv[9].getBoundingClientRect().height<44)bad.push('合成書打開時格子大小不對');{const b=$('#inv .board');if(b.scrollHeight>b.clientHeight+2)bad.push('合成書打開時面板要捲動 '+(b.scrollHeight-b.clientHeight))}$('#bookbtn').click();closeInv();setUI(null);
+      return bad}),'背包')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
