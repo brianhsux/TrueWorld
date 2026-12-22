@@ -6,7 +6,7 @@ const TOUCH_WORDS=[[/按住右鍵（手機長按）/g,'長按畫面'],[/按住�
 function touchText(s){if(!touchMode||typeof s!=='string')return s;for(const[a,b]of TOUCH_WORDS)s=s.replace(a,b);return s}
 {let done=false;const sweep=()=>{if(done||!touchMode)return;done=true;
     for(const el of document.querySelectorAll('.guide,#wplist,.set')){const w=document.createTreeWalker(el,4);for(let n;n=w.nextNode();){const t=touchText(n.data);if(t!==n.data)n.data=t}}
-    for(const s of STARTER)s[2]=touchText(s[2]);for(const q of QUESTS)q[2]=touchText(q[2]);for(const a of ACHV)a[2]=touchText(a[2]);renderAchv()};
+    {const T={table:'打開背包，先點「木板」，再點「工作台」',stonepick:'先做木鎬，挖三塊石頭，再到工作台做石鎬',furnace:'到工作台，用八塊鵝卵石做'};for(const s of STARTER)s[2]=T[s[0]]||touchText(s[2])}for(const q of QUESTS)q[2]=touchText(q[2]);for(const a of ACHV)a[2]=touchText(a[2]);renderAchv()};
   addEventListener('load',()=>{const e=enableTouch;enableTouch=function(){e();sweep()};sweep();
     const t=toast;toast=function(s,...a){return t(touchText(s),...a)}})}
 

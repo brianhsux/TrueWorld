@@ -101,6 +101,19 @@ export const cases=[
     for(const b of k.slice(1)){b.click();const v=cellsPal.map((c,i)=>c.hidden?-1:i).filter(i=>i>=0);if(!v.length)o.empty=b.textContent;v.forEach(i=>seen.add(i))}o.cover=seen.size===PAL.length;
     k[0].click();q.value='火把';q.dispatchEvent(new Event('input'));o.torch=n()>0&&cellsPal.every((c,i)=>c.hidden||iname(PAL[i]).includes('火把'));q.value='沒這東西';q.dispatchEvent(new Event('input'));o.none=n()===0&&!$('#palnone').hidden;q.value='';q.dispatchEvent(new Event('input'));o.back=n()===PAL.length;o.craft=!!$('#craftbox').offsetParent;return o});
   eq(r,{all:true,cover:true,torch:true,none:true,back:true,craft:false},'搜尋與分類')}},
+{name:'手機快速合成：從原木做到木鎬，材料扣得剛好，缺料和要工作台的都做不了',mobile:true,async run(pg){await pg.load();await pg.play();
+  const mid=sel=>pg.eval(s=>{const e=document.querySelector(s);e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),tap=async sel=>{await pg.touch('Start',await mid(sel));await pg.touch('End');await pg.sleep(120)};
+  await pg.eval(()=>{T.calm();inv.fill(null);inv[0]={id:LOG,n:6};refreshHUD();openInv(2);window.__first=[bookOn,!!$('#qc').offsetParent];$('#bookbtn').click();cgrid[0]={id:LOG,n:1};renderInv();$('#bookbtn').click()});eq(await pg.eval('__first'),[true,true],'手機打開背包就看到配方');
+  const has=()=>pg.eval(()=>{const o={};for(const s of inv)if(s)o[iname(s.id)]=(o[iname(s.id)]||0)+s.n;return o}),pick=id=>pg.eval(n=>{const i=[...document.querySelectorAll('#blist .rcell')].find(c=>c.title===n);i.click()},id);
+  eq(await has(),{'原木':7},'合成格裡的東西收回背包');ok(!await pg.eval("$('#craftbox').offsetParent"),'合成格要收起來');
+  await pick('木板');await tap('#qc .qgo:last-child');eq(await has(),{'木板':28},'全部做木板');
+  await pick('木鎬');eq(await pg.eval("[$('#qc .qgo'),$('#qc .qb').textContent]"),[null,'要在工作台上做'],'小合成格做木鎬');
+  await tap('#qc .qm button.lack');await tap('#qc .qgo');eq(await has(),{'木板':26,'木棍':4},'點缺的材料跳到木棍配方，再做一次');
+  await pg.eval('openInv(3)');await pick('木鎬');await tap('#qc .qgo');eq(await has(),{'木板':23,'木棍':2,'木鎬':1},'工作台做木鎬');ok(await pg.eval("inv.some(s=>s&&iname(s.id)==='木鎬'&&s.d>0)"),'木鎬沒有耐久');
+  eq(await pg.eval(()=>{inv.fill(null);const b=RECIPES.map(r=>qcMake(r,1)).reduce((a,x)=>a+x,0);return[b,inv.every(s=>!s)]}),[0,true],'沒有材料時什麼都做不出來')}},
+{name:'手機快速合成：每個配方做出來的東西和數量都和合成格一樣',mobile:true,async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(()=>{T.calm();craftSize=3;const bad=[];for(const rc of RECIPES){const give=()=>{inv.fill(null);cgrid.fill(null)};give();for(const[id,n]of needOf(rc))addItem(id,n);const t=qcMake(rc,1);const a=inv.filter(Boolean).map(s=>[s.id,s.n,s.d??null]);
+      give();rc.pat.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!==' ')cgrid[r*3+c]={id:rc.key[ch],n:1}}));const m=matchRecipe();if(!m||m.out!==rc.out)continue;const o=outStack(m),b=[[o.id,o.n,o.d??null]];cgrid.fill(null);if(!t||JSON.stringify(a)!==JSON.stringify(b))bad.push(iname(rc.out)+' '+JSON.stringify([a,b]))}inv.fill(null);return bad}),'配方')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},

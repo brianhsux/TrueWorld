@@ -916,3 +916,22 @@ body.touch.playing2 #worldchips{margin:6px 0 10px}
 @media(orientation:portrait) and (max-height:600px){body.touch #inv #blist{max-height:96px}}
 /* 任務卡一次只顯示一張 */
 body.touch:has(#quest:not([hidden])) #starter{display:none}
+
+/* ===== 手機快速合成 ===== */
+#qc{display:none}
+#inv.qcon #craftbox,#inv.qcon #binfo{display:none!important}
+#inv.qcon #qc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-content:start;box-sizing:border-box;min-height:128px;padding:10px;margin-bottom:10px;background:rgba(20,12,6,.34);border-radius:12px}
+#inv.qcon #qc.empty{display:grid;grid-template-columns:1fr;place-items:center;align-content:center;text-align:center;font-size:14px;line-height:1.6;color:#f0dcb6}
+#qc p{margin:0}#qc .qh{display:flex;align-items:center;gap:8px;min-width:0}#qc .qh img{width:38px;height:38px;image-rendering:pixelated;flex:none}#qc .qh b{font-size:17px;color:#ffe7a3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#qc .qb{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:6px;justify-content:center;min-width:104px}#qc .qb p{font-size:13px;color:#ffb59c;text-align:center;max-width:104px;margin:0 auto}
+#qc .qgo{margin:0;min-height:44px;padding:0 10px;font-size:14px;white-space:nowrap;color:#fff;background:linear-gradient(#5cad3d 0 45%,#4a9430 45%)}#qc .qgo+.qgo{background:linear-gradient(#e0b448 0 45%,#cf9f35 45%);color:#2c1d0f;text-shadow:none}
+#qc .qm{display:flex;flex-wrap:wrap;gap:5px;align-content:start}
+#qc .qm button{display:flex;align-items:center;gap:5px;min-height:38px;padding:2px 8px 2px 4px;font:600 12px/1.2 system-ui,sans-serif;color:#fff3d6;text-align:left;background:rgba(20,12,6,.45);border:1px solid rgba(255,231,163,.2);border-radius:9px}
+#qc .qm img{width:28px;height:28px;image-rendering:pixelated}#qc .qm small{display:block;font-size:12px;color:#a9e07f;font-variant-numeric:tabular-nums}#qc .qm .lack{border-color:#d8694a}#qc .qm .lack small{color:#ffa58c}
+@media(max-height:440px){body.touch #inv.qcon.bookopen #qc{grid-column:2;grid-row:1;min-height:92px;margin:0;padding:6px 8px;gap:4px 8px}#inv.qcon #qc .qm{flex-wrap:nowrap;overflow-x:auto}#inv.qcon #qc .qh img{width:28px;height:28px}#inv.qcon #qc .qh b{font-size:15px}#inv.qcon #qc .qgo{min-height:38px;font-size:13px}}
+#inv.qcon #qc.no .qb{grid-row:1;min-width:0}#inv.qcon #qc.no .qm{grid-column:1/-1}
+@media(max-height:440px){body.touch #inv.qcon.bookopen #qc{width:0;min-width:100%;min-height:84px;overflow:hidden}}
+@media(orientation:portrait) and (max-height:600px){#inv.qcon #qc .qm{flex-wrap:nowrap;overflow-x:auto}#inv.qcon #qc{min-height:112px;padding:8px}}
+#qc .qm button{flex:none;white-space:nowrap}#qc .qm{min-width:0;scrollbar-width:none}
+@media(max-height:350px){body.touch #inv.qcon.bookopen #qc{min-height:78px;padding:4px 8px}#inv.qcon #qc .qm button{min-height:36px;padding:1px 7px 1px 3px}#inv.qcon #qc .qgo{min-height:36px}#inv.qcon #qc .qb{gap:4px}#inv.qcon #qc .qh img{width:24px;height:24px}body.touch #inv.qcon.bookopen .invhead{min-height:42px}body.touch #inv.qcon.bookopen .hotrow{margin-top:3px}}
+@media(max-width:360px) and (orientation:portrait){body.touch #inv #craftbox{flex-wrap:nowrap;gap:6px}body.touch #inv #craftbox .g3{grid-template-columns:repeat(3,38px)}body.touch #inv #craftbox .g3 .cell,body.touch #inv #craftbox .armcol .cell{width:38px;height:38px}body.touch #inv #craftbox .arrow{margin:0;font-size:22px}}
