@@ -17,7 +17,7 @@ function packExplored(){const out=[];let n=0;for(const[k,c]of explored){if(n++>1
 function unpackExplored(a){for(const[k,s]of a||[]){try{const b=atob(s),c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d',{willReadFrequently:true}),img=g.createImageData(16,16);
   for(let z=0;z<16;z++)for(let x=0;x<16;x++){const q=((x>>1)+(z>>1)*8)*3,o=(x+z*16)*4;img.data[o]=b.charCodeAt(q);img.data[o+1]=b.charCodeAt(q+1);img.data[o+2]=b.charCodeAt(q+2);img.data[o+3]=255}
   g.putImageData(img,0,0);explored.set(k,c)}catch(e){}}}
-function openWorldMap(){if(ui!==null||dead)return;wm.x=P.p.x;wm.z=P.p.z;setUI('wmap');drawWorldMap()}
+function openWorldMap(){if(ui!==null||dead)return;wm.x=P.p.x;wm.z=P.p.z;wmP.clear();wm.drag=null;setUI('wmap');drawWorldMap()}
 function drawWorldMap(){const cv=$('#wmapc'),W=cv.width=cv.clientWidth*devicePixelRatio,Hh=cv.height=cv.clientHeight*devicePixelRatio,g=cv.getContext('2d'),z=wm.zoom*devicePixelRatio;
   g.fillStyle='#1a1410';g.fillRect(0,0,W,Hh);g.imageSmoothingEnabled=false;
   const x0=wm.x-W/2/z,z0=wm.z-Hh/2/z,cx0=Math.floor(x0/16),cz0=Math.floor(z0/16),cx1=Math.floor((x0+W/z)/16),cz1=Math.floor((z0+Hh/z)/16);
@@ -30,11 +30,18 @@ function drawWorldMap(){const cv=$('#wmapc'),W=cv.width=cv.clientWidth*devicePix
   if(P.treasure&&!inNether(wm.x)){const X=sx(P.treasure[0]),Y=sz(P.treasure[1]);g.strokeStyle='#ff2020';g.lineWidth=3;g.beginPath();g.moveTo(X-6,Y-6);g.lineTo(X+6,Y+6);g.moveTo(X+6,Y-6);g.lineTo(X-6,Y+6);g.stroke()}
   g.save();g.translate(sx(P.p.x),sz(P.p.z));g.rotate(-P.yaw);g.scale(devicePixelRatio,devicePixelRatio);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1.5;
   g.beginPath();g.moveTo(0,-9);g.lineTo(6,7);g.lineTo(0,4);g.lineTo(-6,7);g.closePath();g.fill();g.stroke();g.restore();
-  $('#wmapinfo').textContent=`中心 ${Math.round(wm.x)}, ${Math.round(wm.z)}　縮放 ×${wm.zoom}　已探索 ${explored.size} 個區塊`}
+  $('#wmapinfo').textContent=`中心 ${Math.round(wm.x)}, ${Math.round(wm.z)}　縮放 ×${+wm.zoom.toFixed(2)}　已探索 ${explored.size} 個區塊`}
 function wmZoom(f){wm.zoom=clamp(wm.zoom*f,.25,8);drawWorldMap()}
 const wmc=$('#wmapc');
-wmc.addEventListener('pointerdown',e=>{wm.drag={x:e.clientX,y:e.clientY,ox:wm.x,oz:wm.z};wmc.setPointerCapture(e.pointerId)});
-wmc.addEventListener('pointermove',e=>{if(!wm.drag)return;wm.x=wm.drag.ox-(e.clientX-wm.drag.x)/wm.zoom;wm.z=wm.drag.oz-(e.clientY-wm.drag.y)/wm.zoom;drawWorldMap()});
-wmc.addEventListener('pointerup',()=>wm.drag=null);wmc.addEventListener('pointercancel',()=>wm.drag=null);
+/* 一指拖曳、兩指縮放（以兩指中間為中心）。放開其中一指時，從剩下那指重新開始拖曳，畫面不會跳 */
+const wmP=new Map();
+function wmGrab(){const p=[...wmP.values()];if(!p.length){wm.drag=null;return}const x=p.reduce((a,q)=>a+q.x,0)/p.length,y=p.reduce((a,q)=>a+q.y,0)/p.length;
+  wm.drag={x,y,ox:wm.x,oz:wm.z,zoom:wm.zoom,d:p.length>1?Math.max(20,Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)):0}}
+wmc.addEventListener('pointerdown',e=>{wmP.set(e.pointerId,{x:e.clientX,y:e.clientY});try{wmc.setPointerCapture(e.pointerId)}catch(_){}wmGrab()});
+wmc.addEventListener('pointermove',e=>{const D=wm.drag;if(!wmP.has(e.pointerId)||!D)return;wmP.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=[...wmP.values()],x=p.reduce((a,q)=>a+q.x,0)/p.length,y=p.reduce((a,q)=>a+q.y,0)/p.length;
+  if(D.d&&p.length>1)wm.zoom=clamp(D.zoom*Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)/D.d,.25,8);
+  const cx=wmc.clientWidth/2,cy=wmc.clientHeight/2;wm.x=D.ox+(D.x-cx)/D.zoom-(x-cx)/wm.zoom;wm.z=D.oz+(D.y-cy)/D.zoom-(y-cy)/wm.zoom;drawWorldMap()});
+const wmUp=e=>{if(wmP.delete(e.pointerId))wmGrab()};
+wmc.addEventListener('pointerup',wmUp);wmc.addEventListener('pointercancel',wmUp);
 wmc.addEventListener('wheel',e=>{e.preventDefault();wmZoom(e.deltaY<0?1.25:.8)},{passive:false});
 $('#wmin').onclick=()=>wmZoom(1.5);$('#wmout').onclick=()=>wmZoom(1/1.5);$('#wmme').onclick=()=>{wm.x=P.p.x;wm.z=P.p.z;drawWorldMap()};$('#wmclose').onclick=()=>setUI(null);

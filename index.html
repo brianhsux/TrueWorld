@@ -751,6 +751,30 @@ body:not(.touch) #smartline{display:none}
 @media(max-height:440px){body.touch #toast{top:108px;font-size:14px;padding:4px 12px;max-width:min(420px,52vw)}}
 /* 矮的直式螢幕：操作鍵往下靠，讓出準星；提示文字縮小 */
 @media(orientation:portrait) and (max-height:700px){body.touch{--cb:calc(124px + env(safe-area-inset-bottom))}body.touch #toast{top:calc(196px + env(safe-area-inset-top));font-size:13px;padding:4px 12px}#stickzone{height:200px}}
+
+/* ===== 手機：地圖、法杖輪盤、附魔台、Boss 血條、輸入框 ===== */
+.wmbar button{display:grid;place-items:center;width:48px;height:44px;padding:0}
+.wmbar button::before{content:'';width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#wmout{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14'/></svg>")}
+#wmin{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14M12 5v14'/></svg>")}
+#wmme{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='6.5'/><path d='M12 2v5M12 17v5M2 12h5M17 12h5'/></svg>")}
+#wmclose{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M6 6l12 12M18 6L6 18'/></svg>")}
+/* 附魔台：物品格固定大小（原本會被壓扁看不到），說明放到下面一整行 */
+#enin{flex:0 0 44px;width:44px}
+body.touch #enchbox:not([hidden]){display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px 12px;align-items:center}
+body.touch #enin{width:52px}body.touch #enin .cell{max-width:52px}
+body.touch #enops{min-width:0}body.touch #shelfn{grid-column:1/3;margin:0}
+/* 法杖輪盤：移到準星上方，不和按鈕重疊；打開時先收起提示卡與準星 */
+body.touch.wheel :is(#hudcards,#cross,#areatitle,#label){visibility:hidden}
+body.touch #swheel .swc{background:radial-gradient(circle,rgba(24,12,42,.82) 0 40%,rgba(40,20,70,.6) 41% 70%,rgba(40,20,70,0) 71%)}
+@media(orientation:portrait){body.touch #swheel{top:min(37%,300px)}}
+@media(max-height:440px){body.touch #swheel{top:160px}}
+/* 直式：Boss 血條放在小地圖右邊、按鈕下方 */
+@media(orientation:portrait){body.touch #bossbar{left:calc(122px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));top:calc(66px + env(safe-area-inset-top));width:auto;transform:none}
+  /* 要打字的視窗靠上，鍵盤彈出來才不會擋住 */
+  body.touch :is(#signbox,#namebox){place-items:start center;padding-top:calc(24px + env(safe-area-inset-top))}}
+@media(orientation:portrait){body.touch #xplvl{font-size:13px;top:-16px}}
+@media(max-height:440px){body.touch.wheel :is(#cbar,#stats,#xp,#spellhud,#fx){visibility:hidden}}
 </style>
 </head>
 <body>
@@ -766,7 +790,7 @@ body:not(.touch) #smartline{display:none}
   <div id="fx"></div>
   <div id="compass" hidden></div>
   <div id="win" hidden><div class="board"><h1>你擊敗了虛空龍！</h1><p class="hint">黑曜石柱間的風停了。基岩盆裡的傳送門重新亮起，可以回家了。<br>這個世界還很大，繼續蓋你的家、探索、冒險吧。</p><p id="winstats" class="hint"></p><button id="winbtn">繼續遊玩</button></div></div>
-  <div id="wmap" hidden><canvas id="wmapc"></canvas><div class="wmbar"><button id="wmout">－</button><button id="wmin">＋</button><button id="wmme">回到我</button><span id="wmapinfo"></span><button id="wmclose">關閉</button></div></div>
+  <div id="wmap" hidden><canvas id="wmapc"></canvas><div class="wmbar"><button id="wmout" aria-label="縮小" title="縮小"></button><button id="wmin" aria-label="放大" title="放大"></button><button id="wmme" aria-label="回到我的位置" title="回到我的位置"></button><span id="wmapinfo"></span><button id="wmclose" aria-label="關閉地圖" title="關閉地圖"></button></div></div>
   <div id="spy" hidden></div>
   <div id="bossbar" hidden><b id="bossname">熔岩巨像</b><div><i id="bossfill"></i></div></div>
   <div id="xp" hidden><i id="xpfill"></i><b id="xplvl"></b></div>
@@ -831,6 +855,8 @@ body:not(.touch) #smartline{display:none}
       <li class="smartoff"><i>🧱</i><span><b>放</b>鎬子按鈕切到「放」，點一下畫面：放方塊、用工作台、吃東西</span></li>
       <li><i>🔢</i><span><b>換物品</b>點快捷欄，或在上面左右滑</span></li>
       <li><i>🎒</i><span><b>背包</b>右上角。拖曳搬動、點兩下快速移動、長按拿一半，拖到外面就丟掉</span></li>
+      <li><i>📦</i><span><b>丟東西</b>右上角方塊按鈕，點一下丟一個，長按丟整組</span></li>
+      <li><i>🗺️</i><span><b>地圖</b>點左上角小地圖，兩指縮放</span></li>
       <li><i>⬇️</i><span><b>蹲</b>切換蹲下（種莓果、靠近狐狸時用）</span></li>
       <li><i>📱</i><span><b>建議</b>橫向持握，可加入主畫面全螢幕玩</span></li>
     </ul>
@@ -2504,14 +2530,14 @@ function swGather(){const out=[];for(let i=0;i<36;i++){const it=inv[i];if(it&&SP
 function swOpenWheel(){swList=swGather();if(!swList.length){toast('身上沒有法杖');return}
   if(!swEl){swEl=document.createElement('div');swEl.id='swheel';$('#hud').appendChild(swEl)}
   swOpen=true;swV.x=swV.y=0;swYaw=P.yaw;swPitch=P.pitch;swSel=swList.findIndex(o=>o.i===slot);
-  const n=swList.length,R=n>8?118:100;let h='<div class="swc"><b></b><span></span></div>';
+  const n=swList.length,R=n>12?130:n>8?118:100;document.body.classList.add('wheel');let h='<div class="swc"><b></b><span></span></div>';
   swList.forEach((o,k)=>{const a=-Math.PI/2+k/n*Math.PI*2;h+='<div class="swi" style="left:calc(50% + '+(Math.cos(a)*R).toFixed(1)+'px);top:calc(50% + '+(Math.sin(a)*R).toFixed(1)+'px)">'+(SPICON[o.id]||'✦')+'</div>'});
   swEl.innerHTML=h;swEl.style.display='block';swPaint()}
 function swPaint(){const it=swEl.querySelectorAll('.swi');it.forEach((e,k)=>e.classList.toggle('on',k===swSel));const o=swList[swSel],S=o&&SPELLS[o.id];
-  swEl.querySelector('.swc b').textContent=S?S.name:'';swEl.querySelector('.swc span').textContent=S?'法力 '+S.cost+(o.i<9?' · 第 '+(o.i+1)+' 格':' · 背包'):'移動滑鼠選擇'}
+  swEl.querySelector('.swc b').textContent=S?S.name:'';swEl.querySelector('.swc span').textContent=S?'法力 '+S.cost+(o.i<9?' · 第 '+(o.i+1)+' 格':' · 背包'):touchMode?'點選法杖':'移動滑鼠選擇'}
 function swAim(dx,dy){swV.x=clamp(swV.x+dx,-80,80);swV.y=clamp(swV.y+dy,-80,80);if(Math.hypot(swV.x,swV.y)<18)return;
   const n=swList.length;let a=Math.atan2(swV.y,swV.x)+Math.PI/2;if(a<0)a+=Math.PI*2;const k=Math.round(a/(Math.PI*2)*n)%n;if(k!==swSel){swSel=k;swPaint();try{if(ac)tone(880,1100,.05,'sine',.05)}catch(e){}}}
-function swClose(apply){if(!swOpen)return;swOpen=false;swEl.style.display='none';if(!apply)return;const o=swList[swSel];if(!o)return;
+function swClose(apply){if(!swOpen)return;swOpen=false;swEl.style.display='none';document.body.classList.remove('wheel');if(!apply)return;const o=swList[swSel];if(!o)return;
   if(o.i<9)pick(o.i);else{const t=inv[slot];inv[slot]=inv[o.i];inv[o.i]=t;dirtySave=true;drawBar();showLabel()}
   try{if(ac)tone(660,990,.12,'triangle',.08)}catch(e){}}
 addEventListener('keydown',e=>{if(e.code!=='KeyV'||e.repeat||!started||ui!==null||dead)return;swOpenWheel()});
@@ -2673,10 +2699,15 @@ function tickOvercharge(dt){if(!ocEl){ocEl=document.createElement('div');ocEl.id
    「💥」切換法力過載（只有拿著攻擊型法杖時才會出現） */
 {const tc=$('#tc'),bw=document.createElement('button'),bo=document.createElement('button');
   bw.className='tb';bw.id='bwand';bw.textContent='法杖輪盤';bw.setAttribute('aria-label','法杖輪盤');bo.className='tb';bo.id='bover';bo.textContent='法力過載';bo.setAttribute('aria-label','法力過載');bo.hidden=true;bw.hidden=true;tc.append(bw,bo);
-  bw.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(swOpen){swClose(false);return}if(ui!==null||dead)return;swOpenWheel();if(swOpen)swEl.classList.add('tap')});
+  // 點一下打開輪盤再點法杖；或按住按鈕往想要的方向滑，放開就換上
+  let sx=0,sy=0,id=null,aim=false;
+  bw.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(swOpen){swClose(false);return}if(ui!==null||dead)return;swOpenWheel();if(!swOpen)return;swEl.classList.add('tap');id=e.pointerId;sx=e.clientX;sy=e.clientY;aim=false;try{bw.setPointerCapture(id)}catch(_){}});
+  bw.addEventListener('pointermove',e=>{if(e.pointerId!==id||!swOpen)return;const dx=e.clientX-sx,dy=e.clientY-sy,d=Math.hypot(dx,dy);if(d<20){if(aim){aim=false;swSel=swList.findIndex(o=>o.i===slot);swPaint()}return}aim=true;const k=swSel;swV.x=swV.y=0;swAim(dx/d*60,dy/d*60);if(k!==swSel)buzz(6)});
+  bw.addEventListener('pointerup',e=>{if(e.pointerId!==id)return;id=null;if(aim&&swOpen)swClose(true)});
+  bw.addEventListener('pointercancel',e=>{if(e.pointerId===id){id=null;swClose(false)}});
   bo.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(ui===null&&!dead)ocToggle()})}
 // 觸控時輪盤上的法杖可以直接點
-addEventListener('pointerdown',e=>{if(!swOpen||!swEl.classList.contains('tap'))return;const t=e.target.closest&&e.target.closest('.swi');if(!t)return;e.preventDefault();e.stopPropagation();
+addEventListener('pointerdown',e=>{if(!swOpen||!swEl.classList.contains('tap'))return;const t=e.target.closest&&e.target.closest('.swi');if(!t){if(e.target===canvas){e.preventDefault();e.stopPropagation();swClose(false)}return}e.preventDefault();e.stopPropagation();
   swSel=[...swEl.querySelectorAll('.swi')].indexOf(t);swPaint();swEl.classList.remove('tap');swClose(true)},true);
 function tickTouchMagic(){const bo=$('#bover');if(!bo)return;
   $('#bwand').hidden=!swGather().length;const s=inv[slot],S=s&&SPELLS[s.id];bo.hidden=!(S&&S.dmg>0);bo.classList.toggle('on',ocArmed);
@@ -7020,7 +7051,7 @@ function packExplored(){const out=[];let n=0;for(const[k,c]of explored){if(n++>1
 function unpackExplored(a){for(const[k,s]of a||[]){try{const b=atob(s),c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d',{willReadFrequently:true}),img=g.createImageData(16,16);
   for(let z=0;z<16;z++)for(let x=0;x<16;x++){const q=((x>>1)+(z>>1)*8)*3,o=(x+z*16)*4;img.data[o]=b.charCodeAt(q);img.data[o+1]=b.charCodeAt(q+1);img.data[o+2]=b.charCodeAt(q+2);img.data[o+3]=255}
   g.putImageData(img,0,0);explored.set(k,c)}catch(e){}}}
-function openWorldMap(){if(ui!==null||dead)return;wm.x=P.p.x;wm.z=P.p.z;setUI('wmap');drawWorldMap()}
+function openWorldMap(){if(ui!==null||dead)return;wm.x=P.p.x;wm.z=P.p.z;wmP.clear();wm.drag=null;setUI('wmap');drawWorldMap()}
 function drawWorldMap(){const cv=$('#wmapc'),W=cv.width=cv.clientWidth*devicePixelRatio,Hh=cv.height=cv.clientHeight*devicePixelRatio,g=cv.getContext('2d'),z=wm.zoom*devicePixelRatio;
   g.fillStyle='#1a1410';g.fillRect(0,0,W,Hh);g.imageSmoothingEnabled=false;
   const x0=wm.x-W/2/z,z0=wm.z-Hh/2/z,cx0=Math.floor(x0/16),cz0=Math.floor(z0/16),cx1=Math.floor((x0+W/z)/16),cz1=Math.floor((z0+Hh/z)/16);
@@ -7033,12 +7064,19 @@ function drawWorldMap(){const cv=$('#wmapc'),W=cv.width=cv.clientWidth*devicePix
   if(P.treasure&&!inNether(wm.x)){const X=sx(P.treasure[0]),Y=sz(P.treasure[1]);g.strokeStyle='#ff2020';g.lineWidth=3;g.beginPath();g.moveTo(X-6,Y-6);g.lineTo(X+6,Y+6);g.moveTo(X+6,Y-6);g.lineTo(X-6,Y+6);g.stroke()}
   g.save();g.translate(sx(P.p.x),sz(P.p.z));g.rotate(-P.yaw);g.scale(devicePixelRatio,devicePixelRatio);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1.5;
   g.beginPath();g.moveTo(0,-9);g.lineTo(6,7);g.lineTo(0,4);g.lineTo(-6,7);g.closePath();g.fill();g.stroke();g.restore();
-  $('#wmapinfo').textContent=`中心 ${Math.round(wm.x)}, ${Math.round(wm.z)}　縮放 ×${wm.zoom}　已探索 ${explored.size} 個區塊`}
+  $('#wmapinfo').textContent=`中心 ${Math.round(wm.x)}, ${Math.round(wm.z)}　縮放 ×${+wm.zoom.toFixed(2)}　已探索 ${explored.size} 個區塊`}
 function wmZoom(f){wm.zoom=clamp(wm.zoom*f,.25,8);drawWorldMap()}
 const wmc=$('#wmapc');
-wmc.addEventListener('pointerdown',e=>{wm.drag={x:e.clientX,y:e.clientY,ox:wm.x,oz:wm.z};wmc.setPointerCapture(e.pointerId)});
-wmc.addEventListener('pointermove',e=>{if(!wm.drag)return;wm.x=wm.drag.ox-(e.clientX-wm.drag.x)/wm.zoom;wm.z=wm.drag.oz-(e.clientY-wm.drag.y)/wm.zoom;drawWorldMap()});
-wmc.addEventListener('pointerup',()=>wm.drag=null);wmc.addEventListener('pointercancel',()=>wm.drag=null);
+/* 一指拖曳、兩指縮放（以兩指中間為中心）。放開其中一指時，從剩下那指重新開始拖曳，畫面不會跳 */
+const wmP=new Map();
+function wmGrab(){const p=[...wmP.values()];if(!p.length){wm.drag=null;return}const x=p.reduce((a,q)=>a+q.x,0)/p.length,y=p.reduce((a,q)=>a+q.y,0)/p.length;
+  wm.drag={x,y,ox:wm.x,oz:wm.z,zoom:wm.zoom,d:p.length>1?Math.max(20,Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)):0}}
+wmc.addEventListener('pointerdown',e=>{wmP.set(e.pointerId,{x:e.clientX,y:e.clientY});try{wmc.setPointerCapture(e.pointerId)}catch(_){}wmGrab()});
+wmc.addEventListener('pointermove',e=>{const D=wm.drag;if(!wmP.has(e.pointerId)||!D)return;wmP.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=[...wmP.values()],x=p.reduce((a,q)=>a+q.x,0)/p.length,y=p.reduce((a,q)=>a+q.y,0)/p.length;
+  if(D.d&&p.length>1)wm.zoom=clamp(D.zoom*Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)/D.d,.25,8);
+  const cx=wmc.clientWidth/2,cy=wmc.clientHeight/2;wm.x=D.ox+(D.x-cx)/D.zoom-(x-cx)/wm.zoom;wm.z=D.oz+(D.y-cy)/D.zoom-(y-cy)/wm.zoom;drawWorldMap()});
+const wmUp=e=>{if(wmP.delete(e.pointerId))wmGrab()};
+wmc.addEventListener('pointerup',wmUp);wmc.addEventListener('pointercancel',wmUp);
 wmc.addEventListener('wheel',e=>{e.preventDefault();wmZoom(e.deltaY<0?1.25:.8)},{passive:false});
 $('#wmin').onclick=()=>wmZoom(1.5);$('#wmout').onclick=()=>wmZoom(1/1.5);$('#wmme').onclick=()=>{wm.x=P.p.x;wm.z=P.p.z;drawWorldMap()};$('#wmclose').onclick=()=>setUI(null);
 //# sourceURL=js/worldmap.js
@@ -9710,7 +9748,10 @@ function holdBtn(el,code){el.addEventListener('pointerdown',e=>{e.preventDefault
   const up=()=>{keys[code]=false;el.classList.remove('on')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}
 holdBtn($('#bjump'),'Space');holdBtn($('#bdown'),'KeyC');
 $('#bsneak').addEventListener('pointerdown',e=>{e.preventDefault();keys.ShiftLeft=!keys.ShiftLeft;$('#bsneak').classList.toggle('on',keys.ShiftLeft);toast(keys.ShiftLeft?'蹲下':'站起來')});
-$('#bdrop').addEventListener('pointerdown',e=>{e.preventDefault();dropSelected(false)});
+// 丟東西：點一下丟一個，按住 0.45 秒丟整組
+{const b=$('#bdrop');let t=0,id=null;const stop=()=>{clearTimeout(t);id=null;b.classList.remove('on')};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();if(id!==null)return;id=e.pointerId;b.classList.add('on');t=setTimeout(()=>{stop();if(ui===null){dropSelected(true);buzz(20)}},450)});
+  b.addEventListener('pointerup',e=>{if(e.pointerId!==id)return;stop();if(ui===null)dropSelected(false)});b.addEventListener('pointercancel',e=>{if(e.pointerId===id)stop()})}
 function touchUI(){const bm=$('#bmode');if(smartTouch){mineMode=0;bm.title='按住挖掘、攻擊';bm.setAttribute('aria-label',bm.title);bm.classList.remove('on')}else{bm.textContent=mineMode?'放':'挖';bm.setAttribute('aria-label',mineMode?'放置模式':'挖掘模式');bm.title=bm.getAttribute('aria-label');bm.classList.toggle('on',!!mineMode)}
   $('#bfly').hidden=survival();$('#bfly').classList.toggle('on',P.fly);$('#bdown').hidden=!(P.fly||P.riding&&P.riding.balloon)}
 $('#bfly').addEventListener('pointerdown',e=>{e.preventDefault();if(survival())return;P.fly=!P.fly;P.v.y=0;toast(P.fly?'飛行模式：開':'飛行模式：關');touchUI()});

@@ -30,6 +30,22 @@ export const cases=[
   await pg.eval(()=>{P.yaw=0;P.pitch=-.7});await pg.sleep(100);await pg.touch('Start',[250,300]);await pg.sleep(400);eq(await pg.eval('breaking'),true,'長按時在挖掘');await pg.until('(()=>{const h=ray(reach());return h&&h.b!==DIRT})()','長按把泥土挖掉',15000);await pg.touch('End');await pg.sleep(100);eq(await pg.eval('breaking'),false,'放開後在挖掘')}},
 {name:'手機：有法杖才顯示法杖按鈕',mobile:true,async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const see=()=>{T.step(2);return!!$('#bwand').offsetParent};inv.fill(null);const a=see();inv[20]={id:+Object.keys(SPELLS)[0],n:1};const b=see();inv[20]=null;return[a,b,see()]});eq(r,[false,true,false],'沒有／拿到／丟掉法杖')}},
+{name:'手機：法杖輪盤可以點選，也可以按住滑選',mobile:true,async run(pg){await pg.load();await pg.play();
+  const ids=await pg.eval(()=>{T.calm();const w=Object.keys(SPELLS).map(Number).slice(0,4);inv.fill(null);w.forEach((id,i)=>inv[i]={id,n:1});slot=0;refreshHUD();return w});await pg.until("$('#bwand').offsetParent",'法杖按鈕出現');
+  const mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),b=await mid('#bwand'),now=()=>pg.eval('[swOpen,inv[slot].id]');
+  await pg.touch('Start',b);await pg.touch('End');eq((await now())[0],true,'點按鈕打開輪盤');
+  await pg.touch('Start',await mid('#swheel .swi:nth-of-type(4)'));await pg.touch('End');eq(await now(),[false,ids[2]],'點選第 3 支');
+  await pg.touch('Start',b);await pg.touch('Move',[b[0]+45,b[1]]);await pg.touch('End');eq(await now(),[false,ids[1]],'按住往右滑，選到第 2 支');
+  await pg.touch('Start',b);await pg.touch('End');await pg.touch('Start',[180,600]);await pg.touch('End');eq(await now(),[false,ids[1]],'點空白處關閉，不換法杖')}},
+{name:'手機：地圖兩指縮放、按鈕長按丟整組',mobile:true,solo:true,async run(pg){await pg.load();await pg.play();
+  await pg.eval(()=>{T.calm();T.pad();openWorldMap()});const v=()=>pg.eval('({x:wm.x,z:wm.z,zoom:wm.zoom})');const a=await v();
+  await pg.touch('Start',[150,300],[230,300]);await pg.touch('Move',[110,300],[270,300]);const c=await v();ok(Math.abs(c.zoom/a.zoom-2)<.05,'兩指拉開兩倍，縮放從 '+a.zoom+' 變成 '+c.zoom);
+  await pg.touch('End',[110,300]);const d=await v();await pg.touch('Move',[111,300]);const e=await v();ok(Math.abs(e.x-d.x)<3,'放開一指時地圖跳動了 '+Math.abs(e.x-d.x));await pg.touch('End');
+  await pg.eval(()=>{setUI(null);clearEnts();inv.fill(null);inv[0]={id:DIRT,n:20};slot=0;P.pitch=.3});const b=await pg.eval(()=>{const r=$('#bdrop').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]});
+  // 丟出去的可能馬上被撿回來，所以在事件當下記錄丟了幾次
+  await pg.eval(()=>{globalThis.D=[];const o=dropSelected;dropSelected=a=>{D.push(!!a);inv[0]={id:DIRT,n:20};o(a)}});
+  await pg.touch('Start',b);await pg.sleep(80);await pg.touch('End');await pg.sleep(100);eq(await pg.eval('D'),[false],'點一下丟一個');
+  await pg.touch('Start',b);await pg.sleep(800);await pg.touch('End');await pg.sleep(100);eq(await pg.eval('D'),[false,true],'長按丟整組')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},

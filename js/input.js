@@ -109,7 +109,10 @@ function holdBtn(el,code){el.addEventListener('pointerdown',e=>{e.preventDefault
   const up=()=>{keys[code]=false;el.classList.remove('on')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}
 holdBtn($('#bjump'),'Space');holdBtn($('#bdown'),'KeyC');
 $('#bsneak').addEventListener('pointerdown',e=>{e.preventDefault();keys.ShiftLeft=!keys.ShiftLeft;$('#bsneak').classList.toggle('on',keys.ShiftLeft);toast(keys.ShiftLeft?'蹲下':'站起來')});
-$('#bdrop').addEventListener('pointerdown',e=>{e.preventDefault();dropSelected(false)});
+// 丟東西：點一下丟一個，按住 0.45 秒丟整組
+{const b=$('#bdrop');let t=0,id=null;const stop=()=>{clearTimeout(t);id=null;b.classList.remove('on')};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();if(id!==null)return;id=e.pointerId;b.classList.add('on');t=setTimeout(()=>{stop();if(ui===null){dropSelected(true);buzz(20)}},450)});
+  b.addEventListener('pointerup',e=>{if(e.pointerId!==id)return;stop();if(ui===null)dropSelected(false)});b.addEventListener('pointercancel',e=>{if(e.pointerId===id)stop()})}
 function touchUI(){const bm=$('#bmode');if(smartTouch){mineMode=0;bm.title='按住挖掘、攻擊';bm.setAttribute('aria-label',bm.title);bm.classList.remove('on')}else{bm.textContent=mineMode?'放':'挖';bm.setAttribute('aria-label',mineMode?'放置模式':'挖掘模式');bm.title=bm.getAttribute('aria-label');bm.classList.toggle('on',!!mineMode)}
   $('#bfly').hidden=survival();$('#bfly').classList.toggle('on',P.fly);$('#bdown').hidden=!(P.fly||P.riding&&P.riding.balloon)}
 $('#bfly').addEventListener('pointerdown',e=>{e.preventDefault();if(survival())return;P.fly=!P.fly;P.v.y=0;toast(P.fly?'飛行模式：開':'飛行模式：關');touchUI()});
