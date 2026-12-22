@@ -1,5 +1,7 @@
 /* 排版掃描：在各種手機尺寸打開每個畫面，找出按不到、太小、超出螢幕、互相重疊的東西 */
-export const SIZES=[[375,812],[320,568],[390,664],[430,932],[812,375],[667,375],[568,320],[812,320],[768,1024],[1024,768]];
+export const SIZES=[[375,812],[320,568],[390,664],[430,932],[812,375],[667,375],[568,320],[812,320],[768,1024],[1024,768],
+  // iPhone 的瀏海與底部橫條：[寬, 高, [上, 右, 下, 左]]。Safari 橫拿、加入主畫面後直拿與橫拿
+  [852,310,[0,59,21,59]],[393,852,[59,0,34,0]],[852,393,[0,59,21,59]]];
 /* 每個畫面怎麼打開。在頁面裡執行 */
 export const SCREENS={
   play:()=>{},
@@ -42,6 +44,8 @@ export function scan(min){const out=[],W=innerWidth,H=innerHeight,name=e=>e.id?'
   if(ui===null||ui==='photo')for(let i=0;i<hud.length;i++)for(let j=i+1;j<hud.length;j++){const A=hud[i],B=hud[j];if(A.contains(B)||B.contains(A))continue;const a=A.getBoundingClientRect(),b=B.getBoundingClientRect(),x=Math.min(a.right,b.right)-Math.max(a.left,b.left),y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(x>3&&y>3)out.push(name(A)+' 和 '+name(B)+' 重疊 '+Math.round(x)+'×'+Math.round(y))}
   if(ui===null){const c=document.elementsFromPoint(W/2,H/2).find(e=>e.closest('#coach,#hudcards,#tc button,#bossbar,#bar'));if(c)out.push('準星被 '+name(c)+' 蓋住');const k=document.querySelector('#coach');if(k&&vis(k)){const r=k.getBoundingClientRect();if(r.top<H/2+14&&r.bottom>H/2-14&&r.left<W/2&&r.right>W/2)out.push('準星被教學卡片蓋住')}}
   if(ui==='inv'){const r=$('#inhot').getBoundingClientRect(),b=$('#inv .board').getBoundingClientRect();if(!r.height||r.bottom>b.bottom+2)out.push('背包的快捷欄要捲動才看得到 '+Math.round(r.bottom-b.bottom))}
+  if(window.__inset){const[it,ir,ib,il]=__inset,bad=e=>{const r=e.getBoundingClientRect(),d=[it-r.top,r.right-(W-ir),r.bottom-(H-ib)-8,il-r.left].map(Math.round),i=d.findIndex(v=>v>2);return i<0?'':['上','右','下','左'][i]+' '+d[i]};
+    for(const e of new Set([...tap.filter(e=>!clip(e).scroll),...(ui===null||ui==='photo'?hud:hud.filter(e=>e.closest('#inv')))])){const b=bad(e);if(b)out.push(name(e)+' 伸進瀏海或底部橫條 '+b)}}
   const seen=new Set();const tw=document.createTreeWalker(document.body,4);for(let n;n=tw.nextNode();){const e=n.parentElement;if(!n.data.trim()||seen.has(e)||!vis(e))continue;seen.add(e);const f=parseFloat(getComputedStyle(e).fontSize);if(f>0&&f<11)out.push(name(e)+' 字太小 '+f);
     if(e.scrollWidth>e.clientWidth+2&&e.clientWidth>0&&getComputedStyle(e).overflowX==='hidden'&&getComputedStyle(e).textOverflow!=='ellipsis')out.push(name(e)+' 文字被切掉')}
   const de=document.documentElement;if(de.scrollWidth>W+1)out.push('整頁可以左右捲動');

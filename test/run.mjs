@@ -39,7 +39,7 @@ try{
     
     await S('Emulation.setDeviceMetricsOverride',mobile?{width:375,height:812,deviceScaleFactor:1,mobile:true}:{width:1024,height:700,deviceScaleFactor:1,mobile:false});
     if(mobile){await S('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});await S('Emulation.setEmitTouchEventsForMouse',{enabled:false})}
-    pg.size=(width,height)=>S('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:!!mobile});
+    pg.size=async(width,height,ins)=>{await S('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:!!mobile});if(ins){const[top,right,bottom,left]=ins;await S('Emulation.setSafeAreaInsetsOverride',{insets:{top,right,bottom,left}})}};
     pg.shot=async f=>{const r=await S('Page.captureScreenshot',{format:'jpeg',quality:70});await writeFile(f,Buffer.from(r.data,'base64'))};
     pg.eval=async(fn,...a)=>{const src=typeof fn==='string'?fn:`(${fn})(...${JSON.stringify(a)})`;const r=await S('Runtime.evaluate',{expression:src,awaitPromise:true,returnByValue:true});
       if(r.exceptionDetails)throw new Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
@@ -49,6 +49,8 @@ try{
       await pg.eval(`localStorage.setItem('coach','${coach?0:1}')`);if(!full)await pg.eval(`R=3;if(${!process.env.SHOTS}){const f=renderer.setPixelRatio.bind(renderer);renderer.setPixelRatio=()=>f(.3);applyGfx()}`); // 測試不看畫質，解析度調低快很多
       await pg.until('ready&&todo.length>0&&pending===0','世界載入完成',30000);await pg.eval(HELPERS)};
     pg.play=async()=>{await pg.eval(m=>{(m?$('#play'):$('#playdrag')).click()},mobile);await pg.until('ui===null','進入遊戲')};
+    // 點一下：按下和放開連著送出，電腦忙的時候才不會變成長按
+    pg.tap=p=>Promise.all([pg.touch('Start',p),pg.touch('End')]);
     pg.touch=(type,...pts)=>S('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:pts.map(([x,y],id)=>({x,y,id}))});
     return pg}
   const HELPERS=`globalThis.T={

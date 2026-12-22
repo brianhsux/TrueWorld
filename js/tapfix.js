@@ -12,4 +12,6 @@ let tapFixOn=isIOS();
     // 下拉選單和檔案選擇只有系統自己能打開；打字欄位要在手勢裡直接 focus，鍵盤才會出來
     const f=el.closest('select,input,textarea');if(f&&(f.tagName==='SELECT'||f.type==='file'))return;
     if(f&&f.type!=='checkbox'&&f.type!=='radio'){if(document.activeElement!==f){e.preventDefault();f.focus()}return}
+    // 取消補送後，點別處不會自動收鍵盤，要自己收
+    const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&!/^(checkbox|radio|range)$/.test(ae.type)&&!el.closest('button'))ae.blur();
     e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,composed:true,view:window,detail:1,clientX:g.x,clientY:g.y}))},{passive:false})}

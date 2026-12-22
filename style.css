@@ -167,8 +167,8 @@ body.touch #playdrag,body.touch .kb{display:none}
 #binv{right:calc(max(10px,env(safe-area-inset-right)) + 80px)}
 #bdrop{right:calc(max(10px,env(safe-area-inset-right)) + 162px)}
 #bsneak{right:calc(max(22px,env(safe-area-inset-right)) + 176px);bottom:calc(136px + env(safe-area-inset-bottom));width:54px;height:54px;font-size:18px}
-@media(max-height:440px){#bsneak{bottom:calc(106px + env(safe-area-inset-bottom))}}
-@media(max-height:440px){#stick{bottom:calc(92px + env(safe-area-inset-bottom));width:116px;height:116px}#bjump{bottom:calc(96px + env(safe-area-inset-bottom))}#bmode{bottom:calc(106px + env(safe-area-inset-bottom))}#bfly,#bdown{bottom:calc(170px + env(safe-area-inset-bottom))}
+@media(max-height:440px){#bsneak{bottom:calc(106px + var(--sb))}}
+@media(max-height:440px){#stick{bottom:calc(92px + var(--sb));width:116px;height:116px}#bjump{bottom:calc(96px + var(--sb))}#bmode{bottom:calc(106px + var(--sb))}#bfly,#bdown{bottom:calc(170px + var(--sb))}
   #inv .board{width:min(760px,100%);padding:10px 12px}.invmain{grid-template-columns:auto minmax(0,1fr);align-items:start}.cell{max-width:36px}.g2{grid-template-columns:repeat(2,36px)}.g3{grid-template-columns:repeat(3,36px)}.g9{grid-template-columns:repeat(9,minmax(0,36px))}.cell.out{width:46px;height:46px}.invhead{margin-bottom:4px}}
 @media(max-width:600px){.slot{height:44px}.slot img{width:32px;height:32px}#stats{bottom:calc(84px + env(safe-area-inset-bottom))}#xp{bottom:calc(66px + env(safe-area-inset-bottom))}.row i{width:16px;height:16px;flex-basis:16px}.set label{grid-template-columns:1fr}.seedrow span,.moderow span{width:auto;flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){#label,#toast,#hurt{transition:none}#hearts.shake{animation:none}}
@@ -250,7 +250,7 @@ body.photo #hud,body.photo #held,body.photo #daily,body.photo #lowhp,body.photo 
 #bwand{right:calc(max(22px,env(safe-area-inset-right)) + 92px);bottom:calc(282px + env(safe-area-inset-bottom));width:54px;height:54px;font-size:22px}
 #bover{right:max(34px,env(safe-area-inset-right));bottom:calc(282px + env(safe-area-inset-bottom));width:54px;height:54px;font-size:22px}
 #bover.on{background:rgba(255,170,40,.75);border-color:#fff}
-@media(max-height:440px){#bwand{right:calc(max(22px,env(safe-area-inset-right)) + 176px);bottom:calc(178px + env(safe-area-inset-bottom))}#bover{right:calc(max(22px,env(safe-area-inset-right)) + 246px);bottom:calc(150px + env(safe-area-inset-bottom))}}
+@media(max-height:440px){#bwand{right:calc(max(22px,env(safe-area-inset-right)) + 176px);bottom:calc(178px + var(--sb))}#bover{right:calc(max(22px,env(safe-area-inset-right)) + 246px);bottom:calc(150px + var(--sb))}}
 #swheel.tap .swi{pointer-events:auto;cursor:pointer}
 
 /* ===== 介面美化：觸控按鈕改成「圖示＋小標籤」的玻璃木框圓鈕，桌面面板按鈕加上立體木紋 ===== */
@@ -603,10 +603,10 @@ body.touch:has(#inv:not([hidden])) :is(#stats,#bar,#xp,#hudcards){visibility:hid
 @media(max-height:440px){
   body.touch{--cr:max(22px,env(safe-area-inset-right))}
   body.touch :is(#bwand,#bover,#bsneak){width:52px;height:52px}
-  body.touch #bwand{right:calc(var(--cr) + 90px);bottom:calc(174px + env(safe-area-inset-bottom))}
-  body.touch #bover{right:calc(var(--cr) + 152px);bottom:calc(166px + env(safe-area-inset-bottom))}
-  body.touch #bdown{right:calc(var(--cr) + 85px);bottom:calc(234px + env(safe-area-inset-bottom))}
-  body.touch #bfly.on:not([hidden])~#bdown{right:calc(var(--cr) + 160px);bottom:calc(106px + env(safe-area-inset-bottom));width:54px;height:54px}
+  body.touch #bwand{right:calc(var(--cr) + 90px);bottom:calc(174px + var(--sb))}
+  body.touch #bover{right:calc(var(--cr) + 152px);bottom:calc(166px + var(--sb))}
+  body.touch #bdown{right:calc(var(--cr) + 85px);bottom:calc(234px + var(--sb))}
+  body.touch #bfly.on:not([hidden])~#bdown{right:calc(var(--cr) + 160px);bottom:calc(106px + var(--sb));width:54px;height:54px}
   body.touch #bfly.on:not([hidden])~#bsneak{display:none}
 }
 
@@ -710,7 +710,7 @@ body.touch:has(#inv:not([hidden])) #achb{top:calc(4px + env(safe-area-inset-top)
 /* ===== 手機遊玩操作 ===== */
 /* 搖桿的感應範圍：比圓圈大很多，按在哪裡搖桿就移到哪裡 */
 #stickzone{position:absolute;left:0;bottom:calc(var(--cb,92px) - 50px);width:46vw;height:260px;pointer-events:auto;touch-action:none}
-@media(max-height:440px){#stickzone{bottom:calc(84px + env(safe-area-inset-bottom));width:34vw;height:170px}}
+@media(max-height:440px){#stickzone{bottom:calc(84px + var(--sb));width:34vw;height:170px}}
 #stick{transition:border-color .15s,box-shadow .15s}
 #stick.run{border-color:#ffe08a;box-shadow:inset 0 0 22px rgba(255,200,80,.35),0 0 14px rgba(255,200,80,.45)}
 /* 鎬子按鈕：按住時發亮；對準怪物時換成劍 */
@@ -962,3 +962,21 @@ body.touch .trow{gap:6px;padding:4px 8px}
 
 /* 載入途中 */
 html.booting #menu .board>:not(h1,.sub,#play,#status){display:none}
+
+/* ===== 瀏海與底部橫條 =====
+   橫拿時手機兩側和下方有安全區：小地圖、選單、背包都要讓開。左右兩邊的按鈕碰不到底部橫條，不用再往上墊 */
+body{--sb:env(safe-area-inset-bottom)}
+body.touch #map{top:calc(8px + env(safe-area-inset-top));left:max(8px,calc(env(safe-area-inset-left) + 2px))}
+body.touch #menu{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+body.touch .ov:not(#menu){padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
+body.touch #inv{padding-top:max(6px,env(safe-area-inset-top))}
+@media(max-height:440px){
+  body{--sb:0px;--bb:max(0px,calc(env(safe-area-inset-bottom) - 12px))}
+  body.touch #bar{bottom:calc(8px + var(--bb))}body.touch #xp{bottom:calc(82px + var(--bb))}
+  body.touch #stats{margin-left:calc((-40px - env(safe-area-inset-right)*.42)*var(--hand,1));width:min(360px,calc(100vw - 474px - env(safe-area-inset-right)*.5));bottom:calc(92px + var(--bb))}
+  body.touch #cbar{left:calc(50% + 24px + env(safe-area-inset-left)*.45)}
+  body.touch .ov:not(#menu){padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - 8px))}
+}
+@media(max-height:350px){body.touch #cbar{display:none}body.touch #mapxy{display:none}}
+@media(max-height:440px) and (max-width:700px){body.touch #stats{margin-left:0;width:min(500px,calc(100vw - 24px));bottom:calc(75px + env(safe-area-inset-bottom))}body.touch #bar{bottom:calc(6px + env(safe-area-inset-bottom))}body.touch #xp{bottom:calc(67px + env(safe-area-inset-bottom))}}
+@media(orientation:portrait){body.touch #inv .board{max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}

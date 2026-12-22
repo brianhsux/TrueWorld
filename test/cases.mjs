@@ -26,7 +26,7 @@ export const cases=[
 {name:'手機：點一下放置，長按挖掘，滑動只轉視角',mobile:true,solo:true,async run(pg){await pg.load();await pg.play();
   const at=await pg.eval(()=>{T.calm();const[x,y,z]=T.pad();time=.4;P.yaw=0;P.pitch=-.7;inv.fill(null);inv[0]={id:DIRT,n:20};pick(0);return[touchMode,x,y,z]});ok(at[0],'沒有進入觸控模式');await pg.sleep(500);
   const st=()=>pg.eval(()=>{const h=ray(reach());return{n:inv[0].n,b:h&&h.b,dirt:h&&h.b===DIRT,yaw:P.yaw}});
-  await pg.touch('Start',[250,300]);await pg.sleep(60);await pg.touch('End');await pg.sleep(150);let s=await st();eq([s.n,s.dirt],[19,true],'點一下（剩餘數量、準星前是泥土）');
+  await pg.tap([250,300]);await pg.sleep(150);let s=await st();eq([s.n,s.dirt],[19,true],'點一下（剩餘數量、準星前是泥土）');
   await Promise.all([pg.touch('Start',[250,300]),pg.touch('Move',[290,300])]);await pg.sleep(600);eq(await pg.eval('breaking'),false,'滑動時在挖掘');await pg.touch('End');const t=await st();eq(t.n,19,'滑動後的數量');ok(Math.abs(t.yaw-s.yaw)>.02,'滑動沒有轉視角');
   await pg.eval(()=>{P.yaw=0;P.pitch=-.7});await pg.sleep(100);await pg.touch('Start',[250,300]);await pg.sleep(400);eq(await pg.eval('breaking'),true,'長按時在挖掘');await pg.until('(()=>{const h=ray(reach());return h&&h.b!==DIRT})()','長按把泥土挖掉',15000);await pg.touch('End');await pg.sleep(100);eq(await pg.eval('breaking'),false,'放開後在挖掘')}},
 {name:'手機：有法杖才顯示法杖按鈕',mobile:true,async run(pg){await pg.load();await pg.play();
@@ -34,10 +34,10 @@ export const cases=[
 {name:'手機：法杖輪盤可以點選，也可以按住滑選',mobile:true,async run(pg){await pg.load();await pg.play();
   const ids=await pg.eval(()=>{T.calm();const w=Object.keys(SPELLS).map(Number).slice(0,4);inv.fill(null);w.forEach((id,i)=>inv[i]={id,n:1});slot=0;refreshHUD();return w});await pg.until("$('#bwand').offsetParent",'法杖按鈕出現');
   const mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),b=await mid('#bwand'),now=()=>pg.eval('[swOpen,inv[slot].id]');
-  await pg.touch('Start',b);await pg.touch('End');eq((await now())[0],true,'點按鈕打開輪盤');
+  await pg.tap(b);eq((await now())[0],true,'點按鈕打開輪盤');
   await pg.touch('Start',await mid('#swheel .swi:nth-of-type(4)'));await pg.touch('End');eq(await now(),[false,ids[2]],'點選第 3 支');
   await pg.touch('Start',b);await pg.touch('Move',[b[0]+45,b[1]]);await pg.touch('End');eq(await now(),[false,ids[1]],'按住往右滑，選到第 2 支');
-  await pg.touch('Start',b);await pg.touch('End');await pg.touch('Start',[180,600]);await pg.touch('End');eq(await now(),[false,ids[1]],'點空白處關閉，不換法杖')}},
+  await pg.tap(b);await pg.tap([180,600]);eq(await now(),[false,ids[1]],'點空白處關閉，不換法杖')}},
 {name:'手機：地圖兩指縮放、按鈕長按丟整組',mobile:true,solo:true,async run(pg){await pg.load();await pg.play();
   await pg.eval(()=>{T.calm();T.pad();openWorldMap()});const v=()=>pg.eval('({x:wm.x,z:wm.z,zoom:wm.zoom})');const a=await v();
   await pg.touch('Start',[150,300],[230,300]);await pg.touch('Move',[110,300],[270,300]);const c=await v();ok(Math.abs(c.zoom/a.zoom-2)<.05,'兩指拉開兩倍，縮放從 '+a.zoom+' 變成 '+c.zoom);
@@ -45,11 +45,11 @@ export const cases=[
   await pg.eval(()=>{setUI(null);clearEnts();inv.fill(null);inv[0]={id:DIRT,n:20};slot=0;P.pitch=.3});const b=await pg.eval(()=>{const r=$('#bdrop').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]});
   // 丟出去的可能馬上被撿回來，所以在事件當下記錄丟了幾次
   await pg.eval(()=>{globalThis.D=[];const o=dropSelected;dropSelected=a=>{D.push(!!a);inv[0]={id:DIRT,n:20};o(a)}});
-  await pg.touch('Start',b);await pg.sleep(80);await pg.touch('End');await pg.sleep(100);eq(await pg.eval('D'),[false],'點一下丟一個');
+  await pg.tap(b);await pg.sleep(100);eq(await pg.eval('D'),[false],'點一下丟一個');
   await pg.touch('Start',b);await pg.sleep(800);await pg.touch('End');await pg.sleep(100);eq(await pg.eval('D'),[false,true],'長按丟整組')}},
 {name:'手機：拍照先取景，離開後介面恢復',mobile:true,async run(pg){await pg.load();await pg.play();
   await pg.eval(()=>{T.calm();T.pad();bloomOn=false;pFilt=0;inv.fill(null);inv[0]={id:DIRT,n:20};slot=0;P.pitch=-.7;setUI('menu');$('#photobtn').hidden=false;$('#photobtn').click();globalThis.N0=ST.photos||0;HTMLAnchorElement.prototype.click=()=>{}});
-  const mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),tap=async p=>{await pg.touch('Start',p);await pg.touch('End');await pg.sleep(150)};
+  const mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),tap=async p=>{await pg.tap(p);await pg.sleep(150)};
   const st=()=>pg.eval(()=>({ui,yaw:P.yaw,n:inv[0].n,hud:!!$('#bmode').offsetParent,photos:(ST.photos||0)-N0,zoom:phZoom}));
   const a=await st();eq([a.ui,a.hud],['photo',false],'進入取景');await pg.touch('Start',[200,300]);await pg.touch('Move',[260,300]);await pg.touch('End');const b=await st();ok(Math.abs(b.yaw-a.yaw)>.05,'滑動沒有轉方向');
   await tap([200,300]);eq((await st()).n,20,'取景時點畫面不會放方塊');
@@ -77,8 +77,8 @@ export const cases=[
   eq(await at(),0,'第一次玩要開始教學');const s=await mid('#stick');await pg.touch('Start',s);await pg.touch('Move',[s[0],s[1]-60]);await go(1);await pg.touch('End');
   await pg.touch('Start',[200,400]);for(let i=1;i<12;i++)await pg.touch('Move',[200+i*14,400+i*4]);await pg.touch('End');await go(2);
   await pg.eval(()=>{inv.fill(null);const x=Math.floor(P.p.x),y=Math.floor(P.p.y),z=Math.floor(P.p.z);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)setBlock(x+a,y-1,z+b,DIRT);P.yaw=0;P.pitch=-1});await pg.touch('Start',[200,420]);await go(3);await pg.touch('End');
-  await pg.eval(()=>{inv[0]={id:DIRT,n:5};slot=0;refreshHUD()});await pg.sleep(150);await pg.touch('Start',[200,420]);await pg.touch('End');await go(4);
-  await pg.touch('Start',await mid('#binv'));await pg.touch('End');await go(-1);eq(await pg.eval("[ui,localStorage.getItem('coach'),coachStart()]"),['inv','1',false],'教學結束')}},
+  await pg.eval(()=>{inv[0]={id:DIRT,n:5};slot=0;refreshHUD()});await pg.sleep(150);await pg.tap([200,420]);await go(4);
+  await pg.tap(await mid('#binv'));await go(-1);eq(await pg.eval("[ui,localStorage.getItem('coach'),coachStart()]"),['inv','1',false],'教學結束')}},
 {name:'手機文字：指南、提示、任務沒有滑鼠鍵盤用語',mobile:true,async run(pg){await pg.load();await pg.play();await pg.eval("setUI('menu')");
   none(await pg.eval(()=>{const re=/右鍵|左鍵|Shift|空白鍵|滑鼠|滾輪|按 [A-Z]\b|Enter/,bad=[];for(const el of document.querySelectorAll('.guide,.set,#achv,#touchnote,#wplist')){const w=document.createTreeWalker(el,4);for(let n;n=w.nextNode();){const m=re.exec(n.data);if(m&&(n.parentElement.getClientRects().length||n.parentElement.closest('details,[data-tab]'))&&!n.parentElement.closest('.keys'))bad.push(n.data.slice(Math.max(0,m.index-12),m.index+12))}}
     for(const s of [...STARTER.map(s=>s[2]),...QUESTS.map(q=>q[2])])if(re.test(s))bad.push(s);toast('拿水瓶右鍵放進去');if(re.test($('#toast').textContent))bad.push($('#toast').textContent);return bad}),'文字')}},
@@ -102,7 +102,7 @@ export const cases=[
     k[0].click();q.value='火把';q.dispatchEvent(new Event('input'));o.torch=n()>0&&cellsPal.every((c,i)=>c.hidden||iname(PAL[i]).includes('火把'));q.value='沒這東西';q.dispatchEvent(new Event('input'));o.none=n()===0&&!$('#palnone').hidden;q.value='';q.dispatchEvent(new Event('input'));o.back=n()===PAL.length;o.craft=!!$('#craftbox').offsetParent;return o});
   eq(r,{all:true,cover:true,torch:true,none:true,back:true,craft:false},'搜尋與分類')}},
 {name:'手機快速合成：從原木做到木鎬，材料扣得剛好，缺料和要工作台的都做不了',mobile:true,async run(pg){await pg.load();await pg.play();
-  const mid=sel=>pg.eval(s=>{const e=document.querySelector(s);e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),tap=async sel=>{await pg.touch('Start',await mid(sel));await pg.touch('End');await pg.sleep(120)};
+  const mid=sel=>pg.eval(s=>{const e=document.querySelector(s);e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),tap=async sel=>{await pg.tap(await mid(sel));await pg.sleep(120)};
   await pg.eval(()=>{T.calm();inv.fill(null);inv[0]={id:LOG,n:6};refreshHUD();openInv(2);window.__first=[bookOn,!!$('#qc').offsetParent];$('#bookbtn').click();cgrid[0]={id:LOG,n:1};renderInv();$('#bookbtn').click()});eq(await pg.eval('__first'),[true,true],'手機打開背包就看到配方');
   const has=()=>pg.eval(()=>{const o={};for(const s of inv)if(s)o[iname(s.id)]=(o[iname(s.id)]||0)+s.n;return o}),pick=id=>pg.eval(n=>{const i=[...document.querySelectorAll('#blist .rcell')].find(c=>c.title===n);i.click()},id);
   eq(await has(),{'原木':7},'合成格裡的東西收回背包');ok(!await pg.eval("$('#craftbox').offsetParent"),'合成格要收起來');
@@ -116,11 +116,11 @@ export const cases=[
       give();rc.pat.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!==' ')cgrid[r*3+c]={id:rc.key[ch],n:1}}));const m=matchRecipe();if(!m||m.out!==rc.out)continue;const o=outStack(m),b=[[o.id,o.n,o.d??null]];cgrid.fill(null);if(!t||JSON.stringify(a)!==JSON.stringify(b))bad.push(iname(rc.out)+' '+JSON.stringify([a,b]))}inv.fill(null);return bad}),'配方')}},
 {name:'手機：直接點怪物、箱子就有反應，隔著牆打不到，拿方塊時照準星放',mobile:true,async run(pg){await pg.load();await pg.play();
   const set=f=>pg.eval(`(()=>{T.calm();const[x,y,z]=T.pad();time=.4;P.yaw=0;P.pitch=0;inv.fill(null);slot=0;tickMobs=()=>{};attackCool=0;globalThis.M=null;globalThis.B=[x,y,z];(${f})(x,y,z);refreshHUD()})()`);
-  const at=(x,y,z)=>pg.eval((x,y,z)=>{camera.updateMatrixWorld();const v=new THREE.Vector3(x,y,z).project(camera);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},x,y,z),tap=async p=>{await pg.touch('Start',p);await pg.sleep(40);await pg.touch('End');await pg.sleep(120)};
+  const at=(x,y,z)=>pg.eval((x,y,z)=>{camera.updateMatrixWorld();const v=new THREE.Vector3(x,y,z).project(camera);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},x,y,z),tap=async p=>{await pg.tap(p);await pg.sleep(200)};
   const zombie="M=spawnMob('zombie',x+1.3,y,z-2.2);M.hp=20";
   await set(`(x,y,z)=>{${zombie}}`);await pg.sleep(200);let[x,y,z]=await pg.eval('B');const m=await at(x+1.3,y+1.2,z-2.2);ok(Math.abs(m[0]-187)>30,'測試要點在準星以外 '+m);await tap(m);ok(await pg.eval('M.hp<20'),'點殭屍沒有打到');
   // 畫面卡住 400 毫秒時，快速的一點仍然算點一下
-  await set(`(x,y,z)=>{${zombie}}`);await pg.sleep(200);await pg.eval("addEventListener('pointerdown',()=>{const t=performance.now();while(performance.now()-t<400);},{once:true})");await Promise.all([pg.touch('Start',m),pg.sleep(40).then(()=>pg.touch('End'))]);await pg.sleep(300);ok(await pg.eval('M.hp<20'),'畫面卡頓時快速點殭屍沒有打到');
+  await set(`(x,y,z)=>{${zombie}}`);await pg.sleep(200);await pg.eval("addEventListener('pointerdown',()=>{const t=performance.now();while(performance.now()-t<400);},{once:true})");await pg.tap(m);await pg.sleep(300);ok(await pg.eval('M.hp<20'),'畫面卡頓時快速點殭屍沒有打到');
   await set(`(x,y,z)=>{${zombie};for(let a=-2;a<=4;a++)for(let c=0;c<4;c++)setBlock(x+a,y+c,z-1,STONE)}`);await pg.sleep(300);await tap(m);eq(await pg.eval('M.hp'),20,'隔著牆');
   await set(`(x,y,z)=>{setBlock(x+1,y+1,z-4,CHEST)}`);await pg.sleep(300);const c=await at(x+1.5,y+1.6,z-3.4);await tap(c);eq(await pg.eval('[ui,!!curChest]'),['inv',true],'點箱子');
   await pg.eval('setUI(null)');await set(`(x,y,z)=>{inv[0]={id:DIRT,n:5};setBlock(x+1,y+1,z-4,CHEST);P.pitch=-.5}`);await pg.sleep(300);await tap(await at(x+1.5,y+1.6,z-3.4));eq(await pg.eval('[ui,inv[0].n]'),[null,4],'拿著泥土點箱子的位置');
@@ -138,7 +138,7 @@ export const cases=[
   await pg.sleep(100);eq(await pg.eval("$('#keepsafe').hidden"),true,'備份之後')}},
 {name:'手機熔爐：點一下放材料和燃料，燒好點一下收進背包，東西不會變多或變少',mobile:true,async run(pg){await pg.load();await pg.play();
   await pg.eval(()=>{T.calm();const[x,y,z]=T.pad();setBlock(x+1,y,z,FURNACE);inv.fill(null);inv[0]={id:COBBLE,n:3};inv[12]={id:COBBLE,n:5};inv[2]={id:COALI,n:2};inv[3]={id:SAND,n:4};inv[4]={id:PLANKS,n:6};openInv(2,MK(x+1,y,z))});
-  const mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),tap=async sel=>{await pg.touch('Start',await mid(sel));await pg.touch('End');await pg.sleep(100)},all=()=>pg.eval(()=>{const o={};for(const s of [...inv,...curFurn.s])if(s)o[s.id]=(o[s.id]||0)+s.n;return JSON.stringify(o)});
+  const mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),tap=async sel=>{await pg.tap(await mid(sel));await pg.sleep(100)},all=()=>pg.eval(()=>{const o={};for(const s of [...inv,...curFurn.s])if(s)o[s.id]=(o[s.id]||0)+s.n;return JSON.stringify(o)});
   const id=await pg.eval('({c:COBBLE,k:COALI,s:SAND,st:STONE})'),t0=await all();
   await tap(`#fquick [data-to="0"][data-id="${id.c}"]`);eq(await pg.eval('curFurn.s[0].n'),8,'鵝卵石整組放入');
   await tap(`#fquick [data-to="0"][data-id="${id.s}"]`);eq(await pg.eval('[curFurn.s[0].id===SAND,curFurn.s[0].n,invCount(COBBLE)]'),[true,4,8],'換成沙子，鵝卵石回背包');
@@ -147,14 +147,14 @@ export const cases=[
   await tap('#fout .cell');eq(await pg.eval('[curFurn.s[2],invCount(GLASS),held]'),[null,4,null],'點成品收進背包');
   eq(await pg.eval(()=>{inv.fill({id:DIRT,n:64});inv[0]={id:COBBLE,n:9};curFurn.s[0]={id:SAND,n:3};const r=fqPut(COBBLE,0);return[r,curFurn.s[0].id===SAND,curFurn.s[0].n]}),[0,true,3],'背包滿的時候不能換')}},
 {name:'手機附魔台：點一下放上去、附魔、再點一下收回，附魔和耐久都留著',mobile:true,async run(pg){await pg.load();await pg.play();
-  const mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),tap=async sel=>{await pg.touch('Start',await mid(sel));await pg.touch('End');await pg.sleep(100)};
+  const mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),tap=async sel=>{await pg.tap(await mid(sel));await pg.sleep(100)};
   await pg.eval(()=>{T.calm();T.pad();inv.fill(null);inv[0]={id:257,n:1,d:31};inv[5]={id:266,n:1,d:22};inv[6]={id:DIRT,n:9};P.lvl=30;curEnch=true;enchPos=[P.p.x|0,P.p.y|0,P.p.z|0];openInv(2)});
   eq(await pg.eval("document.querySelectorAll('#equick button').length"),2,'只列出能附魔的');await tap('#equick [data-i="0"]');eq(await pg.eval('[enchSlot.id,enchSlot.d,inv[0]]'),[257,31,null],'放上木鎬');
   await tap('#equick [data-i="5"]');eq(await pg.eval('[enchSlot.id,inv.filter(s=>s&&s.id===257&&s.d===31).length]'),[266,1],'換成木劍，木鎬回背包');
   await tap('#enops .enop');ok(await pg.eval('Object.keys(enchSlot.e||{}).length>0'),'沒有附魔');await tap('#enin .cell');eq(await pg.eval('[enchSlot,held,inv.filter(s=>s&&s.id===266&&s.d===22&&s.e).length]'),[null,null,1],'收回背包')}},
 {name:'iPhone：瀏覽器不送 click 也能操作選單，點一下只算一下，滑動不算',mobile:true,async run(pg){await pg.load();
   await pg.eval("tapFixOn=true;window.__n=0;document.addEventListener('click',()=>__n++,true);1");
-  const mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),tap=async sel=>{await pg.touch('Start',await mid(sel));await pg.touch('End');await pg.sleep(450)};
+  const mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),tap=async sel=>{await pg.tap(await mid(sel));await pg.sleep(450)};
   await tap('.mode[data-mode=creative]');eq(await pg.eval('[mode,__n]'),['creative',1],'切換模式只算一下');await tap('.mode[data-mode=survival]');eq(await pg.eval('[mode,__n]'),['survival',2],'切回生存');
   const p=await mid('.mode[data-mode=creative]');await pg.touch('Start',p);await pg.touch('Move',[p[0],p[1]-40]);await pg.touch('End');await pg.sleep(450);eq(await pg.eval('[mode,__n]'),['survival',2],'滑動不該觸發按鈕');
   await pg.eval("$('#menu .board').scrollTop=0;1");await pg.sleep(500);await tap('#play');eq(await pg.eval('[ui,started]'),[null,true],'點開始遊玩沒有進入遊戲')}},
@@ -174,7 +174,7 @@ export const cases=[
     try{P.hurtT=0;damage(999,'測試');if(!dead)bad.push('死亡：沒有死');T.step(3);respawn();setUI(null);if(dead||P.hp<=0)bad.push('重生：沒有活過來')}catch(e){bad.push('死亡重生：'+e.message)}return bad}),'介面')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
-for(const[w,h]of SIZES)cases.push({name:`手機排版 ${w}×${h}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h);await pg.load();await pg.play();
+for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
   const bad=[],shots=process.env.SHOTS;
   await pg.eval(draw=>{T.calm();T.pad();time=.3;if(!draw)renderFrame=()=>{};globalThis.R0=()=>{swClose(false);setUI(null);dead=false;mode='survival';P.fly=false;P.hp=20;P.lvl=0;drawXP();$('#bossbar').hidden=true;inv.fill(null);inv[0]={id:DIRT,n:64};inv[9]={id:STONE,n:30};slot=0;clearMobs();$('#toast').style.opacity=0;tcSet({size:1,lefty:false});if(coachI>=0)coachEnd();touchUI();refreshHUD()}},!!shots);
   for(const[k,f]of Object.entries(SCREENS)){await pg.eval('R0()');await pg.eval(typeof f==='string'?`{${f}}`:`{(${f})()}`);await pg.sleep(130);
