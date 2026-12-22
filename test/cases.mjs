@@ -177,6 +177,12 @@ export const cases=[
   const mid=i=>pg.eval(i=>{const r=document.querySelector(`#inv .cell[data-k="inv"][data-i="${i}"]`).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},i),st=()=>pg.eval('[inv[0]&&inv[0].n,inv[4]&&inv[4].n,held&&held.n]'),a=await mid(0),b=await mid(4);
   await pg.touch('Start',a);await pg.until('held','長按拿一半');for(let k=1;k<=6;k++)await pg.touch('Move',[a[0]+(b[0]-a[0])*k/6,a[1]+(b[1]-a[1])*k/6]);await pg.touch('End');eq(await st(),[10,10,null],'拖過去放下');
   await pg.sleep(400);await pg.touch('Start',a);await pg.until('held','再長按');await pg.touch('End');eq(await st(),[5,10,5],'原地放開留在手上')}},
+{name:'Android 返回鍵：先關背包、告示牌，遊玩中變成暫停，不會直接離開',mobile:true,async run(pg){await pg.load();await pg.play();
+  const back=async want=>{await pg.eval('history.back()');await pg.until('ui==='+JSON.stringify(want),'返回後 '+want,3000);await pg.sleep(150)};
+  await pg.eval('openInv(2)');await back(null);await pg.eval('openWorldMap()');await back(null);
+  await pg.eval("window.SG={text:''};openSign(SG);$('#signtext').value='家'");await back(null);eq(await pg.eval('SG.text'),'家','告示牌文字有存');
+  const n=await pg.eval('history.length');await back('menu');eq(await pg.eval('[started,backArmed]'),[true,false],'暫停後下一次返回可以離開');
+  await pg.eval('setUI(null)');eq(await pg.eval('[ui,backArmed,history.length]'),[null,true,n],'繼續玩會再擋一次，紀錄不會越疊越多')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},
