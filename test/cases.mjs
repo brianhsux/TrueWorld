@@ -162,6 +162,9 @@ export const cases=[
   const r=await pg.eval(()=>{T.calm();T.pad();iconCache.clear();iwQ.length=0;let n=0;const o=iconURL;iconURL=function(i,s){if(!iconCache.has(i+'@'+(s||48)))n++;return o(i,s)};openInv(2);return[n,document.querySelectorAll('#blist .rcell').length,document.querySelectorAll('#blist img[data-ico]').length]});
   ok(r[1]>100&&r[0]<80&&r[2]>50,'一開始畫了 '+r[0]+' 張，留到之後 '+r[2]+' 張，共 '+r[1]);await pg.until("!document.querySelector('#blist img[data-ico]')",'圖示沒有補完');
   eq(await pg.eval("[...document.querySelectorAll('#blist img')].filter(i=>!i.src.startsWith('data:image')).length"),0,'有圖示是空的')}},
+{name:'存檔：資料庫連線被系統關掉會自動重連；離開頁面時背景寫入中斷不誤報',mobile:true,async run(pg){await pg.load();await pg.play();
+  const r=await pg.eval(async()=>{idbDB.close();inv[3]={id:DIRT,n:37};dirtySave=true;save(true);await new Promise(r=>setTimeout(r,1200));const db=await idbReopen(),rec=await new Promise(r=>{const q=db.transaction('save').objectStore('save').get('main');q.onsuccess=()=>r(q.result)});db.close();return[JSON.stringify(idbDecode(rec)).includes('37'),!!$('#savewarn')]});eq(r,[true,false],'重新連線後存進資料庫');
+  eq(await pg.eval(async()=>{const o=writeAll;writeAll=()=>Promise.reject(new Error('中斷'));const w=console.warn;console.warn=()=>{};dirtySave=true;save(true);await new Promise(r=>setTimeout(r,200));const a=[!!$('#savewarn'),dirtySave];writeAll=o;console.warn=w;return a}),[false,true],'有保險檔就不警告，之後重存')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},

@@ -1572,7 +1572,11 @@ function zWarn(title,body){if(zWarned)return;zWarned=true;
   w.querySelector('button').onclick=()=>w.remove();document.body.appendChild(w)}
 function rawWrite(txt){try{localStorage.setItem(SAVERAW,txt);localStorage.setItem(SAVERT,String(Date.now()));return true}catch(e){return false}}
 async function deflate(txt){return new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer())}
-function idbPut(rec){return new Promise(res=>{if(!idbDB)return res(false);try{const tx=idbDB.transaction('save','readwrite');tx.objectStore('save').put(rec,'main');
+/* iPhone 切到背景或從「上一頁」回來後，資料庫連線可能已經被系統關掉，之後每次寫入都會失敗：失敗就重新連線再寫一次 */
+async function idbPut(rec){if(await idbTry(rec))return true;if(!idbDB)return false;
+  const db=await Promise.race([idbReopen(),new Promise(r=>setTimeout(()=>r(null),3000))]);if(!db)return false;try{idbDB.close()}catch(e){}idbDB=db;return idbTry(rec)}
+function idbReopen(){return new Promise(res=>{try{const q=indexedDB.open('blockwild',1);q.onupgradeneeded=()=>q.result.createObjectStore('save');q.onsuccess=()=>res(q.result);q.onerror=q.onblocked=()=>res(null)}catch(e){res(null)}})}
+function idbTry(rec){return new Promise(res=>{if(!idbDB)return res(false);try{const tx=idbDB.transaction('save','readwrite');tx.objectStore('save').put(rec,'main');
   tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}})}
 let persistAsked=false;
 function askPersist(){if(persistAsked)return;persistAsked=true;
@@ -1597,8 +1601,9 @@ async function writeAll(txt,seq){const t=Date.now(),buf=zOK?await deflate(txt):n
 /* 主程式的 save() 呼叫這個；回傳 true 代表已交付（背景寫入，失敗會跳警告並讓自動存檔重試） */
 function persistSave(txt,sync){lastSaveTxt=txt;if(saveFrozen)return true;
   // 關閉頁面時來不及等非同步：同步寫一份純 JSON 當保險（放不下就算了），同時也試著寫資料庫
-  if(sync)rawWrite(txt);
-  const seq=++zSeq,fail=()=>{if(sync||!rawWrite(txt)){zWarn();dirtySave=true}};
+  const kept=sync&&rawWrite(txt);
+  // 離開頁面時背景寫入常常被系統中斷，但保險檔已經寫好就不算失敗；回來後再存一次
+  const seq=++zSeq,fail=()=>{if(kept)dirtySave=true;else if(sync||!rawWrite(txt)){zWarn();dirtySave=true}};
   writeAll(txt,seq).then(ok=>{if(!ok)fail()}).catch(e=>{console.warn('存檔失敗',e);fail()});return true}
 /* 匯入存檔用：等寫完才回報 */
 async function storeSaveNow(txt){saveFrozen=false;lastSaveTxt=txt;const seq=++zSeq;try{return await writeAll(txt,seq)}catch(e){return rawWrite(txt)}}
@@ -3599,6 +3604,8 @@ addEventListener('load',()=>{document.addEventListener('visibilitychange',()=>{
     if(started){dirtySave=true;save(true)}
     if(ac&&ac.state==='running')ac.suspend().catch(()=>{})}
   else if(ac&&ac.state!=='running')ac.resume().catch(()=>{})});
+  // 按「上一頁／下一頁」回到遊戲時，頁面是從快取恢復的：馬上重存一次
+  addEventListener('pageshow',e=>{if(e.persisted&&started){dirtySave=true;save(true)}});
   // iPhone 被來電打斷後，要等下一次碰螢幕才能恢復聲音
   addEventListener('pointerup',()=>{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})},true)});
 //# sourceURL=js/lifecycle.js
@@ -3691,6 +3698,8 @@ let tapFixOn=isIOS();
     // 取消補送後，點別處不會自動收鍵盤，要自己收
     const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&!/^(checkbox|radio|range)$/.test(ae.type)&&!el.closest('button'))ae.blur();
     e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,composed:true,view:window,detail:1,clientX:g.x,clientY:g.y}))},{passive:false})}
+/* 搖桿靠近螢幕左緣，往右推會被 Safari 當成「滑動回上一頁」而離開遊戲。遊玩中在操作區按下時取消系統手勢（按鈕和搖桿用的是 pointer 事件，不受影響） */
+addEventListener('touchstart',e=>{if(typeof ui!=='undefined'&&ui===null&&started&&e.cancelable&&e.target.closest&&e.target.closest('#c,#stick,#stickzone'))e.preventDefault()},{passive:false})
 //# sourceURL=js/tapfix.js
 </script>
 <script>'use strict';

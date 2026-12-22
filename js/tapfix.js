@@ -15,3 +15,5 @@ let tapFixOn=isIOS();
     // 取消補送後，點別處不會自動收鍵盤，要自己收
     const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&!/^(checkbox|radio|range)$/.test(ae.type)&&!el.closest('button'))ae.blur();
     e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,composed:true,view:window,detail:1,clientX:g.x,clientY:g.y}))},{passive:false})}
+/* 搖桿靠近螢幕左緣，往右推會被 Safari 當成「滑動回上一頁」而離開遊戲。遊玩中在操作區按下時取消系統手勢（按鈕和搖桿用的是 pointer 事件，不受影響） */
+addEventListener('touchstart',e=>{if(typeof ui!=='undefined'&&ui===null&&started&&e.cancelable&&e.target.closest&&e.target.closest('#c,#stick,#stickzone'))e.preventDefault()},{passive:false})
