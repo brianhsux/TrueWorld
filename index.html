@@ -1038,7 +1038,7 @@ body.touch:has(#quest:not([hidden])) #starter{display:none}
       <li><i>👆</i><span><b>轉視角</b>在畫面右半邊滑動</span></li>
       <li class="smarton"><i>⛏️</i><span><b>挖</b>準星對準，長按畫面；也可以按住鎬子按鈕，用同一根手指滑動轉向</span></li>
       <li class="smartoff"><i>⛏️</i><span><b>挖</b>鎬子按鈕切到「挖」，按住畫面</span></li>
-      <li class="smarton"><i>🧱</i><span><b>放／用／打</b>點一下畫面：放方塊、開工作台、吃東西、攻擊怪物</span></li>
+      <li class="smarton"><i>🧱</i><span><b>放／用／打</b>點一下畫面：放方塊、吃東西。怪物、箱子、門直接點它就行，不用對準準星</span></li>
       <li class="smartoff"><i>🧱</i><span><b>放</b>鎬子按鈕切到「放」，點一下畫面：放方塊、用工作台、吃東西</span></li>
       <li><i>🔢</i><span><b>換物品</b>點快捷欄，或在上面左右滑</span></li>
       <li><i>🎒</i><span><b>背包</b>右上角。拖曳搬動、點兩下快速移動、長按拿一半，拖到外面就丟掉。箱子下方可以整批放入或拿出</span></li>
@@ -3228,7 +3228,7 @@ addEventListener('load',()=>{try{if(!('serviceWorker' in navigator)||location.pr
    每秒檢查約八次，不影響效能 */
 addEventListener('load',()=>{const c=$('#cross');if(!c)return;let cur='';
   setInterval(()=>{let k='';if(typeof started!=='undefined'&&started&&ui===null&&!document.hidden){
-      try{const s=inv[pick],wand=s&&SPELLS[s.id],r=mobRay(wand?18:reach()+.5);if(r&&r.mob&&!r.mob.dead)k=r.mob.D.hostile&&!r.mob.tame&&!r.mob.owned?'hostile':'friendly'}catch(e){}}
+      try{const s=inv[slot],wand=s&&SPELLS[s.id],r=mobRay(wand?18:reach()+.5);if(r&&r.mob&&!r.mob.dead)k=r.mob.D.hostile&&!r.mob.tame&&!r.mob.owned?'hostile':'friendly'}catch(e){}}
     if(k!==cur){if(cur)c.classList.remove(cur);if(k)c.classList.add(k);cur=k}},120)});
 /* 命中標記：自己造成傷害時準星轉成 ✕ 閃一下（擊殺時是金色、稍大），近戰、弓箭、法術都算 */
 addEventListener('load',()=>{const c=$('#cross');if(!c)return;const _hurt=hurtMob;let t=0;
@@ -3413,10 +3413,10 @@ function holdUses(){const s=inv[slot];return!!s&&(!!wandSpell(s.id)||[BOW,TRIDEN
 /* 拿著這些東西時，點怪物或動物仍然是「使用」 */
 function tapUses(s){const I=IT[s.id];return holdUses()||!!POTIONS[s.id]||!!(I&&I.food)||[BUCKET,BOTTLE,PEARL,EGG,MILK,FROD,SEEDS,WHEATI,SLIMEBALL,BONE,NAMETAG,PWING,SPYGLASS,ROCKET,FIRE].includes(s.id)}
 /* 準星對準、而且比方塊近的生物 */
-function aimMob(){const m=mobRay(reach()-1.4);if(!m)return null;const h=ray(reach());return!h||m.t<h.t?m.mob:null}
+function aimMob(){aimAsk=true;let m;try{m=mobRay(reach()-1.4)}finally{aimAsk=false}if(!m)return null;const h=ray(reach());return!h||m.t<h.t?m.mob:null}
 /* 點一下會攻擊的生物；村民、坐騎、寵物和可以餵食交朋友的動物不打 */
 const TAPFRIEND=new Set(['villager','cat','parrot','squirrel','seal','monkey']);
-function tapTarget(){const mb=aimMob();if(!mb||mb===P.riding||mb.tame||TAPFRIEND.has(mb.type)||RIDE.has(mb.type))return null;const s=inv[slot];
+function tapTarget(mb=aimMob()){if(!mb||mb===P.riding||mb.tame||TAPFRIEND.has(mb.type)||RIDE.has(mb.type))return null;const s=inv[slot];
   return s&&(tapUses(s)||isBlock(s.id)&&[CACTUS,BAMBOO].includes(s.id)&&!mb.D.hostile)?null:mb}
 function tapAction(){if(dead)return;
   if(smartTouch){const mb=tapTarget();if(mb){if(attackCool<=0)attackMob(mb);return}}
@@ -3461,6 +3461,31 @@ addEventListener('load',()=>{const g=document.createElement('div');g.id='tcr';co
   add('<span>觸控按鈕濃淡</span><input type="range" id="tcop" min="35" max="100" step="5">','input',i=>tcSet({op:i.value/100})).value=tcOp*100;
   add('<span>左手模式（搖桿放右邊）</span><input type="checkbox" id="leftychk">','change',i=>tcSet({lefty:i.checked})).checked=lefty});
 //# sourceURL=js/touchlayout.js
+</script>
+<script>'use strict';
+/* 手機瞄準輔助：
+   1. 直接點畫面上的生物、箱子、門、工作台……就對它動作，不用先把準星移過去（手指粗，點在旁邊一點也算）
+   2. 按住攻擊時，準星旁邊幾度內、伸手可及的怪物也打得到 */
+const TAPR=24,ASSIST=Math.cos(13*Math.PI/180);let aimAsk=false;
+/* 暫時把鏡頭轉向 dir 執行 f，再轉回來：射線、放置、使用都以鏡頭方向為準 */
+function withDir(dir,f){const q=camera.quaternion.clone();camera.lookAt(camera.position.x+dir.x,camera.position.y+dir.y,camera.position.z+dir.z);camera.updateMatrixWorld();
+  try{return f()}finally{camera.quaternion.copy(q);camera.updateMatrixWorld()}}
+function screenDir(x,y){const r=canvas.getBoundingClientRect();camera.updateMatrixWorld();return new THREE.Vector3((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2,.5).unproject(camera).sub(camera.position).normalize()}
+/* 手指點到的生物：先看正下方，再看周圍一圈 */
+function mobAtTap(x,y){const max=reach()-1.4;for(let k=-1;k<8;k++){const a=k*Math.PI/4,d=screenDir(x+(k<0?0:Math.cos(a)*TAPR),y+(k<0?0:Math.sin(a)*TAPR));
+    const m=withDir(d,()=>{const m=mobRay(max),h=m&&ray(reach());return m&&(!h||m.t<h.t)?m.mob:null});if(m)return{mob:m,dir:d}}return null}
+const TAPBLOCK=new Set([CRAFT,FURNACE,FURNACE_LIT,CHEST,VCHEST,BARREL,DISP,DOOR,DOOR_TOP,FGATE,TRAPD,LEVER,BUTTON,BED,ENCHANT,ANVIL,GRIND,BREW,BELL,NOTE,JUKEBOX,BUSH_R,WAYST,BEACON,ALCH]);
+function tapAt(x,y){if(dead)return;const r=canvas.getBoundingClientRect(),off=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)>TAPR;
+  if(smartTouch&&off){const hit=mobAtTap(x,y);
+    if(hit){const mb=tapTarget(hit.mob);if(mb){if(attackCool<=0)attackMob(mb)}else if(hit.mob!==P.riding)withDir(hit.dir,useAction);return}
+    // 手上拿著要放的方塊時，照準星放，不搶
+    const s=inv[slot];if(!(s&&isBlock(s.id))&&!holdUses()){const d=screenDir(x,y),h=withDir(d,()=>ray(reach()));if(h&&TAPBLOCK.has(h.b)){withDir(d,useAction);return}}}
+  tapAction()}
+addEventListener('load',()=>{const _ray=mobRay;mobRay=function(max){const b=_ray(max);if(b||!touchMode||!smartTouch||!aimAsk&&!breaking)return b;
+    let best=null,bd=ASSIST;const o=camera.position,f=camera.getWorldDirection(new THREE.Vector3());
+    for(const mb of mobs){if(mb.dead||!mb.D.hostile||mb.tame||mb.owned||mb===P.riding)continue;const d=new THREE.Vector3(mb.p.x-o.x,mb.p.y+mb.D.h*.6-o.y,mb.p.z-o.z),l=d.length();if(l-mb.D.w/2>max||l<.1)continue;d.divideScalar(l);const c=d.dot(f);if(c>bd){bd=c;best={mob:mb,t:Math.max(0,l-mb.D.w/2),d}}}
+    if(!best)return null;const wall=withDir(best.d,()=>ray(best.t));return wall?null:{mob:best.mob,t:Math.min(best.t,.01)}}});
+//# sourceURL=js/touchaim.js
 </script>
 <script>'use strict';
 /* 觸控用語：遊戲文字原本是寫給鍵盤滑鼠的，觸控裝置上換成對應的手勢和按鈕名稱 */
@@ -10096,7 +10121,7 @@ function joyDown(e){if(e.pointerType==='mouse'&&e.button||joy.id!==null)return;e
   joyTap=far?{x:e.clientX,y:e.clientY,t:performance.now()}:null;
   joy.cx=far?e.clientX:x;joy.cy=far?e.clientY:y;if(far)stick.style.transform=`translate(${(e.clientX-x)/touchScale}px,${(e.clientY-y)/touchScale}px)`;joyMove(e)}
 const joyDrag=e=>{if(e.pointerId!==joy.id)return;if(joyTap&&Math.hypot(e.clientX-joyTap.x,e.clientY-joyTap.y)>10)joyTap=null;joyMove(e)};
-const joyEnd=e=>{if(e.pointerId!==joy.id)return;const tap=joyTap&&e.type==='pointerup'&&performance.now()-joyTap.t<200;joyTap=null;joyReset();if(tap&&ui===null&&(smartTouch||mineMode))tapAction()};
+const joyEnd=e=>{if(e.pointerId!==joy.id)return;const tap=joyTap&&e.type==='pointerup'&&performance.now()-joyTap.t<200;joyTap=null;joyReset();if(tap&&ui===null&&(smartTouch||mineMode))tapAt(e.clientX,e.clientY)};
 for(const el of [stick,stickZone]){el.addEventListener('pointerdown',joyDown);el.addEventListener('pointermove',joyDrag);el.addEventListener('pointerup',joyEnd);el.addEventListener('pointercancel',joyEnd)}
 function holdBtn(el,code){el.addEventListener('pointerdown',e=>{e.preventDefault();keys[code]=true;el.classList.add('on')});
   const up=()=>{keys[code]=false;el.classList.remove('on')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}
@@ -10127,7 +10152,7 @@ canvas.addEventListener('pointermove',e=>{const L=looks.get(e.pointerId);if(!L)r
   turnBy(dx,dy)});
 canvas.addEventListener('pointerup',e=>{const L=looks.get(e.pointerId);if(!L)return;looks.delete(e.pointerId);syncDig();
   if(ui!==null||L.moved||L.next||L.dig)return;const t=performance.now()-L.t;
-  if(smartTouch?t<HOLD_MS+60:mineMode&&t<350)tapAction()});
+  if(smartTouch?t<HOLD_MS+60:mineMode&&t<350)tapAt(e.clientX,e.clientY)});
 canvas.addEventListener('pointercancel',e=>{looks.delete(e.pointerId);syncDig()});
 function touchTick(){if(!looks.size||ui!==null)return;const now=performance.now();
   for(const L of looks.values()){if(L.dig)continue;

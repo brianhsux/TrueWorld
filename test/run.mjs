@@ -46,7 +46,8 @@ try{
     pg.until=async(expr,what=expr,ms=15000)=>{const t=Date.now();for(;;){let v;try{v=await pg.eval(expr)}catch{}if(v)return v;if(Date.now()-t>ms)throw new Error('等不到：'+what);await sleep(100)}};
     pg.load=async(full,coach)=>{const n=++loads;// 固定種子，每次測的地形都一樣；視野縮短，載入比較快（full 用玩家實際的設定）
       await S('Page.navigate',{url:`${base}?seed=20261222&t=${n}`});await pg.until(`typeof BOOT==='object'&&BOOT.released&&new URLSearchParams(location.search).get('t')==='${n}'`,'遊戲啟動',30000);
-      await pg.eval(`localStorage.setItem('coach','${coach?0:1}')`);if(!full)await pg.eval('R=3');await pg.until('ready&&todo.length>0&&pending===0','世界載入完成',30000);await pg.eval(HELPERS)};
+      await pg.eval(`localStorage.setItem('coach','${coach?0:1}')`);if(!full)await pg.eval(`R=3;if(${!process.env.SHOTS}){const f=renderer.setPixelRatio.bind(renderer);renderer.setPixelRatio=()=>f(.3);applyGfx()}`); // 測試不看畫質，解析度調低快很多
+      await pg.until('ready&&todo.length>0&&pending===0','世界載入完成',30000);await pg.eval(HELPERS)};
     pg.play=async()=>{await pg.eval(m=>{(m?$('#play'):$('#playdrag')).click()},mobile);await pg.until('ui===null','進入遊戲')};
     pg.touch=(type,...pts)=>S('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:pts.map(([x,y],id)=>({x,y,id}))});
     return pg}

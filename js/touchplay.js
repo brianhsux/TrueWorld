@@ -8,10 +8,10 @@ function holdUses(){const s=inv[slot];return!!s&&(!!wandSpell(s.id)||[BOW,TRIDEN
 /* 拿著這些東西時，點怪物或動物仍然是「使用」 */
 function tapUses(s){const I=IT[s.id];return holdUses()||!!POTIONS[s.id]||!!(I&&I.food)||[BUCKET,BOTTLE,PEARL,EGG,MILK,FROD,SEEDS,WHEATI,SLIMEBALL,BONE,NAMETAG,PWING,SPYGLASS,ROCKET,FIRE].includes(s.id)}
 /* 準星對準、而且比方塊近的生物 */
-function aimMob(){const m=mobRay(reach()-1.4);if(!m)return null;const h=ray(reach());return!h||m.t<h.t?m.mob:null}
+function aimMob(){aimAsk=true;let m;try{m=mobRay(reach()-1.4)}finally{aimAsk=false}if(!m)return null;const h=ray(reach());return!h||m.t<h.t?m.mob:null}
 /* 點一下會攻擊的生物；村民、坐騎、寵物和可以餵食交朋友的動物不打 */
 const TAPFRIEND=new Set(['villager','cat','parrot','squirrel','seal','monkey']);
-function tapTarget(){const mb=aimMob();if(!mb||mb===P.riding||mb.tame||TAPFRIEND.has(mb.type)||RIDE.has(mb.type))return null;const s=inv[slot];
+function tapTarget(mb=aimMob()){if(!mb||mb===P.riding||mb.tame||TAPFRIEND.has(mb.type)||RIDE.has(mb.type))return null;const s=inv[slot];
   return s&&(tapUses(s)||isBlock(s.id)&&[CACTUS,BAMBOO].includes(s.id)&&!mb.D.hostile)?null:mb}
 function tapAction(){if(dead)return;
   if(smartTouch){const mb=tapTarget();if(mb){if(attackCool<=0)attackMob(mb);return}}

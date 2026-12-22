@@ -114,6 +114,16 @@ export const cases=[
 {name:'手機快速合成：每個配方做出來的東西和數量都和合成格一樣',mobile:true,async run(pg){await pg.load();await pg.play();
   none(await pg.eval(()=>{T.calm();craftSize=3;const bad=[];for(const rc of RECIPES){const give=()=>{inv.fill(null);cgrid.fill(null)};give();for(const[id,n]of needOf(rc))addItem(id,n);const t=qcMake(rc,1);const a=inv.filter(Boolean).map(s=>[s.id,s.n,s.d??null]);
       give();rc.pat.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!==' ')cgrid[r*3+c]={id:rc.key[ch],n:1}}));const m=matchRecipe();if(!m||m.out!==rc.out)continue;const o=outStack(m),b=[[o.id,o.n,o.d??null]];cgrid.fill(null);if(!t||JSON.stringify(a)!==JSON.stringify(b))bad.push(iname(rc.out)+' '+JSON.stringify([a,b]))}inv.fill(null);return bad}),'配方')}},
+{name:'手機：直接點怪物、箱子就有反應，隔著牆打不到，拿方塊時照準星放',mobile:true,async run(pg){await pg.load();await pg.play();
+  const set=f=>pg.eval(`(()=>{T.calm();const[x,y,z]=T.pad();time=.4;P.yaw=0;P.pitch=0;inv.fill(null);slot=0;tickMobs=()=>{};attackCool=0;globalThis.M=null;globalThis.B=[x,y,z];(${f})(x,y,z);refreshHUD()})()`);
+  const at=(x,y,z)=>pg.eval((x,y,z)=>{camera.updateMatrixWorld();const v=new THREE.Vector3(x,y,z).project(camera);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},x,y,z),tap=async p=>{await pg.touch('Start',p);await pg.sleep(40);await pg.touch('End');await pg.sleep(120)};
+  const zombie="M=spawnMob('zombie',x+1.3,y,z-2.2);M.hp=20";
+  await set(`(x,y,z)=>{${zombie}}`);await pg.sleep(200);let[x,y,z]=await pg.eval('B');const m=await at(x+1.3,y+1.2,z-2.2);ok(Math.abs(m[0]-187)>30,'測試要點在準星以外 '+m);await tap(m);ok(await pg.eval('M.hp<20'),'點殭屍沒有打到');
+  await set(`(x,y,z)=>{${zombie};for(let a=-2;a<=4;a++)for(let c=0;c<4;c++)setBlock(x+a,y+c,z-1,STONE)}`);await pg.sleep(300);await tap(m);eq(await pg.eval('M.hp'),20,'隔著牆');
+  await set(`(x,y,z)=>{setBlock(x+1,y+1,z-4,CHEST)}`);await pg.sleep(300);const c=await at(x+1.5,y+1.6,z-3.4);await tap(c);eq(await pg.eval('[ui,!!curChest]'),['inv',true],'點箱子');
+  await pg.eval('setUI(null)');await set(`(x,y,z)=>{inv[0]={id:DIRT,n:5};setBlock(x+1,y+1,z-4,CHEST);P.pitch=-.5}`);await pg.sleep(300);await tap(await at(x+1.5,y+1.6,z-3.4));eq(await pg.eval('[ui,inv[0].n]'),[null,4],'拿著泥土點箱子的位置');
+  await set("(x,y,z)=>{M=spawnMob('zombie',x+.95,y,z-2.6);M.hp=20;P.pitch=-.1}");await pg.sleep(200);const cam=await pg.eval('camera.quaternion.toArray()');eq(await pg.eval(()=>[!!tapTarget(),mobRay(3.6)===null]),[true,true],'準星旁邊的怪物');
+  eq(await pg.eval("(()=>{M.tame=true;const r=tapTarget();M.tame=false;return r})()"),null,'馴服的不打');const c2=await pg.eval('camera.quaternion.toArray()');ok(cam.every((v,i)=>Math.abs(v-c2[i])<1e-3),'判定後鏡頭要轉回來')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},

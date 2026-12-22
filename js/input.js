@@ -103,7 +103,7 @@ function joyDown(e){if(e.pointerType==='mouse'&&e.button||joy.id!==null)return;e
   joyTap=far?{x:e.clientX,y:e.clientY,t:performance.now()}:null;
   joy.cx=far?e.clientX:x;joy.cy=far?e.clientY:y;if(far)stick.style.transform=`translate(${(e.clientX-x)/touchScale}px,${(e.clientY-y)/touchScale}px)`;joyMove(e)}
 const joyDrag=e=>{if(e.pointerId!==joy.id)return;if(joyTap&&Math.hypot(e.clientX-joyTap.x,e.clientY-joyTap.y)>10)joyTap=null;joyMove(e)};
-const joyEnd=e=>{if(e.pointerId!==joy.id)return;const tap=joyTap&&e.type==='pointerup'&&performance.now()-joyTap.t<200;joyTap=null;joyReset();if(tap&&ui===null&&(smartTouch||mineMode))tapAction()};
+const joyEnd=e=>{if(e.pointerId!==joy.id)return;const tap=joyTap&&e.type==='pointerup'&&performance.now()-joyTap.t<200;joyTap=null;joyReset();if(tap&&ui===null&&(smartTouch||mineMode))tapAt(e.clientX,e.clientY)};
 for(const el of [stick,stickZone]){el.addEventListener('pointerdown',joyDown);el.addEventListener('pointermove',joyDrag);el.addEventListener('pointerup',joyEnd);el.addEventListener('pointercancel',joyEnd)}
 function holdBtn(el,code){el.addEventListener('pointerdown',e=>{e.preventDefault();keys[code]=true;el.classList.add('on')});
   const up=()=>{keys[code]=false;el.classList.remove('on')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}
@@ -134,7 +134,7 @@ canvas.addEventListener('pointermove',e=>{const L=looks.get(e.pointerId);if(!L)r
   turnBy(dx,dy)});
 canvas.addEventListener('pointerup',e=>{const L=looks.get(e.pointerId);if(!L)return;looks.delete(e.pointerId);syncDig();
   if(ui!==null||L.moved||L.next||L.dig)return;const t=performance.now()-L.t;
-  if(smartTouch?t<HOLD_MS+60:mineMode&&t<350)tapAction()});
+  if(smartTouch?t<HOLD_MS+60:mineMode&&t<350)tapAt(e.clientX,e.clientY)});
 canvas.addEventListener('pointercancel',e=>{looks.delete(e.pointerId);syncDig()});
 function touchTick(){if(!looks.size||ui!==null)return;const now=performance.now();
   for(const L of looks.values()){if(L.dig)continue;
