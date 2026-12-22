@@ -10,7 +10,7 @@ addEventListener('load',()=>{const board=document.querySelector('#menu .board'),
   tabs.addEventListener('click',()=>{body.scrollTop=0});
   // 世界摘要
   const sub=head.querySelector('.sub'),chips=document.createElement('div');chips.id='worldchips';sub.after(chips);
-  const fresh=()=>{const old=shHadSave||started;sub.hidden=old;chips.hidden=!old;if(old)$('#play').textContent='繼續遊玩';
+  const fresh=()=>{const old=everPlayed||started;sub.hidden=old;chips.hidden=!old;if(old)$('#play').textContent='繼續遊玩';
     const n=$('#achvn').textContent;chips.innerHTML='<span>第 '+((ST.days||0)+1)+' 天</span><span>'+(survival()?'生存':'創造')+'</span><span>等級 '+(P.lvl||0)+'</span><span>成就 '+achieved.size+'</span>'};
   const _setUI=setUI;setUI=function(n){const r=_setUI.apply(this,arguments);if(n==='menu')fresh();return r};
   for(const b of head.querySelectorAll('.mode'))b.addEventListener('click',()=>setTimeout(fresh,0));fresh();

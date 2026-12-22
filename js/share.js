@@ -3,7 +3,6 @@
    朋友打開 ?seed=數字 的連結：第一次玩的人直接進到同一個世界；已有存檔的人不會被覆蓋，只會把種子填好並提示怎麼前往 */
 const SH_PUBLIC='https://brianhsux.github.io/TrueWorld/';
 const shUrlSeed=(()=>{const v=new URLSearchParams(location.search).get('seed');return v&&/^\d+$/.test(v)?(+v)>>>0:null})();
-const shHadSave=hasSave();
 function shareLink(){const h=location.hostname;const base=/github\.io$|^localhost$|^127\./.test(h)?location.origin+location.pathname:SH_PUBLIC;return base+'?seed='+seed}
 async function shareWorld(){const url=shareLink(),text='來方塊荒原玩我的世界！（種子 '+seed+'）';
   if(navigator.share&&document.body.classList.contains('touch')){try{await navigator.share({title:'方塊荒原',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
@@ -14,5 +13,5 @@ addEventListener('load',()=>{
   const i=document.createElement('input');i.id='shareurl';i.readOnly=true;i.hidden=true;i.setAttribute('aria-label','分享連結');b.after(i);
   setInterval(()=>{b.hidden=typeof started==='undefined'||!started},1000);
   if(shUrlSeed!==null&&shUrlSeed!==seed){
-    if(!shHadSave){newWorld(shUrlSeed);$('#seed').value=seed;msg('🔗 已進入朋友分享的世界（種子 '+seed+'）')}
+    if(!everPlayed){newWorld(shUrlSeed);$('#seed').value=seed;msg('🔗 已進入朋友分享的世界（種子 '+seed+'）')}
     else{$('#seed').value=shUrlSeed;msg('🔗 這是朋友分享的世界（種子 '+shUrlSeed+'）：到設定按「建立新世界」就能前往（會取代目前的世界）')}}});
