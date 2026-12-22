@@ -45,7 +45,7 @@ bootSaveText().catch(e=>{console.warn(e);return readSaveText()}).then(bootGame);
 /* 每個功能各自包起來：某一個出錯時，其他功能和畫面照常。連續出錯 30 次的功能本次遊玩就停用（keep=true 的核心功能永遠照跑） */
 const tickErr=new Map(),tickTold=new Set();
 function safe(name,fn,keep){const n=tickErr.get(name)|0;if(n>=30&&!keep)return;
-  try{fn();if(n&&n<30)tickErr.delete(name)}catch(e){tickErr.set(name,n+1);if(!tickTold.has(name)){tickTold.add(name);console.error('['+name+']',e);toast('有個功能出錯了，其他照常運作')}}}
+  try{fn();if(n&&n<30)tickErr.delete(name)}catch(e){tickErr.set(name,n+1);if(!tickTold.has(name)){tickTold.add(name);console.error('['+name+']',e);toast(keep?'遊戲出了問題，請重新整理頁面':'有個功能出錯了，其他照常運作')}}}
 let last=performance.now(),fps=60,infoT=0;
 function frame(now){
   requestAnimationFrame(frame);const rawDt=(now-last)/1000,rdt=Math.min(.05,rawDt);last=now;fps+=(1/Math.max(Math.min(rawDt,1),1e-3)-fps)*.05; // FPS 用實際幀間隔算（物理步長仍限制在 0.05 秒）

@@ -2,7 +2,10 @@
 /* 場景：繪製器、天空、選取框、裂痕、碎屑、音效 */
 const canvas=$('#c');
 let gfxQ=+(localStorage.getItem('gfxQ')??1),hdTex=localStorage.getItem('hdTex')==='1';
-const renderer=new THREE.WebGLRenderer({canvas,antialias:gfxQ>=2,powerPreference:'high-performance'});
+// 有些顯示卡不接受指定的選項，失敗就用最基本的設定再試一次；還是不行就停止啟動並說明原因（見 boot.js）
+const renderer=(()=>{if(typeof THREE==='undefined'){bootFail(true);throw new Error('three.js 沒有載入')}
+  for(const o of[{antialias:gfxQ>=2,powerPreference:'high-performance'},{}])try{return new THREE.WebGLRenderer({canvas,...o})}catch(e){}
+  bootFail();throw new Error('無法建立 WebGL')})();
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 const MAGICC=new THREE.Color();const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fc8f5);scene.fog=new THREE.Fog(0x8fc8f5,60,120);
 const camera=new THREE.PerspectiveCamera(75,1,.05,1200);camera.rotation.order='YXZ';

@@ -240,6 +240,12 @@ export const cases=[
         localStorage.setItem('qc2',0);openInv(2);if($('#inv').classList.contains('bookopen'))$('#bookbtn').click();chk('背包');closeInv();setUI(null);openInv(3);if($('#inv').classList.contains('bookopen'))$('#bookbtn').click();chk('工作台');closeInv();setUI(null);return bad},min),w+'×'+h)}
     none(await pg.eval(()=>{const bad=[],n=wps.length;addWaypoint('甲',0,60,0);addWaypoint('乙',9,60,0);setUI('menu');const D=()=>[...document.querySelectorAll('#wplist [data-del]')];
       D()[n].click();if(wps.length!==n+2)bad.push('按一次就刪掉了');D()[n+1].click();if(D()[n].textContent!=='刪除'||wps.length!==n+2)bad.push('換按別的沒有取消');D()[n+1].click();if(wps.length!==n+1||wps[n].n!=='甲')bad.push('按兩次刪錯或沒刪');D()[n].click();D()[n].click();if(wps.length!==n)bad.push('沒有刪掉');setUI(null);return bad}),'路標')}},
+  {name:'沒有 WebGL 時：停止啟動並說明原因，不再冒出一串錯誤',quick:true,async run(pg){
+    await pg.raw(`{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t){return /webgl/.test(t)?null:g.apply(this,arguments)}}`);
+    await pg.until("document.querySelector('#bootfail')",'說明出現');await pg.sleep(1500);
+    const r=await pg.eval(()=>{const b=document.querySelector('#bootfail'),k=b.querySelector('button').getBoundingClientRect(),v=s=>{const e=document.querySelector(s);return!!e&&e.offsetHeight>0};return{webgl:b.innerText.includes('WebGL'),btn:k.height>=40&&k.bottom<=innerHeight,play:v('#play'),status:v('#status'),tabs:v('#mtabs'),toast:document.querySelector('#toast').textContent,frame:typeof frame}});
+    eq(r,{webgl:true,btn:true,play:false,status:false,tabs:false,toast:'',frame:'undefined'},'說明畫面');
+    pg.errors=pg.errors.filter(e=>!e.includes('THREE.WebGLRenderer'));eq(pg.errors,[],'連帶錯誤')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

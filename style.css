@@ -1135,3 +1135,12 @@ body.touch .wp button{height:44px;min-width:60px}
   body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)) #inhot .cell img{width:28px;height:28px;max-width:94%;object-fit:contain}
 }
 @media(max-height:330px){body.touch #inv.qcon.bookopen:not(.nocraft) #qc{min-height:68px}body.touch #inv.bookopen:not(.nocraft) .board{padding-top:6px;padding-bottom:6px}body.touch #inv.bookopen:not(.nocraft) .invtools{top:6px}}
+
+/* 3D 畫面建立失敗的說明 */
+html.bootfail #menu .board>:not(h1,#bootfail){display:none!important}
+html.bootfail :is(#hud,#tc){display:none!important}
+html.bootfail #menu #bootfail{display:block}
+#bootfail{margin-top:14px;color:#fff3d6;font-size:15px;line-height:1.6}
+#bootfail b{font-size:18px;color:#ffe7a3}
+#bootfail p{margin:6px 0}#bootfail ul{margin:6px 0 16px;padding-left:1.3em}#bootfail li{margin:4px 0}
+#bootfail .go{pointer-events:auto;opacity:1}

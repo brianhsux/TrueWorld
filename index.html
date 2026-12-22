@@ -1162,6 +1162,15 @@ body.touch .wp button{height:44px;min-width:60px}
   body.touch #inv:not(.palonly):not(.bookopen:not(.nocraft)) #inhot .cell img{width:28px;height:28px;max-width:94%;object-fit:contain}
 }
 @media(max-height:330px){body.touch #inv.qcon.bookopen:not(.nocraft) #qc{min-height:68px}body.touch #inv.bookopen:not(.nocraft) .board{padding-top:6px;padding-bottom:6px}body.touch #inv.bookopen:not(.nocraft) .invtools{top:6px}}
+
+/* 3D 畫面建立失敗的說明 */
+html.bootfail #menu .board>:not(h1,#bootfail){display:none!important}
+html.bootfail :is(#hud,#tc){display:none!important}
+html.bootfail #menu #bootfail{display:block}
+#bootfail{margin-top:14px;color:#fff3d6;font-size:15px;line-height:1.6}
+#bootfail b{font-size:18px;color:#ffe7a3}
+#bootfail p{margin:6px 0}#bootfail ul{margin:6px 0 16px;padding-left:1.3em}#bootfail li{margin:4px 0}
+#bootfail .go{pointer-events:auto;opacity:1}
 </style>
 </head>
 <body>
@@ -1316,6 +1325,17 @@ const SAVEDB=new Promise(res=>{try{const q=indexedDB.open('blockwild',1);q.onupg
   q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});
 const SAVEIDB=SAVEDB.then(db=>db?new Promise(res=>{try{const r=db.transaction('save').objectStore('save').get('main');
   r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)}catch(e){res(null)}}):null);
+/* 3D 畫面建立失敗（沒有 WebGL，或 three.js 沒載到）時整個遊戲都動不了：停止載入後面的檔案，直接說明原因和解法，
+   不要讓兩百多個檔案接連出錯。存檔沒有被讀寫，換個瀏覽器設定再開就會在 */
+function bootFail(net){const H=document.documentElement;if(H.classList.contains('bootfail'))return;H.classList.remove('booting');H.classList.add('bootfail');
+  // 比 core.js 的錯誤回報早註冊，後面的連帶錯誤不再顯示
+  BOOT.failed=true;try{window.stop()}catch(e){}
+  const el=document.createElement('div');el.id='bootfail';el.setAttribute('role','alert');
+  el.innerHTML=net?'<b>遊戲檔案沒有載入完整</b><p>可能是網路不穩，或廣告阻擋、公司網路擋住了 cdnjs.cloudflare.com。</p><p>請檢查網路後重新載入。</p>'
+    :'<b>這個瀏覽器沒辦法顯示 3D 畫面</b><p>遊戲需要 WebGL，但它目前關閉或不支援。可以試試：</p><ul><li>到瀏覽器設定打開「圖形加速」（硬體加速），再重新開啟瀏覽器</li><li>更新瀏覽器，或改用 Chrome、Edge、Safari、Firefox 的最新版</li><li>遠端桌面和雲端瀏覽器常常沒有 WebGL，請改在自己的電腦或手機上開</li></ul>';
+  const b=document.createElement('button');b.type='button';b.className='go';b.textContent='重新載入';b.onclick=()=>location.reload();el.append(b);
+  document.querySelector('#menu .board').append(el)}
+EventTarget.prototype.addEventListener.call(window,'error',e=>{if(BOOT.failed){e.preventDefault();e.stopImmediatePropagation()}});
 //# sourceURL=js/boot.js
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -2641,7 +2661,10 @@ function clearWorld(){for(const ch of chunks.values()){dropMesh(ch.m);dropMesh(c
 /* 場景：繪製器、天空、選取框、裂痕、碎屑、音效 */
 const canvas=$('#c');
 let gfxQ=+(localStorage.getItem('gfxQ')??1),hdTex=localStorage.getItem('hdTex')==='1';
-const renderer=new THREE.WebGLRenderer({canvas,antialias:gfxQ>=2,powerPreference:'high-performance'});
+// 有些顯示卡不接受指定的選項，失敗就用最基本的設定再試一次；還是不行就停止啟動並說明原因（見 boot.js）
+const renderer=(()=>{if(typeof THREE==='undefined'){bootFail(true);throw new Error('three.js 沒有載入')}
+  for(const o of[{antialias:gfxQ>=2,powerPreference:'high-performance'},{}])try{return new THREE.WebGLRenderer({canvas,...o})}catch(e){}
+  bootFail();throw new Error('無法建立 WebGL')})();
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 const MAGICC=new THREE.Color();const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fc8f5);scene.fog=new THREE.Fog(0x8fc8f5,60,120);
 const camera=new THREE.PerspectiveCamera(75,1,.05,1200);camera.rotation.order='YXZ';
@@ -10710,7 +10733,7 @@ bootSaveText().catch(e=>{console.warn(e);return readSaveText()}).then(bootGame);
 /* 每個功能各自包起來：某一個出錯時，其他功能和畫面照常。連續出錯 30 次的功能本次遊玩就停用（keep=true 的核心功能永遠照跑） */
 const tickErr=new Map(),tickTold=new Set();
 function safe(name,fn,keep){const n=tickErr.get(name)|0;if(n>=30&&!keep)return;
-  try{fn();if(n&&n<30)tickErr.delete(name)}catch(e){tickErr.set(name,n+1);if(!tickTold.has(name)){tickTold.add(name);console.error('['+name+']',e);toast('有個功能出錯了，其他照常運作')}}}
+  try{fn();if(n&&n<30)tickErr.delete(name)}catch(e){tickErr.set(name,n+1);if(!tickTold.has(name)){tickTold.add(name);console.error('['+name+']',e);toast(keep?'遊戲出了問題，請重新整理頁面':'有個功能出錯了，其他照常運作')}}}
 let last=performance.now(),fps=60,infoT=0;
 function frame(now){
   requestAnimationFrame(frame);const rawDt=(now-last)/1000,rdt=Math.min(.05,rawDt);last=now;fps+=(1/Math.max(Math.min(rawDt,1),1e-3)-fps)*.05; // FPS 用實際幀間隔算（物理步長仍限制在 0.05 秒）

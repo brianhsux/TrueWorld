@@ -48,6 +48,8 @@ try{
       await S('Page.navigate',{url:`${base}?seed=20261222&t=${n}`});await pg.until(`typeof BOOT==='object'&&BOOT.released&&new URLSearchParams(location.search).get('t')==='${n}'`,'遊戲啟動',30000);
       await pg.eval(`localStorage.setItem('coach','${coach?0:1}')`);if(!full)await pg.eval(`R=3;if(${!process.env.SHOTS}){const f=renderer.setPixelRatio.bind(renderer);renderer.setPixelRatio=()=>f(.3);applyGfx()}`); // 測試不看畫質，解析度調低快很多
       await pg.until('ready&&todo.length>0&&pending===0','世界載入完成',30000);await pg.eval(HELPERS)};
+    // 直接開頁面，不等遊戲啟動；before 會在頁面的程式之前執行，用來模擬特殊環境
+    pg.raw=async before=>{await S('Page.addScriptToEvaluateOnNewDocument',{source:before});await S('Page.navigate',{url:base})};
     pg.play=async()=>{await pg.eval(m=>{(m?$('#play'):$('#playdrag')).click()},mobile);await pg.until('ui===null','進入遊戲')};
     // 點一下：按下和放開連著送出，電腦忙的時候才不會變成長按
     pg.tap=p=>Promise.all([pg.touch('Start',p),pg.touch('End')]);
@@ -62,7 +64,7 @@ try{
   const list=quick?cases.filter(c=>c.quick):cases.filter(c=>c.name.includes(only));if(!list.length)throw new Error('沒有符合的測試');
   /* 一般題目同時跑 3 題；第一題（能不能啟動）沒過就不用跑其他的 */
   const one=async c=>{const t=Date.now();let pg,err;
-    try{pg=await open(c.mobile);await c.run(pg);const told=await pg.eval('[...tickTold]');if(told.length)throw new Error('這些功能在主迴圈出錯：'+told.join('、')+'\n'+pg.errors.join('\n'));if(pg.errors.length)throw new Error('主控台有錯誤：\n'+[...new Set(pg.errors)].slice(0,5).join('\n'))}catch(e){err=e}
+    try{pg=await open(c.mobile);await c.run(pg);const told=await pg.eval('typeof tickTold==="undefined"?[]:[...tickTold]');if(told.length)throw new Error('這些功能在主迴圈出錯：'+told.join('、')+'\n'+pg.errors.join('\n'));if(pg.errors.length)throw new Error('主控台有錯誤：\n'+[...new Set(pg.errors)].slice(0,5).join('\n'))}catch(e){err=e}
     if(pg)await pg.close().catch(()=>{});if(err)fails++;
     console.log(`${err?'✗':'✓'} ${c.name}（${((Date.now()-t)/1000).toFixed(1)} 秒）${err?'\n    '+String(err.message||err).split('\n').slice(0,process.env.ALL?999:12).join('\n    '):''}`);return!err};
   const T0=Date.now(),rest=[...list];

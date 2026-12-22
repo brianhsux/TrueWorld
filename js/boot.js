@@ -16,3 +16,14 @@ const SAVEDB=new Promise(res=>{try{const q=indexedDB.open('blockwild',1);q.onupg
   q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});
 const SAVEIDB=SAVEDB.then(db=>db?new Promise(res=>{try{const r=db.transaction('save').objectStore('save').get('main');
   r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)}catch(e){res(null)}}):null);
+/* 3D 畫面建立失敗（沒有 WebGL，或 three.js 沒載到）時整個遊戲都動不了：停止載入後面的檔案，直接說明原因和解法，
+   不要讓兩百多個檔案接連出錯。存檔沒有被讀寫，換個瀏覽器設定再開就會在 */
+function bootFail(net){const H=document.documentElement;if(H.classList.contains('bootfail'))return;H.classList.remove('booting');H.classList.add('bootfail');
+  // 比 core.js 的錯誤回報早註冊，後面的連帶錯誤不再顯示
+  BOOT.failed=true;try{window.stop()}catch(e){}
+  const el=document.createElement('div');el.id='bootfail';el.setAttribute('role','alert');
+  el.innerHTML=net?'<b>遊戲檔案沒有載入完整</b><p>可能是網路不穩，或廣告阻擋、公司網路擋住了 cdnjs.cloudflare.com。</p><p>請檢查網路後重新載入。</p>'
+    :'<b>這個瀏覽器沒辦法顯示 3D 畫面</b><p>遊戲需要 WebGL，但它目前關閉或不支援。可以試試：</p><ul><li>到瀏覽器設定打開「圖形加速」（硬體加速），再重新開啟瀏覽器</li><li>更新瀏覽器，或改用 Chrome、Edge、Safari、Firefox 的最新版</li><li>遠端桌面和雲端瀏覽器常常沒有 WebGL，請改在自己的電腦或手機上開</li></ul>';
+  const b=document.createElement('button');b.type='button';b.className='go';b.textContent='重新載入';b.onclick=()=>location.reload();el.append(b);
+  document.querySelector('#menu .board').append(el)}
+EventTarget.prototype.addEventListener.call(window,'error',e=>{if(BOOT.failed){e.preventDefault();e.stopImmediatePropagation()}});
