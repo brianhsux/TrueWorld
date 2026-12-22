@@ -91,9 +91,9 @@ addEventListener('touchstart',()=>{lastTouch=performance.now();enableTouch()},{p
 addEventListener('touchend',()=>{lastTouch=performance.now()},{passive:true,capture:true});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 const stick=$('#stick'),knob=$('#knob'),stickZone=$('#stickzone');
-function joyMove(e){const r0=48;let dx=e.clientX-joy.cx,dy=e.clientY-joy.cy;const l=Math.hypot(dx,dy);if(l>r0){dx*=r0/l;dy*=r0/l}
+function joyMove(e){const r0=48*touchScale;let dx=e.clientX-joy.cx,dy=e.clientY-joy.cy;const l=Math.hypot(dx,dy);if(l>r0){dx*=r0/l;dy*=r0/l}
   // 中心留一點死區，手指放著不動時不會慢慢漂移
-  const live=l>6;joy.x=live?dx/r0:0;joy.y=live?dy/r0:0;knob.style.transform=`translate(${dx}px,${dy}px)`;
+  const live=l>6;joy.x=live?dx/r0:0;joy.y=live?dy/r0:0;knob.style.transform=`translate(${dx/touchScale}px,${dy/touchScale}px)`;
   const run=l>=r0*.96&&dy<-r0*.3;if(run!==stick.classList.contains('run')){stick.classList.toggle('run',run);if(run)buzz(8)}}
 function joyReset(){joy.id=null;joy.x=joy.y=0;knob.style.transform=stick.style.transform='';stick.classList.remove('run')}
 /* 搖桿：按在圓圈裡照舊；按在圓圈外、左下角的範圍內，搖桿會移到手指底下。輕點一下不算搖桿，當成點畫面 */
@@ -101,7 +101,7 @@ let joyTap=null;
 function joyDown(e){if(e.pointerType==='mouse'&&e.button||joy.id!==null)return;e.preventDefault();joy.id=e.pointerId;try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
   const r=stick.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,far=Math.hypot(e.clientX-x,e.clientY-y)>r.width/2;
   joyTap=far?{x:e.clientX,y:e.clientY,t:performance.now()}:null;
-  joy.cx=far?e.clientX:x;joy.cy=far?e.clientY:y;if(far)stick.style.transform=`translate(${e.clientX-x}px,${e.clientY-y}px)`;joyMove(e)}
+  joy.cx=far?e.clientX:x;joy.cy=far?e.clientY:y;if(far)stick.style.transform=`translate(${(e.clientX-x)/touchScale}px,${(e.clientY-y)/touchScale}px)`;joyMove(e)}
 const joyDrag=e=>{if(e.pointerId!==joy.id)return;if(joyTap&&Math.hypot(e.clientX-joyTap.x,e.clientY-joyTap.y)>10)joyTap=null;joyMove(e)};
 const joyEnd=e=>{if(e.pointerId!==joy.id)return;const tap=joyTap&&e.type==='pointerup'&&performance.now()-joyTap.t<200;joyTap=null;joyReset();if(tap&&ui===null&&(smartTouch||mineMode))tapAction()};
 for(const el of [stick,stickZone]){el.addEventListener('pointerdown',joyDown);el.addEventListener('pointermove',joyDrag);el.addEventListener('pointerup',joyEnd);el.addEventListener('pointercancel',joyEnd)}

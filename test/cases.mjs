@@ -4,7 +4,8 @@
 import assert from'node:assert/strict';
 const eq=(a,b,m)=>assert.deepEqual(a,b,`${m}：應該是 ${JSON.stringify(b)}，實際是 ${JSON.stringify(a)}`),ok=(v,m)=>assert.ok(v,m);
 /* 收集一批項目各自的錯誤，一次列出來 */
-const none=(bad,what)=>ok(!bad.length,`${what}有 ${bad.length} 個出錯：\n`+bad.slice(0,8).join('\n'));
+const none=(bad,what)=>ok(!bad.length,`${what}有 ${bad.length} 個出錯：\n`+bad.slice(0,process.env.ALL?999:8).join('\n'));
+import{SIZES,SCREENS,scan}from'./layout.mjs';
 export const cases=[
 {name:'啟動並進入遊戲',quick:true,async run(pg){await pg.load(true);await pg.play();const r=await pg.eval(()=>{T.step(30);return{hp:P.hp,chunks:chunks.size,calls:renderer.info.render.calls}});ok(r.hp>0&&r.chunks>0&&r.calls>0,'沒有畫出世界 '+JSON.stringify(r))}},
 {name:'只開過首頁的人仍看到「開始遊玩」，玩過才是「繼續遊玩」',async run(pg){
@@ -63,6 +64,14 @@ export const cases=[
     // 背包滿了：拿不下的要留在箱子裡
     inv.fill(null);for(let i=0;i<36;i++)inv[i]={id:STONE,n:64};inv[5]={id:DIRT,n:60};c.s.fill(null);c.s[3]={id:DIRT,n:10};hit('take');o.full=[n(inv,DIRT),n(c.s,DIRT)];return o});
   eq(r,{same:[5,90,20,0,1,0],all:[5,90,0,20,0,1],tool:[7,'{"x":1}'],take:[95,0,20,0,1,0],full:[64,6]},'箱子與背包的數量')}},
+{name:'手機：左手模式與按鈕放大後，搖桿和按鈕都按得到',mobile:true,async run(pg){await pg.load();await pg.play();
+  const mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width]},sel);await pg.eval(()=>{T.calm();T.pad()});
+  const j0=await mid('#bjump'),s0=await mid('#stick');ok(j0[0]>187&&s0[0]<187,'平常按鈕在右、搖桿在左');
+  await pg.eval('tcSet({size:1.2,lefty:true})');const j=await mid('#bjump'),s=await mid('#stick');ok(j[0]<187&&s[0]>187,'左手模式沒有對調');ok(Math.abs(j[2]/j0[2]-1.2)<.02&&Math.abs(s[2]/s0[2]-1.2)<.02,'按鈕沒有放大 '+j[2]/j0[2]);
+  await pg.touch('Start',[j[0],j[1]]);eq(await pg.eval('!!keys.Space'),true,'按跳躍鍵');await pg.touch('End');
+  await pg.touch('Start',[s[0],s[1]]);await pg.touch('Move',[s[0],s[1]-70]);const v=await pg.eval(()=>{const k=$('#knob').getBoundingClientRect(),r=$('#stick').getBoundingClientRect();return[joy.x,joy.y,Math.round(k.top+k.height/2-r.top-r.height/2)]});eq([v[0]===0||Object.is(v[0],-0),Math.round(v[1]*100)/100,v[2]],[true,-1,-58],'往前推到底（搖桿方向、圓鈕位移）');await pg.touch('End');
+  // 按在搖桿外面：搖桿要移到手指底下
+  await pg.touch('Start',[s[0]-70,s[1]-60]);const f=await mid('#stick');await pg.touch('End');ok(Math.hypot(f[0]-s[0]+70,f[1]-s[1]+60)<2,'搖桿沒有移到手指底下 '+[f[0]-s[0],f[1]-s[1]])}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},
@@ -78,3 +87,10 @@ export const cases=[
     go('選單分頁',()=>{setUI('menu');for(const b of document.querySelectorAll('#mtabs button'))b.click()},'menu');
     try{P.hurtT=0;damage(999,'測試');if(!dead)bad.push('死亡：沒有死');T.step(3);respawn();setUI(null);if(dead||P.hp<=0)bad.push('重生：沒有活過來')}catch(e){bad.push('死亡重生：'+e.message)}return bad}),'介面')}},
 ];
+/* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
+for(const[w,h]of SIZES)cases.push({name:`手機排版 ${w}×${h}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h);await pg.load();await pg.play();
+  const bad=[],shots=process.env.SHOTS;
+  await pg.eval(draw=>{T.calm();T.pad();time=.3;if(!draw)renderFrame=()=>{};globalThis.R0=()=>{swClose(false);setUI(null);dead=false;mode='survival';P.fly=false;P.hp=20;P.lvl=0;drawXP();$('#bossbar').hidden=true;inv.fill(null);inv[0]={id:DIRT,n:64};inv[9]={id:STONE,n:30};slot=0;clearMobs();$('#toast').style.opacity=0;tcSet({size:1,lefty:false});touchUI();refreshHUD()}},!!shots);
+  for(const[k,f]of Object.entries(SCREENS)){await pg.eval('R0()');await pg.eval(typeof f==='string'?`{${f}}`:`{(${f})()}`);await pg.sleep(130);
+    for(const m of await pg.eval(scan,36))bad.push(k+'：'+m);if(shots)await pg.shot(`${shots}/${k}_${w}x${h}.jpg`)}
+  none(bad,'排版')}});

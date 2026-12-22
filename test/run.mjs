@@ -2,7 +2,7 @@
    用法：node test/run.mjs [遊戲資料夾] [--quick] [--only=關鍵字]
    --quick 只確認能啟動、進入遊戲、沒有錯誤（用來檢查內嵌後的部署版）
    Chrome 不在預設位置時用環境變數 CHROME 指定。題目寫在 cases.mjs */
-import{spawn}from'node:child_process';import{createServer}from'node:http';import{readFile,mkdtemp,rm}from'node:fs/promises';
+import{spawn}from'node:child_process';import{createServer}from'node:http';import{readFile,writeFile,mkdtemp,rm}from'node:fs/promises';
 import{existsSync}from'node:fs';import{tmpdir}from'node:os';import{join,resolve,extname,sep}from'node:path';import{fileURLToPath}from'node:url';
 import{cases}from'./cases.mjs';
 const args=process.argv.slice(2),quick=args.includes('--quick'),only=(args.find(a=>a.startsWith('--only='))||'').slice(7);
@@ -39,6 +39,8 @@ try{
     
     await S('Emulation.setDeviceMetricsOverride',mobile?{width:375,height:812,deviceScaleFactor:1,mobile:true}:{width:1024,height:700,deviceScaleFactor:1,mobile:false});
     if(mobile){await S('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});await S('Emulation.setEmitTouchEventsForMouse',{enabled:false})}
+    pg.size=(width,height)=>S('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:!!mobile});
+    pg.shot=async f=>{const r=await S('Page.captureScreenshot',{format:'jpeg',quality:70});await writeFile(f,Buffer.from(r.data,'base64'))};
     pg.eval=async(fn,...a)=>{const src=typeof fn==='string'?fn:`(${fn})(...${JSON.stringify(a)})`;const r=await S('Runtime.evaluate',{expression:src,awaitPromise:true,returnByValue:true});
       if(r.exceptionDetails)throw new Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
     pg.until=async(expr,what=expr,ms=15000)=>{const t=Date.now();for(;;){let v;try{v=await pg.eval(expr)}catch{}if(v)return v;if(Date.now()-t>ms)throw new Error('等不到：'+what);await sleep(100)}};
@@ -59,9 +61,9 @@ try{
   const one=async c=>{const t=Date.now();let pg,err;
     try{pg=await open(c.mobile);await c.run(pg);const told=await pg.eval('[...tickTold]');if(told.length)throw new Error('這些功能在主迴圈出錯：'+told.join('、')+'\n'+pg.errors.join('\n'));if(pg.errors.length)throw new Error('主控台有錯誤：\n'+[...new Set(pg.errors)].slice(0,5).join('\n'))}catch(e){err=e}
     if(pg)await pg.close().catch(()=>{});if(err)fails++;
-    console.log(`${err?'✗':'✓'} ${c.name}（${((Date.now()-t)/1000).toFixed(1)} 秒）${err?'\n    '+String(err.message||err).split('\n').slice(0,12).join('\n    '):''}`);return!err};
+    console.log(`${err?'✗':'✓'} ${c.name}（${((Date.now()-t)/1000).toFixed(1)} 秒）${err?'\n    '+String(err.message||err).split('\n').slice(0,process.env.ALL?999:12).join('\n    '):''}`);return!err};
   const T0=Date.now(),rest=[...list];
-  if(await one(rest.shift())){
+  if(only||await one(rest.shift())){
     // solo：看手勢時間長短的題目單獨跑，免得電腦忙的時候誤判
     for(const c of rest.filter(c=>c.solo)){await one(c);rest.splice(rest.indexOf(c),1)}
     await Promise.all([1,2,3].map(async()=>{while(rest.length)await one(rest.shift())}))}else if(rest.length)console.log(`- 第一題沒過，跳過其他 ${rest.length} 題`);

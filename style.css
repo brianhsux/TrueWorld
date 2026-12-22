@@ -288,7 +288,7 @@ body.photo #hud,body.photo #held,body.photo #daily,body.photo #lowhp,body.photo 
 /* 直式手機：狀態列（法力、生命、飽食）較高，把搖桿與動作鈕整體往上移，避免互相遮擋 */
 @media(orientation:portrait) and (min-height:600px){body.touch #stick,body.touch #bjump,body.touch #bmode,body.touch #bfly,body.touch #bdown,body.touch #bsneak,body.touch #bwand,body.touch #bover{margin-bottom:84px}}
 /* 橫式手機：狀態列縮窄並稍微往左，留出右側動作鈕的空間 */
-@media(max-height:440px){body.touch #stats{width:min(360px,calc(100vw - 460px));margin-left:-40px}body.touch #daily{top:calc(8px + env(safe-area-inset-top));left:calc(150px + env(safe-area-inset-left));bottom:auto;right:auto}
+@media(max-height:440px){body.touch #stats{width:min(360px,calc(100vw - 474px));margin-left:calc(-40px*var(--hand,1))}body.touch #daily{top:calc(8px + env(safe-area-inset-top));left:calc(150px + env(safe-area-inset-left));bottom:auto;right:auto}
   body.touch #bwand{right:calc(max(22px,env(safe-area-inset-right)) + 176px);bottom:calc(232px + env(safe-area-inset-bottom))}body.touch #bover{right:calc(max(22px,env(safe-area-inset-right)) + 246px);bottom:calc(232px + env(safe-area-inset-bottom))}}
 /* 震動回饋設定只在觸控裝置顯示 */
 body:not(.touch) #hapline{display:none}
@@ -776,7 +776,7 @@ body.shooting #photobar{position:fixed;z-index:60;left:0;right:0;bottom:0;displa
 #achv[data-f=ok] div:not(.ok),#achv[data-f=todo] div.ok{display:none}
 #achv[data-f=ok]:not(:has(.ok))::after{content:'還沒有完成的成就，先去砍一棵樹吧。';grid-column:1/-1;padding:14px;color:#e8d6b0}
 /* 很小的直式螢幕：法術名稱會被按鈕蓋住，移到搖桿上方 */
-@media(orientation:portrait) and (max-height:600px){body.touch #spellhud{translate:-92px -122px}}
+@media(orientation:portrait) and (max-height:700px){body.touch #spellhud{translate:calc(-92px*var(--hand,1)) calc(-122px*var(--ts,1))}}
 
 /* ===== 箱子整批搬運、死亡與結局視窗、輸入視窗避開鍵盤 ===== */
 #chmove{display:flex;gap:6px;margin-top:8px}
@@ -795,3 +795,73 @@ body.touch :is(#signbox,#namebox){top:var(--vvt,0);bottom:auto;height:var(--vvh,
   body.touch #chmove{margin-top:9px}}
 /* 新手任務還在進行時，先不顯示每日委託，免得一開始就看到做不到的事 */
 body.touch:has(#starter:not([hidden])) #daily{display:none!important}
+
+/* ===== 排版掃描後的修正 ===== */
+body.touch #mapxy{font-size:11px}
+#mana span{font-size:11px}
+body.touch #wpbtn{width:38px;height:38px}
+/* 法杖輪盤打開時，操作按鈕先讓開（按鈕仍收得到還沒放開的那根手指） */
+body.touch.wheel #tc :is(button,#stick,#stickzone){opacity:0;pointer-events:none}
+/* 創造模式沒拿法杖時，飛行鍵放到最右欄，不擠在準星旁邊 */
+@media(orientation:portrait) and (max-height:700px){body.touch:not(:has(#bwand:not([hidden]))) #bfly{right:calc(var(--cr) + 13px);bottom:calc(var(--cb) + 150px)}}
+/* 橫式：搖桿的感應區不蓋到小地圖和路標鈕 */
+@media(max-height:440px){
+  #stickzone{height:calc(100dvh - 240px)}
+  body.touch #wpbtn{top:88px}
+  body.touch.wheel #bar{visibility:hidden}
+  .wmbar{flex-wrap:nowrap}.wmbar button{flex:none}
+  .wmbar #wmapinfo{order:0;flex:0 1 auto;flex-basis:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+/* 窄的橫式（小手機）：血量和飢餓改成貼著快捷欄的一整列，法力條放在搖桿和按鈕之間 */
+@media(max-height:440px) and (max-width:700px){
+  body.touch #bar{bottom:calc(6px + env(safe-area-inset-bottom))}body.touch .slot{height:44px}body.touch .slot img{width:32px;height:32px}
+  body.touch #xp{bottom:calc(67px + env(safe-area-inset-bottom))}
+  body.touch #stats{width:min(500px,calc(100vw - 24px));margin-left:0;bottom:calc(75px + env(safe-area-inset-bottom));row-gap:4px}
+  body.touch #stats .row{height:16px}
+  body.touch #stats :is(#mana,#spellhud,#armor,#air){grid-column:1/-1;justify-self:center;translate:calc(-56px*var(--hand,1)) 0}
+  body.touch #stats #mana{width:min(240px,calc(100vw - 410px))}
+  body.touch #bossbar{left:calc(150px + env(safe-area-inset-left));right:calc(186px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:auto;transform:none}
+  body.touch #menu .board{grid-template-columns:minmax(0,236px) minmax(0,1fr);gap:12px}
+  body.touch #menu #mtabs{gap:2px;padding:4px}body.touch #menu #mtabs button{font-size:11px}
+  body.touch #inv .invmain:has(#tradebox:not([hidden])){grid-template-columns:minmax(0,1fr) 272px}
+}
+/* 很矮的橫式（瀏覽器網址列還在的時候）：小地圖和搖桿縮小 */
+@media(max-height:350px){
+  body.touch #mapc{width:76px;height:76px}body.touch #wpbtn{top:44px;right:-26px}
+  body.touch #stick{width:100px;height:100px}
+  #stickzone{height:calc(100dvh - 194px)}
+}
+@media(max-height:440px) and (max-width:700px){
+  body.touch #cbar{display:none}
+  body.touch #inv .g9{gap:2px}
+  body.touch #inv:not(.bookopen) .invmain{grid-template-columns:auto minmax(0,1fr);gap:10px}
+  body.touch #inv .invmain:has(#chestbox:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  body.touch #inv .invmain:has(#enchbox:not([hidden])){grid-template-columns:minmax(0,1fr) 266px}
+  body.touch #inv #craftbox{gap:8px}body.touch #inv #craftbox .g3{grid-template-columns:repeat(3,34px);gap:2px}body.touch #inv #craftbox .arrow{margin:0}
+}
+@media(max-height:440px) and (max-width:700px){body.touch #inv #craftbox .armcol .cell{width:32px;height:32px}body.touch #inv #craftbox .cell.out{width:40px;height:40px}body.touch #inv #craftbox .g3{grid-template-columns:repeat(3,31px)}}
+@media(max-width:360px),(max-height:440px) and (max-width:700px){body.touch #menu :is(#photobtn,#sharebtn,#fsbtn){font-size:12px;padding:0 2px;letter-spacing:0;white-space:nowrap}}
+
+/* ===== 觸控按鈕自訂 ===== */
+#tc{opacity:var(--tco,1)}
+#tcr{position:absolute;inset:0;pointer-events:none;transform-origin:calc(100% - var(--cr,22px)) calc(100% - var(--cb,92px));transform:scale(var(--ts,1))}
+#stick{scale:var(--ts,1);transform-origin:center}
+body.touch #stick{transform-origin:0 100%}
+body.lefty{--hand:-1}
+body.lefty #tcr{transform:translateX(calc(2*var(--cr,22px) - 100%)) scale(calc(-1*var(--ts,1)),var(--ts,1))}
+body.lefty .tb:not(.small)::before{transform:scaleX(-1)}
+body.touch.lefty #stick{left:auto;right:max(16px,env(safe-area-inset-right));transform-origin:100% 100%}
+body.lefty #stickzone{left:auto;right:0}
+body.ctlprev #menu{opacity:.22;transition:opacity .15s}
+body.touch.ctlprev #tc{display:block;z-index:90}body.ctlprev #tc *{pointer-events:none!important}
+/* 平板：搖桿感應區不蓋到快捷欄；提示卡和 Boss 血條讓開較大的小地圖 */
+@media(min-width:601px) and (min-height:441px){
+  #stickzone{bottom:calc(100px + env(safe-area-inset-bottom))}
+  body.touch #hudcards,body.touch #bossbar{--ml:calc(164px + env(safe-area-inset-left))}
+  body.touch #hudcards{left:var(--ml)}
+}
+@media(min-width:601px) and (orientation:portrait){body.touch #bossbar{left:calc(164px + env(safe-area-inset-left))}}
+@media(max-height:440px){body.touch.lefty #mapc{width:92px;height:92px}body.touch.lefty #wpbtn{top:56px;right:-18px}}
+@media(max-height:350px){body.touch.lefty #mapc{width:76px;height:76px}body.touch.lefty #wpbtn{top:44px;right:-26px}body.touch.lefty #hudcards{left:calc(172px + env(safe-area-inset-left))}}
+body:not(.touch) .tcline{display:none}
+@media(max-height:350px){body.touch:has(#quest:not([hidden])) #daily{display:none!important}body.touch.lefty #cbar{display:none}}
