@@ -77,7 +77,7 @@ export const cases=[
   eq(await at(),0,'第一次玩要開始教學');const s=await mid('#stick');await pg.touch('Start',s);await pg.touch('Move',[s[0],s[1]-60]);await go(1);await pg.touch('End');
   await pg.touch('Start',[200,400]);for(let i=1;i<12;i++)await pg.touch('Move',[200+i*14,400+i*4]);await pg.touch('End');await go(2);
   await pg.eval(()=>{inv.fill(null);const x=Math.floor(P.p.x),y=Math.floor(P.p.y),z=Math.floor(P.p.z);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)setBlock(x+a,y-1,z+b,DIRT);P.yaw=0;P.pitch=-1});await pg.touch('Start',[200,420]);await go(3);await pg.touch('End');
-  await pg.eval(()=>{inv[0]={id:DIRT,n:5};slot=0;refreshHUD()});await pg.sleep(150);await pg.tap([200,420]);await go(4);
+  await pg.eval(()=>{const x=Math.floor(P.p.x),y=Math.floor(P.p.y),z=Math.floor(P.p.z);for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)setBlock(x+a,y-1,z+b,DIRT);ents.length&&T.calm();P.yaw=0;P.pitch=-.7;inv[0]={id:DIRT,n:5};slot=0;refreshHUD()});await pg.sleep(250);await pg.tap([200,420]);await go(4);
   await pg.tap(await mid('#binv'));await go(-1);eq(await pg.eval("[ui,localStorage.getItem('coach'),coachStart()]"),['inv','1',false],'教學結束')}},
 {name:'手機文字：指南、提示、任務沒有滑鼠鍵盤用語',mobile:true,async run(pg){await pg.load();await pg.play();await pg.eval("setUI('menu')");
   none(await pg.eval(()=>{const re=/右鍵|左鍵|Shift|空白鍵|滑鼠|滾輪|按 [A-Z]\b|Enter/,bad=[];for(const el of document.querySelectorAll('.guide,.set,#achv,#touchnote,#wplist')){const w=document.createTreeWalker(el,4);for(let n;n=w.nextNode();){const m=re.exec(n.data);if(m&&(n.parentElement.getClientRects().length||n.parentElement.closest('details,[data-tab]'))&&!n.parentElement.closest('.keys'))bad.push(n.data.slice(Math.max(0,m.index-12),m.index+12))}}
@@ -158,6 +158,10 @@ export const cases=[
   await tap('.mode[data-mode=creative]');eq(await pg.eval('[mode,__n]'),['creative',1],'切換模式只算一下');await tap('.mode[data-mode=survival]');eq(await pg.eval('[mode,__n]'),['survival',2],'切回生存');
   const p=await mid('.mode[data-mode=creative]');await pg.touch('Start',p);await pg.touch('Move',[p[0],p[1]-40]);await pg.touch('End');await pg.sleep(450);eq(await pg.eval('[mode,__n]'),['survival',2],'滑動不該觸發按鈕');
   await pg.eval("$('#menu .board').scrollTop=0;1");await pg.sleep(500);await tap('#play');eq(await pg.eval('[ui,started]'),[null,true],'點開始遊玩沒有進入遊戲')}},
+{name:'配方圖示分批畫：打開背包時不用等全部畫完，之後每張都補上',mobile:true,async run(pg){await pg.load();await pg.play();
+  const r=await pg.eval(()=>{T.calm();T.pad();iconCache.clear();iwQ.length=0;let n=0;const o=iconURL;iconURL=function(i,s){if(!iconCache.has(i+'@'+(s||48)))n++;return o(i,s)};openInv(2);return[n,document.querySelectorAll('#blist .rcell').length,document.querySelectorAll('#blist img[data-ico]').length]});
+  ok(r[1]>100&&r[0]<80&&r[2]>50,'一開始畫了 '+r[0]+' 張，留到之後 '+r[2]+' 張，共 '+r[1]);await pg.until("!document.querySelector('#blist img[data-ico]')",'圖示沒有補完');
+  eq(await pg.eval("[...document.querySelectorAll('#blist img')].filter(i=>!i.src.startsWith('data:image')).length"),0,'有圖示是空的')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},

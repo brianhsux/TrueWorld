@@ -12,7 +12,7 @@ function renderBook(){
   RECIPES.forEach((rc,i)=>{const nm=iname(rc.out);if(q&&!nm.includes(q)&&![...needOf(rc).keys()].some(id=>iname(id).includes(q)))return;
     const key=rc.out+'|'+rc.pat.join('/')+'|'+JSON.stringify(rc.key);if(seen.has(key))return;seen.add(key);
     const d=document.createElement('div');d.className='rcell'+(canMake(rc)?'':' dim')+(fits(rc)?'':' big')+(bookSel===i?' sel':'');d.dataset.r=i;d.title=nm;
-    d.innerHTML=`<img src="${iconURL(rc.out,40)}" alt="">`+(rc.n>1?`<b>${rc.n}</b>`:'');list.append(d)});
+    d.innerHTML=iconImg(rc.out,40,list.childElementCount<21)+(rc.n>1?`<b>${rc.n}</b>`:'');list.append(d)});
   const sel=RECIPES[bookSel];
   $('#binfo').innerHTML=sel?`<b>${iname(sel.out)}${sel.n>1?' ×'+sel.n:''}</b>：`+[...needOf(sel)].map(([id,n])=>`${iname(id)}×${n}`).join('、')+(fits(sel)?'':'（要用工作台）')+(canMake(sel)?'':'　<i>材料不夠</i>'):'點一下配方：材料夠就會自動排進合成格。'}
 function useRecipe(i){const rc=RECIPES[i];bookSel=i;

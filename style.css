@@ -983,3 +983,4 @@ body.touch #inv{padding-top:max(6px,env(safe-area-inset-top))}
 html.booting #hud,html.booting #tc{visibility:hidden}
 /* iPhone 從主畫面打開時，系統給的高度少算了狀態列，底部會空一條；指定 100vh 才會填滿 */
 html.homeapp{height:100vh}
+img[data-ico]{opacity:0}

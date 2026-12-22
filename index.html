@@ -1010,6 +1010,7 @@ body.touch #inv{padding-top:max(6px,env(safe-area-inset-top))}
 html.booting #hud,html.booting #tc{visibility:hidden}
 /* iPhone 從主畫面打開時，系統給的高度少算了狀態列，底部會空一條；指定 100vh 才會填滿 */
 html.homeapp{height:100vh}
+img[data-ico]{opacity:0}
 </style>
 </head>
 <body>
@@ -6114,6 +6115,22 @@ function tickRockets(dt){
 //# sourceURL=js/glide.js
 </script>
 <script>'use strict';
+/* 配方圖示有兩百多張，第一次打開背包時一次畫完會卡住（iPhone 上約 0.9 秒）。
+   所以平常趁空檔一次畫一點；打開時還沒畫好的先留白，接著陸續補上 */
+const iwQ=[];let iwOn=false;
+/* 圖示的 <img>：畫好了就直接給圖，還沒畫好就排進去，畫好再補 */
+function iconImg(id,s=40,now=false){const k=id+'@'+s;if(now||iconCache.has(k))return`<img src="${iconURL(id,s)}" alt="">`;
+  iconWant(id,s,true);return`<img data-ico="${k}" alt="">`}
+function iconWant(id,s,first){const i=iwQ.findIndex(q=>q[0]===id&&q[1]===s);if(i>=0){if(!first)return;iwQ.splice(i,1)}iwQ.push([id,s,first]);if(!iwOn){iwOn=true;setTimeout(iconStep,30)}}
+/* 有人在等的優先，每次最多用 ms 毫秒；其他的一次只畫一張 */
+function iconStep(){iwOn=false;const t=performance.now();
+  for(let n=0;iwQ.length;n++){let i=iwQ.findIndex(q=>q[2]);const wait=i>=0;if(n&&(!wait||performance.now()-t>8))break;const[id,s]=iwQ.splice(wait?i:0,1)[0],u=iconURL(id,s);
+    if(wait)for(const e of document.querySelectorAll(`img[data-ico="${id}@${s}"]`)){e.src=u;e.removeAttribute('data-ico')}}
+  if(iwQ.length){iwOn=true;setTimeout(iconStep,iwQ.some(q=>q[2])?0:50)}}
+addEventListener('load',()=>setTimeout(()=>{for(const rc of RECIPES)if(!iconCache.has(rc.out+'@40'))iconWant(rc.out,40,false)},1500));
+//# sourceURL=js/iconwarm.js
+</script>
+<script>'use strict';
 /* 合成書：列出所有配方，可以搜尋；材料夠的話點一下自動排進合成格 */
 let bookOn=false,bookSel=null;
 function invCount(id){let n=0;for(const s of inv)if(s&&s.id===id)n+=s.n;return n}
@@ -6127,7 +6144,7 @@ function renderBook(){
   RECIPES.forEach((rc,i)=>{const nm=iname(rc.out);if(q&&!nm.includes(q)&&![...needOf(rc).keys()].some(id=>iname(id).includes(q)))return;
     const key=rc.out+'|'+rc.pat.join('/')+'|'+JSON.stringify(rc.key);if(seen.has(key))return;seen.add(key);
     const d=document.createElement('div');d.className='rcell'+(canMake(rc)?'':' dim')+(fits(rc)?'':' big')+(bookSel===i?' sel':'');d.dataset.r=i;d.title=nm;
-    d.innerHTML=`<img src="${iconURL(rc.out,40)}" alt="">`+(rc.n>1?`<b>${rc.n}</b>`:'');list.append(d)});
+    d.innerHTML=iconImg(rc.out,40,list.childElementCount<21)+(rc.n>1?`<b>${rc.n}</b>`:'');list.append(d)});
   const sel=RECIPES[bookSel];
   $('#binfo').innerHTML=sel?`<b>${iname(sel.out)}${sel.n>1?' ×'+sel.n:''}</b>：`+[...needOf(sel)].map(([id,n])=>`${iname(id)}×${n}`).join('、')+(fits(sel)?'':'（要用工作台）')+(canMake(sel)?'':'　<i>材料不夠</i>'):'點一下配方：材料夠就會自動排進合成格。'}
 function useRecipe(i){const rc=RECIPES[i];bookSel=i;
