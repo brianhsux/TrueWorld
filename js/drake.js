@@ -18,7 +18,8 @@ function hatchDrake(){if(drk()){toast('你已經有一隻龍了');return}if(surv
 function spawnDrake(){if(drake)return;drake=makeDrake();const b=behindPos();drake.g.position.copy(b);drake.g.scale.setScalar(DRK[drk().lv].sc)}
 function despawnDrake(){if(!drake)return;const p=drake.g.position;glowBurst(p.x,p.y,p.z,0xc080ff,10,1);scene.remove(drake.g);drake.g.traverse(o=>{if(o.geometry)o.geometry.dispose()});drake=null}
 function behindPos(){const s=drk()?DRK[drk().lv].sc:.5;return new THREE.Vector3(P.p.x+Math.sin(P.yaw)*(2+s)-Math.cos(P.yaw)*1.2,P.p.y+2.6+s*.6,P.p.z+Math.cos(P.yaw)*(2+s)+Math.sin(P.yaw)*1.2)}
-addEventListener('keydown',e=>{if(e.code!=='KeyG'||e.repeat||ui!==null||!drk()||!sneaking())return;drk().out=drk().out?0:1;dirtySave=true;if(drk().out){spawnDrake();toast('🐉 '+DRK[drk().lv].name+'回到你身邊')}else{despawnDrake();toast('🐉 '+DRK[drk().lv].name+'去休息了')}});
+function drkToggle(){drk().out=drk().out?0:1;dirtySave=true;if(drk().out){spawnDrake();toast('🐉 '+DRK[drk().lv].name+'回到你身邊')}else{despawnDrake();toast('🐉 '+DRK[drk().lv].name+'去休息了')}}
+addEventListener('keydown',e=>{if(e.code!=='KeyG'||e.repeat||ui!==null||!drk()||!sneaking())return;drkToggle()});
 function tickDrake(dt){const D=drk();if(!D||!D.out||dead){if(drake)despawnDrake();return}if(!drake)spawnDrake();const d=drake,p=d.g.position,L=DRK[D.lv];d.t+=dt;
   const tg=behindPos();tg.y+=Math.sin(d.t*1.7)*.25;if(p.distanceTo(tg)>40)p.copy(tg);p.lerp(tg,Math.min(1,dt*2.5));
   let best=null,bd=16;for(const m of mobs)if(!m.dead&&(m.D.hostile||m.angry)&&!m.tame&&!m.owned){const q=m.p.distanceTo(p);if(q<bd){bd=q;best=m}}

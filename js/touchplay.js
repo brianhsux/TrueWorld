@@ -30,7 +30,7 @@ addEventListener('load',()=>{
     l.innerHTML='<span>智慧操作：點一下放置或攻擊，長按挖掘（關閉後用按鈕切換挖／放）</span><input type="checkbox" id="smartchk">';a.before(l);
     const c=$('#smartchk');c.checked=smartTouch;c.addEventListener('change',()=>{smartTouch=c.checked;localStorage.setItem('smarttouch',smartTouch?1:0);document.body.classList.toggle('smart',smartTouch);looks.clear();digId=null;syncDig();touchUI()})}});
 /* 剛開始玩的前三次才提示操作方式 */
-function touchIntro(){const n=+localStorage.getItem('touchintro')||0;if(n>=3)return;localStorage.setItem('touchintro',n+1);
+function touchIntro(){if(coachStart())return;const n=+localStorage.getItem('touchintro')||0;if(n>=3)return;localStorage.setItem('touchintro',n+1);
   toast(smartTouch?'點一下放置或使用，長按挖掘':'左邊搖桿移動，右邊滑動轉視角')}
 /* 準星對到會攻擊的生物時，鎬子按鈕換成劍 */
 let aimT=0;

@@ -72,6 +72,16 @@ export const cases=[
   await pg.touch('Start',[s[0],s[1]]);await pg.touch('Move',[s[0],s[1]-70]);const v=await pg.eval(()=>{const k=$('#knob').getBoundingClientRect(),r=$('#stick').getBoundingClientRect();return[joy.x,joy.y,Math.round(k.top+k.height/2-r.top-r.height/2)]});eq([v[0]===0||Object.is(v[0],-0),Math.round(v[1]*100)/100,v[2]],[true,-1,-58],'往前推到底（搖桿方向、圓鈕位移）');await pg.touch('End');
   // 按在搖桿外面：搖桿要移到手指底下
   await pg.touch('Start',[s[0]-70,s[1]-60]);const f=await mid('#stick');await pg.touch('End');ok(Math.hypot(f[0]-s[0]+70,f[1]-s[1]+60)<2,'搖桿沒有移到手指底下 '+[f[0]-s[0],f[1]-s[1]])}},
+{name:'手機：新手教學每一步做到才前進，做完不再出現',mobile:true,async run(pg){await pg.load(false,true);await pg.eval('T.calm();T.pad()');await pg.play();
+  const at=()=>pg.eval('coachI'),mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),go=n=>pg.until('coachI==='+n,'教學第 '+(n+1)+' 步',8000);
+  eq(await at(),0,'第一次玩要開始教學');const s=await mid('#stick');await pg.touch('Start',s);await pg.touch('Move',[s[0],s[1]-60]);await go(1);await pg.touch('End');
+  await pg.touch('Start',[200,400]);for(let i=1;i<12;i++)await pg.touch('Move',[200+i*14,400+i*4]);await pg.touch('End');await go(2);
+  await pg.eval(()=>{inv.fill(null);const x=Math.floor(P.p.x),y=Math.floor(P.p.y),z=Math.floor(P.p.z);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)setBlock(x+a,y-1,z+b,DIRT);P.yaw=0;P.pitch=-1});await pg.touch('Start',[200,420]);await go(3);await pg.touch('End');
+  await pg.eval(()=>{inv[0]={id:DIRT,n:5};slot=0;refreshHUD()});await pg.sleep(150);await pg.touch('Start',[200,420]);await pg.touch('End');await go(4);
+  await pg.touch('Start',await mid('#binv'));await pg.touch('End');await go(-1);eq(await pg.eval("[ui,localStorage.getItem('coach'),coachStart()]"),['inv','1',false],'教學結束')}},
+{name:'手機文字：指南、提示、任務沒有滑鼠鍵盤用語',mobile:true,async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(()=>{const re=/右鍵|左鍵|Shift|空白鍵|滑鼠|滾輪|按 [A-Z]\b|Enter/,bad=[];for(const el of document.querySelectorAll('.guide,.set,#achv,#touchnote,#wplist')){const w=document.createTreeWalker(el,4);for(let n;n=w.nextNode();){const m=re.exec(n.data);if(m&&(n.parentElement.getClientRects().length||n.parentElement.closest('details,[data-tab]'))&&!n.parentElement.closest('.keys'))bad.push(n.data.slice(Math.max(0,m.index-12),m.index+12))}}
+    for(const s of [...STARTER.map(s=>s[2]),...QUESTS.map(q=>q[2])])if(re.test(s))bad.push(s);toast('拿水瓶右鍵放進去');if(re.test($('#toast').textContent))bad.push($('#toast').textContent);return bad}),'文字')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},
@@ -90,7 +100,7 @@ export const cases=[
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h]of SIZES)cases.push({name:`手機排版 ${w}×${h}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h);await pg.load();await pg.play();
   const bad=[],shots=process.env.SHOTS;
-  await pg.eval(draw=>{T.calm();T.pad();time=.3;if(!draw)renderFrame=()=>{};globalThis.R0=()=>{swClose(false);setUI(null);dead=false;mode='survival';P.fly=false;P.hp=20;P.lvl=0;drawXP();$('#bossbar').hidden=true;inv.fill(null);inv[0]={id:DIRT,n:64};inv[9]={id:STONE,n:30};slot=0;clearMobs();$('#toast').style.opacity=0;tcSet({size:1,lefty:false});touchUI();refreshHUD()}},!!shots);
+  await pg.eval(draw=>{T.calm();T.pad();time=.3;if(!draw)renderFrame=()=>{};globalThis.R0=()=>{swClose(false);setUI(null);dead=false;mode='survival';P.fly=false;P.hp=20;P.lvl=0;drawXP();$('#bossbar').hidden=true;inv.fill(null);inv[0]={id:DIRT,n:64};inv[9]={id:STONE,n:30};slot=0;clearMobs();$('#toast').style.opacity=0;tcSet({size:1,lefty:false});if(coachI>=0)coachEnd();touchUI();refreshHUD()}},!!shots);
   for(const[k,f]of Object.entries(SCREENS)){await pg.eval('R0()');await pg.eval(typeof f==='string'?`{${f}}`:`{(${f})()}`);await pg.sleep(130);
     for(const m of await pg.eval(scan,36))bad.push(k+'：'+m);if(shots)await pg.shot(`${shots}/${k}_${w}x${h}.jpg`)}
   none(bad,'排版')}});
