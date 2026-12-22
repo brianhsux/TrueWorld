@@ -152,6 +152,12 @@ export const cases=[
   eq(await pg.eval("document.querySelectorAll('#equick button').length"),2,'只列出能附魔的');await tap('#equick [data-i="0"]');eq(await pg.eval('[enchSlot.id,enchSlot.d,inv[0]]'),[257,31,null],'放上木鎬');
   await tap('#equick [data-i="5"]');eq(await pg.eval('[enchSlot.id,inv.filter(s=>s&&s.id===257&&s.d===31).length]'),[266,1],'換成木劍，木鎬回背包');
   await tap('#enops .enop');ok(await pg.eval('Object.keys(enchSlot.e||{}).length>0'),'沒有附魔');await tap('#enin .cell');eq(await pg.eval('[enchSlot,held,inv.filter(s=>s&&s.id===266&&s.d===22&&s.e).length]'),[null,null,1],'收回背包')}},
+{name:'iPhone：瀏覽器不送 click 也能操作選單，點一下只算一下，滑動不算',mobile:true,async run(pg){await pg.load();
+  await pg.eval("tapFixOn=true;window.__n=0;document.addEventListener('click',()=>__n++,true);1");
+  const mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),tap=async sel=>{await pg.touch('Start',await mid(sel));await pg.touch('End');await pg.sleep(450)};
+  await tap('.mode[data-mode=creative]');eq(await pg.eval('[mode,__n]'),['creative',1],'切換模式只算一下');await tap('.mode[data-mode=survival]');eq(await pg.eval('[mode,__n]'),['survival',2],'切回生存');
+  const p=await mid('.mode[data-mode=creative]');await pg.touch('Start',p);await pg.touch('Move',[p[0],p[1]-40]);await pg.touch('End');await pg.sleep(450);eq(await pg.eval('[mode,__n]'),['survival',2],'滑動不該觸發按鈕');
+  await pg.eval("$('#menu .board').scrollTop=0;1");await pg.sleep(500);await tap('#play');eq(await pg.eval('[ui,started]'),[null,true],'點開始遊玩沒有進入遊戲')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},

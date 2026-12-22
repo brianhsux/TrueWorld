@@ -986,9 +986,13 @@ body.touch .trow{gap:6px;padding:4px 8px}
 @media(max-height:440px){body.touch #trows{max-height:calc(100dvh - 104px)}body.touch .trow{min-height:44px;margin:2px 0;padding:2px 8px}body.touch #inv .invmain:has(#tradebox:not([hidden])){grid-template-columns:minmax(0,1fr) min(48%,310px)}body.touch #inv .invmain:has(#tradebox:not([hidden]))>div{min-width:0}
   body.touch .enop{padding:3px 8px;margin-bottom:3px}body.touch #enchbox:not([hidden]){gap:4px 10px;padding:0 2px}body.touch #shelfn{font-size:12px}}
 @media(max-height:440px) and (max-width:700px){body.touch .trow small strong{font-size:13px}body.touch .trow small em{font-size:11px}body.touch .trow .ti{width:32px}body.touch .trow{gap:3px;padding:2px 5px}body.touch .trow b{font-size:15px}}
+
+/* 載入途中 */
+html.booting #menu .board>:not(h1,.sub,#play,#status){display:none}
 </style>
 </head>
 <body>
+<script>/* 載入途中只顯示標題和按鈕，不要先露出還沒整理好的選單 */document.documentElement.classList.add('booting');addEventListener('load',()=>setTimeout(()=>document.documentElement.classList.remove('booting'),0));setTimeout(()=>document.documentElement.classList.remove('booting'),20000)</script>
 <canvas id="c" tabindex="0"></canvas>
 <div id="water"></div><div id="portalov"></div><div id="fire"></div>
 <div id="hurt"></div><div id="sleep"></div>
@@ -3647,6 +3651,23 @@ addEventListener('load',()=>{const card=document.createElement('div');card.id='q
   const _open=openInv;openInv=function(size,f,c){rank=null;if(touchMode&&!f&&!c&&!curTrade&&!curEnch){bookOn=localStorage.getItem('qc'+size)!=='0'}
     const r=_open.apply(this,arguments);if(touchMode)$('#inv').classList.toggle('bookopen',bookOn&&!$('#inv').classList.contains('palonly'));label();return r}});
 //# sourceURL=js/quickcraft.js
+</script>
+<script>'use strict';
+/* iPhone／iPad 的 Safari 在這個頁面上常常只送出觸控和 mouseover，不送 click，結果按鈕怎麼點都沒反應。
+   所以手指放開時自己送出 click，並取消 Safari 原本的補送，避免點一下變兩下 */
+const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&!/Chrome\//.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+let tapFixOn=isIOS();
+{let s=null;const cancel=()=>{s=null};
+  addEventListener('touchstart',e=>{s=null;if(!tapFixOn||e.touches.length!==1)return;const t=e.touches[0];s={x:t.clientX,y:t.clientY,at:e.timeStamp,el:e.target}},{passive:true,capture:true});
+  addEventListener('touchmove',e=>{const t=e.touches[0];if(s&&(e.touches.length>1||Math.hypot(t.clientX-s.x,t.clientY-s.y)>12))s=null},{passive:true,capture:true});
+  addEventListener('touchcancel',cancel,true);addEventListener('scroll',cancel,true);
+  addEventListener('touchend',e=>{const g=s;s=null;if(!g||e.defaultPrevented||!e.cancelable||e.touches.length||e.timeStamp-g.at>900)return;
+    const el=g.el;if(!el.isConnected||el===canvas||!el.closest||el.closest('input[type=range],:disabled'))return;
+    // 下拉選單和檔案選擇只有系統自己能打開；打字欄位要在手勢裡直接 focus，鍵盤才會出來
+    const f=el.closest('select,input,textarea');if(f&&(f.tagName==='SELECT'||f.type==='file'))return;
+    if(f&&f.type!=='checkbox'&&f.type!=='radio'){if(document.activeElement!==f){e.preventDefault();f.focus()}return}
+    e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,composed:true,view:window,detail:1,clientX:g.x,clientY:g.y}))},{passive:false})}
+//# sourceURL=js/tapfix.js
 </script>
 <script>'use strict';
 /* 手機拍照：從選單按「拍照」後先取景再拍。世界暫停，一指滑動轉方向、兩指拉近拉遠，下方是離開、快門、換濾鏡 */

@@ -959,3 +959,6 @@ body.touch .trow{gap:6px;padding:4px 8px}
 @media(max-height:440px){body.touch #trows{max-height:calc(100dvh - 104px)}body.touch .trow{min-height:44px;margin:2px 0;padding:2px 8px}body.touch #inv .invmain:has(#tradebox:not([hidden])){grid-template-columns:minmax(0,1fr) min(48%,310px)}body.touch #inv .invmain:has(#tradebox:not([hidden]))>div{min-width:0}
   body.touch .enop{padding:3px 8px;margin-bottom:3px}body.touch #enchbox:not([hidden]){gap:4px 10px;padding:0 2px}body.touch #shelfn{font-size:12px}}
 @media(max-height:440px) and (max-width:700px){body.touch .trow small strong{font-size:13px}body.touch .trow small em{font-size:11px}body.touch .trow .ti{width:32px}body.touch .trow{gap:3px;padding:2px 5px}body.touch .trow b{font-size:15px}}
+
+/* 載入途中 */
+html.booting #menu .board>:not(h1,.sub,#play,#status){display:none}
