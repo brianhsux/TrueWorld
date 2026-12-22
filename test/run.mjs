@@ -58,7 +58,7 @@ try{
     // 在空中蓋一塊石頭平台，回傳中心座標
     pad(y=70){const x=Math.floor(P.p.x),z=Math.floor(P.p.z);batch(()=>{for(let a=-6;a<=6;a++)for(let b=-6;b<=6;b++)for(let c=-6;c<8;c++){const v=c<0?STONE:AIR;if(getBlock(x+a,y+c,z+b)!==v)setBlock(x+a,y+c,z+b,v)}});P.p.set(x+.5,y,z+.5);P.v.set(0,0,0);P.fallY=null;return[x,y,z]}};0`;
   const list=quick?cases.filter(c=>c.quick):cases.filter(c=>c.name.includes(only));if(!list.length)throw new Error('沒有符合的測試');
-  /* 同時跑 3 題；第一題（能不能啟動）沒過就不用跑其他的 */
+  /* 一般題目同時跑 3 題；第一題（能不能啟動）沒過就不用跑其他的 */
   const one=async c=>{const t=Date.now();let pg,err;
     try{pg=await open(c.mobile);await c.run(pg);const told=await pg.eval('[...tickTold]');if(told.length)throw new Error('這些功能在主迴圈出錯：'+told.join('、')+'\n'+pg.errors.join('\n'));if(pg.errors.length)throw new Error('主控台有錯誤：\n'+[...new Set(pg.errors)].slice(0,5).join('\n'))}catch(e){err=e}
     if(pg)await pg.close().catch(()=>{});if(err)fails++;
@@ -67,7 +67,9 @@ try{
   if(only||await one(rest.shift())){
     // solo：看手勢時間長短的題目單獨跑，免得電腦忙的時候誤判
     for(const c of rest.filter(c=>c.solo)){await one(c);rest.splice(rest.indexOf(c),1)}
-    await Promise.all([1,2,3].map(async()=>{while(rest.length)await one(rest.shift())}))}else if(rest.length)console.log(`- 第一題沒過，跳過其他 ${rest.length} 題`);
+    const pool=async(L,n)=>{await Promise.all(Array.from({length:n},async()=>{while(L.length)await one(L.shift())}))},lay=c=>c.name.startsWith('手機排版');
+    // 排版題不畫 3D，多半在等，可以多跑幾題
+    await pool(rest.filter(c=>!lay(c)),3);await pool(rest.filter(lay),6)}else if(rest.length)console.log(`- 第一題沒過，跳過其他 ${rest.length} 題`);
   console.log(fails?`\n${fails} 題沒過，共 ${list.length} 題`:`\n全部通過，共 ${list.length} 題，${((Date.now()-T0)/1000).toFixed(0)} 秒`)
 }catch(e){fails++;console.error('測試無法執行：'+(e.message||e))}finally{await cleanup()}
 process.exit(fails?1:0);

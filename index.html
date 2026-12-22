@@ -962,6 +962,10 @@ body.touch:has(#quest:not([hidden])) #starter{display:none}
 #qc .qm button{flex:none;white-space:nowrap}#qc .qm{min-width:0;scrollbar-width:none}
 @media(max-height:350px){body.touch #inv.qcon.bookopen #qc{min-height:78px;padding:4px 8px}#inv.qcon #qc .qm button{min-height:36px;padding:1px 7px 1px 3px}#inv.qcon #qc .qgo{min-height:36px}#inv.qcon #qc .qb{gap:4px}#inv.qcon #qc .qh img{width:24px;height:24px}body.touch #inv.qcon.bookopen .invhead{min-height:42px}body.touch #inv.qcon.bookopen .hotrow{margin-top:3px}}
 @media(max-width:360px) and (orientation:portrait){body.touch #inv #craftbox{flex-wrap:nowrap;gap:6px}body.touch #inv #craftbox .g3{grid-template-columns:repeat(3,38px)}body.touch #inv #craftbox .g3 .cell,body.touch #inv #craftbox .armcol .cell{width:38px;height:38px}body.touch #inv #craftbox .arrow{margin:0;font-size:22px}}
+
+/* ===== 存檔提醒 ===== */
+#keepsafe{margin:10px 0 0;padding:10px 12px;background:rgba(255,216,90,.14);border:1px solid rgba(255,216,90,.45);border-radius:12px;color:#f6e6c4;font-size:13px;line-height:1.5;text-align:left}
+#keepsafe[hidden]{display:none}#keepsafe b{display:block;color:#ffe08a;font-size:15px}#keepsafe p{display:flex;gap:8px;margin:8px 0 0}#keepsafe .btn2{flex:1;margin:0;min-height:40px;font-size:14px}#keepsafe .yes{background:#5a8a3a}
 </style>
 </head>
 <body>
@@ -3164,14 +3168,32 @@ function tickMiasma(dt){for(let i=miasmas.length-1;i>=0;i--){const c=miasmas[i];
 //# sourceURL=js/miasma.js
 </script>
 <script>'use strict';
-/* 效能保護第二段：泛光已經關掉、遊玩中 FPS 仍連續 15 秒低於 18 時，自動把視野距離調低 2 個區塊（最低 4）並提示。
+/* 效能保護第二段：泛光已經關掉、遊玩中 FPS 仍連續 15 秒低於 18（手機 24）時，自動把視野距離調低 2 個區塊（最低 4）並提示。
    玩家自己拉過視野距離滑桿之後就不再自動調整 */
 addEventListener('load',()=>{let slow=0,manual=localStorage.getItem('rdAuto')==='0';
   $('#rd').addEventListener('input',()=>{manual=true;localStorage.setItem('rdAuto',0)});
   setInterval(()=>{if(manual||typeof started==='undefined'||!started||ui!==null||document.hidden||(typeof bloomOn!=='undefined'&&bloomOn)){slow=0;return}
-    if(fps<18)slow++;else slow=Math.max(0,slow-2);
+    if(fps<(touchMode?24:18))slow++;else slow=Math.max(0,slow-2);
     if(slow>=15&&R>4){slow=0;R=Math.max(4,R-2);$('#rd').value=R;$('#rdv').textContent=R;dirtySave=true;toast('畫面較卡，已把視野距離調為 '+R+' 區塊，可在設定調回')}},1000)});
 //# sourceURL=js/perfauto.js
+</script>
+<script>'use strict';
+/* 手機動態解析度（畫質「標準」時）：遊玩中連續幾秒低於 38 FPS，就把繪圖解析度降一級，最多兩級；介面文字不受影響。
+   降了之後沒有變快就還原，不再嘗試——多半是手機省電模式把更新率鎖在 30，降畫質也沒用。
+   順暢一陣子之後會試著調回來，最多兩次，避免來回跳 */
+const DRES=[1,.8,.64];
+const dres={i:0,bad:0,good:0,trial:0,base:0,ups:0,stop:false};
+/* 每秒餵一次目前的 FPS；回傳 true 表示等級變了 */
+function dresStep(f){const d=dres;
+  if(d.trial>0){if(--d.trial)return false;if(f<d.base*1.12){d.i--;d.stop=true;return true}return false}
+  d.bad=f<38?d.bad+1:0;d.good=f>55?d.good+1:0;
+  if(!d.stop&&d.bad>=4&&d.i<DRES.length-1){d.base=f;d.i++;d.bad=0;d.trial=4;return true}
+  if(d.good>=45&&d.i>0&&d.ups<2){d.ups++;d.good=0;d.i--;return true}
+  return false}
+addEventListener('load',()=>{const _apply=applyGfx;
+  applyGfx=function(){_apply();if(touchMode&&gfxQ===1&&dres.i){renderer.setPixelRatio(Math.min(gfxPR(),1.25)*DRES[dres.i]);resize()}};
+  setInterval(()=>{if(!touchMode||gfxQ!==1||!started||ui!==null||document.hidden||pending>0||dead){dres.bad=0;return}if(dresStep(fps))applyGfx()},1000)});
+//# sourceURL=js/dynres.js
 </script>
 <script>'use strict';
 /* 介面點擊音：選單、背包、死亡畫面等介面裡的按鈕、分頁、開關與指南段落，點下去有一聲很輕的「答」；
@@ -3532,6 +3554,27 @@ addEventListener('load',()=>{document.addEventListener('visibilitychange',()=>{
   // iPhone 被來電打斷後，要等下一次碰螢幕才能恢復聲音
   addEventListener('pointerup',()=>{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})},true)});
 //# sourceURL=js/lifecycle.js
+</script>
+<script>'use strict';
+/* 手機存檔提醒：世界只存在這台裝置的瀏覽器裡，iPhone 的 Safari 還可能清掉一陣子沒開的網站資料。
+   iPhone 新玩家：開始前建議先加入主畫面（主畫面版和 Safari 的存檔是分開的，之後才加就要匯出再匯入）。
+   玩了一陣子還沒備份的人：在選單提醒，按一下就備份。關掉之後隔一段時間才會再出現 */
+const KS_DAY=864e5;
+function ksKind(e){// e：{ios,home,played,min,backup,snooze,now}
+  if(e.home||e.now<e.snooze)return null;
+  if(!e.played)return e.ios?'home':null;
+  return e.min>=(e.ios?20:60)&&e.now-e.backup>(e.ios?7:30)*KS_DAY?'backup':null}
+addEventListener('load',()=>{let framed=true;try{framed=window.top!==window}catch(e){}if(framed)return;
+  const num=k=>+localStorage.getItem(k)||0,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1&&!/Chrome\//.test(navigator.userAgent);
+  const home=navigator.standalone===true||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
+  const box=document.createElement('div');box.id='keepsafe';box.hidden=true;$('#play').after(box);
+  const show=()=>{const k=touchMode&&ksKind({ios,home,played:everPlayed||started,min:(ST.play||0)/60,backup:num('ksbackup'),snooze:num('kssnooze'),now:Date.now()});box.hidden=!k;if(!k)return;
+    box.innerHTML=k==='home'?'<b>想長期玩？先加入主畫面</b><span>按瀏覽器的「分享」，選「加入主畫面」，再從主畫面打開。Safari 可能會清掉一陣子沒開的網站資料，主畫面版比較不會。</span><p><button type="button" class="btn2" data-k="later">知道了</button></p>'
+      :'<b>備份你的世界</b><span>'+(ios?'進度只存在這支手機的瀏覽器裡，一陣子沒開可能會被清掉。':'進度只存在這支手機的瀏覽器裡，清除瀏覽資料就會不見。')+'</span><p><button type="button" class="btn2 yes" data-k="backup">備份存檔</button><button type="button" class="btn2" data-k="later">晚點再說</button></p>'};
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='backup')$('#bkexp').click();else{localStorage.setItem('kssnooze',Date.now()+(everPlayed||started?5:1)*KS_DAY);show()}});
+  const ex=$('#bkexp');if(ex)ex.addEventListener('click',()=>{localStorage.setItem('ksbackup',Date.now());setTimeout(show,0)});
+  const s=setUI;setUI=function(n){const r=s.apply(this,arguments);if(n==='menu')show();return r};const t=enableTouch;enableTouch=function(){t();show()};show()});
+//# sourceURL=js/keepsafe.js
 </script>
 <script>'use strict';
 /* 創造模式物品列：搜尋與分類。手機上創造模式不需要合成，把合成格收起來，整個畫面都給物品列 */

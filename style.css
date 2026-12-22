@@ -935,3 +935,7 @@ body.touch:has(#quest:not([hidden])) #starter{display:none}
 #qc .qm button{flex:none;white-space:nowrap}#qc .qm{min-width:0;scrollbar-width:none}
 @media(max-height:350px){body.touch #inv.qcon.bookopen #qc{min-height:78px;padding:4px 8px}#inv.qcon #qc .qm button{min-height:36px;padding:1px 7px 1px 3px}#inv.qcon #qc .qgo{min-height:36px}#inv.qcon #qc .qb{gap:4px}#inv.qcon #qc .qh img{width:24px;height:24px}body.touch #inv.qcon.bookopen .invhead{min-height:42px}body.touch #inv.qcon.bookopen .hotrow{margin-top:3px}}
 @media(max-width:360px) and (orientation:portrait){body.touch #inv #craftbox{flex-wrap:nowrap;gap:6px}body.touch #inv #craftbox .g3{grid-template-columns:repeat(3,38px)}body.touch #inv #craftbox .g3 .cell,body.touch #inv #craftbox .armcol .cell{width:38px;height:38px}body.touch #inv #craftbox .arrow{margin:0;font-size:22px}}
+
+/* ===== 存檔提醒 ===== */
+#keepsafe{margin:10px 0 0;padding:10px 12px;background:rgba(255,216,90,.14);border:1px solid rgba(255,216,90,.45);border-radius:12px;color:#f6e6c4;font-size:13px;line-height:1.5;text-align:left}
+#keepsafe[hidden]{display:none}#keepsafe b{display:block;color:#ffe08a;font-size:15px}#keepsafe p{display:flex;gap:8px;margin:8px 0 0}#keepsafe .btn2{flex:1;margin:0;min-height:40px;font-size:14px}#keepsafe .yes{background:#5a8a3a}

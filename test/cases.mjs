@@ -124,6 +124,16 @@ export const cases=[
   await pg.eval('setUI(null)');await set(`(x,y,z)=>{inv[0]={id:DIRT,n:5};setBlock(x+1,y+1,z-4,CHEST);P.pitch=-.5}`);await pg.sleep(300);await tap(await at(x+1.5,y+1.6,z-3.4));eq(await pg.eval('[ui,inv[0].n]'),[null,4],'拿著泥土點箱子的位置');
   await set("(x,y,z)=>{M=spawnMob('zombie',x+.95,y,z-2.6);M.hp=20;P.pitch=-.1}");await pg.sleep(200);const cam=await pg.eval('camera.quaternion.toArray()');eq(await pg.eval(()=>[!!tapTarget(),mobRay(3.6)===null]),[true,true],'準星旁邊的怪物');
   eq(await pg.eval("(()=>{M.tame=true;const r=tapTarget();M.tame=false;return r})()"),null,'馴服的不打');const c2=await pg.eval('camera.quaternion.toArray()');ok(cam.every((v,i)=>Math.abs(v-c2[i])<1e-3),'判定後鏡頭要轉回來')}},
+{name:'手機動態解析度：變慢才降，降了沒用就還原，順暢後調回來',mobile:true,async run(pg){await pg.load();await pg.play();
+  const r=await pg.eval(()=>{const run=(f,n)=>{const o=[];for(let k=0;k<n;k++){dresStep(typeof f==='function'?f():f);o.push(dres.i)}return o},reset=()=>Object.assign(dres,{i:0,bad:0,good:0,trial:0,base:0,ups:0,stop:false});
+    reset();const ok=run(50,60).at(-1);reset();const capped=run(30,60);reset();const slow=run(()=>[20,27,34][dres.i],40).at(-1);const back=run(60,200).at(-1);reset();const spike=[...run(20,3),...run(60,2),...run(20,3)].at(-1);reset();return{ok,cappedMax:Math.max(...capped),capped:capped.at(-1),slow,back,spike}});
+  eq(r,{ok:0,cappedMax:1,capped:0,slow:2,back:0,spike:0},'各種狀況的等級');
+  const w=await pg.eval(()=>{const a=canvas.clientWidth;dres.i=2;applyGfx();const b=canvas.clientWidth;dres.i=0;applyGfx();return a===b});ok(w,'降解析度後畫面大小變了')}},
+{name:'手機存檔提醒：該出現的時候才出現，按了備份或關掉就收起',mobile:true,async run(pg){await pg.load();
+  eq(await pg.eval(()=>{const D=864e5,n=1e12,b={ios:true,home:false,played:true,min:30,backup:0,snooze:0,now:n},k=o=>ksKind({...b,...o});return[k({}),k({played:false}),k({home:true}),k({min:5}),k({backup:n-D}),k({backup:n-8*D}),k({snooze:n+1}),k({ios:false}),k({ios:false,min:61}),k({ios:false,played:false})]}),['backup','home',null,null,null,'backup',null,null,'backup',null],'各種情況');
+  eq(await pg.eval("$('#keepsafe').hidden"),true,'Android 新玩家不顯示');await pg.play();
+  const r=await pg.eval(()=>{const see=()=>!$('#keepsafe').hidden;ST.play=70*60;setUI('menu');const a=see();$('#keepsafe [data-k=later]').click();const b=see();localStorage.removeItem('kssnooze');setUI(null);setUI('menu');const c=see();let n=0;$('#bkexp').addEventListener('click',()=>n++);navigator.canShare=()=>false;$('#keepsafe .yes').click();return[a,b,c,n]});eq(r,[true,false,true,1],'顯示、關掉、再顯示、按備份');
+  await pg.sleep(100);eq(await pg.eval("$('#keepsafe').hidden"),true,'備份之後')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},

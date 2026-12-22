@@ -20,6 +20,7 @@ export const SCREENS={
   map:()=>openWorldMap(),photo:()=>openPhoto(),
   sign:()=>setUI('sign'),name:()=>setUI('name'),letter:()=>{$('#lettertext').textContent='你好，陌生人。\n如果你撿到這封信，代表海流還記得我。';setUI('letter')},
   death:()=>{$('#deathwhy').textContent='你摔死了。\n東西掉在原地，已插上灰色路標。\n5 分鐘內回去撿，不然會消失。';setUI('death')},win:()=>setUI('win'),
+  menu_backup:()=>{ST.play=1e5;localStorage.removeItem('kssnooze');localStorage.removeItem('ksbackup');setUI('menu');ST.play=0},
   ...Object.fromEntries(['guide','achv','codex','way','stat','set'].map(k=>['menu_'+k,`setUI('menu');$('#mtabs [data-t=${k}]').click()`]))};
 /* 掃描目前畫面。min：按鈕最小尺寸 */
 export function scan(min){const out=[],W=innerWidth,H=innerHeight,name=e=>e.id?'#'+e.id:e.tagName.toLowerCase()+(e.className&&e.className.split?'.'+e.className.trim().split(/\s+/).join('.'):'')+(e.textContent?'「'+e.textContent.trim().slice(0,8)+'」':'');
