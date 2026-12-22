@@ -3,7 +3,7 @@
 const xpNeed=l=>l<15?7+2*l:l<30?37+5*(l-15):112+9*(l-30);
 function addXP(n){if(!survival()||n<=0)return;P.xp+=n;let up=false;while(P.xp>=xpNeed(P.lvl)){P.xp-=xpNeed(P.lvl);P.lvl++;up=true}
   if(up){snd('level');if(P.lvl%5===0)toast('等級提升到 '+P.lvl+'！',true)}else snd('xp');drawXP();dirtySave=true}
-function drawXP(){const on=survival();$('#xp').hidden=!on;if(!on)return;$('#xpfill').style.width=(P.xp/xpNeed(P.lvl)*100).toFixed(1)+'%';$('#xplvl').textContent=P.lvl||''}
+function drawXP(){const on=survival();$('#xp').hidden=!on;if(!on)return;$('#xpfill').style.width=(P.xp/xpNeed(P.lvl)*100).toFixed(1)+'%';$('#xplvl').textContent=P.lvl||'';$('#xp').classList.toggle('lv',P.lvl>0)}
 
 /* 經驗球：會被玩家吸過去 */
 const orbs=[];

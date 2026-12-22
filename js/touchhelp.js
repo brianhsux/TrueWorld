@@ -2,7 +2,7 @@
 /* 觸控用語：遊戲文字原本是寫給鍵盤滑鼠的，觸控裝置上換成對應的手勢和按鈕名稱 */
 const TOUCH_WORDS=[[/按住右鍵（手機長按）/g,'長按畫面'],[/按住右鍵/g,'長按畫面'],[/再按一次右鍵/g,'再點一下'],[/按右鍵/g,'點一下'],[/右鍵或開啟/g,'開啟'],[/右鍵/g,'點一下'],
   [/蹲下（Shift[^）]*）/g,'按蹲下鈕'],[/按 Shift（蹲下）/g,'按蹲下鈕'],[/按住 Shift 蹲下/g,'蹲下'],[/按 Shift /g,'按蹲下鈕'],[/按 R 或蹲下/g,'蹲下'],[/蹲下並按 G /g,'長按蹲下鈕'],
-  [/（按 Q 丟出手上的物品）/g,'（用右上角的丟東西按鈕）'],[/（或按 J）/g,''],[/按 N（手機點小地圖下方的 📍）/g,'點小地圖旁的路標鈕'],[/輸入名字按 Enter/g,'輸入名字'],[/跳躍鍵和 C 鍵/g,'跳躍鈕和下降鈕'],[/空白鍵|跳躍鍵/g,'跳躍鈕'],[/移動滑鼠/g,'滑動']];
+  [/（按 Q 丟出手上的物品）/g,'（用右上角的丟東西按鈕）'],[/（或按 J）/g,''],[/按 N（手機點小地圖旁的路標鈕）/g,'點小地圖旁的路標鈕'],[/輸入名字按 Enter/g,'輸入名字'],[/跳躍鍵和 C 鍵/g,'跳躍鈕和下降鈕'],[/空白鍵|跳躍鍵/g,'跳躍鈕'],[/移動滑鼠/g,'滑動']];
 function touchText(s){if(!touchMode||typeof s!=='string')return s;for(const[a,b]of TOUCH_WORDS)s=s.replace(a,b);return s}
 {let done=false;const sweep=()=>{if(done||!touchMode)return;done=true;
     for(const el of document.querySelectorAll('.guide,#wplist,.set')){const w=document.createTreeWalker(el,4);for(let n;n=w.nextNode();){const t=touchText(n.data);if(t!==n.data)n.data=t}}

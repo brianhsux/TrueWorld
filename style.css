@@ -989,3 +989,45 @@ html.booting #hud,html.booting #tc{visibility:hidden}
 /* iPhone 從主畫面打開時，系統給的高度少算了狀態列，底部會空一條；指定 100vh 才會填滿 */
 html.homeapp{height:100vh}
 img[data-ico]{opacity:0}
+
+/* ===== 線條圖示與遊玩畫面整理 ===== */
+u-i{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.24em;flex:none}
+u-i svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+:is(#toast,#areatitle,#spellhud,#tinfo,#swheel,#kstreak,#ocind,#cbar) u-i{filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+#spellhud.combo span::after{content:none}
+/* 路標鈕貼在小地圖右下方外側，剛好碰到圓邊，不壓到地圖和座標 */
+body.touch{--md:128px}
+@media(max-width:600px){body.touch{--md:92px}}
+@media(max-height:440px){body.touch.lefty{--md:92px}}
+@media(max-height:350px){body.touch,body.touch.lefty{--md:76px}}
+body.touch #map{align-items:flex-start}
+body.touch #map #mapc{width:var(--md);height:var(--md)}
+body.touch #map #wpbtn{right:auto;left:calc(var(--md)*.8535 - 3px);top:calc(var(--md)*.8535 - 3px)}
+/* 座標預設收起來，設定裡可以打開 */
+body.touch:not(.showxy) #mapxy{display:none}
+body.touch #mapxy{margin-top:20px}
+body:not(.touch) #xyline{display:none}
+/* 經驗條和血量、快捷欄對齊；有等級時才在左邊留位置給數字 */
+body.touch #xp{--xw:min(500px,100vw - 20px);width:var(--xw);margin-left:0}
+body.touch #xp.lv{width:calc(var(--xw) - 28px);margin-left:14px}
+body.touch #xplvl{left:-28px;transform:translateY(-50%)}
+/* 法術名稱和法力並排成一行，少佔一列 */
+@media(min-width:701px),(min-height:441px){
+  body.touch #stats:has(#spellhud:not([hidden])) #mana{grid-column:2;align-self:center}
+  body.touch #stats #spellhud{grid-column:1;justify-self:stretch;min-width:0;translate:none;padding:2px 10px 5px;font-size:12px;letter-spacing:0;text-align:center}
+  body.touch #stats #spellhud span{display:block;overflow:hidden;text-overflow:ellipsis}
+}
+/* 地名出現時，物品名稱和提示往下讓一行 */
+@media(orientation:portrait){
+  body.touch #areatitle{top:calc(172px + env(safe-area-inset-top))}
+  body.touch.attl #label{top:calc(206px + env(safe-area-inset-top))}
+  body.touch.attl #toast{top:calc(242px + env(safe-area-inset-top))}
+}
+/* 矮的直式：名牌壓扁一點，不碰到搖桿和按鈕 */
+@media(orientation:portrait) and (max-height:700px){
+  body.touch{--cb:calc(133px + env(safe-area-inset-bottom))}
+  body.touch #stats #spellhud{padding:0 8px 4px;font-size:11px;line-height:14px;border-width:1px}
+}
+@media(max-height:440px){body.touch #xp{--xw:min(470px,100vw - 20px)}}
+@media(orientation:portrait) and (max-width:600px){body.touch #hudcards{left:calc(130px + env(safe-area-inset-left))}body.touch #bossbar{left:calc(130px + env(safe-area-inset-left))}}
+#touchnote u-i{width:20px;height:20px;color:#ffe7a3}

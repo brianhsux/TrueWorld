@@ -24,7 +24,7 @@ function drawWorldMap(){const cv=$('#wmapc'),W=cv.width=cv.clientWidth*devicePix
   const sx=X=>(X-x0)*z,sz=Z=>(Z-z0)*z;
   for(let cz=cz0;cz<=cz1;cz++)for(let cx=cx0;cx<=cx1;cx++){const c=explored.get(K(cx,cz));if(c)g.drawImage(c,sx(cx*16),sz(cz*16),16*z+.5,16*z+.5)}
   g.font=`${12*devicePixelRatio}px sans-serif`;g.textAlign='center';
-  for(const[,c]of villages){const X=sx(c[0]),Y=sz(c[2]);if(X<-20||Y<-20||X>W+20||Y>Hh+20)continue;g.fillStyle='#fff';g.fillText('🏠 村莊',X,Y)}
+  for(const[,c]of villages){const X=sx(c[0]),Y=sz(c[2]);if(X<-20||Y<-20||X>W+20||Y>Hh+20)continue;uiText(g,'🏠 村莊',X,Y,12*devicePixelRatio,'#fff')}
   for(const w of wps){if(inNether(w.x)!==inNether(wm.x))continue;const X=sx(w.x+.5),Y=sz(w.z+.5);g.fillStyle=w.c;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(X,Y,5*devicePixelRatio,0,7);g.fill();g.stroke();
     g.fillStyle='#fff';g.strokeText(w.n,X,Y-9*devicePixelRatio);g.fillText(w.n,X,Y-9*devicePixelRatio)}
   if(P.treasure&&!inNether(wm.x)){const X=sx(P.treasure[0]),Y=sz(P.treasure[1]);g.strokeStyle='#ff2020';g.lineWidth=3;g.beginPath();g.moveTo(X-6,Y-6);g.lineTo(X+6,Y+6);g.moveTo(X+6,Y-6);g.lineTo(X-6,Y+6);g.stroke()}

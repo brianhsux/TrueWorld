@@ -14,4 +14,6 @@ addEventListener('load',()=>{const g=document.createElement('div');g.id='tcr';co
   const add=(html,ev,f)=>{const l=document.createElement('label');l.className='tcline'+(ev==='change'?' chk':'');l.innerHTML=html;a.before(l);const i=l.querySelector('input');i.addEventListener(ev,()=>{f(i);peek()});return i};
   add('<span>觸控按鈕大小</span><input type="range" id="tcsize" min="80" max="140" step="5">','input',i=>tcSet({size:i.value/100})).value=tcSize*100;
   add('<span>觸控按鈕濃淡</span><input type="range" id="tcop" min="35" max="100" step="5">','input',i=>tcSet({op:i.value/100})).value=tcOp*100;
+  {const l=document.createElement('label');l.className='chk';l.id='xyline';l.innerHTML='<span>小地圖下方顯示座標</span><input type="checkbox" id="xychk">';a.before(l);const i=l.querySelector('input'),f=()=>document.body.classList.toggle('showxy',i.checked);
+    i.checked=localStorage.getItem('showxy')==='1';f();i.addEventListener('change',()=>{localStorage.setItem('showxy',i.checked?1:0);f()})}
   add('<span>左手模式（搖桿放右邊）</span><input type="checkbox" id="leftychk">','change',i=>tcSet({lefty:i.checked})).checked=lefty});

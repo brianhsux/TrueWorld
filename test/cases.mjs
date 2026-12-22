@@ -197,6 +197,22 @@ export const cases=[
     for(const k of Object.keys(PROF))go('交易 '+k,()=>{const m=spawnMob('villager',P.p.x+2,P.p.y,P.p.z);m.prof=k;openTrade(m)},'inv');
     go('選單分頁',()=>{setUI('menu');for(const b of document.querySelectorAll('#mtabs button'))b.click()},'menu');
     try{P.hurtT=0;damage(999,'測試');if(!dead)bad.push('死亡：沒有死');T.step(3);respawn();setUI(null);if(dead||P.hp<=0)bad.push('重生：沒有活過來')}catch(e){bad.push('死亡重生：'+e.message)}return bad}),'介面')}},
+  {name:'介面圖示：畫面上不再出現表情符號，路標鈕不壓到小地圖，經驗條對齊，地名和提示不重疊',mobile:true,async run(pg){await pg.load();await pg.play();
+    none(await pg.eval(async()=>{const bad=[],tick=()=>new Promise(r=>setTimeout(r,30)),emo=/\p{Emoji_Presentation}|\p{Extended_Pictographic}\ufe0f/u,B=s=>$(s).getBoundingClientRect(),hit=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;T.calm();T.pad();setUI(null);
+      const look=w=>{const t=document.createTreeWalker(document.body,4);for(let n;n=t.nextNode();)if(!/SCRIPT|STYLE/.test(n.parentNode.nodeName)&&emo.test(n.data))bad.push(w+' 還有表情符號：'+n.data.trim().slice(0,20))};
+      Object.keys(SPELLS).map(Number).slice(0,9).forEach((id,i)=>inv[i]={id,n:1});slot=0;refreshHUD();T.step(5);toast('🌋 火山噴發了！');await tick();look('遊玩');
+      if(!$('#toast u-i svg')||!$('#toast').textContent.includes('火山噴發了'))bad.push('提示沒有換成線條圖示');
+      const row=[B('#spellhud'),B('#mana')];if(hit(...row)||Math.abs(row[0].top+row[0].bottom-row[1].top-row[1].bottom)>8)bad.push('法術名稱和法力沒有並排');
+      swOpenWheel();await tick();look('輪盤');if(swEl.querySelectorAll('.swi u-i').length<9)bad.push('輪盤圖示不夠');swClose(false);
+      const m=B('#mapc'),w=B('#wpbtn'),d=Math.hypot((w.left+w.right-m.left-m.right)/2,(w.top+w.bottom-m.top-m.bottom)/2);if(d<(m.width+w.width)/2-1)bad.push('路標鈕壓到小地圖 '+Math.round(d));
+      if($('#mapxy').offsetWidth)bad.push('座標預設應該收起來');$('#xychk').click();if(!$('#mapxy').offsetWidth)bad.push('打開設定後沒有座標');else if(hit(B('#mapxy'),w))bad.push('座標和路標鈕重疊');$('#xychk').click();
+      for(const l of[0,7,128]){P.lvl=l;drawXP();const x=B('#xp'),n=B('#xplvl'),L=l?n.left:x.left;if(Math.abs(L-B('#hearts').left)>8||Math.abs(x.right-B('#bar').right)>8)bad.push('等級 '+l+' 經驗條沒對齊 '+[L,B('#hearts').left,x.right,B('#bar').right].map(Math.round));if(l&&n.right>x.left)bad.push('等級數字壓到經驗條')}
+      atCur='';atSeen.clear();atT=0;for(let i=0;i<8&&atShow<=0;i++)tickAreaTitle(.6);if(!document.body.classList.contains('attl'))bad.push('地名沒有出現');showLabel();toast('點一下放置或使用，長按挖掘');
+      if(hit(B('#areatitle'),B('#toast')))bad.push('地名和提示重疊');if(hit(B('#areatitle'),B('#label')))bad.push('地名和物品名稱重疊');if(hit(B('#label'),B('#toast')))bad.push('物品名稱和提示重疊');
+      for(let i=0;i<9;i++)tickAreaTitle(.5);if(document.body.classList.contains('attl'))bad.push('地名消失後沒有復原');
+      setUI('menu');for(const b of document.querySelectorAll('#mtabs button')){b.click();await tick();look('選單 '+b.textContent)}
+      const g=document.createElement('canvas').getContext('2d');g.font='12px sans-serif';uiText(g,'🏠 村莊',80,40,12,'#fff');if(!g.getImageData(0,0,160,80).data.some(v=>v))bad.push('地圖文字沒有畫出來');
+      return bad}),'介面圖示')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
