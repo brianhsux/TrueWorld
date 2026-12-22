@@ -773,8 +773,37 @@ body.touch #swheel .swc{background:radial-gradient(circle,rgba(24,12,42,.82) 0 4
 @media(orientation:portrait){body.touch #bossbar{left:calc(122px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));top:calc(66px + env(safe-area-inset-top));width:auto;transform:none}
   /* 要打字的視窗靠上，鍵盤彈出來才不會擋住 */
   body.touch :is(#signbox,#namebox){place-items:start center;padding-top:calc(24px + env(safe-area-inset-top))}}
-@media(orientation:portrait){body.touch #xplvl{font-size:13px;top:-16px}}
+
 @media(max-height:440px){body.touch.wheel :is(#cbar,#stats,#xp,#spellhud,#fx){visibility:hidden}}
+
+/* ===== 手機：拍照取景、成就篩選、等級數字 ===== */
+/* 委託卡片只在遊玩時顯示，不蓋住選單和地圖 */
+body:not(.playing) :is(#quest,#daily){display:none!important}
+/* 等級數字移到經驗條左端，不再壓到飢餓圖示 */
+body.touch #xp{width:min(440px,calc(100vw - 58px));margin-left:14px}
+body.touch #xplvl{left:-5px;top:50%;transform:translate(-100%,-50%);font-size:13px;line-height:1}
+#photobar{display:none}
+body.shooting #photobar{position:fixed;z-index:60;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr auto 1fr;gap:12px 34px;align-items:center;justify-items:center;padding:16px 20px calc(22px + env(safe-area-inset-bottom));pointer-events:none}
+#photobar button{pointer-events:auto;cursor:pointer;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;color:#fff3d6;background:rgba(30,19,10,.72);border:2px solid rgba(255,231,163,.55);box-shadow:0 3px 10px rgba(0,0,0,.4)}
+#photobar button[hidden]{display:none}
+#photobar button:active{transform:scale(.93)}
+#photobar button:focus-visible,#achvf button:focus-visible{outline:3px solid #ffe7a3;outline-offset:2px}
+#phclose{grid-column:1;justify-self:end}#phfilt{grid-column:3;justify-self:start}
+#photobar #phsnap{grid-column:2;width:76px;height:76px;background:radial-gradient(circle,#fffaf0 0 56%,rgba(30,19,10,.6) 58%);border:4px solid #fffaf0}
+#phclose::before,#phfilt::before{content:'';width:24px;height:24px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#phclose{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 6l12 12M18 6L6 18'/></svg>")}
+#phfilt{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8.5' r='5.5'/><circle cx='8' cy='15' r='5.5'/><circle cx='16' cy='15' r='5.5'/></svg>")}
+#phtip{grid-column:1/4;padding:5px 14px;border-radius:14px;background:rgba(20,12,6,.66);color:#fff3d6;font-size:13px}
+@media(max-height:440px){body.shooting #photobar{left:auto;top:0;grid-template-columns:auto;grid-template-rows:1fr auto 1fr;gap:18px;padding:16px calc(20px + env(safe-area-inset-right)) 16px 0}
+  #photobar button,#photobar #phsnap{grid-column:1;justify-self:center}#phfilt{grid-row:1;align-self:end}#photobar #phsnap{grid-row:2}#phclose{grid-row:3;align-self:start}
+  #phtip{position:fixed;left:50%;bottom:14px;transform:translateX(-50%)}}
+#achvf{display:flex;gap:6px;margin:8px 0}#achvf.tabhide{display:none}
+#achvf button{flex:1;min-height:44px;border-radius:10px;border:1px solid rgba(255,231,163,.25);background:rgba(20,12,6,.35);color:#e8d6b0;font:inherit;font-size:14px;cursor:pointer}
+#achvf button[aria-pressed=true]{background:linear-gradient(#ffe7a3,#e0b84a);color:#3b2714;font-weight:700;border-color:#2c1d0f}
+#achv[data-f=ok] div:not(.ok),#achv[data-f=todo] div.ok{display:none}
+#achv[data-f=ok]:not(:has(.ok))::after{content:'還沒有完成的成就，先去砍一棵樹吧。';grid-column:1/-1;padding:14px;color:#e8d6b0}
+/* 很小的直式螢幕：法術名稱會被按鈕蓋住，移到搖桿上方 */
+@media(orientation:portrait) and (max-height:600px){body.touch #spellhud{translate:-92px -122px}}
 </style>
 </head>
 <body>
@@ -856,6 +885,7 @@ body.touch #swheel .swc{background:radial-gradient(circle,rgba(24,12,42,.82) 0 4
       <li><i>🔢</i><span><b>換物品</b>點快捷欄，或在上面左右滑</span></li>
       <li><i>🎒</i><span><b>背包</b>右上角。拖曳搬動、點兩下快速移動、長按拿一半，拖到外面就丟掉</span></li>
       <li><i>📦</i><span><b>丟東西</b>右上角方塊按鈕，點一下丟一個，長按丟整組</span></li>
+      <li><i>📷</i><span><b>拍照</b>在選單按「拍照」，滑動取景、兩指縮放，右邊按鈕換濾鏡</span></li>
       <li><i>🗺️</i><span><b>地圖</b>點左上角小地圖，兩指縮放</span></li>
       <li><i>⬇️</i><span><b>蹲</b>切換蹲下（種莓果、靠近狐狸時用）</span></li>
       <li><i>📱</i><span><b>建議</b>橫向持握，可加入主畫面全螢幕玩</span></li>
@@ -2473,7 +2503,7 @@ addEventListener('keydown',e=>{if(!started||(ui&&ui!=='menu'))return;
   if(e.code==='F1'){e.preventDefault();if(!ui)togglePhoto()}else if(e.code==='F2'){e.preventDefault();snapPhoto()}});
 // 暫停選單的「📷 拍照」按鈕（手機沒有 F2 也能截圖）：暫時關掉選單與介面拍一張，再回到選單
 {const b=document.createElement('button');b.id='photobtn';b.className='btn2 alt';b.textContent='📷 拍照';b.hidden=true;$('#playdrag').after(b);
-  b.addEventListener('click',()=>{if(!started)return;const wasPhoto=photoMode;ui=null;$('#menu').hidden=true;document.body.classList.add('photo');
+  b.addEventListener('click',()=>{if(!started)return;if(touchMode){openPhoto();return}const wasPhoto=photoMode;ui=null;$('#menu').hidden=true;document.body.classList.add('photo');
     setTimeout(()=>{snapPhoto();setTimeout(()=>{if(!wasPhoto)document.body.classList.remove('photo');setUI('menu')},500)},350)});
   setInterval(()=>{b.hidden=typeof started==='undefined'||!started},1000)}
 //# sourceURL=js/photo.js
@@ -2649,9 +2679,10 @@ function renderFrame(){if(!bloomOn||gfxQ===0){renderer.setRenderTarget(null);ren
   const c=$('#lensfxchk');c.checked=lensFx;c.addEventListener('change',e=>{lensFx=e.target.checked;localStorage.setItem('lensfx',lensFx?1:0)})}
 // 拍照濾鏡：F4 依序切換「無、黑白、懷舊、冷調電影、夢幻」，會記住上次的選擇（需要開啟泛光與電影調色）
 const PFILT=['無濾鏡','黑白','懷舊','冷調電影','夢幻'];let pFilt=+(localStorage.getItem('pfilt')||0)%PFILT.length;blComp.uniforms.uF.value=pFilt;
-addEventListener('keydown',e=>{if(e.code!=='F4'||!started||(ui&&ui!=='menu'))return;e.preventDefault();
+function nextFilter(){
   if(!bloomOn||gfxQ===0){toast('濾鏡需要在設定開啟「泛光與電影調色」');return}
-  pFilt=(pFilt+1)%PFILT.length;blComp.uniforms.uF.value=pFilt;localStorage.setItem('pfilt',pFilt);toast('🎞️ 濾鏡：'+PFILT[pFilt])});
+  pFilt=(pFilt+1)%PFILT.length;blComp.uniforms.uF.value=pFilt;localStorage.setItem('pfilt',pFilt);toast('🎞️ 濾鏡：'+PFILT[pFilt])}
+addEventListener('keydown',e=>{if(e.code!=='F4'||!started||(ui&&ui!=='menu'))return;e.preventDefault();nextFilter()});
 // 閃電落下時觸發畫面閃白（距離越近越亮，水中不觸發）
 addEventListener('load',()=>{const ol=lightning;lightning=function(tx,tz,own,...r){const v=ol(tx,tz,own,...r);
   if(bolt&&!P.eyeWater){const p=bolt.geometry.attributes.position,i=p.count-1;const d=Math.hypot(p.getX(i)-P.p.x,p.getZ(i)-P.p.z);blLf=Math.max(blLf,clamp(1.1-d/70,.25,1));blLfT=0}return v}});
@@ -3251,6 +3282,33 @@ let aimT=0;
 function tickTouchPlay(dt){if(!touchMode||ui!==null)return;const b=$('#bmode');if(digId===null)b.classList.remove('dig');
   if((aimT-=dt)>0)return;aimT=.12;b.classList.toggle('foe',smartTouch&&!!tapTarget())}
 //# sourceURL=js/touchplay.js
+</script>
+<script>'use strict';
+/* 手機拍照：從選單按「拍照」後先取景再拍。世界暫停，一指滑動轉方向、兩指拉近拉遠，下方是離開、快門、換濾鏡 */
+const PHZ=[1,5];let phBloom=null; // 拍照前的泛光設定：手機預設關閉，套濾鏡時暫時打開，離開後還原
+let phZoom=1;const phP=new Map();let phD=0;
+function phApply(){if(gfxQ>0)bloomOn=phBloom||pFilt>0}
+function openPhoto(){if(!started||dead||ui==='photo')return;phBloom=bloomOn;phApply();phZoom=1;phP.clear();phD=0;setUI('photo');document.body.classList.add('photo','shooting');photoLabel()}
+function photoLabel(){const f=gfxQ>0;$('#phfilt').hidden=!f;$('#phtip').textContent=(f&&pFilt?'濾鏡：'+PFILT[pFilt]:'滑動取景，兩指縮放')+(phZoom>1.04?'　×'+phZoom.toFixed(1):'')}
+{const b=document.createElement('div');b.id='photobar';
+  b.innerHTML='<span id="phtip" role="status"></span><button id="phclose" aria-label="離開拍照"></button><button id="phsnap" aria-label="拍照"></button><button id="phfilt" aria-label="換濾鏡"></button>';document.body.appendChild(b);
+  $('#phclose').addEventListener('click',()=>setUI(null));
+  $('#phsnap').addEventListener('click',()=>{snapPhoto();buzz(15)});
+  $('#phfilt').addEventListener('click',()=>{bloomOn=true;nextFilter();phApply();photoLabel()})}
+const phDist=()=>{const p=[...phP.values()];return p.length>1?Math.max(20,Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)):0};
+canvas.addEventListener('pointerdown',e=>{if(ui!=='photo')return;e.preventDefault();try{canvas.setPointerCapture(e.pointerId)}catch(_){}phP.set(e.pointerId,{x:e.clientX,y:e.clientY});phD=phDist()});
+canvas.addEventListener('pointermove',e=>{const p=phP.get(e.pointerId);if(!p||ui!=='photo')return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(phP.size>1){const d=phDist();phZoom=clamp(phZoom*d/phD,...PHZ);phD=d;photoLabel()}else turnBy(dx/phZoom,dy/phZoom)});
+const phUp=e=>{if(phP.delete(e.pointerId))phD=phDist()};canvas.addEventListener('pointerup',phUp);canvas.addEventListener('pointercancel',phUp);
+addEventListener('keydown',e=>{if(ui==='photo'&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();setUI(null)}},true);
+// 不管從哪裡離開（按叉、切到別的 app、重生畫面），介面都要恢復
+addEventListener('load',()=>{const o=setUI;setUI=function(n,...a){if(n!=='photo'&&document.body.classList.contains('shooting')){document.body.classList.remove('shooting');document.body.classList.toggle('photo',photoMode);phP.clear();if(phBloom!==null){bloomOn=phBloom;phBloom=null}}return o(n,...a)}});
+
+/* 成就篩選：全部、未完成、已完成 */
+{const el=$('#achv'),b=document.createElement('div');b.id='achvf';b.setAttribute('role','group');b.setAttribute('aria-label','篩選成就');
+  b.innerHTML=[['','全部'],['todo','未完成'],['ok','已完成']].map(([k,n])=>`<button data-f="${k}" aria-pressed="${!k}">${n}</button>`).join('');el.before(b);
+  b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;el.dataset.f=t.dataset.f;for(const c of b.children)c.setAttribute('aria-pressed',c===t)})}
+//# sourceURL=js/touchphoto.js
 </script>
 <script>'use strict';
 /* 受擊方向：被附近的敵對生物打到時，畫面中央周圍會出現一道紅色弧光，指向攻擊者所在的方向（背後的攻擊會出現在下方），1 秒後淡出 */
@@ -9855,13 +9913,13 @@ function frame(now){
   if(ready&&!dead)safe('survivalTick',()=>survivalTick(live?dt:0),true);
   camShake=Math.max(0,camShake-dt);
   camera.position.set(P.p.x,P.p.y+1.62,P.p.z);camera.rotation.set(P.pitch+(camShake?Math.sin(now/20)*camShake*.08:0),P.yaw,camShake?Math.sin(now/27)*camShake*.1:0);
-  const tf=spying()?baseFov/5:baseFov+(P.fly||P.sprint?9:0);if(Math.abs(camera.fov-tf)>.1){camera.fov+=(tf-camera.fov)*Math.min(1,dt*8);camera.updateProjectionMatrix()}
+  const tf=ui==='photo'?baseFov/phZoom:spying()?baseFov/5:baseFov+(P.fly||P.sprint?9:0);if(Math.abs(camera.fov-tf)>.1){camera.fov+=(tf-camera.fov)*Math.min(1,dt*8);camera.updateProjectionMatrix()}
   {const eb=getBlock(Math.floor(camera.position.x),Math.floor(camera.position.y),Math.floor(camera.position.z));P.eyeWater=eb===WATER||eb===KELP}
   P.eyeLava=getBlock(Math.floor(camera.position.x),Math.floor(camera.position.y),Math.floor(camera.position.z))===LAVA;
   const wv=$('#water');wv.style.display=P.eyeWater||P.eyeLava?'block':'none';wv.classList.toggle('lava',P.eyeLava);
   $('#fire').style.opacity=survival()&&P.fire>0&&!dead?1:0;
   safe('sky',()=>sky(dt,P.eyeWater,P.eyeLava),true);safe('stepParts',()=>stepParts(dt));safe('stepEnts',()=>stepEnts(dt));safe('drawStats',()=>drawStats(),true);safe('tickFurnaces',()=>tickFurnaces(dt));if(uf%30===0)safe('drawXP',()=>drawXP())
-  if(ui!=='menu'){safe('tickMobs',()=>tickMobs(dt));safe('tickPlants',()=>tickPlants(dt));safe('tickFalling',()=>tickFalling(dt));safe('tickMap',()=>tickMap(dt));safe('tickArrows',()=>tickArrows(dt));safe('tickAchv',()=>tickAchv(dt));safe('tickWater',()=>tickWater(dt));safe('tickSpawners',()=>tickSpawners(dt));safe('tickVillages',()=>tickVillages(dt));safe('tickWeather',()=>tickWeather(dt));safe('tickFishing',()=>tickFishing(dt));safe('tickOrbs',()=>tickOrbs(dt));safe('tickCarts',()=>tickCarts(dt))}
+  if(ui!=='menu'&&ui!=='photo'){safe('tickMobs',()=>tickMobs(dt));safe('tickPlants',()=>tickPlants(dt));safe('tickFalling',()=>tickFalling(dt));safe('tickMap',()=>tickMap(dt));safe('tickArrows',()=>tickArrows(dt));safe('tickAchv',()=>tickAchv(dt));safe('tickWater',()=>tickWater(dt));safe('tickSpawners',()=>tickSpawners(dt));safe('tickVillages',()=>tickVillages(dt));safe('tickWeather',()=>tickWeather(dt));safe('tickFishing',()=>tickFishing(dt));safe('tickOrbs',()=>tickOrbs(dt));safe('tickCarts',()=>tickCarts(dt))}
   safe('tickPortal',()=>tickPortal(dt));safe('tickBoats',()=>tickBoats(dt));safe('tickMusic',()=>tickMusic(dt));safe('tickTNT',()=>tickTNT(dt));safe('tickCircuit',()=>tickCircuit(dt));safe('tickBrews',()=>tickBrews(dt));safe('tickEffects',()=>tickEffects(dt));safe('tickBoss',()=>tickBoss(dt));safe('tickRockets',()=>tickRockets(dt));safe('stepGlow',()=>stepGlow(dt));safe('tickCompass',()=>tickCompass());safe('tickStats',()=>tickStats(dt,live));safe('tickFireflies',()=>tickFireflies(dt));safe('tickShield',()=>tickShield(dt));safe('tickBees',()=>tickBees(dt));safe('tickSpy',()=>tickSpy(dt));safe('tickCamps',()=>tickCamps(dt));safe('tickTemple',()=>tickTemple());safe('rideSync',()=>rideSync());safe('tickGolemVillages',()=>tickGolemVillages(dt));safe('tickJukes',()=>tickJukes(dt));safe('tickWps',()=>tickWps());safe('tickBalls',()=>tickBalls(dt));safe('tickExplore',()=>tickExplore(dt));safe('tickEyes',()=>tickEyes(dt));safe('tickVoidPortal',()=>tickVoidPortal(dt));safe('tickDragon',()=>tickDragon(dt));safe('tickHens',()=>tickHens(dt));safe('tickBloodMoon',()=>tickBloodMoon());safe('tickNames',()=>tickNames());safe('tickPoison',()=>tickPoison(dt));safe('tickCaveSpiders',()=>tickCaveSpiders(dt));safe('tickBells',()=>tickBells(dt));safe('tickBeacons',()=>tickBeacons(dt));safe('tickBears',()=>tickBears(dt));safe('tickTrader',()=>tickTrader(dt));safe('tickBerry',()=>tickBerry(dt));safe('tickFoxes',()=>tickFoxes(dt));safe('tickBestiary',()=>tickBestiary(dt));safe('tickTridents',()=>tickTridents(dt));safe('tickSandstorm',()=>tickSandstorm(dt));safe('tickSprings',()=>tickSprings(dt));safe('tickMeteors',()=>tickMeteors(dt));safe('tickHoppers',()=>tickHoppers(dt));safe('tickSeason',()=>tickSeason(dt));safe('tickWildlife',()=>tickWildlife(dt));safe('tickDolphins',()=>tickDolphins(dt));safe('tickOutposts',()=>tickOutposts(dt));safe('tickSquid',()=>tickSquid(dt));safe('tickAxolotl',()=>tickAxolotl(dt));safe('tickCopper',()=>tickCopper(dt));safe('tickGoat',()=>tickGoat(dt));safe('tickBanners',()=>tickBanners(dt));safe('tickRainbow',()=>tickRainbow(dt));safe('tickAurora',()=>tickAurora(dt));safe('tickLeaffall',()=>tickLeaffall(dt));safe('tickDaySensors',()=>tickDaySensors(dt));safe('tickTargets',()=>tickTargets(dt));safe('tickCauldrons',()=>tickCauldrons(dt));safe('tickVolcano',()=>tickVolcano(dt));safe('tickCrows',()=>tickCrows(dt));safe('tickObservers',()=>tickObservers(dt));safe('tickBottles',()=>tickBottles(dt));safe('tickIsle',()=>tickIsle(dt));safe('tickTurtleEggs',()=>tickTurtleEggs(dt));safe('tickLighthouse',()=>tickLighthouse(dt));safe('tickKite',()=>tickKite(dt));safe('tickGhosts',()=>tickGhosts(dt));safe('tickWitch',()=>tickWitch(dt));safe('tickWindmill',()=>tickWindmill(dt));safe('tickChimes',()=>tickChimes(dt));safe('tickLizards',()=>tickLizards(dt));safe('tickEcho',()=>tickEcho(dt));safe('tickSnails',()=>tickSnails(dt));safe('tickRaccoon',()=>tickRaccoon(dt));safe('tickQuicksand',()=>tickQuicksand(dt));safe('tickGeyser',()=>tickGeyser(dt));safe('tickGhostShip',()=>tickGhostShip(dt));safe('tickYeti',()=>tickYeti(dt));safe('tickFountains',()=>tickFountains(dt));safe('tickWhale',()=>tickWhale(dt));safe('tickOwls',()=>tickOwls(dt));safe('tickTumble',()=>tickTumble(dt));safe('tickTornado',()=>tickTornado(dt));safe('tickEclipse',()=>tickEclipse(dt));safe('tickQuake',()=>tickQuake(dt));safe('tickDragonflies',()=>tickDragonflies(dt));safe('tickFireplace',()=>tickFireplace(dt));safe('tickXmas',()=>tickXmas(dt));safe('tickSanta',()=>tickSanta(dt));safe('tickSnowfight',()=>tickSnowfight(dt));safe('tickShootStar',()=>tickShootStar(dt));safe('tickHummingbirds',()=>tickHummingbirds(dt));safe('tickBubbles',()=>tickBubbles(dt));safe('tickPlanes',()=>tickPlanes(dt));safe('tickSloths',()=>tickSloths(dt));safe('tickPhoenix',()=>tickPhoenix(dt));safe('tickUnicorn',()=>tickUnicorn(dt));safe('tickOtters',()=>tickOtters(dt));safe('tickLanterns',()=>tickLanterns(dt));safe('tickMagic',()=>tickMagic(dt));safe('tickMagicRealm',()=>tickMagicRealm(dt));safe('tickMagicLife',()=>tickMagicLife(dt));safe('tickWizard',()=>tickWizard(dt));safe('tickColossus',()=>tickColossus(dt));safe('tickArcane',()=>tickArcane(dt));safe('tickVaults',()=>tickVaults(dt));safe('tickBroom',()=>tickBroom(dt));safe('tickMoonFx',()=>tickMoonFx(dt));safe('tickSkyCity',()=>tickSkyCity(dt));safe('tickWaystones',()=>tickWaystones(dt));safe('tickDrake',()=>tickDrake(dt));safe('tickWarden',()=>tickWarden(dt));safe('tickElves',()=>tickElves(dt));safe('tickPegasus',()=>tickPegasus(dt));safe('tickDynLights',()=>tickDynLights());safe('tickShimmer',()=>tickShimmer(dt));safe('tickSpellHud',()=>tickSpellHud());safe('tickStarRain',()=>tickStarRain(dt));safe('tickQuests',()=>tickQuests(dt));safe('tickRecall',()=>tickRecall(dt));safe('tickCGolems',()=>tickCGolems(dt));safe('tickTide',()=>tickTide(dt));safe('tickWells',()=>tickWells(dt));safe('tickPoly',()=>tickPoly(dt));safe('tickLibrary',()=>tickLibrary(dt));safe('tickRunes',()=>tickRunes(dt));safe('tickMagSky',()=>tickMagSky(dt));safe('tickLich',()=>tickLich(dt));safe('tickRobe',()=>tickRobe(dt));safe('tickTimeField',()=>tickTimeField(dt));safe('tickFlare',()=>tickFlare(dt));safe('tickPixie',()=>tickPixie(dt));safe('tickSplash',()=>tickSplash(dt));safe('tickWandGlow',()=>tickWandGlow(dt));safe('tickManaWell',()=>tickManaWell(dt));safe('tickIslandDust',()=>tickIslandDust(dt));safe('tickDaily',()=>tickDaily(dt));safe('tickMist',()=>tickMist(dt));safe('tickButterflies',()=>tickButterflies(dt));safe('tickVignette',()=>tickVignette(dt));safe('tickCastCircle',()=>tickCastCircle(dt));safe('tickManaStorm',()=>tickManaStorm(dt));safe('tickMoon',()=>tickMoon(dt));safe('tickSunGlow',()=>tickSunGlow(dt));safe('tickMilkyWay',()=>tickMilkyWay(dt));safe('tickFootprints',()=>tickFootprints(dt));safe('tickBreath',()=>tickBreath(dt));safe('tickWet',()=>tickWet(dt));safe('tickCdRing',()=>tickCdRing(dt));safe('tickDmgNum',()=>tickDmgNum(dt));safe('tickMobBars',()=>tickMobBars(dt));safe('tickLowHp',()=>tickLowHp(dt));safe('tickHitDir',()=>tickHitDir(dt));safe('tickPickFeed',()=>tickPickFeed(dt));safe('tickKillStreak',()=>tickKillStreak(dt));safe('tickAreaTitle',()=>tickAreaTitle(dt));safe('tickNoMana',()=>tickNoMana(dt));safe('tickTargetInfo',()=>tickTargetInfo(dt));safe('tickComboHud',()=>tickComboHud(dt));safe('tickTpFlash',()=>tickTpFlash(dt));safe('tickGodRay',()=>tickGodRay(dt));safe('tickGlint',()=>tickGlint(dt));safe('tickOvercharge',()=>tickOvercharge(dt));safe('tickTouchMagic',()=>tickTouchMagic(dt));safe('tickTrails',()=>tickTrails(dt));safe('tickMotes',()=>tickMotes(dt));safe('tickMiasma',()=>tickMiasma(dt));safe('tickNightVision',()=>tickNightVision(dt));safe('tickDuskTip',()=>tickDuskTip());safe('tickTouchPlay',()=>tickTouchPlay(dt))
   safe('updateHand',()=>updateHand(dt,live&&P.ground&&Math.hypot(P.v.x,P.v.z)>1));
   const h=live?ray(reach()):null;sel.visible=!!h;if(h)sel.position.set(h.x+.5,h.y+.5,h.z+.5);

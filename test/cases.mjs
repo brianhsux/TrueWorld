@@ -46,6 +46,15 @@ export const cases=[
   await pg.eval(()=>{globalThis.D=[];const o=dropSelected;dropSelected=a=>{D.push(!!a);inv[0]={id:DIRT,n:20};o(a)}});
   await pg.touch('Start',b);await pg.sleep(80);await pg.touch('End');await pg.sleep(100);eq(await pg.eval('D'),[false],'點一下丟一個');
   await pg.touch('Start',b);await pg.sleep(800);await pg.touch('End');await pg.sleep(100);eq(await pg.eval('D'),[false,true],'長按丟整組')}},
+{name:'手機：拍照先取景，離開後介面恢復',mobile:true,async run(pg){await pg.load();await pg.play();
+  await pg.eval(()=>{T.calm();T.pad();bloomOn=false;pFilt=0;inv.fill(null);inv[0]={id:DIRT,n:20};slot=0;P.pitch=-.7;setUI('menu');$('#photobtn').hidden=false;$('#photobtn').click();globalThis.N0=ST.photos||0;HTMLAnchorElement.prototype.click=()=>{}});
+  const mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),tap=async p=>{await pg.touch('Start',p);await pg.touch('End');await pg.sleep(150)};
+  const st=()=>pg.eval(()=>({ui,yaw:P.yaw,n:inv[0].n,hud:!!$('#bmode').offsetParent,photos:(ST.photos||0)-N0,zoom:phZoom}));
+  const a=await st();eq([a.ui,a.hud],['photo',false],'進入取景');await pg.touch('Start',[200,300]);await pg.touch('Move',[260,300]);await pg.touch('End');const b=await st();ok(Math.abs(b.yaw-a.yaw)>.05,'滑動沒有轉方向');
+  await tap([200,300]);eq((await st()).n,20,'取景時點畫面不會放方塊');
+  await pg.touch('Start',[150,300],[230,300]);await pg.touch('Move',[110,300],[270,300]);await pg.touch('End');ok((await st()).zoom>1.5,'兩指拉開沒有拉近');
+  await tap(await mid('#phfilt'));eq(await pg.eval('[pFilt,bloomOn]'),[1,true],'換到第一個濾鏡');
+  await tap(await mid('#phsnap'));eq((await st()).photos,1,'按快門拍一張');await tap(await mid('#phclose'));const c=await st();eq([c.ui,c.hud,await pg.eval("/photo|shooting/.test(document.body.className)"),await pg.eval('bloomOn')],[null,true,false,false],'離開後恢復')}},
 {name:'某個功能出錯時畫面照常更新',async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(()=>{const a=tickCrows,b=renderFrame;let bad=0,drawn=0;tickCrows=()=>{bad++;throw new Error('故意的')};renderFrame=()=>{drawn++;b()};try{for(let i=0;i<60;i++)T.step(1)}finally{tickCrows=a;renderFrame=b;const t=[...tickTold];tickTold.clear();tickErr.clear();return[bad,drawn,t]}});
   eq(r,[30,60,['tickCrows']],'出錯次數、畫出的幀數、回報的功能');eq(pg.errors.length,1,'主控台錯誤數');pg.errors.length=0}},

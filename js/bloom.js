@@ -101,9 +101,10 @@ function renderFrame(){if(!bloomOn||gfxQ===0){renderer.setRenderTarget(null);ren
   const c=$('#lensfxchk');c.checked=lensFx;c.addEventListener('change',e=>{lensFx=e.target.checked;localStorage.setItem('lensfx',lensFx?1:0)})}
 // 拍照濾鏡：F4 依序切換「無、黑白、懷舊、冷調電影、夢幻」，會記住上次的選擇（需要開啟泛光與電影調色）
 const PFILT=['無濾鏡','黑白','懷舊','冷調電影','夢幻'];let pFilt=+(localStorage.getItem('pfilt')||0)%PFILT.length;blComp.uniforms.uF.value=pFilt;
-addEventListener('keydown',e=>{if(e.code!=='F4'||!started||(ui&&ui!=='menu'))return;e.preventDefault();
+function nextFilter(){
   if(!bloomOn||gfxQ===0){toast('濾鏡需要在設定開啟「泛光與電影調色」');return}
-  pFilt=(pFilt+1)%PFILT.length;blComp.uniforms.uF.value=pFilt;localStorage.setItem('pfilt',pFilt);toast('🎞️ 濾鏡：'+PFILT[pFilt])});
+  pFilt=(pFilt+1)%PFILT.length;blComp.uniforms.uF.value=pFilt;localStorage.setItem('pfilt',pFilt);toast('🎞️ 濾鏡：'+PFILT[pFilt])}
+addEventListener('keydown',e=>{if(e.code!=='F4'||!started||(ui&&ui!=='menu'))return;e.preventDefault();nextFilter()});
 // 閃電落下時觸發畫面閃白（距離越近越亮，水中不觸發）
 addEventListener('load',()=>{const ol=lightning;lightning=function(tx,tz,own,...r){const v=ol(tx,tz,own,...r);
   if(bolt&&!P.eyeWater){const p=bolt.geometry.attributes.position,i=p.count-1;const d=Math.hypot(p.getX(i)-P.p.x,p.getZ(i)-P.p.z);blLf=Math.max(blLf,clamp(1.1-d/70,.25,1));blLfT=0}return v}});
