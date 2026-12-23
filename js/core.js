@@ -197,6 +197,8 @@ const BGTAB=1176;defB(BGTAB,'棋桌',[333,332,8],{transp:1,hard:1,tool:'axe',sha
 /* 楓葉三色與花海的花 */
 const MPL=1192,WFL=1195,WFLN=['薰衣草','粉紅鬱金香','橘色鬱金香','雛菊','向日葵','鈴蘭'];['紅','橘','金'].forEach((n,k)=>defB(MPL+k,n+'楓葉',[337+k,337+k,337+k],{transp:1,hard:.2}));
 WFLN.forEach((n,k)=>defB(WFL+k,n,[340+k,340+k,340+k],{transp:1,solid:0,hard:0,shape:'cross'}));const isMapleLeaf=b=>b>=MPL&&b<MPL+3,isWFlower=b=>b>=WFL&&b<WFL+6;
+/* 迷你高爾夫 */
+const GHOLE=1201,GTEE=1202,GTURF=1203;defB(GHOLE,'球洞',[346,347,2],{transp:1,hard:.6,shape:'ghole'});defB(GTEE,'發球台',[348,347,2],{hard:.6});defB(GTURF,'人工草皮',[349,347,2],{hard:.5});
 const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
 for(let b=0;b<NB;b++){const d=BL[b];if(!d){if(b<256)SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
 AOQ[SPAWNER]=0;AOQ[ICE]=0;
@@ -296,7 +298,7 @@ defI(SNOWBALL,'雪球',{art:'snowball',stack:16});
 defI(FRAME,'物品展示框',{art:'frame'});
 defI(SHARD,'紫水晶碎片',{art:'shard'});
 defI(SPYGLASS,'望遠鏡',{art:'spyglass',stack:1});
-const SYRUP=567,PANCAKE=568;defI(SYRUP,'楓糖漿',{art:'syrup',food:4,sat:1,stack:16});defI(PANCAKE,'楓糖鬆餅',{art:'pancake',food:11,sat:1.3});
+const GCLUB=569;defI(GCLUB,'高爾夫球桿',{art:'golf',stack:1});const SYRUP=567,PANCAKE=568;defI(SYRUP,'楓糖漿',{art:'syrup',food:4,sat:1,stack:16});defI(PANCAKE,'楓糖鬆餅',{art:'pancake',food:11,sat:1.3});
 defI(HONEY,'蜂蜜瓶',{art:'honey',food:6,sat:1.2,stack:16});
 defI(SHIELD,'盾牌',{art:'shield',stack:1,dur:200});
 defI(COMPASS,'指南針',{art:'compass',stack:1});
