@@ -3,7 +3,7 @@
 const VX=-60000,VZ=0,VTOP=50;const inVoid=x=>x<=-40000;
 function voidPillars(){const r=[];for(let k=0;k<8;k++){const a=k*Math.PI/4+.3,x=Math.round(VX+Math.cos(a)*27),z=Math.round(VZ+Math.sin(a)*27);r.push([x,z,VTOP+10+((k*5)%4)*4])}return r}
 function voidRadius(x,z){const a=Math.atan2(z-VZ,x-VX);return 42+Math.sin(a*3)*3+Math.cos(a*5)*2}
-function voidFill(ch){const d=ch.data,X0=ch.cx*CS,Z0=ch.cz*CS,pil=voidPillars();
+function voidFill(ch){if(ch.cz*CS>=10000){towerFill(ch);return}const d=ch.data,X0=ch.cx*CS,Z0=ch.cz*CS,pil=voidPillars();
   for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){const wx=X0+x,wz=Z0+z,r=Math.hypot(wx-VX,wz-VZ),R=voidRadius(wx,wz);
     if(r<R){const f=1-(r/R)**2,top=VTOP+Math.round(hash(wx>>2,601,wz>>2)*1.5-(r/R)*2),th=Math.round(f*20+2);for(let y=top-th;y<=top;y++)d[x+z*CS+y*CSCS]=PALE}
     // 中央的回程傳送門（基岩盆）
@@ -25,6 +25,6 @@ function tickVoidPortal(dt){
   pendingVoid=to;P.p.set(to.x,H-6,to.z);P.v.set(0,0,0);P.fallY=null;P.fly=!survival()&&P.fly;ready=false;tkey='';snd('portal');
   for(const m of[...mobs])if(!m.tame&&!m.owned&&!m.label&&!m.D.free)removeMob(m);for(const m of mobs)if(m.tame&&!m.sit)m.p.set(to.x,H-6,to.z+1)}
 // 虛空裡只會出現暗影行者
-function voidSpawn(){if(!survival()||diff===0)return;let n=0;for(const m of mobs)if(m.type==='shade')n++;if(n>=5)return;
+function voidSpawn(){if(inTower())return;if(!survival()||diff===0)return;let n=0;for(const m of mobs)if(m.type==='shade')n++;if(n>=5)return;
   const a=Math.random()*6.28,r=12+Math.random()*20,x=Math.floor(P.p.x+Math.sin(a)*r),z=Math.floor(P.p.z+Math.cos(a)*r);if(!loadedAt(x,z))return;
   for(let y=VTOP+6;y>VTOP-8;y--)if(getBlock(x,y-1,z)===PALE&&getBlock(x,y,z)===AIR&&getBlock(x,y+1,z)===AIR&&getBlock(x,y+2,z)===AIR){spawnMob('shade',x+.5,y+.02,z+.5);return}}

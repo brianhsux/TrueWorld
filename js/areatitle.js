@@ -3,7 +3,7 @@
    同一個地方要離開 20 秒以上再回來才會重新顯示，避免在交界處一直跳 */
 const AREA_N={beach:'海灘',badlands:'惡地',plains:'草原',jungle:'叢林',taiga:'針葉林',swamp:'沼澤',desert:'沙漠',mount:'高山',cherry:'櫻花林',icespike:'冰刺平原'};
 let atEl=null,atCur='',atT=0,atShow=0,atCand='',atCandT=0;const atSeen=new Map();
-function areaName(){if(inMagic(P.p.x))return '✨ 魔法秘境';if(inNether(P.p.x))return '🔥 異界・'+NBN[nbio(Math.floor(P.p.x),Math.floor(P.p.z))];if(inVoid(P.p.x))return '🌌 虛空';
+function areaName(){if(inMagic(P.p.x))return '✨ 魔法秘境';if(inNether(P.p.x))return '🔥 異界・'+NBN[nbio(Math.floor(P.p.x),Math.floor(P.p.z))];if(inTower())return '無盡之塔';if(inVoid(P.p.x))return '🌌 虛空';
   if(P.p.y<SEA-12&&!P.eyeWater)return '地底洞穴';const c=column(Math.floor(P.p.x),Math.floor(P.p.z));return AREA_N[c.bio]||''}
 function tickAreaTitle(dt){atT-=dt;if(atShow>0){atShow-=dt;atEl.style.opacity=Math.min(1,atShow/.8,(3.6-atShow)/.6);if(atShow<=0)document.body.classList.remove('attl')}
   if(atT>0||!ready||ui!==null)return;atT=.5;const n=areaName();if(!n||n===atCur){atCand='';return}

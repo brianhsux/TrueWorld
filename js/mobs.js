@@ -539,7 +539,7 @@ function tickMobs(dt){
     if((bx||bz)&&want){if(D.climb)mb.v.y=3.5;else if(mb.ground)mb.v.y=8.4;else if(!chasing)mb.dir+=1}
     // 白天曬太陽的殭屍會燃燒
     if((mb.type==='zombie'||mb.type==='skeleton')&&daylight>.6&&!inW&&rainAmt<.5){const c=chunks.get(K(Math.floor(p.x)>>4,Math.floor(p.z)>>4));
-      if(c&&p.y+1>=c.hmap[(Math.floor(p.x)&15)+(Math.floor(p.z)&15)*CS]){mb.burnT-=dt;if(Math.random()<dt*8)burst(p.x-.5,p.y+1,p.z-.5,FURNACE_LIT,1,.5);if(mb.burnT<=0){mb.burnT=1;hurtMob(mb,1,null)}}}
+      if(c&&!inTower()&&p.y+1>=c.hmap[(Math.floor(p.x)&15)+(Math.floor(p.z)&15)*CS]){mb.burnT-=dt;if(Math.random()<dt*8)burst(p.x-.5,p.y+1,p.z-.5,FURNACE_LIT,1,.5);if(mb.burnT<=0){mb.burnT=1;hurtMob(mb,1,null)}}}
     // 著火（火焰附魔）
     if(mb.fireT>0){mb.fireT-=dt;if(Math.random()<dt*10)burst(p.x-.5,p.y+.6,p.z-.5,FURNACE_LIT,1,.6);mb.fireTick=(mb.fireTick||0)-dt;if(mb.fireTick<=0){mb.fireTick=1;hurtMob(mb,1,null)}}
     // 叫聲

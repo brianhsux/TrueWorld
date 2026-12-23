@@ -101,7 +101,7 @@ function tickMining(dt){
   breakCool=Math.max(0,breakCool-dt);
   attackCool=Math.max(0,attackCool-dt);
   if(!breaking||ui||dead){stopMining();return}
-  const h=ray(reach()),m=mobRay(reach()-1.4),cr=cartRay(4);
+  const h=inTower()?null:ray(reach()),m=mobRay(reach()-1.4),cr=cartRay(4);
   if(cr&&(!h||cr.t<h.t)&&(!m||cr.t<m.t)){stopMining();if(breakCool<=0){removeCart(cr.cart,true);snd('break');swing();breakCool=.3}return}
   if(m&&(!h||m.t<h.t)){stopMining();if(attackCool<=0)attackMob(m.mob);return}
   if(!h){stopMining();return}
@@ -163,6 +163,8 @@ function useAction(){
   if(s&&s.id===WHISTLE){useWhistle();return}
   if(s&&s.id===WINDB){useWind();return}
   if(s&&s.id===POUCH){openBag(s);return}
+  if(s&&s.id===TKEY&&!inTower()){useTowerKey();swing();return}
+  if(towerSolid(s)){toast('塔裡不能放東西');return}
   if(s&&s.id===RAIDS){useRaidScroll();return}
   if(s&&s.id===SEYE){useEye(h);return}
   if(s&&s.id===EGG){useEgg();return}

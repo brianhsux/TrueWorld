@@ -76,7 +76,8 @@ function blSize(){renderer.getDrawingBufferSize(blm.v);const w=blm.v.x|0,h=blm.v
   const q=Math.max(1,w>>2),r=Math.max(1,h>>2);blm.rtA=new THREE.WebGLRenderTarget(q,r);blm.rtB=new THREE.WebGLRenderTarget(q,r);blm.rtC=new THREE.WebGLRenderTarget(q,r)}
 function blPass(m,to){blQuad.material=m;renderer.setRenderTarget(to);renderer.render(blScene,blCam)}
 // 取代原本的 renderer.render(scene,camera)
-function renderFrame(){if(!bloomOn||gfxQ===0){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
+// 顯示卡資源剛被收回、事件還沒送到的那一瞬間不能畫，不然 three.js 會出錯
+function renderFrame(){if(renderer.getContext().isContextLost())return;if(!bloomOn||gfxQ===0){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
   blSize();renderer.setRenderTarget(blm.rtS);renderer.render(scene,camera);
   // 白天門檻高、強度低，避免整片天空和雪地發白；夜晚與秘境的光源更明顯
   const nightK=1-clamp(daylight,0,1),magic=inMagic(P.p.x)?1:0;blBright.uniforms.uThr.value=.55+.38*(1-nightK)-magic*.05;

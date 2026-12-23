@@ -374,6 +374,18 @@ export const cases=[
       armor[1]={id:ARMOR+1,n:1,d:200,e:{thorns:3}};const m=spawnMob('zombie',x+1.5,y,z+.5),h0=m.hp;for(let i=0;i<40&&m.hp===h0;i++)thornsHit(m);if(m.hp===h0)bad.push('荊棘沒有反擊');removeMob(m);armor.fill(null);
       const sl=id=>{enchSlot={id,n:1,d:100};const S=new Set();for(let i=0;i<400;i++){enchSeed=i*7919;for(const o of enchOptions()){S.add(o.k);if(!ENCH[o.k].desc)bad.push('沒有說明 '+o.k)}}enchSlot=null;return S};const A=sl(ARMOR),B=sl(ARMOR+3);if(!A.has('breath')||A.has('feather')||!B.has('feather')||!B.has('swift')||B.has('breath'))bad.push('盔甲部位對錯附魔');
       return bad}),'附魔擴充')}},
+  {name:'無盡之塔：進塔、清層、選祝福、守層者、倒下不掉東西、離開領獎',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    const home=await pg.eval(()=>{T.calm();const[x,y,z]=T.pad();clearMobs();clearEnts();diff=2;inv.fill(null);slot=0;inv[0]={id:TKEY,n:2};inv[1]={id:DIAMOND,n:5};P.hp=20;P.food=20;useTowerKey();return[x,y,z,P.p.x]});
+    await pg.until(()=>ready&&!towerPend&&inTower()&&tower.st!=='move',20000);
+    none(await pg.eval(()=>{const bad=[];if(countItem(TKEY)!==1)bad.push('沒有用掉鑰匙');T.step(5);if(Math.abs(P.p.y-(TWY+1))>.1)bad.push('沒有站在地板上 '+P.p.y);tower.wait=.01;T.step(3);if(tower.st!=='fight'||tower.list.length<2)bad.push('第一層沒有敵人 '+tower.list.length);
+      const b0=getBlock(...[VX+8,TWY,TWZ+8]);breakBlock({x:VX+8,y:TWY,z:TWZ+8,b:b0});if(getBlock(VX+8,TWY,TWZ+8)!==b0)bad.push('塔的地板可以被挖');for(const m of[...tower.list])hurtMob(m,899,P.p);T.step(30);if(ui!=='tower'||document.querySelectorAll('.twcard').length!==3)bad.push('沒有跳出祝福 '+ui);tower.opts[0]='edge';tower.b.revive=1;tower.f=4;towerPick('edge');return bad}),'第一層');
+    await pg.until(()=>ready&&!towerPend&&tower.st==='wait',20000);
+    none(await pg.eval(()=>{const bad=[];if(tower.f!==5||tb('edge')!==1)bad.push('層數或祝福不對');tower.wait=.01;T.step(3);if(!tower.list.some(m=>m.boss5))bad.push('第五層沒有守層者');P.hurtT=0;damage(500,'測試');if(dead||tb('revive')||P.hp!==10)bad.push('重生沒有作用');for(let q=0;q<6&&tower.st==='fight';q++){for(const m of[...tower.list])hurtMob(m,899,P.p);T.step(30)}if(ui!=='tower')bad.push('第五層清不掉');if(ST.towerBest!==5)bad.push('最高層數 '+ST.towerBest);towerEnd(false);return bad}),'第五層');
+    await pg.until(()=>ready&&!towerPend&&!inTower(),20000);
+    none(await pg.eval(([x,y,z])=>{const bad=[];if(tower||Math.hypot(P.p.x-x,P.p.z-z)>2)bad.push('沒有回到原地');if(countItem(EMERALD)<5)bad.push('獎勵太少');if(!inv.some(s=>s&&s.e&&Object.keys(s.e).length))bad.push('沒有附魔裝備');P.hp=20;slot=0;useTowerKey();return bad},home),'離開');
+    await pg.until(()=>ready&&!towerPend&&inTower()&&tower.st==='wait',20000);
+    await pg.eval(()=>{P.hurtT=0;damage(999,'測試')});await pg.until(()=>ready&&!towerPend&&!inTower(),20000);
+    none(await pg.eval(()=>{const bad=[];if(dead)bad.push('在塔裡死了');if(countItem(DIAMOND)<5)bad.push('倒下掉了東西');return bad}),'倒下')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
