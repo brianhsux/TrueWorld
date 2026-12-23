@@ -356,7 +356,7 @@ export const cases=[
     const p0=await pg.eval(()=>{T.calm();const[x,y,z]=T.pad();clearMobs();clearEnts();inv.fill(null);slot=0;P.yaw=0;for(let k=0;k<7;k++)inv[k]={id:FURN0+k,n:2};return[x,y,z]});
     none(await pg.eval(([x,y,z])=>{const bad=[],put=k=>{slot=k;const n=decor.length;if(placeDecor({x:x-3+k,y:y-1,z:z-3,n:[0,1,0]},FURN0+k))useSelected(1);if(decor.length!==n+1)bad.push(FURN[k][0]+'放不下去');return decor[decor.length-1]};const D=[0,1,2,3,4,5,6].map(put);if(countItem(FURN0)!==1)bad.push('沒有扣數量');if(!achieved.has('furnall'))bad.push('沒有居家達人');
       slot=8;mountCart(D[0]);if(!P.riding)bad.push('坐不下去');T.step(3);if(Math.abs(P.p.y-(y-.5))>.01)bad.push('坐的高度不對');P.hp=10;P.food=20;for(let i=0;i<50;i++)tickFurn(.1);if(P.hp<=10)bad.push('坐著沒有回血');keys.Space=true;T.step(1);keys.Space=false;T.step(20);if(P.riding)bad.push('站不起來');if(P.p.y<y-.05)bad.push('起身後卡進地板 '+P.p.y);
-      inv[8]={id:DYE+2,n:1};mountCart(D[1]);if(D[1].text!=='2'||inv[8])bad.push('沙發沒有換色');mountCart(D[3]);if(D[3].text!=='0')bad.push('燈關不掉');dlCand.length=0;furnLights();if(dlCand.length)bad.push('關燈還會亮');mountCart(D[3]);furnLights();if(!dlCand.length)bad.push('開燈不會亮');
+      inv[8]={id:DYE+2,n:1};mountCart(D[1]);if(D[1].text!=='2'||inv[8])bad.push('沙發沒有換色');mountCart(D[3]);if(D[3].text!=='0')bad.push('燈關不掉');dlCand.length=0;aquL=[];furnLights();if(dlCand.length)bad.push('關燈還會亮');mountCart(D[3]);furnLights();if(!dlCand.length)bad.push('開燈不會亮');
       inv[8]={id:F_KOI,n:1};mountCart(D[6]);if(+D[6].text!==F_KOI||!D[6].fish||inv[8])bad.push('魚沒有放進水族箱');mountCart(D[5]);if(ui!=='piano')bad.push('鋼琴沒有打開');setUI(null);dirtySave=true;save(true);return bad},p0),'家具');
     await pg.load();await pg.play();
     none(await pg.eval(()=>{const F=decor.filter(d=>d.type==='furn'),bad=[];if(F.length!==7)return['讀檔後剩 '+F.length+' 件'];const q=F.find(d=>d.seed===6);if(+q.text!==F_KOI)bad.push('魚不見了');if(F.find(d=>d.seed===1).text!=='2')bad.push('沙發顏色不見');const n=ents.length;mountCart(F.find(d=>d.seed===0));removeDecor(q,true,true);const L=ents.slice(n).map(e=>e.id);if(!L.includes(F_KOI)||!L.includes(FURN0+6))bad.push('拆水族箱沒有掉東西');removeDecor(F.find(d=>d.seed===0),true,true);tickFurn(.1);if(P.riding)bad.push('椅子拆了還坐著');return bad}),'家具存檔')}},
@@ -1040,6 +1040,17 @@ export const cases=[
     ck(hi===4&&turn>=2&&sep<.05,'火車過山 '+[hi,turn,sep.toFixed(2),t.x-x,t.y-y]);
     // 平的十字路口旁邊有高一格的鐵軌，直線不變
     wipe();batch(()=>{for(let a=-2;a<=2;a++)setBlock(x+a,y,z,RAIL);setBlock(x,y,z+1,STONE);setBlock(x,y+1,z+1,RAIL)});ck(railShape(x,y,z)==='ew','直線優先 '+railShape(x,y,z));wipe();return bad}),'坡道')}},
+{name:'水族箱：相連、放魚、撈魚、餵食繁殖、底砂燈光、拆掉、存檔、舊存檔',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(()=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};T.calm();trySpawn=()=>{};tickDiary=()=>{};clearEnts();inv.fill(null);slot=0;const[x,y,z]=T.pad(),mk=(a,b,rot,text='')=>addDecor({type:'furn',x:x+a,y,z:z+b,floor:1,rot,ax:x+a,ay:y-1,az:z+b,seed:6,text});
+    const A=[mk(-1,-3,0,String(F_KOI)),mk(0,-3,2),mk(1,-3,0)],side=mk(2,-3,1);ck(aquRun(A[1]).length===3&&aquRun(A[1])[0]===A[0],'相連三格 '+aquRun(A[1]).length);ck(aquRun(side).length===1,'轉向的不相連');ck(aquGet(A[0]).f[0]===F_KOI,'舊存檔一條魚');
+    inv[0]=mkStack(F_CLOWN,12);for(let i=0;i<11;i++)aquUse(A[1]);ck(countItem(F_CLOWN)===1&&A.every(d=>aquGet(d).f.length===4),'放滿 12 條 '+countItem(F_CLOWN));aquUse(A[1]);ck(countItem(F_CLOWN)===1,'滿了不能再放');
+    T.step(40);const q=aquL.find(q=>q.R.includes(A[0]));ck(q&&q.F.length===12,'立體的魚');let out=0,lo=9,hi=-9;T.step(900,()=>{for(const f of q.F){lo=Math.min(lo,f.u);hi=Math.max(hi,f.u);if(f.u<.15||f.u>2.85||f.y<.4||f.y>.84||Math.abs(f.w)>.25)out++}});ck(!out,'魚跑出水槽 '+out);ck(hi-lo>1.8,'游過整個水槽 '+(hi-lo).toFixed(1));
+    slot=5;aquUse(A[0]);ck(ui==='aqu','打開畫面');const n=countItem(F_CLOWN);$('#aqubody [data-a="o'+F_CLOWN+'"]').click();ck(countItem(F_CLOWN)===n+1,'撈起來');$('#aqubody [data-a="o'+F_CLOWN+'"]').click();$('#aqubody [data-a="sand"]').click();$('#aqubody [data-a="lamp"]').click();ck(A.every(d=>aquGet(d).s===1&&aquGet(d).off),'底砂和燈一起換');
+    ck(/種子/.test(aquFeed(A)),'沒種子不能餵');addItem(SEEDS,3);aquFeed(A);ck(countItem(SEEDS)===2&&/餵過/.test(aquFeed(A)),'一天一次');setUI(null);
+    const tot=()=>A.reduce((s,d)=>s+aquGet(d).f.length,0),t0=tot(),r=Math.random;Math.random=()=>.1;ST.days=(ST.days||0)+1;aquT=0;T.step(3);T.step(60);Math.random=r;ck(tot()===t0+1,'隔天多一條 '+[t0,tot()]);
+    // 中間拆掉：魚掉出來，兩邊分開
+    const m=aquGet(A[1]).f.length;clearEnts();P.p.set(x+.5,y,z+4.5);removeDecor(A[1],true);ck(ents.filter(e=>FISHY.has(e.id)).reduce((s,e)=>s+(e.n||1),0)===m,'魚掉出來');T.step(40);ck(aquL.length===3,'拆開變成各自的 '+aquL.length);clearEnts();dirtySave=true;save(true);return bad}),'水族箱');
+  await pg.load();await pg.play();none(await pg.eval(()=>{const L=decor.filter(aquIs),bad=[];if(L.length!==3)bad.push('剩 '+L.length+' 格');if(!L.some(d=>aquGet(d).f.includes(F_KOI)&&aquGet(d).s===1&&aquGet(d).off))bad.push('魚、底砂、燈要留著 '+L.map(d=>d.text));return bad}),'讀檔')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

@@ -47,7 +47,7 @@ function addDecor(d){d.decor=true;decor.push(d);decorMesh(d);dirtySave=true;retu
 // 展示框：第一下先把物品打下來，再打一下才拆框
 function removeDecor(d,drop,all){if(d.type==='frame'&&d.seed&&!all){if(drop!==false&&survival())spawnItem(d.seed,1,d.px,d.py+.5,d.pz);d.seed=0;d.rot=0;scene.remove(d.m);decorMesh(d);snd('pop');dirtySave=true;return}
   scene.remove(d.m);if(d.type==='frame'&&d.seed&&drop&&survival())spawnItem(d.seed,1,d.px,d.py+.5,d.pz);if(d.tex)d.tex.dispose();const i=decor.indexOf(d);if(i>=0)decor.splice(i,1);
-  if(d.type==='furn'&&d.seed===6&&+d.text&&drop&&survival())spawnItem(+d.text,1,d.px,d.py+.8,d.pz);
+  if(d.type==='furn'&&d.seed===6&&drop&&survival())for(const f of aquGet(d).f)spawnItem(f,1,d.px,d.py+.8,d.pz);
   if(d.type==='stand'&&drop&&survival())for(const q of standGear(d))if(q)spawnItem(q.id,1,d.px,d.py+.8,d.pz,undefined,undefined,undefined,q.d);
   if(drop&&survival())spawnItem(d.type==='furn'?FURN0+(d.seed|0):d.type==='scare'?SCARE:d.type==='banner'?BANNER+Math.floor((d.seed|0)/10):d.type==='stand'?STAND:d.type==='sign'?SIGN:d.type==='frame'?FRAME:PAINTING,1,d.px,d.py+.5,d.pz);dirtySave=true}
 function clearDecor(){while(decor.length)removeDecor(decor[0],false,true)}
