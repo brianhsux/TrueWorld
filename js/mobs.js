@@ -79,6 +79,13 @@ const MOBDEF={
   zombie:{name:'殭屍',hp:20,w:.6,h:1.9,speed:2.7,hostile:1,dmg:3,body:0x3a8f8f,
     face:faceTex(x=>{px8(x,'#5d9b52',[[0,0,8,8]]);px8(x,'#2e5a2a',[[1,3,2,2],[5,3,2,2]]);px8(x,'#000',[[2,3],[5,3]]);px8(x,'#3f6e38',[[2,6,4,1]])}),
     drops:[[ROTTEN,0,2]],sound:[110,70],why:'被殭屍打倒了'},
+  redboar:{name:'緋紅野豬',hp:28,w:1.1,h:1.2,speed:3.3,hostile:1,dmg:5,body:0x8a4438,
+    face:faceTex(x=>{px8(x,'#9a5044',[[0,0,8,8]]);px8(x,'#ffd860',[[1,2],[6,2]]);px8(x,'#5a2420',[[2,4,4,3]]);px8(x,'#f0e8d8',[[1,5],[6,5],[1,6],[6,6]]);px8(x,'#2a0e0c',[[3,5],[4,5]])}),
+    drops:[[PORK,1,3],[LEATHER,0,2]],sound:[130,80],why:'被緋紅野豬撞飛了'},
+  mslime:{name:'熔岩史萊姆',hp:18,w:1,h:1,speed:3.4,hostile:1,dmg:4,body:0x5a1a0c,slime:1,fire:1,drops:[[GLOWDUST,0,2],[SLIMEBALL,0,1],[POWDER,0,1]],sound:[220,120],why:'被熔岩史萊姆壓扁了'},
+  ashkin:{name:'灰燼住民',hp:24,w:.6,h:1.9,speed:1.6,fire:1,body:0x6a5040,skin:0xc89a80,pants:0x3a2a24,
+    face:faceTex(x=>{px8(x,'#c89a80',[[0,0,8,8]]);px8(x,'#fff',[[1,3],[6,3]]);px8(x,'#3a1a10',[[2,3],[5,3]]);px8(x,'#a87860',[[2,4,4,2]]);px8(x,'#5a2a1c',[[3,5],[4,5]]);px8(x,'#e8c040',[[0,1,8,1]])}),
+    drops:[[GINGOT,0,1]],sound:[240,170]},
   ghoul:{name:'灰燼怪',hp:20,w:.6,h:1.9,speed:2.7,hostile:1,dmg:4,body:0x5a1c12,skin:0xc04a22,pants:0x2a120c,fire:1,
     face:faceTex(x=>{px8(x,'#c04a22',[[0,0,8,8]]);px8(x,'#ffd040',[[1,3,2,1],[5,3,2,1]]);px8(x,'#3a0a04',[[2,6,4,1]]);px8(x,'#ff8a20',[[3,6],[4,6]])}),
     drops:[[GLOWDUST,0,2],[QUARTZ,0,1]],sound:[160,80],why:'被灰燼怪燒倒了'},
@@ -179,7 +186,10 @@ function headM(w,h,d,def,m,x,y,z,parent){
 function buildMob(type){
   const D=MOBDEF[type],root=new THREE.Group(),m=mat(D.body),mats=[m],legs=[],P2={root,legs,mats};curMats=mats;
   const pivot=(x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);root.add(g);return g};
-  if(type==='pig'||type==='sheep'){
+  if(type==='redboar'){const dk=mat(0x4a201a),tk=mat(0xf0e8d8),mn=mat(0xc0603a);mats.push(dk,tk,mn);boxM(.9,.75,1.35,m,0,.78,-.05,root);boxM(.18,.2,1.2,mn,0,1.24,-.05,root);
+    for(const[x,z]of[[-.3,.42],[.3,.42],[-.3,-.5],[.3,-.5]]){const p=pivot(x,.45,z);boxM(.24,.45,.24,dk,0,-.22,0,p);legs.push(p)}
+    const hp=pivot(0,.85,.62);P2.head=hp;headM(.7,.6,.56,D,m,0,0,.24,hp);for(const s of[-1,1]){boxM(.09,.26,.09,tk,s*.3,-.06,.56,hp);boxM(.16,.26,.08,dk,s*.4,.3,.12,hp)}}
+  else if(type==='pig'||type==='sheep'){
     const wool=type==='sheep'?mat(0xf4f4f0):m;if(wool!==m)mats.push(wool);
     const legM=type==='sheep'?mat(0xcfb8a4):m;if(legM!==m)mats.push(legM);
     boxM(.62,.5,.95,wool,0,.62,0,root);
@@ -303,8 +313,8 @@ function buildMob(type){
     const wl=pivot(-.36,.5,0),wr=pivot(.36,.5,0);boxM(.4,.08,.3,m,-.2,0,0,wl);boxM(.4,.08,.3,m,.2,0,0,wr);P2.wings=[wl,wr];const hp=pivot(0,.5,.3);P2.head=hp;headM(.01,.01,.01,D,m,0,0,0,hp)}
   else if(type==='bat'){const wing=mat(0x2a201a);mats.push(wing);boxM(.2,.24,.2,m,0,.25,0,root);boxM(.16,.14,.14,m,0,.42,.04,root);
     const wl=pivot(-.1,.3,0),wr=pivot(.1,.3,0);boxM(.32,.02,.22,wing,-.16,0,0,wl);boxM(.32,.02,.22,wing,.16,0,0,wr);P2.wings=[wl,wr]}
-  else if(type==='slime'||type==='slimelet'){
-    const outer=new THREE.MeshLambertMaterial({color:0x6ad060,transparent:true,opacity:.62}),core=mat(0x3a9a34),eye=mat(0x1a2a18);mats.push(outer,core,eye);
+  else if(type==='slime'||type==='slimelet'||type==='mslime'){const hot=type==='mslime';
+    const outer=new THREE.MeshLambertMaterial({color:hot?0x6a2010:0x6ad060,transparent:true,opacity:hot?.78:.62}),core=hot?new THREE.MeshBasicMaterial({color:0xffa030}):mat(0x3a9a34),eye=mat(hot?0xffe070:0x1a2a18);mats.push(outer,eye);if(!hot)mats.push(core);/* 熔岩的核心自己發光，不參與受傷變色 */
     boxM(.5,.5,.5,core,0,.5,0,root);boxM(.14,.14,.04,eye,-.2,.62,.51,root);boxM(.14,.14,.04,eye,.2,.62,.51,root);boxM(.1,.06,.04,eye,.12,.36,.51,root);
     const o=boxM(1,1,1,outer,0,.5,0,root);if(o)o.renderOrder=2}
   else if(type==='camel'){const dk=mat(0xa88048);mats.push(dk);
@@ -410,7 +420,7 @@ function buildMob(type){
     for(const x of[-.12,.12]){const p=pivot(x,.45,0);boxM(.2,.45,.22,m,0,-.225,0,p);legs.push(p)}
     boxM(.6,.2,.24,m,0,1.22,.24,root);boxM(.3,.16,.2,skin,0,1.22,.3,root);
     const hp=pivot(0,1.5,0);P2.head=hp;headM(.44,.5,.44,D,skin,0,.25,0,hp);boxM(.1,.2,.12,skin,0,.15,.27,hp)}
-  else if(type==='zombie'||type==='ghoul'||type==='golem'||type==='colossus'||type==='irong'||type==='cgolem'||type==='lich'||type==='witch'||type==='yeti'){
+  else if(type==='zombie'||type==='ghoul'||type==='ashkin'||type==='golem'||type==='colossus'||type==='irong'||type==='cgolem'||type==='lich'||type==='witch'||type==='yeti'){
     const shirt=m,pants=mat(D.pants||0x3b3a8a),skin=mat(D.skin||0x5d9b52);mats.push(pants,skin);
     boxM(.5,.7,.26,shirt,0,1.1,0,root);
     for(const x of[-.13,.13]){const p=pivot(x,.75,0);boxM(.24,.75,.24,pants,0,-.375,0,p);legs.push(p)}

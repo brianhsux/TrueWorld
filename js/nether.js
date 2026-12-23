@@ -79,4 +79,4 @@ function netherSpawn(){
   let hos=0;for(const m of mobs)if(m.D.hostile)hos++;if(hos>=7||!survival()||diff===0)return;
   const a=Math.random()*6.28,r=14+Math.random()*24,x=Math.floor(P.p.x+Math.sin(a)*r),z=Math.floor(P.p.z+Math.cos(a)*r);
   if(!loadedAt(x,z))return;
-  for(let y=Math.min(H-8,Math.floor(P.p.y)+12);y>27;y--)if(getBlock(x,y,z)===AIR&&getBlock(x,y+1,z)===AIR&&getBlock(x,y-1,z)===ASH){spawnMob('ghoul',x+.5,y+.05,z+.5);return}}
+  for(let y=Math.min(H-8,Math.floor(P.p.y)+12);y>27;y--)if(!SOLID[getBlock(x,y,z)]&&getBlock(x,y,z)!==LAVA&&getBlock(x,y+1,z)===AIR&&NBG.has(getBlock(x,y-1,z))){spawnMob(netherMob(x,z),x+.5,y+.05,z+.5);return}}

@@ -115,8 +115,8 @@ function sky(dt,eyeWater,eyeLava){
     hemi.intensity=.45;matO.uniforms.day.value=1.15;matO.uniforms.tint.value.setRGB(.86,.78,1);sun.visible=moon.visible=clouds.visible=false;stars.visible=true;return}
   if(typeof inMagic==='function'&&inMagic(P.p.x)&&!eyeLava&&!eyeWater){MAGICC.setRGB(.2+.16*day,.12+.14*day,.36+.24*day);if(typeof tideSky==='function')tideSky(MAGICC);scene.background.copy(MAGICC);scene.fog.color.copy(MAGICC);scene.fog.near=far*.4;scene.fog.far=far;
     hemi.intensity=.55;matO.uniforms.day.value=.75+.45*day;matO.uniforms.tint.value.setRGB(.9,.82,1.1);sun.visible=clouds.visible=false;moon.visible=stars.visible=true;return}
-  if(inNether(P.p.x)&&!eyeLava&&!eyeWater){scene.background.copy(NETHERC);scene.fog.color.copy(NETHERC);scene.fog.near=6;scene.fog.far=Math.min(far,72);
-    hemi.intensity=.5;matO.uniforms.day.value=1.7;matO.uniforms.tint.value.setRGB(1,.55,.42);sun.visible=moon.visible=stars.visible=clouds.visible=false;return}
+  if(inNether(P.p.x)&&!eyeLava&&!eyeWater){const nc=netherSky(dt);scene.background.copy(nc);scene.fog.color.copy(nc);scene.fog.near=6;scene.fog.far=Math.min(far,72);
+    hemi.intensity=.5;matO.uniforms.day.value=1.7;matO.uniforms.tint.value.setRGB(nbTint[0],nbTint[1],nbTint[2]);sun.visible=moon.visible=stars.visible=clouds.visible=false;return}
   sun.visible=moon.visible=stars.visible=clouds.visible=true;
   if(eyeLava){scene.background.copy(LAVAC);scene.fog.color.copy(LAVAC);scene.fog.near=.2;scene.fog.far=2.5}
   else if(eyeWater){scene.background.copy(WATERC).multiplyScalar(.4+.6*day);scene.fog.color.copy(scene.background);scene.fog.near=1;scene.fog.far=20}

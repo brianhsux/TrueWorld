@@ -10,6 +10,7 @@ const DISH={
   [D_HONEY]:{need:[[CHICKEN,1],[HONEY,1]],fx:{guard:150},back:BOTTLE},
   [D_TART]:{need:[[BERRY,3],[WHEATI,1],[SUGAR,1]],fx:{jump:120}},
   [D_LAVA]:{need:[[BEEF,1],[TOMATO,2],[QUARTZ,1]],fx:{fire:240}},
+  [D_CRIM]:{need:[[RFUNG,3],[CARROT,1]],fx:{fire:180,regen:10}},
   [D_FEAST]:{need:[[CORN,2],[TOMATO,2],[CARROT,2],[POTATO,2],[STEAK,1],[BREAD,1]],fx:{strong:240,guard:240,regen:30}}};
 const DISHES=Object.keys(DISH).map(Number);
 const DISH_FX={haste:'俐落：挖得更快',regen:'回復：慢慢補血',speed:'迅捷：跑得更快',strong:'力量：攻擊更痛',breath:'水下呼吸',guard:'堅韌：受傷減少',jump:'跳躍：跳得更高',fire:'抗火：不怕岩漿'};

@@ -20,7 +20,7 @@ function wearTool(){if(!survival())return;const s=inv[slot];if(!s||s.d==null||un
 /* ---------- 合成配方 ---------- */
 const RECIPES=[];
 function shaped(pat,key,out,n=1){RECIPES.push({pat,key,out,n})}
-shaped(['L'],{L:LOG},PLANKS,4);
+shaped(['L'],{L:LOG},PLANKS,4);shaped(['L'],{L:RSTEM},PLANKS,4);
 shaped(['P','P'],{P:PLANKS},STICK,4);
 shaped(['PP','PP'],{P:PLANKS},CRAFT);
 shaped(['CCC','C C','CCC'],{C:COBBLE},FURNACE);

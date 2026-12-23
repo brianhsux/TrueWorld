@@ -344,6 +344,14 @@ export const cases=[
       const far=spawnMob('horse',x+3.5,y,z+3.5);far.owned=true;m.p.set(x+200,y,z);useWhistle();if(m.p.distanceTo(P.p)>7)bad.push('馬哨沒有叫到騎過的那匹');const b=getBlock(Math.floor(m.p.x),Math.floor(m.p.y+.5),Math.floor(m.p.z));if(SOLID[b])bad.push('坐騎卡在牆裡');removeMob(far);m.p.x=30100;useWhistle();if(m.p.x<30000)bad.push('隔著世界也叫得到');m.p.set(x+2.5,y,z+.5);dirtySave=true;save(true);return bad}),'馬具');
     await pg.load();await pg.play();
     none(await pg.eval(()=>{const bad=[],m=mobs.find(m=>m.type==='horse'&&m.owned);if(!m||!m.bagD||!m.bard||ST.bags[m.bagD][0].n!==5)return['讀檔後馬具不見'];const n0=ents.length;hurtMob(m,999,null);const L=ents.slice(n0).map(e=>e.id);for(const id of[DIAMOND,SBAG,BARD])if(!L.includes(id))bad.push('倒下沒有掉 '+iname(id));return bad}),'馬具存檔')}},
+  {name:'異界地形：四種都會出現、舊區塊不變、怪物與灰燼住民交易',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(()=>{const bad=[];T.calm();const n={},at={};for(let i=-60;i<60;i++)for(let j=-60;j<60;j++){const x=NX+i*16+8,z=j*16+8,b=nbio(x,z);n[b]=(n[b]||0)+1;if(!at[b])at[b]=[x>>4,z>>4]}for(const k in NBN)if(!(n[k]>14400*.06))bad.push(NBN[k]+'太少 '+n[k]);
+      const cnt=(cx,cz)=>{const d=gen(cx,cz).data,c={};for(const b of d)c[b]=(c[b]||0)+1;return c},want={crim:[NYLIUM,RSTEM,RWART,RFUNG],soul:[SOULS,BFIRE],bas:[BASALT]};ST.nbk=0;
+      for(const k in want){const c={};for(let a=0;a<4;a++)for(let b=0;b<4;b++){const q=cnt(at[k][0]+a,at[k][1]+b);for(const i in q)c[i]=(c[i]||0)+q[i]}for(const b of want[k])if(!c[b])bad.push(NBN[k]+'沒有'+iname(b))}
+      const[cx,cz]=[at.crim[0]+1,at.crim[1]],ck=K(cx,cz);delete ST.nbk[ck];edits.set(ck,new Map([[0,1]]));if(cnt(cx,cz)[NYLIUM])bad.push('蓋過東西的舊區塊變了');edits.delete(ck);cnt(cx,cz);edits.set(ck,new Map([[0,1]]));const q=cnt(cx,cz);edits.delete(ck);if(nbio(cx*16+8,cz*16+8)==='crim'&&!q[NYLIUM])bad.push('新區塊蓋東西後地形不見');
+      const[x,y,z]=T.pad();clearMobs();clearEnts();for(const t of['redboar','mslime','ashkin']){const m=spawnMob(t,x+2.5,y,z+.5);for(let i=0;i<10;i++)tickMobs(.03);hurtMob(m,999,P.p)}clearMobs();
+      const m=spawnMob('ashkin',x+1.5,y,z+.5);inv.fill(null);inv[0]={id:GINGOT,n:3};slot=0;barter(m,inv[0]);barter(m,inv[0]);if(countItem(GINGOT)!==2)bad.push('金錠數量不對 '+countItem(GINGOT));for(const b of BARTER)if(iname(b[0])==='未知物品')bad.push('交易物不存在');globalThis.E0=ents.length;return bad}),'異界');
+    await pg.sleep(1500);if(!await pg.eval(()=>achieved.has('barter')&&(ents.length>E0||inv.some(s=>s&&s.id!==GINGOT))))throw new Error('灰燼住民沒有給東西')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

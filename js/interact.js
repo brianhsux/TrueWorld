@@ -31,7 +31,8 @@ function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHAR
     case FARMLAND:return[[DIRT,1]];
     case DOOR:case DOOR_TOP:return[[DOOR,1]];
     case DIAORE:return[[DIAMOND,1]];
-    case SPAWNER:return[];
+    case SPAWNER:case BFIRE:return[];
+    case RWART:return Math.random()<.12?[[RWART,1],[GLOWDUST,1]]:[[RWART,1]];
     case ICE:return[];
     case GLOW:return[[GLOWDUST,2+(Math.random()*3|0)]];
     case QORE:return[[QUARTZ,1]];
@@ -122,6 +123,7 @@ function useAction(){
     if(s&&s.id===PWING){useWings(mb);return}
     if(s&&s.id===NAMETAG&&!mb.D.free){openNameTag(mb);return}
     if(mb.type==='villager'){openTrade(mb);return}
+    if(barter(mb,s))return;
     if(RIDE.has(mb.type)&&mb!==P.riding&&!mb.baby){if(s&&(useTack(mb,s)||feedHorse(mb,s)))return;mountHorse(mb);swing();return}
     if(mb.type==='cat'&&!mb.tame&&feedCat(mb,s))return;
     if(mb.type==='parrot'&&!mb.tame&&feedParrot(mb,s))return;

@@ -1,6 +1,6 @@
 'use strict';
 /* 材質圖集、物品像素圖、圖示（全部程式繪製） */
-const AW=8,AH=32,atlas=document.createElement('canvas');atlas.width=AW*16;atlas.height=AH*16;
+const AW=16,AH=32,atlas=document.createElement('canvas');atlas.width=AW*16;atlas.height=AH*16;
 const actx=atlas.getContext('2d');
 function tile(i,fn){const r=rng(i*7919+3),img=actx.createImageData(16,16);
   for(let y=0;y<16;y++)for(let x=0;x<16;x++){const c=fn(x,y,r),o=(x+y*16)*4;img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=c.length>3?c[3]:255}
@@ -241,6 +241,16 @@ for(let s=0;s<4;s++){tile(247+s,(x,y,r)=>{const h=5+s*3,top=15-h,stake=s>1&&x===
   tile(251+s,(x,y,r)=>{const h=5+s*3+(s===3?1:0),top=15-h;if(y<top)return[0,0,0,0];if(s===3&&y<top+3)return Math.abs(x-7.5)<1+(y-top)&&(x+y)%2?[222,190,110]:[0,0,0,0];
     if(s>=2&&x>=9&&x<=11&&y>=7&&y<=11)return s===3?((x+y)%2?[252,214,70]:[232,176,40]):[150,190,80];
     if(x===7||x===8)return J([92,150,54],r,.2);const d=Math.abs(x-7.5),k=(y+(x>7?2:0))%5;return d<3+s&&Math.abs(k-d*.7)<1?J([78,160,56],r,.25):[0,0,0,0]})}
+tile(256,(x,y,r)=>J(r()<.18?[196,60,52]:(x*3+y*5)%7<2?[122,22,28]:[150,32,36],r,.22));
+tile(257,(x,y,r)=>y<3+((x*7)%4===0?2:(x*5)%3===0?1:0)?J([150,32,36],r,.25):J([92,44,38],r,.4));
+tile(258,(x,y,r)=>J(x%5===2?[86,26,48]:(x+(y>>3))%7===0?[178,64,84]:[122,40,64],r,.16));
+tile(259,(x,y,r)=>{const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));return J(d>6?[96,30,52]:(d|0)%2?[188,92,104]:[160,70,86],r,.12)});
+tile(260,(x,y,r)=>J((x*5+y*3)%11<3?[206,40,36]:(x+y*7)%13<3?[96,8,12]:[158,20,22],r,.2));
+tile(261,(x,y,r)=>{const f=(a,b)=>(x-a)**2+(y-b)**2;return f(4,5)<2.4||f(8,5)<2.4||(y===8&&x>4&&x<8)||f(12,12)<2.2?J([44,32,26],r,.15):J([86,66,54],r,.26)});
+tile(262,(x,y,r)=>J(x%4===0?[54,54,60]:x%4===2?[98,98,106]:[76,76,84],r,.16).map(v=>v*((y+x*3)%9===0?.82:1)));
+tile(263,(x,y,r)=>{const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));return J(d>6.4?[58,58,64]:(x*3+y*5)%9<2?[70,70,78]:[96,96,104],r,.14)});
+tile(264,(x,y,r)=>{if(y>=9)return Math.abs(x-7.5)<1.2?J([232,190,160],r,.1):[0,0,0,0];const d=Math.hypot((x-7.5)/1.3,y-8.5);return y>=3&&d<4.6?(x*3+y*7)%11<2?[255,196,90]:J(y>7?[130,18,22]:[204,40,38],r,.12):[0,0,0,0]});
+tile(265,(x,y,r)=>{const h=[5,7,10,8,12,14,11,13,15,12,14,10,11,8,6,4][x]*.95,k=15-y;if(k>h)return[0,0,0,0];const q=k/h;return q<.35&&Math.abs(x-7.5)<4?[226,255,255]:q<.7?J([90,226,240],r,.12):J([36,140,200],r,.15)});
 tile(255,(x,y,r)=>y<2?J([92,94,104],r,.1):y<4?J([44,46,54],r,.1):y>12?((x+y)%3===0?[255,170,50]:(x*y)%4===0?[240,90,30]:J([50,38,34],r,.3)):(y===7&&x>5&&x<10)?[120,122,132]:J([62,64,74],r,.16));
 tile(238,(x,y,r)=>{const cap=Math.hypot((x-7.5)/1.5,y-6)<4.6&&y<=7;const st=Math.abs(x-7.5)<1.3&&y>7&&y<15;if(cap){if(y===7)return[60,150,170];return(Math.hypot(x-5,y-4)<1.3||Math.hypot(x-10,y-5)<1)?[230,255,255]:J([80,220,255],r,.12)}return st?J([200,235,230],r,.08):[0,0,0,0]});
 tile(237,(x,y,r)=>{const st=Math.abs(x-7.5)<1&&y>6;const lf=Math.hypot(x-7.5,(y-5)*1.2)<4.2&&!(Math.abs(x-7.5)<1&&y>6);if(lf)return(x+y)%4===0?[200,240,255]:J([190,160,240],r,.15);return st?J([225,220,235],r,.1):[0,0,0,0]});

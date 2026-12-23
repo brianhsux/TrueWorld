@@ -3,7 +3,7 @@
    生存模式每次傳送消耗 3 點法力。蹲下右鍵可以在傳送石旁邊放方塊；打掉傳送石就會從清單移除 */
 let pendingWay=null;
 function ways(){if(!ST.ways)ST.ways=[];return ST.ways}
-function wayRealm(x){return inMagic(x)?'秘境':inNether(x)?'地獄':inVoid(x)?'虛空':'主世界'}
+function wayRealm(x){return inMagic(x)?'秘境':inNether(x)?'異界':inVoid(x)?'虛空':'主世界'}
 function wayIdx(x,y,z){return ways().findIndex(w=>w[0]===x&&w[1]===y&&w[2]===z)}
 function useWaystone(h){const W=ways();let i=wayIdx(h.x,h.y,h.z);swing();
   if(i<0){W.push([h.x,h.y,h.z,wayRealm(h.x)+'傳送石 #'+(W.length+1)]);dirtySave=true;glowBurst(h.x+.5,h.y+1.2,h.z+.5,0x70e0ff,14,1);snd('levelup');
