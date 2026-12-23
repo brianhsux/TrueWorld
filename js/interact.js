@@ -172,7 +172,7 @@ function useAction(){
   if(h&&h.b===CAMPFIRE&&s&&s.id!==CAMPFIRE&&useCamp(h,s))return;
   if(s&&s.id===MAP){readMap();swing();return}
   if(s&&s.id===ROCKET){if(useRocket(h))swing();return}
-  if(s&&(s.id===SIGN||s.id===PAINTING||s.id===FRAME||s.id===STAND||s.id===SCARE||(s.id>=BANNER&&s.id<BANNER+6))){if(h&&placeDecor(h,s.id)){useSelected(1);swing();snd('place')}return}
+  if(s&&(s.id>=FURN0&&s.id<FURN0+FURN.length||s.id===SIGN||s.id===PAINTING||s.id===FRAME||s.id===STAND||s.id===SCARE||(s.id>=BANNER&&s.id<BANNER+6))){if(h&&placeDecor(h,s.id)){useSelected(1);swing();snd('place')}return}
   if(s&&s.id===BALLOON){if(h&&placeBalloonAt(h)){useSelected(1);swing();snd('place');toast('坐進籃子：跳躍上升、蹲下下降，落地後蹲下離開')}return}
   if(s&&s.id===SLED){if(h&&placeSledAt(h)){useSelected(1);swing();snd('place');toast('坐上雪橇：在雪地或冰上按前進，下坡會越滑越快')}return}
   if(s&&s.id===BOAT){if(h&&placeBoatAt(h)){useSelected(1);swing();snd('place')}return}

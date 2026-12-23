@@ -15,6 +15,6 @@ function tickDynLights(){dlCand.length=0;const P4=matO.uniforms.dlP.value,C3=mat
     for(const b of bolts)if(b.g)dlAdd(b.g.position.x,b.g.position.y,b.g.position.z,b.S&&b.S.col||0xffffff,7,1.1);
     for(const o of wispOrbs)if(o.m)dlAdd(o.m.position.x,o.m.position.y,o.m.position.z,0x80c8ff,4.5,.8);
     for(const sp of spirits)dlAdd(sp.g.position.x,sp.g.position.y,sp.g.position.z,sp.col,7,.7);
-    if(P.ward>0)dlAdd(P.p.x,P.p.y+.5,P.p.z,0x80d0ff,4,.35);
+    furnLights();if(P.ward>0)dlAdd(P.p.x,P.p.y+.5,P.p.z,0x80d0ff,4,.35);
     if(dlCand.length>DLN){const c=camera.position;dlCand.sort((a,b)=>((a[0]-c.x)**2+(a[1]-c.y)**2+(a[2]-c.z)**2)-((b[0]-c.x)**2+(b[1]-c.y)**2+(b[2]-c.z)**2))}}
   for(let i=0;i<DLN;i++){const d=dlCand[i];if(d){P4[i].set(d[0],d[1],d[2],d[3]);C3[i].set(d[4],d[5],d[6])}else{P4[i].set(0,-999,0,0);C3[i].set(0,0,0)}}}

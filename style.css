@@ -1232,3 +1232,14 @@ html.bootfail #menu #bootfail{display:block}
 #cookbox .board{max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)))}
 @media(max-width:340px){#cookbox .board{padding:12px 8px}.dish{grid-template-columns:36px minmax(0,1fr) 50px;gap:7px;padding:8px 7px}.dish>img{width:36px;height:36px}}
 #fishes img{width:26px;height:26px;image-rendering:pixelated;vertical-align:middle;margin-right:6px}#fishes div:not(.ok) img{filter:brightness(0);opacity:.55}
+/* ===== 鋼琴 ===== */
+#pianobox{box-sizing:border-box;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#pianobox .board{width:min(720px,100%);padding:14px;box-sizing:border-box;overflow:hidden}
+#pianosongs{display:flex;gap:6px;flex-wrap:wrap;flex:1;justify-content:flex-end}#pianosongs .btn2{margin:0;padding:8px 10px;font-size:14px}#pianosongs .on{outline:2px solid #ffd45a}
+#pianoclose{font-size:0;width:42px;height:42px;padding:0;flex:none;border-radius:50%;display:grid;place-content:center;cursor:pointer;background:radial-gradient(circle at 50% 30%,#c0604a,#7e3324 75%);border:2px solid #2c1d0f;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #2c1d0f}
+#pianoclose::before{content:"";width:18px;height:18px;background:linear-gradient(#fff3d6,#fff3d6) center/3px 100% no-repeat,linear-gradient(#fff3d6,#fff3d6) center/100% 3px no-repeat;transform:rotate(45deg)}
+#pianokeys{position:relative;display:flex;gap:2px;height:min(230px,46vh);background:#1a1210;border-radius:8px;padding:8px 0 0;touch-action:none;user-select:none;-webkit-user-select:none}
+#pianokeys i{flex:1;background:linear-gradient(#fffdf4,#e6ddc8);border-radius:0 0 7px 7px;box-shadow:inset 0 -7px 0 #c4b89c;cursor:pointer}
+#pianokeys i.on{background:linear-gradient(#ffe9a6,#ffd45a);box-shadow:inset 0 -3px 0 #c89a30}
+#pianokeys i.bk{position:absolute;top:8px;width:6.4%;height:58%;margin-left:-3.2%;background:linear-gradient(#4a3e38,#18120f);box-shadow:inset 0 -6px 0 #0a0706,0 2px 4px rgba(0,0,0,.5);border-radius:0 0 5px 5px}#pianokeys i.bk.on{background:#c88a28}
+@media(max-width:480px){#pianobox .ckhead{flex-wrap:wrap}#pianobox .ckhead h2{flex:1}#pianosongs{order:3;flex-basis:100%;justify-content:stretch}#pianosongs .btn2{flex:1;padding:8px 4px}}

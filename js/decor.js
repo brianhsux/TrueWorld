@@ -34,6 +34,7 @@ function decorMesh(d){const g=new THREE.Group();
   else if(d.type==='stand')standMesh(d,g);
   else if(d.type==='banner')bannerMesh(d,g);
   else if(d.type==='scare')scareMesh(d,g);
+  else if(d.type==='furn')furnMesh(d,g);
   else{d.tex=paintTex(d.seed,d.w);const m=new THREE.Mesh(new THREE.PlaneGeometry(d.w,1),new THREE.MeshLambertMaterial({map:d.tex}));g.add(m);
     const back=new THREE.Mesh(new THREE.BoxGeometry(d.w,1,.04),postMat);back.position.z=-.025;g.add(back)}
   // 位置：牆上的貼在方塊面前；地上的立在格子中央
@@ -46,13 +47,15 @@ function addDecor(d){d.decor=true;decor.push(d);decorMesh(d);dirtySave=true;retu
 // 展示框：第一下先把物品打下來，再打一下才拆框
 function removeDecor(d,drop,all){if(d.type==='frame'&&d.seed&&!all){if(drop!==false&&survival())spawnItem(d.seed,1,d.px,d.py+.5,d.pz);d.seed=0;d.rot=0;scene.remove(d.m);decorMesh(d);snd('pop');dirtySave=true;return}
   scene.remove(d.m);if(d.type==='frame'&&d.seed&&drop&&survival())spawnItem(d.seed,1,d.px,d.py+.5,d.pz);if(d.tex)d.tex.dispose();const i=decor.indexOf(d);if(i>=0)decor.splice(i,1);
+  if(d.type==='furn'&&d.seed===6&&+d.text&&drop&&survival())spawnItem(+d.text,1,d.px,d.py+.8,d.pz);
   if(d.type==='stand'&&drop&&survival())for(const q of standGear(d))if(q)spawnItem(q.id,1,d.px,d.py+.8,d.pz,undefined,undefined,undefined,q.d);
-  if(drop&&survival())spawnItem(d.type==='scare'?SCARE:d.type==='banner'?BANNER+Math.floor((d.seed|0)/10):d.type==='stand'?STAND:d.type==='sign'?SIGN:d.type==='frame'?FRAME:PAINTING,1,d.px,d.py+.5,d.pz);dirtySave=true}
+  if(drop&&survival())spawnItem(d.type==='furn'?FURN0+(d.seed|0):d.type==='scare'?SCARE:d.type==='banner'?BANNER+Math.floor((d.seed|0)/10):d.type==='stand'?STAND:d.type==='sign'?SIGN:d.type==='frame'?FRAME:PAINTING,1,d.px,d.py+.5,d.pz);dirtySave=true}
 function clearDecor(){while(decor.length)removeDecor(decor[0],false,true)}
 // 放置：牆面（水平法線）或地面（只有告示牌）
 function placeDecor(h,id){
   const ax=h.x+h.n[0],ay=h.y+h.n[1],az=h.z+h.n[2];if(getBlock(ax,ay,az)!==AIR)return false;
   if(decor.some(d=>d.x===ax&&d.y===ay&&d.z===az))return false;
+  if(id>=FURN0&&id<FURN0+FURN.length)return h.n[1]===1&&placeFurn(ax,ay,az,h,id);
   if(h.n[1]===1&&id===SCARE){if(getBlock(ax,ay+1,az)!==AIR)return false;addDecor({type:'scare',x:ax,y:ay,z:az,floor:1,rot:Math.round(-P.yaw/(Math.PI/2))&3,ax:h.x,ay:h.y,az:h.z,text:''});achieve('scare');return true}
   if(h.n[1]===1&&id===STAND){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rot=Math.round(Math.atan2(-fx,-fz)/(Math.PI/2))&3;if(getBlock(ax,ay+1,az)!==AIR)return false;addDecor({type:'stand',x:ax,y:ay,z:az,floor:1,rot,ax:h.x,ay:h.y,az:h.z,text:''});return true}
   if(h.n[1]===1){if(id!==SIGN)return false;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rot=Math.round(Math.atan2(-fx,-fz)/(Math.PI/2))&3;
