@@ -84,6 +84,8 @@ const MOBDEF={
     drops:[[PORK,1,3],[LEATHER,0,2]],sound:[130,80],why:'被緋紅野豬撞飛了'},
   mslime:{name:'熔岩史萊姆',hp:18,w:1,h:1,speed:3.4,hostile:1,dmg:4,body:0x5a1a0c,slime:1,fire:1,drops:[[GLOWDUST,0,2],[SLIMEBALL,0,1],[POWDER,0,1]],sound:[220,120],why:'被熔岩史萊姆壓扁了'},
   kraken:{name:'海怪',hp:240,w:2.2,h:2.6,speed:2.5,hostile:1,boss:1,swim:1,dmg:10,body:0x7a3a5e,drops:[],sound:[60,38],why:'被海怪擊倒了'},
+  mummy:{name:'木乃伊',hp:26,w:.6,h:1.9,speed:2.7,hostile:1,dmg:5,body:0xd6c69a,skin:0xcdbb8c,pants:0xbfae80,face:faceTex(x=>{px8(x,'#d6c69a',[[0,0,8,8]]);px8(x,'#b09e70',[[0,1,8,1],[0,4,5,1],[3,6,5,1]]);px8(x,'#2a2010',[[1,2,2,2],[5,2,2,2]]);px8(x,'#ffb040',[[2,3],[5,3]])}),drops:[[ROTTEN,0,2],[STRING,0,2],[GINGOT,0,1]],sound:[110,70],why:'被木乃伊抓倒了'},
+  pharaoh:{name:'法老王',hp:240,w:.8,h:2.5,speed:2.9,hostile:1,dmg:7,boss:1,body:0xe8dcb4,skin:0xc89a5a,pants:0xd8b050,face:faceTex(x=>{px8(x,'#f0c050',[[0,0,8,8]]);px8(x,'#2c54be',[[0,0,1,8],[7,0,1,8],[2,0],[5,0]]);px8(x,'#141828',[[2,3,2,1],[4,3,2,1]]);px8(x,'#60f0d0',[[2,3],[5,3]]);px8(x,'#96542a',[[3,6,2,1]])}),scale:1.28,drops:[[BONE,2,4]],sound:[90,50],why:'被法老王打倒了'},
   ebeast:{name:'回聲獸',hp:150,w:1.1,h:2.75,speed:4.3,hostile:1,dmg:13,body:0x2a6a7c,skin:0x3a8494,pants:0x1c4a58,face:faceTex(x=>{px8(x,'#2f7080',[[0,0,8,8]]);px8(x,'#1c4a58',[[0,0,8,2],[1,3,2,1],[5,3,2,1]]);px8(x,'#07181e',[[1,5,6,2]]);px8(x,'#4ff0e0',[[1,5,1,1],[3,5,1,1],[5,5,1,1],[2,6,1,1],[4,6,1,1],[6,6,1,1]])}),scale:1.4,drops:[[ESHARD,3,5],[DIAMOND,1,2]],sound:[70,40],why:'被回聲獸擊倒了'},
   vslime:{name:'虛空泡泡',hp:24,w:1,h:1,speed:3.6,hostile:1,dmg:5,body:0x7a5cd8,slime:1,drops:[[VSHD,0,1],[SLIMEBALL,0,1]],sound:[420,240],why:'被虛空泡泡壓扁了'},
   ashkin:{name:'灰燼住民',hp:24,w:.6,h:1.9,speed:1.6,fire:1,body:0x6a5040,skin:0xc89a80,pants:0x3a2a24,
@@ -427,12 +429,14 @@ function buildMob(type){
     for(const x of[-.12,.12]){const p=pivot(x,.45,0);boxM(.2,.45,.22,m,0,-.225,0,p);legs.push(p)}
     boxM(.6,.2,.24,m,0,1.22,.24,root);boxM(.3,.16,.2,skin,0,1.22,.3,root);
     const hp=pivot(0,1.5,0);P2.head=hp;headM(.44,.5,.44,D,skin,0,.25,0,hp);boxM(.1,.2,.12,skin,0,.15,.27,hp)}
-  else if(type==='zombie'||type==='ghoul'||type==='ashkin'||type==='golem'||type==='colossus'||type==='irong'||type==='cgolem'||type==='lich'||type==='witch'||type==='yeti'||type==='ebeast'){
+  else if(type==='zombie'||type==='ghoul'||type==='ashkin'||type==='golem'||type==='colossus'||type==='irong'||type==='cgolem'||type==='lich'||type==='witch'||type==='yeti'||type==='ebeast'||type==='mummy'||type==='pharaoh'){
     const shirt=m,pants=mat(D.pants||0x3b3a8a),skin=mat(D.skin||0x5d9b52);mats.push(pants,skin);
     boxM(.5,.7,.26,shirt,0,1.1,0,root);
     for(const x of[-.13,.13]){const p=pivot(x,.75,0);boxM(.24,.75,.24,pants,0,-.375,0,p);legs.push(p)}
     const arms=[];for(const x of[-.37,.37]){const p=pivot(x,1.38,0);boxM(.22,.22,.7,skin,0,-.05,.3,p);arms.push(p)}P2.arms=arms;
     const hp=pivot(0,1.45,0);P2.head=hp;headM(.48,.48,.48,D,skin,0,.24,0,hp);
+    if(type==='pharaoh'){const gd=mat(0xf0c050),bl=mat(0x2c54be);mats.push(gd,bl);boxM(.56,.14,.3,gd,0,1.4,0,root);boxM(.54,.1,.3,bl,0,1.28,0,root);boxM(.16,.6,.29,gd,0,.62,0,root);boxM(.6,.5,.12,bl,0,.28,-.24,hp);boxM(.62,.12,.5,gd,0,.5,0,hp);boxM(.08,.26,.08,bl,0,-.12,.2,hp);boxM(.07,.07,1.3,gd,0,0,.7,arms[1]);boxM(.22,.07,.07,bl,0,0,1.35,arms[1])}
+    if(type==='mummy'){const w=mat(0xb09e70);mats.push(w);for(const y of[.86,1.08,1.3])boxM(.52,.05,.28,w,0,y,0,root);boxM(.05,.4,.03,w,.2,.5,-.15,root)}
     if(type==='ebeast'){boxM(.86,.72,.5,m,0,1.12,0,root);boxM(.98,.2,.54,skin,0,1.46,0,root);for(const x of[-.37,.37])boxM(.3,.3,.3,m,x,1.2,.55,root)}
     if(type==='yeti'){boxM(.78,.8,.46,m,0,1.08,0,root);boxM(.9,.22,.5,m,0,1.42,0,root);boxM(.56,.3,.36,m,0,.62,0,root);root.scale.setScalar(1.4)}
     if(type==='lich'){const gold=mat(0xe0b040),gem=mat(0x40ffb0);mats.push(gold,gem);boxM(.52,.1,.52,gold,0,.55,0,hp);for(const[a,b]of[[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2],[0,-.22]])boxM(.08,.18,.08,gold,a,.68,b,hp);boxM(.1,.1,.06,gem,0,.56,-.27,hp)}

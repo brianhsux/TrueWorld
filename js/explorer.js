@@ -14,6 +14,7 @@ const XPS=[['village','村莊','有村民可以交易',EMERALD,(cx,cz)=>{const v
   ['krak','海怪巢穴','在很深的海溝裡',KHEART,xpC((a,b)=>krakenLair(a,b))],
   ['echo','回響深淵','在地底深處，別出聲',ESHARD,xpC((a,b)=>echoHall(a,b))],
   ['vtow','虛空遺塔','塔頂有寶箱',VSHD,xpC((a,b)=>vtChunk(a,b)!=null)],
+  ['maze','沙漠地宮','迷宮深處有法老王',PMASK,xpC((a,b)=>mazeChunk(a,b))],
   ['fort','異界堡壘','在異界裡才找得到',QUARTZ,xpC(fortChunk)]];
 const XPFAR=150,xpKey=(k,x,z)=>k+':'+(x>>4)+':'+(z>>4);
 const xpHere=k=>k==='fort'?inNether(P.p.x):k==='vtow'?inOuter():!inNether(P.p.x)&&!inVoid(P.p.x)&&!inMagic(P.p.x);
