@@ -11,12 +11,15 @@ function drillMesh(){const g=new THREE.Group(),M=c=>new THREE.MeshLambertMateria
   const p=new THREE.Group();p.position.set(0,.72,-1);for(let i=0;i<6;i++){const w=1.02-i*.17,q=b(w,w,.2,0,0,-.1-i*.17,i%2?s:d,p);q.rotation.z=i*.5}g.add(p);g.userData.bit=p;scene.add(g);return g}
 function spawnDrill(x,y,z,yaw=0,ex){const c={boat:true,drill:true,pos:new THREE.Vector3(x,y,z),yaw,vx:0,vz:0,vy:0,m:drillMesh(),fuel:ex&&+ex[0]||0,load:ex&&ex[1]&&typeof ex[1]==='object'?ex[1]:{},bite:0,spin:0};boats.push(c);placeBoat(c);dirtySave=true;return c}
 function placeDrillAt(h){if(h.n[1]!==1){toast('鑽地車要放在平地上');return false}const x=h.x,y=h.y+1,z=h.z;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)for(let u=0;u<2;u++)if(SOLID[getBlock(x+a,y+u,z+c)]){toast('這裡太窄，放不下鑽地車');return false}spawnDrill(x+.5,y,z+.5,Math.round(P.yaw/(Math.PI/2))*Math.PI/2);achieve('drill');return true}
+/* 自己放下的方塊（記在編輯紀錄裡）不挖；會自己長、自己落下的泥土、沙子、雪、冰和樹葉例外 */
+const DRLSOFT=new Set([GRASS,DIRT,SAND,RSAND,SNOW,ICE,LEAVES,PINE]);
+const drlOwn=(x,y,z,b)=>{if(DRLSOFT.has(b))return false;const e=edits.get(K(x>>4,z>>4));return!!e&&e.get((x&15)+(z&15)*CS+y*CSCS)===b};
 const drlHave=()=>countItem(COALI)+countItem(CHARCOAL);
 function drlBurn(c,dt){if(!survival())return true;if(c.fuel<=0){const id=countItem(COALI)?COALI:countItem(CHARCOAL)?CHARCOAL:0;if(!id)return false;takeItem(id,1);c.fuel+=DRLFUEL;refreshHUD()}c.fuel-=dt;return true}
 /* 車頭要挖的範圍：從車身往前 2.1 格、左右各 1.4 格；抬頭時整個往上移一格，低頭往下移一格 */
 function drlCells(c,up){const s=-Math.sin(c.yaw),k=-Math.cos(c.yaw),y0=Math.floor(c.pos.y+.05)+up,L=[],x0=Math.floor(c.pos.x),z0=Math.floor(c.pos.z);for(let a=-4;a<=4;a++)for(let b=-4;b<=4;b++){const x=x0+a,z=z0+b,dx=x+.5-c.pos.x,dz=z+.5-c.pos.z,t=dx*s+dz*k,w=Math.abs(dx*k-dz*s);if(t<(up<0?-1.2:-.9)||t>2.1||w>1.42)continue;for(let u=0;u<3;u++)L.push([x,y0+u,z])}return L}
 /* 咬一口；回傳 [挖了幾塊, 有沒有碰到鑽不動的] */
-function drlBite(c,up){let n=0,hard=0;const D=[];for(const[x,y,z]of drlCells(c,up)){const b=getBlock(x,y,z);if(b===AIR||b===WATER||y<2)continue;if(b===LAVA||isPlant(b)){D.push([x,y,z,b]);continue}if(!SOLID[b])continue;if(!DRLDIG.has(b)){hard=1;continue}D.push([x,y,z,b])}
+function drlBite(c,up){let n=0,hard=0;const D=[];for(const[x,y,z]of drlCells(c,up)){const b=getBlock(x,y,z);if(b===AIR||b===WATER||y<2)continue;if(b===LAVA||isPlant(b)){D.push([x,y,z,b]);continue}if(!SOLID[b])continue;if(!DRLDIG.has(b)||drlOwn(x,y,z,b)){hard=1;continue}D.push([x,y,z,b])}
   if(!D.length)return[0,hard];batch(()=>{for(const[x,y,z,b]of D)if(setBlock(x,y,z,AIR)){plants.delete(MK(x,y,z));if(!SOLID[b])continue;n++;if(!survival())continue;ST.mined++;if(DRLKEEP.has(b)){for(const[id,q]of drops(b))c.load[id]=(c.load[id]||0)+q;ST.drlOre=(ST.drlOre||0)+1;if(XPORE[b])addXP(1)}}});
   if(n){ST.drlN=(ST.drlN||0)+n;for(let i=0;i<3;i++){const q=D[Math.random()*D.length|0];burst(...q.slice(0,3),q[3],5,1.4)}snd('dig');dirtySave=true;if(ST.drlN>=2000)achieve('drill2')}return[n,hard]}
 function drlUnload(c){let left=0,got=0;for(const k in c.load){const n=c.load[k],l=addItem(+k,n);got+=n-l;if(l>0){c.load[k]=l;left+=l}else delete c.load[k]}if(got||left){refreshHUD();toast(left?'背包滿了，車斗裡還有 '+left+' 個':'車斗的 '+got+' 個礦物搬進背包了');dirtySave=true}}
