@@ -22,7 +22,7 @@ function fillEcho(c){for(const[f,a,b,p]of ECLOOT)if(Math.random()<p){let i;do i=
 function caveHere(){const x=Math.floor(P.p.x),z=Math.floor(P.p.z),B=caveBio(x>>4,z>>4);return B&&P.p.y<column(x,z).h-6&&P.p.y<(B==='echo'?32:B==='magma'?34:62)?B:null}
 /* 噪音 */
 let noise=0,nzM=0,nzP=0,nzT=0,nzEl=null,ebeast=null;
-function spawnEcho(){for(let t=0;t<40;t++){const a=Math.random()*6.28,r=6+Math.random()*7,x=Math.floor(P.p.x+Math.sin(a)*r),z=Math.floor(P.p.z+Math.cos(a)*r);for(let y=Math.floor(P.p.y)+3;y>P.p.y-5&&y>2;y--){if(!SOLID[getBlock(x,y-1,z)]||SOLID[getBlock(x,y,z)]||SOLID[getBlock(x,y+1,z)]||SOLID[getBlock(x,y+2,z)]||getBlock(x,y,z)===LAVA)continue;
+function spawnEcho(){for(let t=0;t<160;t++){const a=Math.random()*6.28,r=6+Math.random()*7,x=Math.floor(P.p.x+Math.sin(a)*r),z=Math.floor(P.p.z+Math.cos(a)*r);for(let y=Math.floor(P.p.y)+3;y>P.p.y-5&&y>2;y--){if(!SOLID[getBlock(x,y-1,z)]||SOLID[getBlock(x,y,z)]||SOLID[getBlock(x,y+1,z)]||SOLID[getBlock(x,y+2,z)]||getBlock(x,y,z)===LAVA)continue;
     const m=ebeast=spawnMob('ebeast',x+.5,y+.02,z+.5);m.angry=1;m.calm=0;const g=new THREE.MeshBasicMaterial({color:0x4ff0e0});boxM(.34,.36,.05,g,0,1.12,.27,m.R.root);for(const s of[-1,1]){boxM(.09,.5,.09,g,.3*s,2.05,0,m.R.root);boxM(.3,.09,.09,g,.42*s,2.28,0,m.R.root)}
     burst(x,y,z,ECHOB,30,2);snd('boom');camShake=.6;toast('回聲獸被吵醒了！快跑，或躲遠一點蹲著不動',true);return true}}return false}
 function tickNoise(dt){const act=survival()&&!dead&&diff>0,B=act&&ready?caveHere():null,m=ST.mined,p=ST.placed;

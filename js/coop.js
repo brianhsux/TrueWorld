@@ -47,7 +47,7 @@ function copGotMsg(m){copAge=performance.now();const H=copRole==='host';
   if(m.k==='say'){toast(copP.n+'：'+String(m.t).slice(0,40));snd('pop');copLog(copP.n,String(m.t).slice(0,40));return}
   if(m.k==='op'){copAskBox(m);return}if(m.k==='bx'){copBox(m);return}if(m.k==='cl'){if(copLock===m.q)copLock='';return}
   if(H){if(m.k==='hit')copHit(m);return}
-  if(m.k==='tm'){if(copNum(m.t,0,1))time=m.t;if(copNum(m.w,0,3)){weather=m.w|0;weatherT=99}if(copNum(m.d,0,1e6))ST.days=m.d;if(m.m==='survival'||m.m==='creative'){if(mode!==m.m){mode=m.m;if(survival())P.fly=false;syncModeButtons();refreshHUD()}}diff=copNum(m.f,0,3)?m.f:diff}
+  if(m.k==='tm'){if(copNum(m.t,0,1))time=m.t;if(copNum(m.w,0,3)){weather=m.w|0;weatherT=99}if(copNum(m.d,0,1e6))ST.days=m.d;if(m.m==='survival'||m.m==='creative'){if(mode!==m.m){mode=m.m;if(survival())P.fly=false;syncModeButtons();refreshHUD()}}diff=copNum(m.f,0,3)?m.f:diff;cpqBlood(!!m.b)}
   else if(m.k==='mn')copMobNew(m);else if(m.k==='mm'){if(Array.isArray(m.l))copMobMove(m)}
   else if(m.k==='dmg'){if(!copNum(m.n,0,60)||dead)return;if(m.r&&copXYZ(m.r)&&shieldBlock(m.r[0],m.r[2]))return;damage(armorHit(m.n),String(m.y||'').slice(0,30));if(m.q)poisonP(Math.min(20,+m.q||0))}}
 const copSpawnIt=(s,p)=>{copIn=true;try{spawnItem(s.id,s.n,...p,undefined,undefined,undefined,s.d,s.e)}finally{copIn=false}};
@@ -99,7 +99,7 @@ function tickCoop(dt){if(!copLive||!copP)return;const now=performance.now();copD
     // 丟給對方的東西：落在對方腳邊就交過去
     for(let i=ents.length-1;i>=0;i--){const e=ents[i];if(!e.thrown||e.id===POUCH||e.age<.6||copP.hp<=0||e.p.distanceTo(copP.p)>1.7||e.p.distanceTo(P.p)<1.2)continue;copSend({k:'it',s:copRaw(e),p:[copP.p.x,copP.p.y+.8,copP.p.z]});scene.remove(e.mesh);ents.splice(i,1)}}
   if(copRole==='host'&&(copMT-=dt)<=0){copMT=.11;copMobSend()}
-  if((copSlow-=dt)<=0){copSlow=copRole==='host'?1:8;copSend(copRole==='host'?{k:'tm',t:time,w:weather,d:ST.days||0,m:mode,f:diff}:{k:'me',d:copSelf()})}
+  if((copSlow-=dt)<=0){copSlow=copRole==='host'?1:8;copSend(copRole==='host'?{k:'tm',t:time,w:weather,d:ST.days||0,m:mode,f:diff,b:bloodMoon?1:0}:{k:'me',d:copSelf()})}
   if(ui==='coop'&&copStep==='on'){const e=$('#copfar');if(e)e.textContent=copFar()}
   if(now-copAge>25000)copLost('太久沒有收到'+copP.n+'的消息')}
 const copFar=()=>'生命 '+Math.ceil(copP.hp)+'/20，離你 '+Math.round(copP.p.distanceTo(P.p))+' 格';
@@ -117,12 +117,12 @@ function renderCop(keep){const old=keep&&$('#copin')?$('#copin').value:'';const 
   if(!copOK)h='<p>這個瀏覽器不支援直接連線，換新版的 Chrome 或 Safari 試試看。</p>';
   else if(copStep==='on'&&copP)h+=`<div class="coph"><b>${e(copP.n)}</b><span id="copfar">${copFar()}</span></div><div class="copq">${COPSAY.map((t,i)=>`<button type="button" data-s="${i}">${t}</button>`).join('')}</div><div class="cops"><input id="copsay" maxlength="40" placeholder="說點什麼" aria-label="說點什麼" autocomplete="off" enterkeyhint="send"><button type="button" class="cgo" data-a="say">送出</button></div>${copLogs.length?`<div class="copl">${copLogs.map(([n,t])=>`<div><b>${e(n)}</b> ${e(t)}</div>`).join('')}</div>`:''}<p>把東西丟到${e(copP.n)}腳邊就能交給對方。${copRole==='guest'?'這裡的背包會留在這個世界，下次再來還在。':'世界存在你這邊。'}</p><div class="mtb"><button type="button" data-a="to">到${e(copP.n)}身邊</button><button type="button" data-a="leave">${copRole==='guest'?'回自己的世界':'結束同玩'}</button></div>`;
   else if(copStep==='wait')h+='<p>準備中…</p>';
-  else if(copStep==='host')h+=`<h3>第一步：把這段連線碼傳給朋友</h3>${copBox1('copcode',copCode,1,'連線碼')}<button type="button" class="cgo" data-a="copy">複製連線碼</button><h3>第二步：貼上朋友回傳的回覆碼</h3>${copBox1('copin','',0,'把回覆碼貼在這裡')}<div class="mtb"><button type="button" class="cgo" data-a="accept">連線</button><button type="button" data-a="stop">取消</button></div>`;
+  else if(copStep==='host')h+=`<h3>第一步：把連線碼傳給朋友</h3>${copBox1('copcode',copCode,1,'連線碼')}<button type="button" class="cgo" data-a="copy">複製連線碼</button><h3>第二步：貼上朋友回傳的回覆碼</h3>${copBox1('copin','',0,'把回覆碼貼在這裡')}<div class="mtb"><button type="button" class="cgo" data-a="accept">連線</button><button type="button" data-a="stop">取消</button></div>`;
   else if(copStep==='guest')h+=`<h3>把這段回覆碼傳回給對方</h3>${copBox1('copcode',copCode,1,'回覆碼')}<button type="button" class="cgo" data-a="copy">複製回覆碼</button><p>對方貼上之後就會自動連線。先不要關掉這個畫面。</p><div class="mtb"><button type="button" data-a="stop">取消</button></div>`;
   else if(copStep==='join')h+=`<h3>貼上朋友傳來的連線碼</h3>${copBox1('copin','',0,'把連線碼貼在這裡')}<div class="mtb"><button type="button" class="cgo" data-a="answer">下一步</button><button type="button" data-a="stop">取消</button></div>`;
   else h+=`<p>兩台裝置連同一個 Wi-Fi 就能一起玩：一起蓋東西、打怪、分東西。兩邊直接連線，不經過任何伺服器。</p><label class="copn">我的名字<input id="copname" maxlength="10" value="${e(copName()==='朋友'?'':copName())}" placeholder="朋友" autocomplete="off" enterkeyhint="done"></label><div class="copc"><button type="button" class="cgo" data-a="make"><b>開房間</b><small>請朋友來你的世界</small></button><button type="button" class="cgo" data-a="join"><b>加入朋友</b><small>去朋友的世界玩</small></button></div><p>去別人的世界作客時，你自己的世界會先存好，離開後原封不動。</p>`;
   $('#copbody').innerHTML=h;if(old&&$('#copin'))$('#copin').value=old}
-async function copCopy(){const t=$('#copcode');t.select();try{await navigator.clipboard.writeText(copCode);copMsg='複製好了，用聊天軟體傳給對方'}catch(e){copMsg='沒辦法自動複製，請長按上面的文字複製'}renderCop(1)}
+async function copCopy(){const t=$('#copcode');t.select();try{await navigator.clipboard.writeText((copStep==='host'?cpqLink():'')+copCode);copMsg=copStep==='host'&&cpqLink()?'複製好了。傳給朋友，點開連結就能加入':'複製好了，用聊天軟體傳給對方'}catch(e){copMsg='沒辦法自動複製，請長按上面的文字複製'}renderCop(1)}
 {const box=document.createElement('div');box.id='coopbox';box.className='ov';box.hidden=true;box.innerHTML='<div class="board"><div class="ckhead"><h2>和朋友一起玩</h2><button id="coopclose" type="button" aria-label="關閉">✕</button></div><div id="copbody"></div></div>';$('#letterbox').after(box);const out=()=>setUI(copLive&&started?null:'menu');$('#coopclose').addEventListener('click',out);
   box.addEventListener('keydown',e=>{if(!e.target.matches('input,textarea'))return;if(e.code==='Enter'&&e.target.id==='copsay'){e.preventDefault();copSay(e.target.value);e.target.value=''}else if(e.code==='Escape'||e.code==='Enter'&&e.target.id==='copname'){e.preventDefault();e.target.blur()}e.stopPropagation()});
   box.addEventListener('change',e=>{if(e.target.id==='copname')try{localStorage.setItem('copname',e.target.value.trim().slice(0,10))}catch(_){}});

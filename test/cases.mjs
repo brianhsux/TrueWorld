@@ -917,9 +917,11 @@ export const cases=[
       inv.fill(null);useMate(m,null);const b=()=>$('#matebox [data-a=bye]');b().click();if(!cpnAll().length)bad.push('按一次就道別');b().click();if(cpnAll().length||mobs.includes(m)||countItem(COBBLE)!==70||countItem(DARMOR+1)!==1||ui!==null)bad.push('道別不對 '+countItem(COBBLE));if((ST.mtMem||{})[d.id]!==d.x)bad.push('等級沒記住');newWorld(9);if(cpnAll().length)bad.push('新世界還有夥伴');return bad}),'夥伴')}},
 {name:'兩人同玩：連線、方塊、箱子、怪物、傷害、丟東西、離開',async run(pg,open){const b=await open(false);
   await pg.load();await pg.play();await b.load();await b.play();
-  const home=await b.eval(()=>{localStorage.setItem('copname','小美');inv.fill(null);slot=0;addItem(DIAMOND,7);setBlock(Math.floor(P.p.x),80,Math.floor(P.p.z),BRICK);trySpawn=()=>{};return{wid:ST.wid||0,seed,p:[Math.floor(P.p.x),80,Math.floor(P.p.z)]}});
-  await pg.eval(()=>{T.calm();trySpawn=()=>{};localStorage.setItem('copname','阿明');clearEnts();const[x,y,z]=T.pad();P.fallY=null;globalThis.Q=[x,y,z];setBlock(x+2,y,z,CHEST);getChest(MK(x+2,y,z)).s[0]=mkStack(BREAD,3);ST.days=5;setUI('coop')});
+  const home=await b.eval(()=>{localStorage.setItem('copname','小美');inv.fill(null);slot=0;addItem(DIAMOND,7);setBlock(Math.floor(P.p.x),80,Math.floor(P.p.z),BRICK);trySpawn=()=>{};tickDiary=()=>{};return{wid:ST.wid||0,seed,p:[Math.floor(P.p.x),80,Math.floor(P.p.z)]}});
+  await pg.eval(()=>{T.calm();trySpawn=()=>{};localStorage.setItem('copname','阿明');tickDiary=()=>{};clearEnts();const[x,y,z]=T.pad();P.fallY=null;globalThis.Q=[x,y,z];setBlock(x+2,y,z,CHEST);getChest(MK(x+2,y,z)).s[0]=mkStack(BREAD,3);ST.days=5;setUI('coop')});
   await b.eval(()=>{setUI('coop')});
+  // 邀請連結打開就會產生回覆碼（下面再正式連線）
+  await b.eval(async()=>{await copMake();const c=copCode;copStop(true);copRole='';location.hash=c});await b.until("copStep==='guest'&&/^TWB-/.test(copCode)&&!location.hash",'點連結加入');await b.eval(()=>{copStop(true);copRole='';setUI('coop')});
   // 壞掉的連線碼不能把畫面弄壞
   const bad=await b.eval(async()=>{await copAnswer('TWA-亂寫');return copMsg});if(!bad.includes('不對'))throw new Error('壞的連線碼沒有提示');
   await pg.eval(()=>copMake());const o=await pg.eval('copCode');await b.eval(t=>copAnswer('你好 '+t+' 快來'),o);const a=await b.eval('copCode');if(!/^TWB-/.test(a))throw new Error('沒有產生回覆碼：'+await b.eval('copMsg'));
@@ -953,6 +955,12 @@ export const cases=[
   if(await pg.eval('P.hp')<20)throw new Error('主人不該扣血');await pg.eval(()=>clearMobs());
   // 丟東西給對方
   await pg.eval(([x,y,z])=>{P.p.set(x+5.5,y,z+5.5);const e=spawnItem(EMERALD,2,copP.p.x,copP.p.y+.5,copP.p.z,0,0,0);e.thrown=true},Q);await b.until('inv.some(s=>s&&s.id===EMERALD&&s.n===2)','客人收到主人丟的東西');
+  // 車船、裝飾、倒下提醒、睡覺
+  await pg.eval(([x,y,z])=>{spawnBoat(x+2.5,y+.5,z-2.5,1);addDecor({type:'sign',x:x-4,y,z:z+4,floor:1,rot:0,ax:x-4,ay:y-1,az:z+4,text:'你好'})},Q);await b.until("[...cpqCars.values()].some(c=>c.k==='b')&&decor.some(d=>d.type==='sign'&&d.text==='你好')",'客人看到船和告示牌');
+  await b.eval(()=>{const d=decor.find(d=>d.text==='你好');removeDecor(d,false,true);removeDecor(addDecor({type:'furn',x:d.x,y:d.y,z:d.z,floor:1,rot:1,seed:0,text:'',ax:d.ax,ay:d.ay,az:d.az}),false,true)});await pg.until("!decor.some(d=>d.text==='你好')",'客人拆掉的告示牌');
+  await pg.until("$('#copcard')&&!$('#copcard').hidden&&$('#copcard .nm').textContent===copP.n",'朋友小卡').catch(async e=>{throw new Error(e.message+await pg.eval("JSON.stringify([ui,dead,P.hp,copLive,copMsg,copStep,copP&&copP.ok])")+await b.eval("JSON.stringify([ui,copLive,copMsg,copStep])"))});
+  await pg.eval(()=>{startBloodMoon()});await b.until('bloodMoon','客人也看到血月');await pg.eval(()=>{bloodMoon=false;startBloodMoon=()=>{}});await b.until('!bloodMoon','血月一起結束');
+  await pg.eval(()=>{time=.75;P.hp=20;clearMobs()});await b.until('daylight<.3&&!mobs.some(m=>m.D.hostile)','客人天黑');await b.eval(([x,y,z])=>{setBlock(x-3,y,z,BED);sleepIn(x-3,y,z)},Q);await pg.until('daylight>.35','客人睡覺後天亮',8000);await b.until('ui===null','客人醒來');
   // 傳話
   await b.eval(()=>copSay('<b>嗨</b>'));await pg.until("copLogs.some(l=>l[1]==='<b>嗨</b>')",'收到傳話');await pg.eval(()=>setUI('coop'));if(await pg.eval("!!document.querySelector('.copl div b b')"))throw new Error('傳話沒有過濾標籤');
   // 離開：客人的背包留在主人的世界，自己的世界原封不動
