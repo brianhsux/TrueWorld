@@ -123,7 +123,7 @@ function useAction(){
   if(dead)return;
   const h=ray(reach()),s=inv[slot];if(s&&s.id===EDWAND){useEditor();return}
   const mh=mobRay(4);
-  if(mh&&(!h||mh.t<h.t)){const mb=mh.mob;
+  if(mh&&(!h||mh.t<h.t)&&!(copGuest()&&mh.mob.type!=='villager')){const mb=mh.mob;
     if(s&&s.id===PWING){useWings(mb);return}
     if(s&&s.id===NAMETAG&&!mb.D.free){openNameTag(mb);return}
     if(mb.type==='villager'){openTrade(mb);return}if(mb.type==='mate'){useMate(mb,s);return}

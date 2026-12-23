@@ -466,8 +466,8 @@ function tickMobs(dt){
   if(!ready)return;
   // 生成
   spawnT-=dt;if(spawnT<=0){spawnT=bloodMoon?.45:1;if(inVoid(P.p.x))voidSpawn();else if(inMagic(P.p.x)){if(typeof magicSpawn==='function')magicSpawn()}else if(inNether(P.p.x))netherSpawn();else trySpawn()}
-  const pp=P.p,canTarget=survival()&&!dead&&!fxOn('invis');
-  for(let i=mobs.length-1;i>=0;i--){const mb=mobs[i],D=mb.D,p=mb.p;
+  const seen0=survival()&&!dead&&!fxOn('invis');
+  for(let i=mobs.length-1;i>=0;i--){const mb=mobs[i],D=mb.D,p=mb.p,cg=copAim(mb),pp=cg?copP.p:P.p,canTarget=cg?survival():seen0;copVic=cg?mb:null;/* 兩人同玩：離客人比較近就追客人 */
     const dx=pp.x-p.x,dz=pp.z-p.z,dist=Math.hypot(dx,dz),dy=pp.y-p.y;
     // 寵物：離太遠就傳送到玩家身邊；所在區塊還沒載入時先暫停
     if(mb.tame&&!mb.sit&&dist>24&&!mb.dead){p.set(pp.x+(Math.random()-.5)*2,pp.y+.1,pp.z+(Math.random()-.5)*2);mb.v.set(0,0,0)}
@@ -577,7 +577,7 @@ function ambientSpawn(){if(Math.random()<.12)dolphinSpawn();if(Math.random()<.06
     if(getBlock(x,y,z)===AIR&&getBlock(x,y+1,z)===AIR&&!nearLight(x,y,z))spawnMob('bat',x+.5,y+.2,z+.5)}}
 function pickHostile(x,z){if(diff===0)return null;if(x!=null&&column(x,z).bio==='swamp'&&Math.random()<.5)return'slime';const r=Math.random();return r<.06?'shade':r<.47?'zombie':r<.76?'skeleton':'spider'}
 /* 骷髏和玩家之間沒有方塊擋住 */
-function canSee(mb){const a=new THREE.Vector3(mb.p.x,mb.p.y+1.5,mb.p.z),b=new THREE.Vector3(P.p.x,P.p.y+1.5,P.p.z),d=b.clone().sub(a),n=Math.ceil(d.length()*2);
+function canSee(mb){const a=new THREE.Vector3(mb.p.x,mb.p.y+1.5,mb.p.z),q0=copVic?copP.p:P.p,b=new THREE.Vector3(q0.x,q0.y+1.5,q0.z),d=b.clone().sub(a),n=Math.ceil(d.length()*2);
   for(let i=1;i<n;i++){const q=a.clone().addScaledVector(d,i/n);if(SOLID[getBlock(Math.floor(q.x),Math.floor(q.y),Math.floor(q.z))])return false}return true}
 function mobSound(mb,vol){if(!ac)return;const[a,b]=mb.D.sound;try{tone(a*(.9+Math.random()*.2),b,.22,mb.D.hostile?'sawtooth':'triangle',.06*vol/0.5)}catch(e){}}
 function hurtMob(mb,n,from){if(mb.type==='squid'&&!mb.dead)squidInk(mb);if(mb.type==='lizard'&&!mb.dead)lizardHurt(mb);if(mb.type==='snail'&&!mb.dead)snailHurt(mb);

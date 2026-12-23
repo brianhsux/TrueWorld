@@ -915,6 +915,52 @@ export const cases=[
     await pg.eval(()=>{dirtySave=true;save(true)});await pg.load();await pg.play();
     none(await pg.eval(()=>{const bad=[];T.calm();T.pad();trySpawn=()=>{};T.step(60);const L=cpnAll(),d=L[0],m=d&&cpnOf(d);if(L.length!==1||!m)return['重開後不見了 '+L.length];if(cpnLv(d)!==4||!d.ar[1]||d.ar[1].id!==DARMOR+1||!d.bg.some(s=>s&&s.id===COBBLE)||!m.R.A[1][0].visible)bad.push('重開後資料不對');
       inv.fill(null);useMate(m,null);const b=()=>$('#matebox [data-a=bye]');b().click();if(!cpnAll().length)bad.push('按一次就道別');b().click();if(cpnAll().length||mobs.includes(m)||countItem(COBBLE)!==70||countItem(DARMOR+1)!==1||ui!==null)bad.push('道別不對 '+countItem(COBBLE));if((ST.mtMem||{})[d.id]!==d.x)bad.push('等級沒記住');newWorld(9);if(cpnAll().length)bad.push('新世界還有夥伴');return bad}),'夥伴')}},
+{name:'兩人同玩：連線、方塊、箱子、怪物、傷害、丟東西、離開',async run(pg,open){const b=await open(false);
+  await pg.load();await pg.play();await b.load();await b.play();
+  const home=await b.eval(()=>{localStorage.setItem('copname','小美');inv.fill(null);slot=0;addItem(DIAMOND,7);setBlock(Math.floor(P.p.x),80,Math.floor(P.p.z),BRICK);trySpawn=()=>{};return{wid:ST.wid||0,seed,p:[Math.floor(P.p.x),80,Math.floor(P.p.z)]}});
+  await pg.eval(()=>{T.calm();trySpawn=()=>{};localStorage.setItem('copname','阿明');clearEnts();const[x,y,z]=T.pad();P.fallY=null;globalThis.Q=[x,y,z];setBlock(x+2,y,z,CHEST);getChest(MK(x+2,y,z)).s[0]=mkStack(BREAD,3);ST.days=5;setUI('coop')});
+  await b.eval(()=>{setUI('coop')});
+  // 壞掉的連線碼不能把畫面弄壞
+  const bad=await b.eval(async()=>{await copAnswer('TWA-亂寫');return copMsg});if(!bad.includes('不對'))throw new Error('壞的連線碼沒有提示');
+  await pg.eval(()=>copMake());const o=await pg.eval('copCode');await b.eval(t=>copAnswer('你好 '+t+' 快來'),o);const a=await b.eval('copCode');if(!/^TWB-/.test(a))throw new Error('沒有產生回覆碼：'+await b.eval('copMsg'));
+  await pg.eval(t=>copAccept(t),a);
+  await b.until('copLive&&ready&&pending===0','客人進入世界',40000);await pg.until('copLive','主人連上');
+  const g=await b.eval(()=>({n:copP.n,s:seed,days:ST.days,dia:inv.some(s=>s&&s.id===DIAMOND),fr:saveFrozen,ui}));if(g.n!=='阿明'||g.dia||!g.fr||g.ui!==null)throw new Error('客人進場狀態不對 '+JSON.stringify(g));
+  const Q=await pg.eval('Q');
+  await pg.eval(()=>{setUI(null);T.calm()});await b.eval(([x,y,z])=>{P.p.set(x-2+.5,y,z+.5);P.v.set(0,0,0);P.fallY=null;ready=false;tkey=''},Q);await b.until('ready&&pending===0','客人就位');
+  await b.until(`getBlock(${Q[0]+2},${Q[1]},${Q[2]})===CHEST`,'客人看到箱子');
+  // 兩邊都看得到對方
+  await pg.until('copP.ok&&copP.p.distanceTo(P.p)<4&&copP.R&&copP.R.root.visible','主人看到客人');await b.until('copP.ok&&copP.R&&copP.R.root.visible','客人看到主人');
+  // 方塊雙向
+  await b.eval(([x,y,z])=>{setBlock(x-1,y+1,z+3,BRICK)},Q);await pg.until(`getBlock(${Q[0]-1},${Q[1]+1},${Q[2]+3})===BRICK`,'客人放的方塊到主人');
+  await pg.eval(([x,y,z])=>{setBlock(x-1,y+1,z+3,AIR);setBlock(x,y+1,z+3,GLASS)},Q);await b.until(`getBlock(${Q[0]-1},${Q[1]+1},${Q[2]+3})===AIR&&getBlock(${Q[0]},${Q[1]+1},${Q[2]+3})===GLASS`,'主人改的方塊到客人');
+  // 沙子只掉一次，不會變兩塊；門和按鈕兩邊一樣
+  await b.eval(([x,y,z])=>{setBlock(x+3,y+5,z-3,SAND);setBlock(x-3,y,z-3,WIRE);setBlock(x-4,y,z-3,LAMP);setBlock(x-2,y,z-3,LEVER);setBlock(x+4,y,z+4,DOOR);setBlock(x+4,y+1,z+4,DOOR_TOP)},Q);
+  await b.until(`getBlock(${Q[0]+3},${Q[1]},${Q[2]-3})===SAND`,'沙子掉到地上');await b.sleep(700);
+  for(const[p,n]of[[pg,'主人'],[b,'客人']]){const c=await p.eval(([x,y,z])=>{let n=0;for(let k=-1;k<7;k++)if(getBlock(x+3,y+k,z-3)===SAND)n++;return n+ents.filter(e=>e.id===SAND).length},Q);if(c!==1)throw new Error(n+'那邊沙子變成 '+c+' 塊')}
+  await b.eval(([x,y,z])=>{setSrc(x-2,y,z-3,true);meta.set(MK(x+4,y,z+4),5);setBlock(x+4,y,z+4,DOOR)},Q);await b.until(`getBlock(${Q[0]-4},${Q[1]},${Q[2]-3})===LAMP_ON`,'拉桿點亮燈');await pg.until(`meta.get('${Q[0]+4},${Q[1]},${Q[2]+4}')===5`,'門打開');
+  // 作客時不能建立新世界
+  const sd=await b.eval(async()=>{$('#newworld').click();await new Promise(r=>setTimeout(r,300));return[seed,ui]});if(sd[0]!==g.s||sd[1]!==null)throw new Error('作客時還能換世界');
+  // 箱子：客人拿走麵包，主人那邊要少；同時開會被擋
+  await b.eval(([x,y,z])=>openInv(2,null,MK(x+2,y,z)),Q);await b.until("copOpen&&!$('#inv').classList.contains('copwait')&&curChest&&curChest.s[0]&&curChest.s[0].id===BREAD",'客人看到箱子內容');
+  await b.eval(()=>{curChest.s[0]=null;curChest.s[5]=mkStack(DIRT,9);renderInv()});await pg.until(`(c=>!c.s[0]&&c.s[5]&&c.s[5].id===DIRT)(getChest('${Q[0]+2},${Q[1]},${Q[2]}'))`,'箱子內容同步');
+  await pg.eval(([x,y,z])=>openInv(2,null,MK(x+2,y,z)),Q);await pg.until('ui===null','同時開箱子會被擋');await b.eval(()=>{closeInv();setUI(null)});await b.sleep(300);
+  // 怪物：主人生的客人看得到，客人打死後掉落物到客人這邊
+  await pg.eval(([x,y,z])=>{clearMobs();const m=spawnMob('cow',x-2,y,z+3);globalThis.C=m;m.hp=3},Q);await b.until("mobs.some(m=>m.type==='cow'&&m.R.root.visible&&m.p.y>60)",'客人看到牛');
+  await b.eval(()=>{clearEnts();const m=mobs.find(m=>m.type==='cow');hurtMob(m,20,P.p)});await pg.until('C.dead||!mobs.includes(C)','主人那邊的牛死掉');await b.until("ents.some(e=>e.id)||inv.some(s=>s&&(s.id===BEEF||s.id===LEATHER))",'掉落物到客人');
+  // 殭屍追客人：扣客人的血，不扣主人的
+  await pg.eval(([x,y,z])=>{time=.7;P.p.set(x+5.5,y,z+5.5);P.hp=20;globalThis.Z=spawnMob('zombie',x-1.5,y,z+.5);diff=2},Q);await b.eval(()=>{P.hp=20;armor.fill(null)});await b.until('P.hp<20','客人被殭屍打到',20000);
+  if(await pg.eval('P.hp')<20)throw new Error('主人不該扣血');await pg.eval(()=>clearMobs());
+  // 丟東西給對方
+  await pg.eval(([x,y,z])=>{P.p.set(x+5.5,y,z+5.5);const e=spawnItem(EMERALD,2,copP.p.x,copP.p.y+.5,copP.p.z,0,0,0);e.thrown=true},Q);await b.until('inv.some(s=>s&&s.id===EMERALD&&s.n===2)','客人收到主人丟的東西');
+  // 傳話
+  await b.eval(()=>copSay('<b>嗨</b>'));await pg.until("copLogs.some(l=>l[1]==='<b>嗨</b>')",'收到傳話');await pg.eval(()=>setUI('coop'));if(await pg.eval("!!document.querySelector('.copl div b b')"))throw new Error('傳話沒有過濾標籤');
+  // 離開：客人的背包留在主人的世界，自己的世界原封不動
+  await b.eval(()=>copLeave());await pg.until('!copLive&&ST.cog&&Object.values(ST.cog)[0]','主人記下客人的背包');
+  if(!await pg.eval("Object.values(ST.cog)[0].inv.some(a=>a&&a[0]===EMERALD)"))throw new Error('客人的背包沒有記下來');
+  await b.sleep(2500);await b.until("typeof BOOT==='object'&&BOOT.released&&ready&&!copBusy&&!saveFrozen",'客人回到自己的世界',30000);
+  const h=await b.eval(p=>({dia:inv.some(s=>s&&s.id===DIAMOND&&s.n===7),gold:getBlock(...p)===BRICK,em:inv.some(s=>s&&s.id===EMERALD),wid:ST.wid||0}),home.p);if(!h.dia||!h.gold||h.em)throw new Error('客人自己的世界變了 '+JSON.stringify(h));
+}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

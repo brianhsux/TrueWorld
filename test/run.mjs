@@ -63,9 +63,9 @@ try{
     pad(y=70){const x=Math.floor(P.p.x),z=Math.floor(P.p.z);batch(()=>{for(let a=-6;a<=6;a++)for(let b=-6;b<=6;b++)for(let c=-6;c<8;c++){const v=c<0?STONE:AIR;if(getBlock(x+a,y+c,z+b)!==v)setBlock(x+a,y+c,z+b,v)}});P.p.set(x+.5,y,z+.5);P.v.set(0,0,0);P.fallY=null;return[x,y,z]}};0`;
   const list=quick?cases.filter(c=>c.quick):cases.filter(c=>c.name.includes(only));if(!list.length)throw new Error('沒有符合的測試');
   /* 一般題目同時跑 5 題（環境變數 JOBS 可調）；第一題（能不能啟動）沒過就不用跑其他的 */
-  const one=async c=>{const t=Date.now();let pg,err;
-    try{pg=await open(c.mobile);await c.run(pg);const told=await pg.eval('typeof tickTold==="undefined"?[]:[...tickTold]');if(told.length)throw new Error('這些功能在主迴圈出錯：'+told.join('、')+'\n'+pg.errors.join('\n'));if(pg.errors.length)throw new Error('主控台有錯誤：\n'+[...new Set(pg.errors)].slice(0,5).join('\n'))}catch(e){err=e}
-    if(pg)await pg.close().catch(()=>{});if(err)fails++;
+  const one=async c=>{const t=Date.now(),extra=[];let pg,err;
+    try{pg=await open(c.mobile);await c.run(pg,async m=>{const q=await open(m);extra.push(q);return q});for(const q of extra){const t=await q.eval('[...tickTold]');if(t.length||q.errors.length)throw new Error('第二個頁面出錯：'+t.join('、')+'\n'+q.errors.join('\n'))}const told=await pg.eval('typeof tickTold==="undefined"?[]:[...tickTold]');if(told.length)throw new Error('這些功能在主迴圈出錯：'+told.join('、')+'\n'+pg.errors.join('\n'));if(pg.errors.length)throw new Error('主控台有錯誤：\n'+[...new Set(pg.errors)].slice(0,5).join('\n'))}catch(e){err=e}
+    if(pg)await pg.close().catch(()=>{});for(const q of extra)await q.close().catch(()=>{});if(err)fails++;
     console.log(`${err?'✗':'✓'} ${c.name}（${((Date.now()-t)/1000).toFixed(1)} 秒）${err?'\n    '+String(err.message||err).split('\n').slice(0,process.env.ALL?999:12).join('\n    '):''}`);return!err};
   const T0=Date.now(),rest=[...list];
   if(only||await one(rest.shift())){

@@ -39,7 +39,7 @@ function pressButton(x,y,z){setSrc(x,y,z,true);btnT.set(MK(x,y,z),1.2);snd('clic
 function tickCircuit(dt){
   for(const[k,t]of btnT){const r=t-dt;if(r>0){btnT.set(k,r);continue}btnT.delete(k);const[x,y,z]=k.split(',').map(Number);if(getBlock(x,y,z)===BUTTON){setSrc(x,y,z,false);snd('click')}}
   plateT-=dt;if(plateT>0)return;plateT=.1;
-  const now=new Set(),ents=[P.p,...mobs.filter(m=>!m.dead).map(m=>m.p)];
+  const now=new Set(),ents=[P.p,...(copHost()&&copP?[copP.p]:[]),...mobs.filter(m=>!m.dead).map(m=>m.p)];
   for(const p of ents){const x=Math.floor(p.x),y=Math.floor(p.y+.05),z=Math.floor(p.z);if(getBlock(x,y,z)===PLATE)now.add(MK(x,y,z))}
   for(const k of now)if(!plateOn.has(k)){plateOn.add(k);const[x,y,z]=k.split(',').map(Number);setSrc(x,y,z,true);snd('click')}
   for(const k of[...plateOn])if(!now.has(k)){plateOn.delete(k);const[x,y,z]=k.split(',').map(Number);if(getBlock(x,y,z)===PLATE)setSrc(x,y,z,false)}}
