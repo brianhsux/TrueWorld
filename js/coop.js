@@ -23,7 +23,7 @@ function copFast(m){if(copU&&copU.readyState==='open'&&copU.bufferedAmount<60000
 const copLook=()=>[look.s,look.h,look.t,look.p];
 function copHello(){copAge=performance.now();copSend({k:'hi',v:COPV,b:BL.filter(Boolean).length,i:Object.keys(IT).length,n:copName(),g:copGid,lk:copLook()})}
 /* ---- 世界：主人把整個世界切成小段送過去 ---- */
-function copWorld(g){dirtySave=true;save();const s=JSON.parse(lastSaveTxt);for(const k of['inv','armor','pets','cgs','sgs','igs','hrs','nmd','fox','boats','expl','qd','bcn'])delete s[k];if(s.st)s.st={...s.st,cog:0,mates:0,td:0,trains:0,pno:0,brd:0,gft:0,isk:0,cnn:0,rdo:0,glf:0,eco:0,hc:0,hcEnd:0};s.carts=[];s.p=[P.p.x,P.p.y,P.p.z];s.hp=20;s.food=20;s.fx={};s.xp=[0,0];s.boats=[];s.set=null;s.R=0;const t=JSON.stringify(s),n=Math.ceil(t.length/COPCH);for(let i=0;i<n;i++)copSend({k:'w',i,n,t:t.slice(i*COPCH,(i+1)*COPCH)});const o=ST.cog&&ST.cog[g];copSend({k:'me',d:o||null})}
+function copWorld(g){dirtySave=true;save();const s=JSON.parse(lastSaveTxt);for(const k of['inv','armor','pets','cgs','sgs','igs','hrs','nmd','fox','boats','expl','qd','bcn'])delete s[k];if(s.st)s.st={...s.st,cog:0,mates:0,td:0,trains:0,pno:0,brd:0,gft:0,kyp:0,kyc:0,isk:0,cnn:0,rdo:0,glf:0,eco:0,hc:0,hcEnd:0};s.carts=[];s.p=[P.p.x,P.p.y,P.p.z];s.hp=20;s.food=20;s.fx={};s.xp=[0,0];s.boats=[];s.set=null;s.R=0;const t=JSON.stringify(s),n=Math.ceil(t.length/COPCH);for(let i=0;i<n;i++)copSend({k:'w',i,n,t:t.slice(i*COPCH,(i+1)*COPCH)});const o=ST.cog&&ST.cog[g];copSend({k:'me',d:o||null})}
 async function copEnter(txt){copBusy=true;dirtySave=true;save();if(!await storeSaveNow(lastSaveTxt)){copSend({k:'by'});copBusy=false;copLost('沒辦法先存好你的世界，所以沒有加入');return}
   saveFrozen=true;zSeq++;const s=JSON.parse(txt);copIn=true;try{clearMobs();wtNext=s.st&&s.st.wt|0;hcNext=0;newWorld(s.seed);achieved.clear();if(!load(txt))throw Error('load');ST.cog=0;clearMobs();inv.fill(null);armor.fill(null);const d=copMine;copMine=null;if(d)copWear(d);else{addItem(WPICK,1);addItem(WSWORD,1);addItem(TORCH,16);addItem(BREAD,5)}P.v.set(0,0,0);P.fallY=null;ready=false;tkey='';refreshHUD();drawBar();syncModeButtons()}catch(e){console.warn('進入同玩世界失敗',e);copStep='on';copLost('進不去這個世界，先回到自己的世界');return}finally{copIn=false}
   copBusy=false;copLive=true;copStep='on';started=true;setUI(null);toast('來到'+copP.n+'的世界了！這裡的東西不會帶回你的世界');achieve('coop');copSend({k:'in'})}
@@ -44,6 +44,7 @@ function copGotMsg(m){copAge=performance.now();const H=copRole==='host';
   if(m.k==='it'){const s=copStk(m.s);if(s&&copXYZ(m.p))copSpawnIt(s,m.p);return}
   if(m.k==='xp'){if(copNum(m.n,0,500))addXP(m.n);return}
   if(m.k==='ar'){if(copXYZ(m.p)&&copXYZ(m.v))copArrowFx(m.p,m.v);return}
+  if(m.k==='kp'||m.k==='kr'){kypGot(m);return}
   if(m.k==='gw'||m.k==='go'||m.k==='gt'){gftMsg(m);return}
   if(m.k==='cn'&&!H){if(copXYZ(m.p)&&copXYZ(m.v)&&CNAMMO.includes(m.i))cnFx(m);return}
   if(m.k==='say'){toast(copP.n+'：'+String(m.t).slice(0,40));snd('pop');copLog(copP.n,String(m.t).slice(0,40));return}
@@ -54,7 +55,7 @@ function copGotMsg(m){copAge=performance.now();const H=copRole==='host';
   else if(m.k==='dmg'){if(!copNum(m.n,0,60)||dead)return;if(m.r&&copXYZ(m.r)&&shieldBlock(m.r[0],m.r[2]))return;damage(armorHit(m.n),String(m.y||'').slice(0,30));if(m.q)poisonP(Math.min(20,+m.q||0))}}
 const copSpawnIt=(s,p)=>{copIn=true;try{spawnItem(s.id,s.n,...p,undefined,undefined,undefined,s.d,s.e)}finally{copIn=false}};
 /* ---- 方塊 ---- */
-function copBlocks(L){const after=[];copIn=true;try{batch(()=>{for(const q of L.slice(0,4000)){const[x,y,z,b,m,p]=q;if(![x,y,z,b].every(Number.isInteger)||y<1||y>=H||b<0||b&&!isBlock(b))continue;const k=MK(x,y,z);if(copNum(m,0,1023))meta.set(k,m);else meta.delete(k);if(p)plants.set(k,1);else plants.delete(k);const o=getBlock(x,y,z);
+function copBlocks(L){const after=[];copIn=true;try{batch(()=>{for(const q of L.slice(0,4000)){const[x,y,z,b,m,p]=q;if(![x,y,z,b].every(Number.isInteger)||y<1||y>=H||b<0||b&&!isBlock(b))continue;const k=MK(x,y,z);if(copNum(m,0,4095))meta.set(k,m);else meta.delete(k);if(p)plants.set(k,1);else plants.delete(k);const o=getBlock(x,y,z);
     if(!setBlock(x,y,z,b)){const c=K(x>>4,z>>4);let e=edits.get(c);if(!e)edits.set(c,e=new Map());e.set((x&15)+(z&15)*CS+y*CSCS,b);continue}
     if(b===AIR&&o&&Math.hypot(x-P.p.x,z-P.p.z)<24&&L.length<30)burst(x,y,z,isLiq(o)?GLASS:o,6);if(copRole==='host')after.push([x,y,z,b,o,k])}})}finally{copIn=false}dirtySave=true;
   // 連帶的變化（水流、掉落的沙子、電路）只由主人算，算出來的方塊會照常送給客人
