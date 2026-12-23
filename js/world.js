@@ -3,9 +3,10 @@
 let dirtySave=false;
 const BADL=[TERRA,TERRA,TERRA+1,TERRA,TERRA+2,TERRA+3,TERRA,TERRA+1,TERRA+1,TERRA+2,TERRA,TERRA+3,TERRA+3];
 function column(x,z){
+  const wt=ST.wt|0;if(wt===1||wt===2){if(!inNether(x)&&!inVoid(x)&&!inMagic(x))return wt===2?skwCol(x,z):{h:SEA+4,bio:'plains',temp:0,hills:0,hum:0}}
   const cont=fbm(N.a,x/420,z/420,3),hills=fbm(N.b,x/90,z/90,4);
   let m=clamp((fbm(N.c,x/300,z/300,3)-.08)*2.4,0,1);m*=m;
-  let h=clamp(Math.floor(32+cont*16+hills*7+m*50),4,H-3);
+  let h=clamp(Math.floor(32+cont*16+hills*7+m*50),4,H-3);if(wt>2)h=wtH(h);
   const temp=fbm(N.d,x/700,z/700,2)*1.7,hum=fbm(N.e,x/520+300,z/520-170,2)*1.7;
   // 沼澤：潮濕的溫和地區把地形壓低到海平面附近
   const sw=temp>-.32&&temp<.32&&h>SEA-2&&h<60?clamp((hum-.3)*5,0,1)*clamp((60-h)/16,0,1)*clamp(Math.min(temp+.32,.32-temp)*8,0,1):0;
@@ -26,7 +27,7 @@ const chunks=new Map(),edits=new Map();
 function gen(cx,cz){
   const ch={cx,cz,data:new Uint8Array(VOL),hmap:new Uint8Array(CSCS),srcs:new Set(),m:null,wm:null,dirty:true};
   const d=ch.data,X0=cx*CS,Z0=cz*CS;
-  if(inVoid(X0))voidFill(ch);else if(inMagic(X0))magicFill(ch);else if(inNether(X0)){netherFill(ch);netherDress(ch);fortress(ch)}else{
+  if(inVoid(X0))voidFill(ch);else if(inMagic(X0))magicFill(ch);else if(inNether(X0)){netherFill(ch);netherDress(ch);fortress(ch)}else if(ST.wt===2)skwFill(ch);else{
   for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){
     const wx=X0+x,wz=Z0+z,c=column(wx,wz),h=c.h;let top=GRASS,fill=DIRT;
     if(c.bio==='beach'||c.bio==='desert'){top=fill=SAND}

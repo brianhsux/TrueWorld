@@ -27,7 +27,7 @@ function drawMap(){
     const x=cx+Math.floor(dx),z=cz+Math.floor(dz),t=topAt(x,z);
     if(!t){d[o]=d[o+1]=d[o+2]=20;d[o+3]=255;continue}
     const[b,y]=t;let c;
-    if(b===AIR)c=[14,8,22];else if(b===LAVA)c=[240,110,20];
+    if(b===AIR)c=ST.wt===2&&!inNether(x)&&!inVoid(x)&&!inMagic(x)?[150,196,232]:[14,8,22];else if(b===LAVA)c=[240,110,20];
     else if(b===WATER){const k=.75+Math.min(.25,(y-(topAt(x,z+1)||t)[1])*0);c=[WATERCOL[0]*k,WATERCOL[1]*k,WATERCOL[2]*k]}
     else{const tc=TCOL[FACES[b][0]],n=topAt(x,z-1),sh=n?clamp(1+(y-n[1])*.12,.7,1.25):1;c=[tc.r*255*sh,tc.g*255*sh,tc.b*255*sh]}
     d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}

@@ -30,7 +30,7 @@ function xpPick(k){const S=XPS.find(s=>s[0]===k);if(!S)return false;if(!xpHere(k
 function xpStop(){ST.xt=0;dirtySave=true;renderXp();snd('pop')}
 function useExplorer(){setUI('xp')}
 function renderXp(){const t=ST.xt,kn=ST.xk||{};$('#xplist').innerHTML=XPS.map(([k,n,d,ic])=>{const on=t&&t[2]===k,c=kn[k]||0,ok=xpHere(k);
-  return`<div class="dish${on?' ok':''}"><img src="${iconURL(ic,48)}" alt=""><div class="dinfo"><b>${n}</b><small>${ok?d:k==='fort'?'要先到異界':k==='vtow'?'要先到虛空外島':'在主世界才找得到'}</small><small class="xpc">${c?'去過 '+c+' 座':'還沒去過'}</small></div><button type="button" ${on?'data-xs="1"':`data-xp="${k}"`}${ok||on?'':' disabled'}>${on?'停止':'尋找'}</button></div>`}).join('')}
+  return`<div class="dish${on?' ok':''}"><img src="${iconURL(ic,48)}" alt=""><div class="dinfo"><b>${n}</b><small>${ok?d:k==='fort'?'要先到異界':k==='vtow'?'要先到虛空外島':'在主世界才找得到'}${ST.wt===2&&!['strong','fort','vtow'].includes(k)?'，空島世界沒有':''}</small><small class="xpc">${c?'去過 '+c+' 座':'還沒去過'}</small></div><button type="button" ${on?'data-xs="1"':`data-xp="${k}"`}${ok||on?'':' disabled'}>${on?'停止':'尋找'}</button></div>`}).join('')}
 /* 走到附近就算找到 */
 let xpT=0;
 function tickExplorer(dt){xpT-=dt;if(xpT>0)return;xpT=.5;const t=ST.xt;if(!t||dead||!xpHere(t[2])||Math.hypot(t[0]-P.p.x,t[1]-P.p.z)>14)return;

@@ -202,6 +202,8 @@ function useAction(){
     const by=h.b===DOOR?h.y:h.y-1,k=MK(h.x,by,h.z),m=(meta.get(k)|0)^4;meta.set(k,m);
     batch(()=>{setBlock(h.x,by,h.z,DOOR);setBlock(h.x,by+1,h.z,DOOR_TOP)});snd(m&4?'place':'dig');swing();return}
   // 鐵桶：舀水／倒水
+  // 空島世界：空桶可以把黑曜石收回成岩漿，免得唯一的一桶岩漿用掉就沒了
+  if(s&&s.id===BUCKET&&inSky()&&h&&h.b===OBSIDIAN){setBlock(h.x,h.y,h.z,AIR);waterCheck(h.x,h.y,h.z);swapHeld(LBUCKET);snd('fizz');swing();return true}
   if(s&&s.id===BUCKET){const hw=ray(reach(),true);if(hw&&isLiq(hw.b)){const full=hw.b===LAVA?LBUCKET:WBUCKET;setBlock(hw.x,hw.y,hw.z,AIR);flowDist.delete(MK(hw.x,hw.y,hw.z));waterCheck(hw.x,hw.y,hw.z);
       if(survival()){if(s.n>1){s.n--;if(addItem(full,1)>0)spawnItem(full,1,P.p.x,P.p.y+1,P.p.z)}else inv[slot]={id:full,n:1}}snd(full===LBUCKET?'fizz':'splash');swing();refreshHUD()}return}
   if(s&&(s.id===WBUCKET||s.id===LBUCKET)){if(!h)return;let x=h.x+h.n[0],y=h.y+h.n[1],z=h.z+h.n[2];if(isPlant(h.b)&&h.b!==TORCH){x=h.x;y=h.y;z=h.z}

@@ -23,7 +23,7 @@ function liquidContact(x,y,z,L){
   let hit=false;
   for(const[dx,dy,dz]of DIR6){const nx=x+dx,ny=y+dy,nz=z+dz,nb=getBlock(nx,ny,nz);
     if(L===WATER&&nb===LAVA){const src=!flowDist.has(MK(nx,ny,nz));setBlock(nx,ny,nz,src?OBSIDIAN:COBBLE);flowDist.delete(MK(nx,ny,nz));hit=true}
-    else if(L===LAVA&&nb===WATER){setBlock(x,y,z,dy===1?STONE:COBBLE);flowDist.delete(MK(x,y,z));fizz(x,y,z);return true}}
+    else if(L===LAVA&&nb===WATER){setBlock(x,y,z,inSky()&&!flowDist.has(MK(x,y,z))?OBSIDIAN:dy===1?STONE:COBBLE);flowDist.delete(MK(x,y,z));fizz(x,y,z);return true}}
   if(hit)fizz(x,y,z);return false}
 function fizz(x,y,z){snd('fizz');burst(x,y+.5,z,SNOW,8,.8)}
 function runQ(q,n){

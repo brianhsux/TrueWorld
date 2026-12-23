@@ -711,6 +711,44 @@ export const cases=[
       for(let i=0;i<300;i++){for(const k in VXP){t.exp=[k,[1],0,0,.5];t.s={};const[g,G]=vxBack();if(!G.length&&g)bad.push(k+' 空手回來');for(const i2 in t.s)if(!(t.s[i2]>0)||IT[i2]&&IT[i2].dur)bad.push(k+' 數量怪 '+i2)}}
       inv.fill(null);t.exp=0;t.s={[PO_HEAL]:3};townTake();if(countItem(PO_HEAL)!==3||inv.some(q=>q&&q.n>1))bad.push('藥水領取不對');t.s={};t.exp=0;t.f=60;vxGo('mine');ST.play=t.exp[2]+1;vxTk=0;tickExped(1);if(t.exp||!t.s[COALI])bad.push('沒回來 '+JSON.stringify(t.s));if(!achieved.has('exp1'))bad.push('沒成就');setUI(null);vxGo('wood');dirtySave=true;save(true);return[...new Set(bad)]}),'遠征隊');
     await pg.load();await pg.play();none(await pg.eval(()=>ST.town&&ST.town.exp&&ST.town.exp[0]==='wood'?[]:['讀檔後遠征不見']),'遠征讀檔')}},
+  {name:'世界類型：選單、空島箱子、墜落、搬島、存讀檔、平坦和群島',async run(pg){
+    await pg.load();await pg.play();
+    none(await pg.eval(async()=>{const bad=[],wait=async()=>{ready=false;tkey='';for(let i=0;i<250&&!(ready&&pending===0);i++)await new Promise(r=>setTimeout(r,60));if(!ready)bad.push('地形沒有載入')};
+      T.calm();trySpawn=()=>{};
+      if(document.querySelectorAll('#wtrow button').length!==5)bad.push('選單不是五種');
+      document.querySelector('#wtrow [data-wt="2"]').click();if(wtNext!==2)bad.push('選不到空島');
+      newWorld(777);if(ST.wt!==2||wtNext!==0)bad.push('世界類型沒有寫進存檔 '+ST.wt);await wait();
+      const s=skwIsle(0,0);P.fly=false;P.v.set(0,0,0);T.step(30);
+      if(!P.ground||Math.abs(P.p.y-s.y-1)>.3)bad.push('沒有站在出生島上 '+P.p.y);
+      const key=MK(s.x-3,s.y+1,s.z-1);if(getBlock(s.x-3,s.y+1,s.z-1)!==CHEST)bad.push('出生島沒有箱子');
+      const c=getChest(key);for(const[id]of SKHOME)if(!c.s.some(q=>q&&q.id===id))bad.push('箱子少了 '+iname(id));
+      if(c.s.some(q=>q&&!IT[q.id]&&!BL[q.id]))bad.push('箱子有不存在的東西');
+      let logs=0;for(let x=s.x-8;x<=s.x+8;x++)for(let z=s.z-8;z<=s.z+8;z++)for(let y=s.y;y<s.y+9;y++)if(getBlock(x,y,z)===LOG)logs++;if(logs<4)bad.push('出生島沒有樹');
+      for(const k in SKLOOT)for(const[id,a,b]of SKLOOT[k])if(!(IT[id]||BL[id])||!(a<=b))bad.push('島上戰利品有錯 '+k);
+      for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(!skwIsle(a,b))bad.push('隔壁沒有島 '+a+','+b);
+      const ids=new Set(ACHV.map(a=>a[0]));for(const q of SKYQ){if(!ids.has(q[0]))bad.push('空島之路沒有對應成就 '+q[0]);for(const[id]of q[3])if(!(IT[id]||BL[id]))bad.push('獎勵不存在 '+q[1])}
+      // 走過出生島，再掉下去
+      wtT=0;T.step(5);if(!wtSafe)bad.push('沒有記住站過的地方');P.hp=20;P.hurtT=0;P.p.set(s.x+20,13,s.z+20);tickSky(.01);
+      if(Math.abs(P.p.y-s.y-1)>.5)bad.push('掉下去沒有吹回島上 '+P.p.y);if(P.hp>=20||P.hp<8)bad.push('墜落傷害不對 '+P.hp);
+      const o=skwIsle(1,0);P.p.set(o.x+.5,o.y+12,o.z+.5);await wait();P.p.set(o.x+.5,topAt(o.x,o.z)[1]+1.02,o.z+.5);P.v.set(0,0,0);P.fallY=null;T.step(20);wtT=0;tickSky(.5);
+      if(!ST.skyV['1,0'])bad.push('走到第二座島沒有記錄 '+JSON.stringify(ST.skyV)+P.ground+P.p.y);if(!achieved.has('sky2'))bad.push('沒有解開第二座島');
+      // 照說明做的刷石機要一直出石頭；岩漿變黑曜石也收得回來
+      const[gx,gy,gz]=T.pad();for(let i=-2;i<9;i++)for(let k=-2;k<=2;k++)for(let j=-2;j<=0;j++)setBlock(gx+i,gy+j,gz+k,DIRT);for(let i=0;i<7;i++)setBlock(gx+i,gy,gz,AIR);
+      pourLiquid(gx,gy,gz,WATER);T.step(100);pourLiquid(gx+6,gy,gz,LAVA);let got=0;for(let r=0;r<5;r++){T.step(260);for(let i=0;i<7;i++)if(getBlock(gx+i,gy,gz)===COBBLE){got++;setBlock(gx+i,gy,gz,AIR);waterCheck(gx+i,gy,gz)}}if(got<5||getBlock(gx+6,gy,gz)!==LAVA)bad.push('刷石機沒有一直出石頭 '+got);
+      for(let i=0;i<7;i++)setBlock(gx+i,gy,gz,i<3?AIR:DIRT);T.step(120);setBlock(gx+1,gy,gz,WATER);pourLiquid(gx+2,gy,gz,LAVA);if(getBlock(gx+2,gy,gz)!==OBSIDIAN)bad.push('岩漿源頭沒有變黑曜石 '+getBlock(gx+2,gy,gz));
+      inv.fill(null);slot=0;inv[0]={id:BUCKET,n:1};P.p.set(gx+2.5,gy+1.02,gz+1.5);P.v.set(0,0,0);P.yaw=0;P.pitch=-.95;T.step(2);useAction();if(!inv[0]||inv[0].id!==LBUCKET)bad.push('空桶收不回岩漿 '+JSON.stringify(inv[0])+JSON.stringify(ray()));
+      if(xpFind('fort')===undefined)bad.push('探險羅盤出錯');dirtySave=true;save(true);return bad}),'空島');
+    await pg.load();await pg.play();
+    none(await pg.eval(async()=>{const bad=[],wait=async()=>{ready=false;tkey='';for(let i=0;i<250&&!(ready&&pending===0);i++)await new Promise(r=>setTimeout(r,60))};
+      if(ST.wt!==2||!ST.skyV['1,0'])bad.push('讀檔後不是空島');const s=skwIsle(0,0);if(column(s.x+28,s.z+28).h>0&&!skwAt(s.x+28,s.z+28))bad.push('雲海有地面');
+      if(!/[?&]w=2/.test(shareLink()))bad.push('分享連結沒有世界類型');
+      T.calm();wtNext=1;newWorld(777);await wait();if(column(500,-900).h!==SEA+4||column(-3000,40).h!==SEA+4)bad.push('平坦世界不平');if(column(60000,0)==null)bad.push('異界出錯');
+      const land=()=>{let n=0;for(let i=0;i<900;i++)if(column((i%30)*70-1000,(i/30|0)*70-1000).h>SEA)n++;return n/900};
+      const top=()=>{let m=0;for(let i=0;i<900;i++)if(column((i%30)*70-1000,(i/30|0)*70-1000).h>55)m++;return m};let hi=0;
+      wtNext=0;newWorld(777);const l0=land(),t0=top();if(/[?&]w=/.test(shareLink()))bad.push('一般世界的連結不該帶類型');
+      wtNext=3;newWorld(777);const l3=land();if(l3>l0*.75||l3<.05)bad.push('群島的陸地比例不對 '+l0+' → '+l3);
+      wtNext=4;newWorld(777);const t4=top();for(let i=0;i<900;i++)hi=Math.max(hi,column((i%30)*70-1000,(i/30|0)*70-1000).h);if(t4<t0*1.3||hi>=H-5)bad.push('高山高度不對 '+t0+' → '+t4);
+      wtNext=0;newWorld(777);if(land()!==l0||ST.wt)bad.push('換回一般世界不一樣');return bad}),'其他世界')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

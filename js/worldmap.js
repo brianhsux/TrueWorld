@@ -2,7 +2,7 @@
 /* 世界大地圖：記錄走過的區塊顏色，全螢幕檢視，可拖曳、縮放，顯示路標、村莊與玩家 */
 const explored=new Map();let expT=0,wm={x:0,z:0,zoom:2,drag:null};
 function colAt(x,z,ch){const i=(x&15)+(z&15)*CS,t=topAt(x,z);if(!t)return[20,20,20];const[b,y]=t;
-  if(b===AIR)return[20,20,20];if(b===LAVA)return[240,110,20];if(b===WATER){const k=clamp(.7+(y-SEA)*.02,.5,.9);return[WATERCOL[0]*k,WATERCOL[1]*k,WATERCOL[2]*k]}
+  if(b===AIR)return ST.wt===2&&!inNether(x)&&!inVoid(x)&&!inMagic(x)?[150,196,232]:[20,20,20];if(b===LAVA)return[240,110,20];if(b===WATER){const k=clamp(.7+(y-SEA)*.02,.5,.9);return[WATERCOL[0]*k,WATERCOL[1]*k,WATERCOL[2]*k]}
   const tc=TCOL[FACES[b][0]],n=topAt(x,z-1),sh=n?clamp(1+(y-n[1])*.12,.7,1.25):1;return[tc.r*255*sh,tc.g*255*sh,tc.b*255*sh]}
 function recordChunk(cx,cz){const ch=chunks.get(K(cx,cz));if(!ch||ch.dirty)return false;const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d',{willReadFrequently:true}),img=g.createImageData(16,16);
   for(let z=0;z<16;z++)for(let x=0;x<16;x++){const[r,gg,b]=colAt(cx*16+x,cz*16+z,ch),o=(x+z*16)*4;img.data[o]=r;img.data[o+1]=gg;img.data[o+2]=b;img.data[o+3]=255}

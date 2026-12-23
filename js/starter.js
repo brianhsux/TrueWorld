@@ -55,7 +55,7 @@ function tickAdv(){if(ST.adv==null){ST.adv=0;while(ST.adv<ADV.length&&achieved.h
 let stEl=null,stShown=-2;
 function starterStep(){let last=-1;for(let i=0;i<STARTER.length;i++)if(achieved.has(STARTER[i][0]))last=i;return last+1}
 addEventListener('load',()=>{setInterval(()=>{if(typeof started==='undefined'||!started)return;
-  let i=starterStep(),L=STARTER,name='🌱 起步';if(i>=STARTER.length&&survival()&&ready){i=tickAdv();L=ADV;name='🧭 冒險之路'}const key=(L===ADV?100:0)+i,q=document.getElementById('quest'),busy=q&&!q.hidden;
+  let i=starterStep(),L=STARTER,name='🌱 起步';if(ST.wt===2){i=survival()&&ready?tickSkyq():ST.skq|0;L=SKYQ;name='🧭 空島之路'}else if(i>=STARTER.length&&survival()&&ready){i=tickAdv();L=ADV;name='🧭 冒險之路'}const key=(L===ADV?100:L===SKYQ?200:0)+i,q=document.getElementById('quest'),busy=q&&!q.hidden;
   const vis=survival()&&i<L.length&&ui===null&&!busy&&!inNether(P.p.x)&&!inVoid(P.p.x);
   if(!stEl){if(!vis)return;stEl=document.createElement('div');stEl.id='starter';stEl.innerHTML='<b>🌱 起步</b><span></span><small></small>';
     if(localStorage.getItem('startermin')==='1')stEl.classList.add('min');
