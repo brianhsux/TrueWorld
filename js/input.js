@@ -9,7 +9,7 @@ function setUI(next){
   const prev=ui;
   if(prev==='inv'&&next!=='inv')closeInv();
   ui=next;
-  $('#menu').hidden=next!=='menu';$('#inv').hidden=next!=='inv';$('#death').hidden=next!=='death';$('#signbox').hidden=next!=='sign';$('#wmap').hidden=next!=='wmap';$('#win').hidden=next!=='win';$('#namebox').hidden=next!=='name';$('#letterbox').hidden=next!=='letter';
+  $('#menu').hidden=next!=='menu';$('#inv').hidden=next!=='inv';$('#death').hidden=next!=='death';$('#signbox').hidden=next!=='sign';$('#wmap').hidden=next!=='wmap';$('#win').hidden=next!=='win';$('#namebox').hidden=next!=='name';$('#letterbox').hidden=next!=='letter';$('#cookbox').hidden=next!=='cook';
   document.body.classList.toggle('playing',next===null);
   if(next!==null){
     for(const k in keys)keys[k]=false;breaking=false;mouseHeld=-1;drag=null;looks.clear();digId=null;joyReset();stopMining();
@@ -45,6 +45,7 @@ addEventListener('keydown',e=>{
   if(ui==='inv'){if(e.code==='KeyE'||e.code==='Escape'){e.preventDefault();setUI(e.code==='KeyE'?null:'menu')}return}
   if(ui==='wmap'){if(['Escape','KeyJ','KeyM'].includes(e.code)){e.preventDefault();setUI(null)}return}
   if(ui==='menu'){if(e.code==='Escape'&&started&&(dragMode||touchMode))setUI(null);return}
+  if(ui==='cook'){if(['Escape','KeyE'].includes(e.code)){e.preventDefault();setUI(null)}return}
   if(ui==='letter'){if(['Escape','Enter','Space','KeyE'].includes(e.code)){e.preventDefault();setUI(null)}return}
   if(ui)return;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F3','Tab'].includes(e.code))e.preventDefault();

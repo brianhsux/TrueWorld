@@ -56,12 +56,12 @@ function village(ch){
     for(let lz=4;lz<=12;lz++)for(let lx=4;lx<=12;lx++){const edge=lx===4||lx===12||lz===4||lz===12;
       if(edge){set(lx,y0,lz,LOG);continue}
       if(lz===8){set(lx,y0,lz,WATER);continue}
-      set(lx,y0,lz,FARMLAND);const st=hash(X0+lx,y0,Z0+lz)*5|0,kind=[WHEAT0,CARROT0,POTATO0][(hash(X0+(lx>>2),7,Z0)*3)|0],b=kind+Math.min(3,st);set(lx,y0+1,lz,b);
+      set(lx,y0,lz,FARMLAND);const st=hash(X0+lx,y0,Z0+lz)*5|0,kind=CROPS[(hash(X0+(lx>>2),7,Z0)*5)|0],b=kind+Math.min(3,st);set(lx,y0+1,lz,b);
       if(!cropRipe(b))plants.set(W(lx,y0+1,lz),1)}}}
 
 /* ---------- 村民 ---------- */
 const PROF={
-  farmer:{name:'農夫',col:0x8a5a2b,trades:[[[WHEATI,20],[EMERALD,1]],[[EMERALD,1],[BREAD,4]],[[EMERALD,1],[APPLE,4]],[[EMERALD,1],[PORK_C,3]],[[EMERALD,3],[HOE+2,1]],[[EMERALD,1],[SEEDS,8]],[[CARROT,15],[EMERALD,1]],[[EMERALD,1],[BPOTATO,5]]]},
+  farmer:{name:'農夫',col:0x8a5a2b,trades:[[[WHEATI,20],[EMERALD,1]],[[EMERALD,1],[BREAD,4]],[[EMERALD,1],[APPLE,4]],[[EMERALD,1],[PORK_C,3]],[[EMERALD,3],[HOE+2,1]],[[EMERALD,1],[SEEDS,8]],[[CARROT,15],[EMERALD,1]],[[EMERALD,1],[BPOTATO,5]],[[EMERALD,1],[TOMATO,4]],[[EMERALD,1],[CORN,4]]]},
   smith:{name:'鐵匠',col:0x3a3a40,trades:[[[COALI,15],[EMERALD,1]],[[IINGOT,4],[EMERALD,1]],[[EMERALD,3],[IPICK,1]],[[EMERALD,4],[ISWORD,1]],[[EMERALD,6],[ARMOR+1,1]],[[EMERALD,8],[DIAMOND,1]],[[EMERALD,6],[PEARL,1]]]},
   fletcher:{name:'弓箭手',col:0xd6ccb0,trades:[[[STICK,24],[EMERALD,1]],[[STRING,10],[EMERALD,1]],[[EMERALD,1],[ARROW,12]],[[EMERALD,2],[BOW,1]],[[EMERALD,1],[TORCH,10]],[[ROTTEN,24],[EMERALD,1]],[[EMERALD,5],[MAP,1]],[[EMERALD,3],[COMPASS,1]],[[EMERALD,8],[DISC0,1]]]}};
 const PROFS=Object.keys(PROF);

@@ -1,7 +1,11 @@
 'use strict';
-/* 作物：小麥、胡蘿蔔、馬鈴薯，各四個生長階段 */
-const isCrop=b=>(b>=WHEAT0&&b<=WHEAT3)||(b>=CARROT0&&b<=CARROT0+3)||(b>=POTATO0&&b<=POTATO0+3);
-const cropRipe=b=>b===WHEAT3||b===CARROT0+3||b===POTATO0+3;
+/* 作物：小麥、胡蘿蔔、馬鈴薯、番茄、玉米，各四個生長階段 */
+const CROPS=[WHEAT0,CARROT0,POTATO0,TOMATO0,CORN0];
+/* 這種作物的第一階段；不是作物回傳 0 */
+const cropBase=b=>{for(const c of CROPS)if(b>=c&&b<=c+3)return c;return 0};
+const isCrop=b=>cropBase(b)>0,cropRipe=b=>{const c=cropBase(b);return c>0&&b===c+3};
+/* 直接拿果實種的作物 */
+const PLANTS_AS={[CARROT]:CARROT0,[POTATO]:POTATO0,[TOMATO]:TOMATO0,[CORN]:CORN0};
 /* 箱子、作物與樹苗生長、睡覺 */
 const chests=new Map(),plants=new Map();
 function getChest(key){let c=chests.get(key);if(!c){c={s:new Array(27).fill(null)};chests.set(key,c);if(lootKeys.has(key)){fillLoot(c);achieve('dungeon')}else if(fortKeys.has(key))fillFortLoot(c);else if(templeKeys.has(key))fillTemple(c);else if(shipKeys.has(key))fillShip(c);else if(skyKeys.has(key))fillSky(c);else if(ruinKeys.has(key))fillRuin(c);else if(treeKeys.has(key))fillTree(c);else if(iglooKeys.has(key))fillIgloo(c);else if(postKeys.has(key))fillPost(c);else if(lhKeys.has(key))fillLH(c);else if(typeof vaultKeys!=='undefined'&&vaultKeys.has(key))fillVault(c);else if(typeof cityKeys!=='undefined'&&cityKeys.has(key))fillCity(c);else if(typeof arcKeys!=='undefined'&&arcKeys.has(key))fillArc(c);else if(typeof libKeys!=='undefined'&&libKeys.has(key))fillLib(c);else if(hutKeys.has(key))fillHut(c);else if(wmKeys.has(key))fillWM(c);else if(stKeys.has(key))fillStatue(c);else if(treasureKeys.has(key)){fillTreasure(c);const[x,,z]=key.split(',').map(Number);treasureFound.add(K(x>>4,z>>4));if(P.treasure&&P.treasure[2]===K(x>>4,z>>4))P.treasure=null}}return c}

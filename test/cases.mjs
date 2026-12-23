@@ -260,6 +260,21 @@ export const cases=[
       const chk=k=>{const b=$('#inv .board'),c=cellsInv[9].getBoundingClientRect(),h=cellsInv[8].getBoundingClientRect(),r=b.getBoundingClientRect();if(b.scrollHeight>b.clientHeight+2)bad.push(k+' 要捲動 '+(b.scrollHeight-b.clientHeight));if(c.width<38)bad.push(k+' 格子太小 '+c.width.toFixed(1));if(h.right>r.right||h.bottom>r.bottom)bad.push(k+' 快捷欄超出面板');if(c.left<r.left+r.width*.38)bad.push(k+' 不是左右兩欄')};
       openInv(2);if($('#inv').classList.contains('bookopen'))$('#bookbtn').click();chk('背包');$('#bookbtn').click();chk('合成書');$('#bookbtn').click();closeInv();setUI(null);
       setUI('menu');if(B('#mtabs').left<B('#play').right)bad.push('選單不是左右兩欄');setUI(null);return bad}),w+'×'+h)}}},
+  {name:'料理：種番茄和玉米、用料理鍋煮菜、吃了有增益，中途關掉不扣材料',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(async()=>{const bad=[],wait=ms=>new Promise(r=>setTimeout(r,ms));T.calm();T.pad();inv.fill(null);armor.fill(null);ST.cooked={};
+      const x=Math.floor(P.p.x)+2,y=Math.floor(P.p.y),z=Math.floor(P.p.z);
+      for(const[it,base]of[[TOMATO,TOMATO0],[CORN,CORN0]]){setBlock(x,y-1,z,FARMLAND);setBlock(x,y,z,AIR);if(PLANTS_AS[it]!==base)bad.push('種下去的不是對應作物');setBlock(x,y,z,base);if(!isCrop(base)||cropRipe(base)||!cropRipe(base+3)||cropBase(base+2)!==base)bad.push(iname(it)+' 作物判斷錯誤');
+        for(let i=0;i<9&&!cropRipe(getBlock(x,y,z));i++)boneMeal({x,y,z,b:getBlock(x,y,z)});if(getBlock(x,y,z)!==base+3)bad.push(iname(it)+' 骨粉催不熟');const d=drops(base+3);if(d[0][0]!==it||d[0][1]<2)bad.push(iname(it)+' 收成不對')}
+      if(cropBase(WHEAT3)!==WHEAT0||isCrop(DOOR)||isCrop(COOKPOT))bad.push('作物範圍錯誤');
+      if(!RECIPES.some(r=>r.out===COOKPOT))bad.push('沒有料理鍋配方');
+      setBlock(x,y,z,COOKPOT);if(!TAPBLOCK.has(COOKPOT))bad.push('手機點不開');inv[0]={id:TOMATO,n:4};inv[1]={id:EGG,n:2};openCook({x,y,z});if(ui!=='cook'||$('#cookbox').hidden)bad.push('菜單沒有打開');
+      const B=()=>$(`#cooklist [data-id="${D_EGG}"]`);if(B().disabled)bad.push('材料夠卻不能煮');if(!$(`#cooklist [data-id="${D_FEAST}"]`).disabled)bad.push('材料不夠也能煮');
+      B().click();await wait(300);setUI(null);await wait(1600);if(countItem(TOMATO)!==4||countItem(D_EGG))bad.push('中途關掉還是煮了');
+      openCook({x,y,z});B().click();await wait(2100);if(countItem(D_EGG)!==1||countItem(TOMATO)!==2||countItem(EGG)!==1)bad.push('煮完數量不對 '+[countItem(D_EGG),countItem(TOMATO),countItem(EGG)]);if(!ST.cooked[D_EGG]||!achieved.has('cook'))bad.push('沒有記錄煮過');setUI(null);
+      inv[0]={id:PICKN(),n:1};function PICKN(){return WPICK}slot=0;const t0=breakTime(STONE);P.food=20;if(!eat({id:D_EGG,n:1})||!fxOn('haste'))bad.push('吃飽時吃不了料理或沒有增益');if(!(breakTime(STONE)<t0*.8))bad.push('俐落沒有變快');
+      P.fx={};P.hp=20;P.hurtT=0;damage(6,'測試');const a=20-P.hp;P.hp=20;P.hurtT=0;P.fx.guard=9;damage(6,'測試');if(!(20-P.hp<a))bad.push('堅韌沒有減傷');P.fx={};P.hp=20;
+      for(const id of DISHES){if(!IT[id]||!iconURL(id,48))bad.push('缺少料理 '+id);for(const k in DISH[id].fx)if(!DISH_FX[k])bad.push('缺少增益說明 '+k);for(const[i]of DISH[id].need)if(iname(i)==='未知物品')bad.push('缺少材料 '+i)}
+      setBlock(x,y,z,AIR);return bad}),'料理')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

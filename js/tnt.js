@@ -40,7 +40,7 @@ function boneMeal(h){
   const{x,y,z,b}=h;let ok=false;
   if(b===MUSH_R||b===MUSH_B){if(Math.random()<.4)growShroom(x,y,z,b);ok=true}
   else if(b===SAPLING){if(Math.random()<.45){if(growTree(x,y,z)){plants.delete(MK(x,y,z));ok=true}}else ok=true}
-  else if(isCrop(b)&&!cropRipe(b)){const top=b<=WHEAT3?WHEAT3:b<POTATO0?CARROT0+3:POTATO0+3;setBlock(x,y,z,Math.min(top,b+1+(Math.random()*2|0)));ok=true}
+  else if(isCrop(b)&&!cropRipe(b)){const top=cropBase(b)+3;setBlock(x,y,z,Math.min(top,b+1+(Math.random()*2|0)));ok=true}
   else if(b===CANE){let t=y;while(getBlock(x,t+1,z)===CANE)t++;let n=1;while(getBlock(x,y-n,z)===CANE)n++;if(getBlock(x,t+1,z)===AIR&&t-y+n<3){setBlock(x,t+1,z,CANE);ok=true}}
   else if(b===GRASS){batch(()=>{for(let k=0;k<14;k++){const ax=x+(Math.random()*7|0)-3,az=z+(Math.random()*7|0)-3;
       for(let ay=y+2;ay>=y-2;ay--)if(getBlock(ax,ay,az)===GRASS&&getBlock(ax,ay+1,az)===AIR){const r=Math.random();setBlock(ax,ay+1,az,r<.75?TALLGRASS:r<.84?FLOWER_R:r<.92?FLOWER_Y:FLOWER_B);break}}});ok=true}

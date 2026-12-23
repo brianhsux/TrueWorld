@@ -13,7 +13,7 @@ let crowT=15;
 function tickCrows(dt){const night=daylight<.4;
   crowT-=dt;if(crowT<=0){crowT=18+Math.random()*25;
     if(!night&&crows.length<4&&!inNether(P.p.x)&&!inVoid(P.p.x)&&rainAmt<.5){const opts=[];
-      for(const[k]of plants){const[x,y,z]=k.split(',').map(Number);if(Math.abs(x-P.p.x)>28||Math.abs(z-P.p.z)>28)continue;const b=getBlock(x,y,z);if(!isCrop(b)||b===WHEAT0||b===CARROT0||b===POTATO0)continue;if(!crows.some(c=>c.tx===x&&c.tz===z)&&!scared(x+.5,z+.5))opts.push([x,y,z])}
+      for(const[k]of plants){const[x,y,z]=k.split(',').map(Number);if(Math.abs(x-P.p.x)>28||Math.abs(z-P.p.z)>28)continue;const b=getBlock(x,y,z);if(!isCrop(b)||b===cropBase(b))continue;if(!crows.some(c=>c.tx===x&&c.tz===z)&&!scared(x+.5,z+.5))opts.push([x,y,z])}
       if(opts.length){const[x,y,z]=opts[Math.random()*opts.length|0],a=Math.random()*6.28,m=crowModel();m.position.set(x+.5+Math.cos(a)*30,y+22,z+.5+Math.sin(a)*30);
         crows.push({m,tx:x,ty:y,tz:z,st:'in',t:0});if(Math.hypot(x-P.p.x,z-P.p.z)<20&&ac)try{tone(520,380,.18,'sawtooth',.04);tone(500,360,.18,'sawtooth',.04,.25)}catch(e){}}}}
   const now=performance.now()/1000;
@@ -23,6 +23,6 @@ function tickCrows(dt){const night=daylight<.4;
     const flap=c.st==='eat'?0:Math.sin(now*18+i)*.7;m.userData.wl.rotation.z=flap;m.userData.wr.rotation.z=-flap;
     if(c.st==='in'){const d=tgt.clone().sub(p),L=d.length();if(L<.3){c.st='eat';c.t=0;p.copy(tgt)}else{p.addScaledVector(d.normalize(),Math.min(L,dt*9));m.rotation.y=Math.atan2(d.x,d.z)}}
     else if(c.st==='eat'){p.y=tgt.y+Math.abs(Math.sin(now*9))*.06;m.rotation.x=Math.sin(now*9)*.35;
-      if(c.t>4){const b=getBlock(c.tx,c.ty,c.tz);if(isCrop(b)&&b!==WHEAT0&&b!==CARROT0&&b!==POTATO0){setBlock(c.tx,c.ty,c.tz,b-1);glowBurst(c.tx+.5,c.ty+.4,c.tz+.5,0x7a9a3a,5,1)}c.st='out';c.t=0;c.ang=Math.random()*6.28}}
+      if(c.t>4){const b=getBlock(c.tx,c.ty,c.tz);if(isCrop(b)&&b!==cropBase(b)){setBlock(c.tx,c.ty,c.tz,b-1);glowBurst(c.tx+.5,c.ty+.4,c.tz+.5,0x7a9a3a,5,1)}c.st='out';c.t=0;c.ang=Math.random()*6.28}}
     else{m.rotation.x=0;p.x+=Math.cos(c.ang)*dt*9;p.z+=Math.sin(c.ang)*dt*9;p.y+=dt*6;m.rotation.y=Math.atan2(Math.cos(c.ang),Math.sin(c.ang));if(c.t>6){scene.remove(m);crows.splice(i,1)}}}}
 function clearCrows(){for(const c of crows)scene.remove(c.m);crows.length=0}

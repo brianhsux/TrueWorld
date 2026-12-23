@@ -35,5 +35,5 @@ function drink(s){const p=POTIONS[s.id];if(!p)return false;
 /* 狀態效果倒數與顯示 */
 let fxKey='';
 function tickEffects(dt){let k='';for(const n in P.fx){P.fx[n]-=dt;if(!(P.fx[n]>0))delete P.fx[n];else k+=n+Math.ceil(P.fx[n])}
-  if(k===fxKey)return;fxKey=k;const NM={regen:'回復',poison:'中毒',speed:'迅捷',fire:'抗火',jump:'跳躍',night:'夜視',breath:'水下呼吸',reach:'長臂',slowfall:'緩降',arcane:'奧術',invis:'隱身'};
+  if(k===fxKey)return;fxKey=k;const NM={regen:'回復',poison:'中毒',speed:'迅捷',fire:'抗火',jump:'跳躍',night:'夜視',breath:'水下呼吸',reach:'長臂',slowfall:'緩降',arcane:'奧術',invis:'隱身',strong:'力量',guard:'堅韌',haste:'俐落'};
   $('#fx').innerHTML=Object.keys(P.fx).map(n=>{const t=Math.ceil(P.fx[n]);return`<span>${NM[n]} ${t/60|0}:${String(t%60).padStart(2,'0')}</span>`}).join('')}

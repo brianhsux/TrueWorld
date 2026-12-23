@@ -564,6 +564,7 @@ function attackMob(mb){
   const s=inv[slot],it=s&&IT[s.id];let dmg=(it&&it.dmg?it.dmg:1)+enchOf(s,'sharp')*1.25;
   const fa=enchOf(s,'fire');if(fa)mb.fireT=3*fa;if(it&&it.flame&&!mb.D.fire)mb.fireT=4;
   const crit=!P.ground&&P.v.y<-1&&!P.fly;if(crit){dmg*=1.5;burst(mb.p.x-.5,mb.p.y+mb.D.h*.6,mb.p.z-.5,GOLD,6,.8)}
+  if(fxOn('strong'))dmg*=1.35;
   if(!survival())dmg=999;
   hurtMob(mb,dmg,P.p);if(!mb.tame)petsDefend(mb);swing();attackCool=it&&it.tool&&it.tool.type==='sword'?.45:.6;
   if(survival()){P.exh+=.1;if(toolOf(s)){wearTool();if(it.tool.type!=='sword')wearTool()}}}

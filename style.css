@@ -1214,3 +1214,20 @@ html.bootfail #menu #bootfail{display:block}
   /* 提示訊息放在任務卡和教學卡下面、準星上面 */
   body.touch #toast{top:calc(148px + env(safe-area-inset-top))}
 }
+
+/* ---------- 料理鍋 ---------- */
+#cookbox .board{width:min(640px,100%);display:flex;flex-direction:column;overflow:hidden;padding:16px 16px 14px;box-sizing:border-box}
+.ckhead{display:flex;align-items:center;gap:10px;margin:0 8px 10px;flex:none}.ckhead h2{margin:0;flex:1}.ckhead span{font-size:14px;color:#ffe9b8;opacity:.9}
+#cookclose{font-size:0;width:42px;height:42px;padding:0;flex:none;border-radius:50%;display:grid;place-content:center;cursor:pointer;background:radial-gradient(circle at 50% 30%,#c0604a,#7e3324 75%);border:2px solid #2c1d0f;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #2c1d0f}
+#cookclose::before{content:"";width:18px;height:18px;background:linear-gradient(#fff3d6,#fff3d6) center/3px 100% no-repeat,linear-gradient(#fff3d6,#fff3d6) center/100% 3px no-repeat;transform:rotate(45deg)}
+#cooklist{overflow-y:auto;min-height:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));overscroll-behavior:contain;padding:2px}
+.dish{display:grid;grid-template-columns:44px minmax(0,1fr) 58px;gap:10px;align-items:center;padding:9px 10px;border:2px solid #3b2714;border-radius:7px;background:rgba(40,25,12,.55)}
+.dish.ok{background:rgba(92,66,28,.75);border-color:#c9963e}.dish>img{width:44px;height:44px;image-rendering:pixelated}.dish:not(.ok)>img{opacity:.6}
+.dinfo b{font-size:16px;color:#ffe9b8}.dinfo b i{font-style:normal;color:#9be06a;margin-left:6px}.dinfo small{display:block;font-size:12.5px;line-height:1.45;color:#f0dcb8}
+.dneed{display:flex;flex-wrap:wrap;gap:3px 9px;margin-top:4px}.dneed span{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:#ffb49c;white-space:nowrap}.dneed span.ok{color:#bfe89a}.dneed img{width:18px;height:18px;image-rendering:pixelated}
+.dish button{position:relative;overflow:hidden;min-height:46px;padding:0;font:700 16px/1 sans-serif;color:#fff;border:2px solid #1d3a10;border-radius:7px;background:linear-gradient(#6cbf46,#4a9630);box-shadow:0 3px 0 #1d3a10;cursor:pointer;touch-action:manipulation}
+.dish button:disabled{background:#5a4a38;border-color:#33261a;box-shadow:none;color:#c9b89c;cursor:default}.dish button u{position:absolute;left:0;bottom:0;height:5px;width:0;background:#ffc84a}
+@media(max-height:440px){#cookbox .board{width:min(860px,100%);padding:8px 12px}#cookbox .ckhead{margin-bottom:6px}#cookbox h2{font-size:19px}}
+#cookbox{box-sizing:border-box;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#cookbox .board{max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)))}
+@media(max-width:340px){#cookbox .board{padding:12px 8px}.dish{grid-template-columns:36px minmax(0,1fr) 50px;gap:7px;padding:8px 7px}.dish>img{width:36px;height:36px}}

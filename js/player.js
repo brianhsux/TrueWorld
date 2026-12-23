@@ -75,6 +75,7 @@ function damage(n,why){
   if(!survival()||dead||n<=0)return;
   if(P.hurtT>0&&n<999)return;
   if(n<999&&typeof wardAbsorb==='function'){n=wardAbsorb(n);if(n<=0){P.hurtT=.5;return}}
+  if(n<999&&n>1&&fxOn('guard'))n=Math.max(1,Math.round(n*.7));
   P.hp=Math.max(0,P.hp-n);P.hurtT=.5;P.exh+=.1;snd('hurt');
   const h=$('#hurt');h.style.transition='none';h.style.opacity=1;requestAnimationFrame(()=>{h.style.transition='';h.style.opacity=0});
   const hs=$('#hearts');hs.classList.remove('shake');void hs.offsetWidth;hs.classList.add('shake');
@@ -102,8 +103,8 @@ function survivalTick(dt){
   if(P.cactusT<=0){const x0=Math.floor(P.p.x-.35),x1=Math.floor(P.p.x+.35),z0=Math.floor(P.p.z-.35),z1=Math.floor(P.p.z+.35),y0=Math.floor(P.p.y-.05),y1=Math.floor(P.p.y+1.7);
     outer:for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(getBlock(x,y,z)===CACTUS){damage(1,'被仙人掌刺死了');P.cactusT=.5;break outer}}}
 function eatSick(s){if(IT[s.id].sick&&Math.random()<.6){P.exh+=8;toast('腐肉讓你有點反胃…')}}
-function eat(s){const it=IT[s.id];if(!it||!it.food||!survival())return false;if(P.food>=20){toast('現在不餓');return false}
-  P.food=Math.min(20,P.food+it.food);P.sat=Math.min(P.food,P.sat+it.sat);snd('eat');eatSick(s);eatMagicFish(s.id);if(s.id===GSTEW){P.fx.night=Math.max(P.fx.night||0,90);P.mana=Math.min(maxMana(),(P.mana||0)+5);glowBurst(P.p.x,P.p.y+1.2,P.p.z,0x80e8ff,10,.7);toast('🍄 眼前亮了起來，法力也回復了');achieve('gstew')}if(s.id===COCOA){const b=column(Math.floor(P.p.x),Math.floor(P.p.z)).bio,cold=snowy||b==='taiga'||b==='icespike'||season===3;P.fx.regen=Math.max(P.fx.regen||0,cold?12:5);toast(cold?'☕ 熱可可暖到心裡去了…':'☕ 好喝，但有點熱');if(cold)achieve('cocoa')}if(s.id===ICECREAM){P.fx.fire=Math.max(P.fx.fire||0,40);P.fx.speed=Math.max(P.fx.speed||0,25);toast('好冰！腦袋凍了一下…全身都涼快了');achieve('icecream')}if(s.id===HONEY&&addItem(BOTTLE,1)>0)spawnItem(BOTTLE,1,P.p.x,P.p.y+1,P.p.z);statsDirty=true;return true}
+function eat(s){const it=IT[s.id];if(!it||!it.food||!survival())return false;if(P.food>=20&&!DISH[s.id]){toast('現在不餓');return false}
+  P.food=Math.min(20,P.food+it.food);P.sat=Math.min(P.food,P.sat+it.sat);snd('eat');eatSick(s);eatMagicFish(s.id);dishEaten(s.id);if(s.id===GSTEW){P.fx.night=Math.max(P.fx.night||0,90);P.mana=Math.min(maxMana(),(P.mana||0)+5);glowBurst(P.p.x,P.p.y+1.2,P.p.z,0x80e8ff,10,.7);toast('🍄 眼前亮了起來，法力也回復了');achieve('gstew')}if(s.id===COCOA){const b=column(Math.floor(P.p.x),Math.floor(P.p.z)).bio,cold=snowy||b==='taiga'||b==='icespike'||season===3;P.fx.regen=Math.max(P.fx.regen||0,cold?12:5);toast(cold?'☕ 熱可可暖到心裡去了…':'☕ 好喝，但有點熱');if(cold)achieve('cocoa')}if(s.id===ICECREAM){P.fx.fire=Math.max(P.fx.fire||0,40);P.fx.speed=Math.max(P.fx.speed||0,25);toast('好冰！腦袋凍了一下…全身都涼快了');achieve('icecream')}if(s.id===HONEY&&addItem(BOTTLE,1)>0)spawnItem(BOTTLE,1,P.p.x,P.p.y+1,P.p.z);statsDirty=true;return true}
 
 function die(why){if(typeof phoenixRevive==='function'&&phoenixRevive())return;P.lastDeath=[Math.floor(P.p.x),Math.floor(P.p.z),inNether(P.p.x)?1:0];
   dead=true;ST.deaths++;{const o=wps.findIndex(w=>w.n==='死亡地點');if(o>=0)removeWp(o);addWaypoint('死亡地點',P.p.x,P.p.y,P.p.z,'#a0a0a0')}$('#deathwhy').textContent=(why?`你${why}。\n`:'')+'東西掉在原地，已插上灰色路標。\n5 分鐘內回去撿，不然會消失。';

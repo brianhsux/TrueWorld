@@ -1,6 +1,6 @@
 'use strict';
 /* 村民委託：每個村民都會請你帶一樣東西來，完成後給綠寶石和經驗 */
-const QPOOL=[[WHEATI,20],[BREAD,6],[COALI,16],[IINGOT,6],[LOG,24],[COBBLE,48],[FISH,8],[APPLE,5],[CARROT,12],[POTATO,12],[STRING,8],[BONE,10],[ROTTEN,16],[EGG,8],[HONEY,2],[MELONS,16],[PUMPKIN,6],[LEATHER,6],[FEATHER,10],[GLASS,16],[BPOTATO,10],[SUGAR,8],[WOOL,8],[TORCH,24]];
+const QPOOL=[[WHEATI,20],[BREAD,6],[COALI,16],[IINGOT,6],[LOG,24],[COBBLE,48],[FISH,8],[APPLE,5],[CARROT,12],[POTATO,12],[STRING,8],[BONE,10],[ROTTEN,16],[EGG,8],[HONEY,2],[MELONS,16],[PUMPKIN,6],[LEATHER,6],[FEATHER,10],[GLASS,16],[BPOTATO,10],[SUGAR,8],[WOOL,8],[TORCH,24],[TOMATO,12],[CORN,12]];
 let questsDone=0;
 function villagerQuest(mb){if(mb.quest===undefined||(mb.quest===null&&ST.play>(mb.questCD||0))){const q=QPOOL[Math.random()*QPOOL.length|0];const k=.7+Math.random()*.6;
     mb.quest={id:q[0],n:Math.max(1,Math.round(q[1]*k)),r:2+Math.round(Math.random()*4+q[1]*k/12)}}return mb.quest}

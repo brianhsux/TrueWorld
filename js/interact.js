@@ -15,7 +15,7 @@ function canHarvest(b){const B=BL[b];if(!B.need)return true;const t=toolOf(inv[s
 function breakTime(b){
   const B=BL[b];if(!B||B.hard<0)return Infinity;if(!survival())return 0;
   const t=toolOf(inv[slot]),correct=!!(t&&B.tool===t.type);
-  let s=B.hard*(canHarvest(b)?1.5:5)/(correct?t.speed*(1+enchOf(inv[slot],'eff')*.45):1);
+  let s=B.hard*(canHarvest(b)?1.5:5)/(correct?t.speed*(1+enchOf(inv[slot],'eff')*.45):1)/(fxOn('haste')?1.35:1);
   if(P.water&&!P.ground)s*=3;
   return s}
 function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHARD,1+(Math.random()*2|0)]];if(b===MGRASS)return Math.random()<.1?[[DIRT,1],[MSEED,1]]:[[DIRT,1]];if(b===MOON2)return[[MPETAL,1+(Math.random()*2|0)],[MSEED,1+(Math.random()*2|0)]];if(b===MOON0||b===MOON1)return[[MSEED,1]];if(b===SPIKE)return[];if(b===MLEAVES){const r=Math.random();return r<.15?[[MANASHARD,1]]:r<.23?[[MSAPL,1]]:[]}if(b===LOG)treantChop();if(b===AMCLUSTER)achieve('geode');if(b>CANDLE&&b<=CANDLE+3)return[[CANDLE,b-CANDLE+1]];if(b===GLOWVINE)return[[GBERRY,1+(Math.random()*2|0)]];if(b===MOSS)return[[MOSS,1]];if(b===SUSSAND)return[[SAND,1]];if(b===METEOR){const r=[[IINGOT,2+(Math.random()*3|0)]];if(Math.random()<.5)r.push([GLOWDUST,2]);if(Math.random()<.25)r.push([DIAMOND,1]);return r}if(b===MCAP_R||b===MCAP_B)return Math.random()<.25?[[b===MCAP_R?MUSH_R:MUSH_B,1]]:[];
@@ -27,7 +27,7 @@ function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHAR
     case GLASS:return[];
     case FURNACE_LIT:return[[FURNACE,1]];
     case LEAVES:{const r=Math.random();return r<.06?[[APPLE,1]]:r<.12?[[STICK,1]]:r<.19?[[SAPLING,1]]:[]}
-    case TALLGRASS:return Math.random()<.3?[[SEEDS,1]]:[];
+    case TALLGRASS:{const r=Math.random();return r<.3?[[SEEDS,1]]:r<.34?[[TOMATO,1]]:r<.38?[[CORN,1]]:[]}
     case FARMLAND:return[[DIRT,1]];
     case DOOR:case DOOR_TOP:return[[DOOR,1]];
     case DIAORE:return[[DIAMOND,1]];
@@ -48,6 +48,10 @@ function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHAR
     case EMORE:return[[EMERALD,1]];
     case WHEAT3:return[[WHEATI,1],[SEEDS,1+(Math.random()*2|0)]];
     case WHEAT0:case WHEAT0+1:case WHEAT0+2:return[[SEEDS,1]];
+    case TOMATO0+3:return[[TOMATO,2+(Math.random()*3|0)]];
+    case TOMATO0:case TOMATO0+1:case TOMATO0+2:return[[TOMATO,1]];
+    case CORN0+3:return[[CORN,2+(Math.random()*3|0)]];
+    case CORN0:case CORN0+1:case CORN0+2:return[[CORN,1]];
     case CARROT0+3:return[[CARROT,2+(Math.random()*3|0)]];
     case CARROT0:case CARROT0+1:case CARROT0+2:return[[CARROT,1]];
     case POTATO0+3:return[[POTATO,2+(Math.random()*3|0)]];
@@ -167,6 +171,7 @@ function useAction(){
   if(s&&s.id===SLED){if(h&&placeSledAt(h)){useSelected(1);swing();snd('place');toast('坐上雪橇：在雪地或冰上按前進，下坡會越滑越快')}return}
   if(s&&s.id===BOAT){if(h&&placeBoatAt(h)){useSelected(1);swing();snd('place')}return}
   if(s&&s.id===CART){if(h&&isRail(h.b)){spawnCart(h.x,h.y,h.z);useSelected(1);swing();snd('place')}return}
+  if(h&&h.b===COOKPOT&&!sneaking()){openCook(h);swing();return}
   if(h&&h.b===CRAFT){openInv(3);return}
   if(h&&h.b===ENCHANT){curEnch=true;enchPos=[h.x,h.y,h.z];openInv(2);$('#invtitle').textContent='附魔台';return}
   if(h&&(h.b===FURNACE||h.b===FURNACE_LIT)){openInv(2,MK(h.x,h.y,h.z));return}
@@ -213,7 +218,7 @@ function useAction(){
   if(h&&s&&IT[s.id]&&IT[s.id].art==='hoe'&&(h.b===GRASS||h.b===DIRT)&&(getBlock(h.x,h.y+1,h.z)===AIR||getBlock(h.x,h.y+1,h.z)===TALLGRASS)){
     batch(()=>{setBlock(h.x,h.y+1,h.z,AIR);setBlock(h.x,h.y,h.z,FARMLAND)});snd('dig');swing();if(survival())wearTool();return}
   // 種子：種在耕地上
-  if(h&&s&&(s.id===CARROT||s.id===POTATO)&&h.b===FARMLAND&&getBlock(h.x,h.y+1,h.z)===AIR){setBlock(h.x,h.y+1,h.z,s.id===CARROT?CARROT0:POTATO0);plants.set(MK(h.x,h.y+1,h.z),1);snd('place');swing();useSelected(1);return}
+  if(h&&s&&PLANTS_AS[s.id]&&h.b===FARMLAND&&getBlock(h.x,h.y+1,h.z)===AIR){setBlock(h.x,h.y+1,h.z,PLANTS_AS[s.id]);plants.set(MK(h.x,h.y+1,h.z),1);snd('place');swing();useSelected(1);return}
   if(h&&s&&s.id===SEEDS){if(h.b===FARMLAND&&getBlock(h.x,h.y+1,h.z)===AIR){setBlock(h.x,h.y+1,h.z,WHEAT0);plants.set(MK(h.x,h.y+1,h.z),1);snd('place');swing();useSelected(1)}return}
   if(s&&s.id===FIRE&&h&&h.b===TNT){swing();igniteTNT(h.x,h.y,h.z);if(survival())wearTool();return}
   if(s&&s.id===BONEMEAL){if(h&&boneMeal(h)){useSelected(1);swing()}return}
