@@ -47,7 +47,7 @@ function shapeParts(wx,y,wz,b){const sh=BL[b].shape,m=meta.get(MK(wx,y,wz))|0;
   if(sh==='bgtab')return[[.04,.6,.04,.96,.7,.96,332],[.14,.7,.14,.86,.74,.86],...[[.08,.08],[.78,.08],[.08,.78],[.78,.78]].map(([a,b])=>[a,0,b,a+.14,.6,b+.14,332])];
   if(sh==='ghole')return[[0,0,0,1,1,1],[.47,1,.47,.53,2.7,.53,350],[.53,2.15,.485,1.05,2.65,.515,351]];
   if(sh==='radio'){const c=(m&1?364:372)+(m>>1&7),r=[[.1,0,.1,.9,.4,.9,362],[.2,.4,.55,.5,.5,.82,c]];return b===RDTX?r.concat([[.66,.4,.24,.74,.86,.32,363],[.62,.84,.2,.78,.98,.36,c]]):r.concat([[.66,.4,.24,.74,.72,.32,363],[.42,.66,.14,.98,.72,.42,363],[.42,.72,.38,.98,.98,.44,363],[.66,.72,.22,.74,.86,.3,c]])}
-  if(sh==='cannon')return cnParts(m);if(sh==='gift')return gftParts(m);if(sh==='starpj')return csjParts(m);if(sh==='pinset')return bwlParts(m);if(sh==='fwbox')return fwkParts(m);if(sh==='keypad')return kypParts(m);if(sh==='count')return kycParts(m);
+  if(sh==='cannon')return cnParts(m);if(sh==='gift')return gftParts(m);if(sh==='starpj')return csjParts(m);if(sh==='pinset')return bwlParts(m);if(sh==='fwbox')return fwkParts(m);if(sh==='wheel'||sh==='wmill')return pwgParts(m,sh);if(sh==='mill')return pwgMill();if(sh==='keypad')return kypParts(m);if(sh==='count')return kycParts(m);
   if(sh==='belt'){const L=[[0,0,0,1,1,1,327]];for(const o of[.06,.54])for(let k=0;k<4;k++)for(const s of k?[-1,1]:[0])L.push([.44+s*k*.1,1,o+k*.08,.56+s*k*.1,1.02,o+k*.08+.13,331]);return L.map(q=>{for(let k=m&3;k>0;k--)q=[1-q[5],q[1],q[0],1-q[2],q[4],q[3],q[6]];return q})}
   if(sh==='button')return[[.34,0,.38,.66,m&1?.05:.12,.62]];
   if(sh==='plate')return[[.06,0,.06,.94,m&1?.03:.06,.94]];
@@ -84,7 +84,7 @@ function shapeBoxes(x,y,z,b){const sh=BL[b].shape,m=meta.get(MK(x,y,z))|0;let r;
   else if(sh==='fence'){r=[[.375,0,.375,.625,1.5,.625]];for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(fenceLink(getBlock(x+dx,y,z+dz)))r.push(dx?[dx>0?.625:0,0,.375,dx>0?1:.375,1.5,.625]:[.375,0,dz>0?.625:0,.625,1.5,dz>0?1:.375])}
   else if(sh==='camp')r=[[0,0,0,1,.45,1]];
   else if(sh==='trap')r=[trapBox(m)];
-  else if(sh==='carpet')r=[[0,0,0,1,.0625,1]];else if(sh==='bgtab')r=[[.04,0,.04,.96,.72,.96]];else if(sh==='count')r=[[.04,0,.04,.96,.9,.96]];else if(sh==='fwbox')r=[[.06,0,.06,.94,.8,.94]];else if(sh==='pinset')r=[[.02,0,.02,.98,1,.98]];else if(sh==='starpj')r=[[.2,0,.2,.8,.86,.8]];else if(sh==='gift')r=[[.09,0,.09,.91,.74,.91]];else if(sh==='cannon')r=[[.08,0,.08,.92,.8,.92]];else if(sh==='radio')r=[[.1,0,.1,.9,.4,.9]];else if(sh==='park')r=[[.1,0,.1,.9,.14,.9]];
+  else if(sh==='carpet')r=[[0,0,0,1,.0625,1]];else if(sh==='bgtab')r=[[.04,0,.04,.96,.72,.96]];else if(sh==='count')r=[[.04,0,.04,.96,.9,.96]];else if(sh==='wheel')r=[[.25,.0,.0,.75,.8,1]];else if(sh==='wmill')r=[[.2,0,.05,.8,.75,.95]];else if(sh==='mill')r=[[.06,0,.06,.94,.84,.94]];else if(sh==='fwbox')r=[[.06,0,.06,.94,.8,.94]];else if(sh==='pinset')r=[[.02,0,.02,.98,1,.98]];else if(sh==='starpj')r=[[.2,0,.2,.8,.86,.8]];else if(sh==='gift')r=[[.09,0,.09,.91,.74,.91]];else if(sh==='cannon')r=[[.08,0,.08,.92,.8,.92]];else if(sh==='radio')r=[[.1,0,.1,.9,.4,.9]];else if(sh==='park')r=[[.1,0,.1,.9,.14,.9]];
   else if(sh==='grind')r=[[.05,0,.05,.95,.88,.95]];
   else if(sh==='dsen')r=[[0,0,0,1,.375,1]];
   else if(sh==='chime')r=[[.15,.12,.15,.85,1,.85]];
@@ -103,9 +103,9 @@ function shapeBoxes(x,y,z,b){const sh=BL[b].shape,m=meta.get(MK(x,y,z))|0;let r;
   else r=[[0,0,0,1,1,1]];
   return r.map(q=>[x+q[0],y+q[1],z+q[2],x+q[3],y+q[4],z+q[5]])}
 function shapeGeo(O,x,y,z,b,wx,wz,sk,lv){for(const q of shapeParts(wx,y,wz,b))partGeo(O,x,y,z,q.length>6?[q[6],q[6],q[6]]:FACES[b],q,b===WIRE_ON?1:sk,b===WIRE_ON?1:lv)}
-const SHAPED=new Set(['wall','pane','stair','fence','gate','wire','lever','bgtab','ghole','radio','cannon','gift','starpj','pinset','fwbox','keypad','count','belt','park','logic','button','plate','camp','lantern','bell','compost','pole','anvil','jar','pot','drip','scaff','rod','hopper','candle','trap','carpet','phead','grind','dsen','caul','tegg','chime']);
+const SHAPED=new Set(['wall','pane','stair','fence','gate','wire','lever','bgtab','ghole','radio','cannon','gift','starpj','pinset','fwbox','wheel','wmill','mill','keypad','count','belt','park','logic','button','plate','camp','lantern','bell','compost','pole','anvil','jar','pot','drip','scaff','rod','hopper','candle','trap','carpet','phead','grind','dsen','caul','tegg','chime']);
 // 放置時決定朝向
 function shapeMeta(id,h){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),alongX=Math.abs(fx)>Math.abs(fz);
   const top=h.n[1]===-1||h.n[1]===0&&h.hy>.5;if(BL[id].shape==='stair')return(alongX?(fx>0?0:1):(fz>0?2:3))|(top?4:0);if(BL[id].shape==='slab')return top?8:0;
-  if(BL[id].shape==='gate'||BL[id].shape==='park')return alongX?1:0;if(BL[id].shape==='gift')return Math.random()*6|0;if(BL[id].shape==='cannon')return(alongX?(fx>0?2:6):(fz<0?0:4))|8;if(BL[id].shape==='logic'||BL[id].shape==='count'||BL[id].shape==='pinset'||BL[id].shape==='belt')return alongX?(fx>0?1:3):(fz<0?0:2);return null}
+  if(BL[id].shape==='gate'||BL[id].shape==='park')return alongX?1:0;if(BL[id].shape==='gift')return Math.random()*6|0;if(BL[id].shape==='cannon')return(alongX?(fx>0?2:6):(fz<0?0:4))|8;if(BL[id].shape==='logic'||BL[id].shape==='count'||BL[id].shape==='pinset'||BL[id].shape==='wheel'||BL[id].shape==='wmill'||BL[id].shape==='belt')return alongX?(fx>0?1:3):(fz<0?0:2);return null}
 const SLAB_FULL={[SLAB_P]:PLANKS,[SLAB_C]:COBBLE,[SLAB_S]:STONE,...Object.fromEntries(BXM.sl.map((m,k)=>[BXSL+k,m]))};

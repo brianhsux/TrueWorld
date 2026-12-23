@@ -1,15 +1,15 @@
 'use strict';
 /* 電路：電石粉做的導線把拉桿、按鈕、壓力板的訊號傳到燈、門、炸藥桶 */
-const SRC=new Set([LEVER,BUTTON,PLATE,DAYSEN,TARGET,OBSV,GTR,GTN,DRAIL,RDRX,KEYPAD,COUNTR]),CIRC=new Set([KEYPAD,COUNTR,CANNON,BELT,RDTX,RDRX,GTR,GTN,DRAIL,OBSV,DISP,TARGET,DAYSEN,WIRE,WIRE_ON,LEVER,BUTTON,PLATE,LAMP,LAMP_ON,TNT,DOOR,DOOR_TOP,PISTON,NOTE]);
+const SRC=new Set([LEVER,BUTTON,PLATE,DAYSEN,TARGET,OBSV,GTR,GTN,DRAIL,RDRX,KEYPAD,COUNTR,WWHEEL,WMILL]),CIRC=new Set([WWHEEL,WMILL,MILLB,FWBOX,KEYPAD,COUNTR,CANNON,BELT,RDTX,RDRX,GTR,GTN,DRAIL,OBSV,DISP,TARGET,DAYSEN,WIRE,WIRE_ON,LEVER,BUTTON,PLATE,LAMP,LAMP_ON,TNT,DOOR,DOOR_TOP,PISTON,NOTE]);
 const isWire=b=>b===WIRE||b===WIRE_ON;
 /* 中繼器和反相器的 meta：0–1 輸出方向（北東南西），2–3 延遲段數，4 正在輸出。只從前面送出訊號，只從後面收 */
 const GDIR=[[0,-1],[1,0],[0,1],[-1,0]],GDELAY=[.2,.5,1,2],isGate=b=>b===GTR||b===GTN,gateQ=new Map();
 /* tx,tz 是誰在問：邏輯元件只對前面那一格有電 */
-const srcOn=(x,y,z,tx,ty,tz)=>{const b=getBlock(x,y,z);if(b===KEYPAD)return!!((meta.get(MK(x,y,z))|0)&16);if(isGate(b)||b===COUNTR){const m=meta.get(MK(x,y,z))|0,d=GDIR[m&3];return!!(m&16)&&ty===y&&tx===x+d[0]&&tz===z+d[1]}if(b===OBSV)return obsOn.has(MK(x,y,z));return SRC.has(b)&&(meta.get(MK(x,y,z))|0)&1};
+const srcOn=(x,y,z,tx,ty,tz)=>{const b=getBlock(x,y,z);if(b===KEYPAD||b===WWHEEL||b===WMILL)return!!((meta.get(MK(x,y,z))|0)&16);if(isGate(b)||b===COUNTR){const m=meta.get(MK(x,y,z))|0,d=GDIR[m&3];return!!(m&16)&&ty===y&&tx===x+d[0]&&tz===z+d[1]}if(b===OBSV)return obsOn.has(MK(x,y,z));return SRC.has(b)&&(meta.get(MK(x,y,z))|0)&1};
 const N6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 // 導線相連：同一層四方向，加上斜上斜下一格（可以沿著台階爬）
 function wireNbrs(x,y,z){const r=[];for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])for(const dy of[0,1,-1]){const b=getBlock(x+dx,y+dy,z+dz);if(isWire(b)){r.push([x+dx,y+dy,z+dz]);if(dy===0)break}}return r}
-function powered(x,y,z){for(const[dx,dy,dz]of N6){const b=getBlock(x+dx,y+dy,z+dz);if(b===WIRE_ON||srcOn(x+dx,y+dy,z+dz,x,y,z))return true}return kypNear(x,y,z)}
+function powered(x,y,z){for(const[dx,dy,dz]of N6){const b=getBlock(x+dx,y+dy,z+dz);if(b===WIRE_ON||srcOn(x+dx,y+dy,z+dz,x,y,z))return true}return kypNear(x,y,z)||pwgOn.size>0&&pwgNear(x,y,z)}
 /* 某格附近有變化時，重新計算相連的導線網路與旁邊的裝置 */
 function recompute(x,y,z){
   const seen=new Set(),nets=[];
@@ -20,7 +20,7 @@ function recompute(x,y,z){
     nets.push(net)}
   const touch=new Map();
   batch(()=>{for(const net of nets){let on=false;
-      for(const[a,b,c]of net){for(const[dx,dy,dz]of N6)if(srcOn(a+dx,b+dy,c+dz,a,b,c)){on=true;break}if(on||(on=kypNear(a,b,c)))break}
+      for(const[a,b,c]of net){for(const[dx,dy,dz]of N6)if(srcOn(a+dx,b+dy,c+dz,a,b,c)){on=true;break}if(on||(on=kypNear(a,b,c)||pwgOn.size>0&&pwgNear(a,b,c)))break}
       for(const[a,b,c]of net){const want=on?WIRE_ON:WIRE;if(getBlock(a,b,c)!==want)setBlock(a,b,c,want);
         for(const[dx,dy,dz]of N6)touch.set(MK(a+dx,b+dy,c+dz),[a+dx,b+dy,c+dz])}}
     for(const[dx,dy,dz]of[[0,0,0],...N6]){touch.set(MK(x+dx,y+dy,z+dz),[x+dx,y+dy,z+dz]);for(const[ex,ey,ez]of N6)touch.set(MK(x+dx+ex,y+dy+ey,z+dz+ez),[x+dx+ex,y+dy+ey,z+dz+ez])}

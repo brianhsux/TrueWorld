@@ -3,7 +3,7 @@
    裝著東西的箱子、傳送門這類方塊不會被蓋掉；改動分幾幀做完，存檔前會先做完。復原紀錄只留在這次遊玩 */
 const EDMAX=20000,EDLEN=64,EDUNDO=12;
 let edA=null,edB=null,edClip=null,edPaste=false,edAir=false,edBlk=PLANKS,edFrom=null,edMore=false,edQ=[],edJob=null,edUn=[],edRe=[],edLast=0,edT=0,edTag='',edMsg='';
-const EDBOX=new Set([CHEST,BARREL,DISP,TROUGH,AUTOC,STALL,HOPPER]),EDFUR=new Set([FURNACE,FURNACE_LIT]),
+const EDBOX=new Set([CHEST,BARREL,DISP,TROUGH,AUTOC,MILLB,STALL,HOPPER]),EDFUR=new Set([FURNACE,FURNACE_LIT]),
   EDNEVER=new Set([BEDROCK,PORTAL,VPORTAL,EFRAME,EFRAME_F,SPAWNER,VCHEST,WAYST,BEACON,TOWNB,MUSEB,STALL,DEPOT,JUKEBOX,BREW,AUTOC,PHEAD,CAMPFIRE,BEENEST,COOKPOT]);
 /* 可以拿來填的方塊：整塊的、半磚、玻璃這類，不含要靠旁邊支撐或有朝向的 */
 const edBlocks=()=>PAL.filter(b=>isBlock(b)&&b!==AIR&&!EDNEVER.has(b)&&!EDBOX.has(b)&&!EDFUR.has(b)&&!isPlant(b)&&(!BL[b].shape||BL[b].shape==='slab'||BL[b].shape==='fence')&&b!==SUSSAND);
@@ -33,7 +33,7 @@ function edPut(n){if(!edQ.length)return;const touched=[];batch(()=>{for(let i=0;
 /* 轉向 90 度（從上面看順時針）：每種方塊記朝向的方式不一樣 */
 const EDFACE={0:4,4:1,1:5,5:0,2:2,3:3},EDSTAIR={0:2,2:1,1:3,3:0};
 function edTurnMeta(b,m){const B=BL[b],s=B&&B.shape;if(m==null){if(s==='gate'||s==='park')return 1;if(b===ANVIL||b===GRIND)return 1;return m}
-  if(b===DOOR)return m&~3|(m+1&3);if(s==='cannon')return m&~7|(m+2&7);if(s==='ladder'||s==='vine'||s==='logic'||s==='keypad'||s==='count'||s==='pinset'||s==='belt')return m&~3|(m+1&3);if(s==='trap')return m&~3|(m+3&3);if(s==='stair')return m&~3|EDSTAIR[m&3];if(s==='gate'||s==='park'||b===ANVIL||b===GRIND)return m^1;
+  if(b===DOOR)return m&~3|(m+1&3);if(s==='cannon')return m&~7|(m+2&7);if(s==='ladder'||s==='vine'||s==='logic'||s==='keypad'||s==='count'||s==='pinset'||s==='wheel'||s==='wmill'||s==='belt')return m&~3|(m+1&3);if(s==='trap')return m&~3|(m+3&3);if(s==='stair')return m&~3|EDSTAIR[m&3];if(s==='gate'||s==='park'||b===ANVIL||b===GRIND)return m^1;
   if(B&&(B.front!=null||b===PISTON||b===OBSV||b===DISP)||EDBOX.has(b)&&b!==HOPPER)return EDFACE[m]??m;return m}
 function edTurn(){const c=edClip;if(!c)return;edClip={w:c.d,d:c.w,h:c.h,L:c.L.map(([x,y,z,b,m])=>[c.d-1-z,y,x,b,edTurnMeta(b,m)])};edTag=''}
 function edCopy(r){const L=[];let n=0;edEach(r,(x,y,z)=>{let b=getBlock(x,y,z);if(EDNEVER.has(b)||b===DOOR&&(y===r.y1||getBlock(x,y+1,z)!==DOOR_TOP)||b===DOOR_TOP&&(y===r.y0||getBlock(x,y-1,z)!==DOOR))b=AIR;if(b)n++;L.push([x-r.x0,y-r.y0,z-r.z0,b,b?meta.get(MK(x,y,z)):undefined])});

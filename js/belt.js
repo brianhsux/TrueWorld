@@ -1,11 +1,11 @@
 'use strict';
 /* 輸送帶：把上面的人、生物、掉落物往箭頭方向送；後面接容器會拿東西出來，前面接容器會放進去；旁邊通電時停下 */
-const BLTV=2.2,BLTIN=new Set([CHEST,BARREL,DISP,TROUGH,AUTOC,STALL]);let bltT=0;const bltStop=new Map();
+const BLTV=2.2,BLTIN=new Set([CHEST,BARREL,DISP,TROUGH,AUTOC,MILLB,STALL]);let bltT=0;const bltStop=new Map();
 /* 站在哪一格輸送帶上；停著或不是輸送帶回傳 null */
 function bltAt(p,dy){const x=Math.floor(p.x),y=Math.floor(p.y-dy),z=Math.floor(p.z);if(getBlock(x,y,z)!==BELT)return null;const k=MK(x,y,z);let s=bltStop.get(k);const n=performance.now();if(!s||n-s[1]>250){s=[powered(x,y,z),n];bltStop.set(k,s)}return s[0]?null:[x,y,z,GDIR[(meta.get(k)|0)&3]]}
 /* 沿著前進方向移動，同時慢慢靠到中線 */
 function bltPush(q,dt,go,p){const[x,,z,[dx,dz]]=q,c=clamp(((dx?z:x)+.5-(dx?p.z:p.x))*3,-1,1)*dt;go(dx?0:2,(dx||dz)*BLTV*dt);if(Math.abs(c)>1e-4)go(dx?2:0,c)}
-const bltCan=(b,k,s)=>(b!==AUTOC||acTakes(k,s))&&(b!==STALL||stlVal(s.id)>0);
+const bltCan=(b,k,s)=>(b!==AUTOC||acTakes(k,s))&&(b!==MILLB||milTakes(k,s))&&(b!==STALL||stlVal(s.id)>0);
 function tickBelts(dt){if(!ready)return;const L=rcL[BELT];if(!L.length){if(bltStop.size)bltStop.clear();return}if(bltStop.size>600)bltStop.clear();
   if(!P.riding&&!P.fly&&!dead&&P.ground){const q=bltAt(P.p,.1);if(q)bltPush(q,dt,(a,d)=>collideMove(P.p,.3,1.8,a,d,null),P.p)}
   if(copGuest())return;

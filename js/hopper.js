@@ -10,7 +10,7 @@ function scanHoppers(){hopList=[];const cx0=Math.floor(P.p.x)>>4,cz0=Math.floor(
     for(const[i,b]of e)if(b===HOPPER)hopList.push([cx*CS+i%CS,Math.floor(i/CSCS),cz*CS+Math.floor(i/CS)%CS])}}
 function tickHoppers(dt){hopScanT-=dt;if(hopScanT<=0){hopScanT=3;scanHoppers()}
   hopT-=dt;if(hopT>0)return;hopT=.4;
-  for(const[x,y,z]of hopList){const bb=getBlock(x,y-1,z);if(getBlock(x,y,z)!==HOPPER||(bb!==CHEST&&bb!==BARREL&&bb!==DISP&&bb!==TROUGH&&bb!==AUTOC&&bb!==STALL))continue;const dk=MK(x,y-1,z),dst=getChest(dk),can=s=>s&&(bb!==AUTOC||acTakes(dk,s))&&(bb!==STALL||stlVal(s.id)>0);
+  for(const[x,y,z]of hopList){const bb=getBlock(x,y-1,z);if(getBlock(x,y,z)!==HOPPER||(bb!==CHEST&&bb!==BARREL&&bb!==DISP&&bb!==TROUGH&&bb!==AUTOC&&bb!==MILLB&&bb!==STALL))continue;const dk=MK(x,y-1,z),dst=getChest(dk),can=s=>s&&(bb!==AUTOC||acTakes(dk,s))&&(bb!==MILLB||milTakes(dk,s))&&(bb!==STALL||stlVal(s.id)>0);
     if(getBlock(x,y+1,z)===CHEST||getBlock(x,y+1,z)===BARREL){const src=getChest(MK(x,y+1,z));const i=src.s.findIndex(can);if(i<0)continue;const s=src.s[i];
       if(putInto(dst,s.id,1,s.d,s.e)===0){s.n--;if(s.n<=0)src.s[i]=null;if(curChest===src||curChest===dst)renderInv()}continue}
     for(let k=ents.length-1;k>=0;k--){const e=ents[k];if(Math.abs(e.p.x-x-.5)>.8||Math.abs(e.p.z-z-.5)>.8||e.p.y<y+.4||e.p.y>y+1.8||!can(e))continue;
