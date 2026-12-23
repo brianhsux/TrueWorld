@@ -34,6 +34,7 @@ function device(x,y,z){const b=getBlock(x,y,z);
   else if(b===DISP)dispUpdate(x,y,z)
   else if(b===COUNTR)kycPow(x,y,z)
   else if(b===CANNON)cnPow(x,y,z)
+  else if(b===FWBOX)fwkPow(x,y,z)
   else if(b===NOTE)noteUpdate(x,y,z)
   else if(b===DOOR||b===DOOR_TOP){const by=b===DOOR?y:y-1;if(getBlock(x,by,z)!==DOOR)return;const k=MK(x,by,z),m=meta.get(k)|0,on=powered(x,by,z)||powered(x,by+1,z),cur=!!(m&4);
     // 只在通電狀態改變時動作，手動開關仍然有效

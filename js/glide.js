@@ -31,4 +31,4 @@ function tickRockets(dt){
   for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.t-=dt;r.p.addScaledVector(r.v,dt);r.v.y-=4*dt;r.m.position.copy(r.p);
     if(Math.random()<.8)glowBurst(r.p.x,r.p.y-.25,r.p.z,0xffb050,1,.8);
     if(r.t<=0||SOLID[getBlock(Math.floor(r.p.x),Math.floor(r.p.y),Math.floor(r.p.z))]){scene.remove(r.m);r.m.geometry.dispose();rockets.splice(i,1);
-      glowBurst(r.p.x,r.p.y,r.p.z,r.c[0],60,9);glowBurst(r.p.x,r.p.y,r.p.z,r.c[1],30,5);snd('pop');noiseHitSafe();achieve('firework')}}}
+      {const s=[0,0,0,7,7,1,5,6][Math.random()*8|0];fwkBurst(r.p.x,r.p.y,r.p.z,s,Math.random()*9|0,11)}achieve('firework')}}}

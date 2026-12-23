@@ -207,6 +207,7 @@ const GIFTB=1215,STOCK=1216,STOCKF=1217;defB(GIFTB,'禮物盒',[385,364,364],{tr
 const STARPJ=1218;defB(STARPJ,'星象儀',[386,386,386],{transp:1,hard:.6,tool:'pick',shape:'starpj'});
 const KEYPAD=1219,COUNTR=1220;defB(KEYPAD,'密碼盤',[388,388,388],{transp:1,solid:0,hard:.5,tool:'pick',shape:'keypad'});defB(COUNTR,'計數器',[389,362,362],{transp:1,hard:.5,tool:'pick',shape:'count'});
 const PINSET=1221;defB(PINSET,'球瓶機',[390,390,390],{transp:1,hard:1,tool:'axe',shape:'pinset'});
+const FWBOX=1222;defB(FWBOX,'煙火筒',[392,392,392],{transp:1,hard:.6,tool:'axe',shape:'fwbox'});
 const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
 for(let b=0;b<NB;b++){const d=BL[b];if(!d){if(b<256)SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
 AOQ[SPAWNER]=0;AOQ[ICE]=0;
