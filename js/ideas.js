@@ -23,6 +23,7 @@ const IDEAS=[
   ['train','火車',LOCO,'開火車','火車頭可以拉五節車廂，還能自己裝貨卸貨',()=>idaDone('rail')&&idaH(IINGOT,5),1],
   ['logic','中繼器與反相器',GTN,'做一盞會閃的燈','把反相器的輸出用電石粉繞一圈接回後面，它就會一直開開關關',()=>idaH(WIRE,3),1],
   ['belt','輸送帶與升降台',BELT,'做一條輸送帶','後面接箱子、前面接另一個箱子，東西會自己送過去',()=>idaH(BELT)||idaH(LEATHER,3)&&idaH(IINGOT,2)&&idaH(WIRE),1],
+  ['bgm','棋桌',BGTAB,'找村民下棋','黑白棋和四子棋，每天第一次贏有綠寶石',()=>idaH(BGTAB)||idaDay()>1&&idaH(PLANKS,3)&&idaH(PAPER),1],
   ['park','遊樂園',PKW,'蓋一座遊樂園','摩天輪、旋轉木馬、鞦韆，放下底座就整座出現',()=>idaDone('rail')||idaH(IINGOT,8)&&idaH(WOOL),1],
   ['glide','交通：礦車、船、滑翔翼',GLIDER,'從高處滑翔','做一副滑翔翼，從山上跳下去',()=>idaH(GLIDER)||idaH(LEATHER)&&idaH(WOOL,4),1],
   ['balloon','熱氣球',BALLOON,'坐熱氣球','慢慢升到雲的上面',()=>idaH(BALLOON)||idaDone('glide'),1],

@@ -48,6 +48,7 @@ export const SCREENS={
   trn:()=>{const x=Math.floor(P.p.x),y=Math.floor(P.p.y),z=Math.floor(P.p.z),T={x,y,z,from:'n',t:.5,d:1,g:1,f:260,w:Array.from({length:5},()=>Array(27).fill(null)),s:[[x,y,z,0],[x+9,y,z,1],[x,y,z+9,2]]};ST.trains=[T];trnCur=T;trnMsg='後面的鐵軌太短，往前開一點再設';setUI('trn');ST.trains=0;ST.trains=[T]},
   aqu:()=>{const x=Math.floor(P.p.x),y=Math.floor(P.p.y),z=Math.floor(P.p.z),A=[0,1,2].map(i=>addDecor({type:'furn',x:x+i,y,z:z-2,floor:1,rot:0,ax:x+i,ay:y-1,az:z-2,seed:6,text:[[F_CLOWN,F_CLOWN,F_SQUIRE],[F_KOI,F_BLIND],[F_TUNA,F_GOLD]][i].join()}));inv[5]={id:F_SALMON,n:3};inv[6]={id:F_EEL,n:1};aquCur=A[0];setUI('aqu');aquMsg='大家都來吃了，明天說不定會有小魚';renderAqua()},
   lift:()=>{const x=Math.floor(P.p.x),y=Math.floor(P.p.y-.1),z=Math.floor(P.p.z);setBlock(x,y,z,LIFT);setUI(null);P.onLift=true;toast('升降台：按跳躍往上，按蹲下往下')},
+  bgmr:()=>{bgmNew('r',2);bgm.msg='對手沒地方下，輪空一次';setUI('bgm')},bgmc:()=>{bgmNew('c',1);setUI('bgm')},
   bnt:()=>{ST.bntN=9;ST.bntK={bak:2};ST.bnt=['moya',900,900,3,0,-1];ST.bntD=[ST.days||0,2];setUI('bnt')},
   stl:()=>{ST.stallN=70;const k='0,90,0';getChest(k).s.splice(0,5,{id:PEACH,n:40},{id:D_FEAST,n:3},{id:F_TUNA,n:2},{id:BREAD,n:64},{id:COBBLE,n:4});stlK=k;stl(k).m=1234;setUI('stl')},
   arn:()=>{for(const k of['boss','lich','yeti','pharaoh'])achieved.add(k);ST.arn={golem:{s:2,t:{1:62.5,2:128},d:0},lich:{s:3,t:{1:80,2:150,3:240},d:0}};setUI('arn')},

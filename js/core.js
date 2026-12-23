@@ -193,6 +193,7 @@ const PKW=1171,PKC=1172,PKS=1173,isPark=b=>b>=PKW&&b<=PKS;
 [['摩天輪',2],['旋轉木馬',2],['鞦韆',1]].forEach(([n,h],k)=>defB(PKW+k,n,[323+k,323+k,323+k],{transp:1,solid:0,hard:h,tool:'axe',shape:'park'}));
 /* 輸送帶（meta 0–3 是前進方向：北東南西）與升降台 */
 const BELT=1174,LIFT=1175;defB(BELT,'輸送帶',[328,327,327],{transp:1,hard:.8,tool:'pick',shape:'belt'});defB(LIFT,'升降台',[329,330,330],{hard:1.2,tool:'pick',light:7});
+const BGTAB=1176;defB(BGTAB,'棋桌',[333,332,8],{transp:1,hard:1,tool:'axe',shape:'bgtab'}); // 棋桌
 const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
 for(let b=0;b<NB;b++){const d=BL[b];if(!d){if(b<256)SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
 AOQ[SPAWNER]=0;AOQ[ICE]=0;

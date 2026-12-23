@@ -1148,6 +1148,22 @@ export const cases=[
     put(6,6,LIFT,null,-6);put(6,6,AIR,null,-5);put(6,6,AIR,null,-4);for(let i=0;i<5;i++)physics(1/30);$('#bsneak').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));ck(!!lft&&!keys.ShiftLeft&&!keys.KeyC,'蹲下鍵沒有往下');lft=null;put(6,6,AIR,null,-6);P.p.y=y;
     put(6,6,STONE,null,11);go('Space',8);ck(P.p.y<y+2,'上面擋住還能上');put(6,6,AIR,null,11);
     P.p.set(x-5.5,y,z-5.5);for(let i=0;i<5;i++)physics(1/30);ck(!P.onLift,'離開後還認為在上面');return bad}),'輸送帶與升降台')}},
+{name:'棋桌：黑白棋和四子棋規則、對手強弱、輪空、獎勵一天一次、兩人模式、點得到',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(async()=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};T.calm();clearMobs();trySpawn=()=>{};inv.fill(null);slot=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+    bgmNew('r',0,true);ck(bgmRM(bgm.b,1).sort((a,b)=>a-b).join()==='19,26,37,44','黑棋第一步 '+bgmRM(bgm.b,1));let b=Array(64).fill(0);b[7]=1;b[8]=2;ck(!bgmRM(b,1).length,'不能跨行翻');b=Array(64).fill(0);b[0]=1;b[1]=b[2]=2;b[9]=2;b[18]=2;ck(bgmRM(b,1).includes(3)&&bgmRM(b,1).includes(27)&&bgmFlip(b,3,1).length===2,'翻子');
+    b=Array(42).fill(0);for(const[r,c]of[[5,0],[4,1],[3,2],[2,3]])b[r*7+c]=2;ck(bgmWin(b,2)&&!bgmWin(b,1),'斜線');b=Array(42).fill(0);b[5]=b[6]=b[7]=b[8]=1;ck(!bgmWin(b,1),'不能跨列連線');
+    // 高手看得到馬上贏和要擋的
+    b=Array(42).fill(0);b[35]=b[36]=b[37]=1;b[28]=b[29]=2;ck(bgmThink('c',b,2,2)===3,'要擋住');b[30]=2;b[38]=1;ck(bgmThink('c',b,2,1)===3,'能贏就贏');
+    // 強弱：高手對新手。速度
+    let w=0,mx=0;for(let k=0;k<4;k++)for(const g of['r','c']){let B=Array(g==='r'?64:42).fill(0),t=1,ps=0,n=0;if(g==='r'){B[27]=B[36]=2;B[28]=B[35]=1}while(ps<2&&n++<140){const t0=performance.now(),m=bgmThink(g,B,t,t===2?2:0);mx=Math.max(mx,performance.now()-t0);if(m<0){ps++;t=3-t;continue}ps=0;B=g==='r'?bgmRP(B,m,t):bgmCP(B,m,t);if(g==='c'&&bgmWin(B,t))break;t=3-t}if(g==='r'?bgmCnt(B,2)>bgmCnt(B,1):bgmWin(B,2))w++}ck(w>=7,'高手贏新手 '+w+'/8');ck(mx<400,'想太久 '+mx);
+    // 獎勵一天一次
+    mode='survival';for(let k=0;k<2;k++){bgmNew('c',2);for(const c of[0,1,2])bgm.b[35+c]=1;setUI('bgm');ck(bgmPlay(3)&&bgm.over===1,'贏不了')}ck(countItem(EMERALD)===3,'綠寶石 '+countItem(EMERALD));ck(achieved.has('bgm')&&!achieved.has('bgm3'),'成就');bgmNew('r',2);bgm.b=Array(64).fill(1);bgm.b[63]=0;bgm.b[62]=2;ck(bgmPlay(63)&&bgm.over===1&&achieved.has('bgm3'),'棋王');ck(ST.bgm.w===3,'次數');
+    // 輪空
+    bgmNew('r',0,true);bgm.b=Array(64).fill(0);bgm.b[0]=1;bgm.b[1]=2;bgm.b[8]=1;bgm.b[9]=2;bgm.b[10]=2;bgmPlay(2);ck(!bgm.over&&bgm.t===1&&bgm.msg.includes('輪空'),'輪空 '+bgm.t+bgm.msg+bgm.over);
+    // 點棋盤，對手會回
+    bgmNew('r',0);setUI('bgm');$('#bgmbd [data-p="19"]').click();ck(bgm.t===2&&bgmCnt(bgm.b,1)===4,'點不下去');$('#bgmbd [data-p="18"]').click();ck(bgmCnt(bgm.b,1)===4,'輪到對手還能下');await wait(900);ck(bgm.t===1&&bgm.n===2,'對手沒回');$('#bgmside [data-g="c"]').click();ck($('#bgmbd').children.length===42,'換四子棋');$('#bgmbd [data-p="3"]').click();ck(bgm.b[38]===1,'棋子要掉到底');setUI(null);await wait(700);
+    // 桌子
+    const[x,y,z]=T.pad();setBlock(x,y,z-2,BGTAB);P.p.set(x+.5,y,z+.5);P.yaw=0;P.pitch=-.5;T.step(1);useAction();ck(ui==='bgm','打不開棋桌');setUI(null);return bad}),'棋桌')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
