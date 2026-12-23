@@ -1426,3 +1426,7 @@ body.touch #hudcards>#drlhud{order:-1;width:auto}body.touch #hudcards>#drlhud>b{
 #rulebox{padding:10px 12px;background:rgba(20,12,6,.26);border:1px solid rgba(255,231,163,.14);border-radius:10px}#rulebox>b{font-size:14px}#rulebox .hint{margin:4px 0 6px}.chk small{display:block;font-size:13px;font-weight:400;opacity:.8}#rulebox label.chk{min-height:44px;margin:0;padding:4px 0;border:0;background:none}#rulebox label:has(:disabled){opacity:.5}
 #hcrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px;padding:8px 12px;background:rgba(20,12,6,.26);border:1px solid rgba(255,231,163,.14);border-radius:10px;cursor:pointer}
 body.hc #hearts{filter:hue-rotate(-25deg) saturate(1.5) brightness(.8)}#deathwhy{white-space:pre-line}
+
+/* 遊戲手把 */
+#padcur{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;width:0;height:0}#padcur[hidden]{display:none}#padcur::before{content:'';position:absolute;left:-13px;top:-13px;width:20px;height:20px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #2c1d0f,inset 0 0 0 2px #2c1d0f}#padcur.hot::before{border-color:#ffd75a;background:rgba(255,215,90,.25)}#padcur.hit::before{animation:padhit .18s}@keyframes padhit{50%{transform:scale(.65)}}
+body.pad.touch #tc{display:none}#padset[hidden]{display:none}#padset{display:grid;gap:inherit}

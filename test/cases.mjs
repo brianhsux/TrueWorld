@@ -801,6 +801,28 @@ export const cases=[
       setUI('menu');$('.mode[data-mode=survival]').click();if(survival())bad.push('結束後可以切回生存');
       await openWorlds();if(!/一命已結束/.test($('#wlgrid').textContent))bad.push('清單沒有標示結束');setUI('menu');
       await wlCreate(6,0);if(ST.hc||ST.hcEnd||/旅程/.test($('#death h1').textContent))bad.push('新世界還留著一命狀態');return bad}),'一命')}},
+  {name:'遊戲手把：走路、視角、挖、放、背包游標、選單、斷線',async run(pg){
+    await pg.load();
+    none(await pg.eval(async()=>{const bad=[],pad={connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};navigator.getGamepads=()=>[pad];
+      const set=(i,v)=>{pad.buttons[i]={pressed:!!v,value:v?1:0}},poll=(n=1)=>{for(let i=0;i<n;i++)padPoll(.033)},press=i=>{set(i,1);poll();set(i,0);poll()},ax=(...a)=>{pad.axes=a};
+      poll();if(padOn)bad.push('沒按就啟用');setUI('menu');set(3,1);poll();set(3,0);poll();if(!padOn||padCur.hidden)bad.push('按了沒有啟用 '+padOn);
+      // 選單：游標在開始遊玩，A 進遊戲，而且不會順便跳
+      const p=$('#play').getBoundingClientRect();if(Math.abs(padX-(p.left+p.width/2))>2)bad.push('游標沒有停在開始遊玩');set(0,1);poll(3);if(ui!==null)bad.push('A 沒有進遊戲 '+ui);if(keys.Space)bad.push('進遊戲時多跳了一下');set(0,0);poll();
+      T.calm();trySpawn=()=>{};const[x,y,z]=T.pad();P.yaw=0;P.pitch=0;inv.fill(null);inv[0]={id:BRICK,n:5};slot=0;refreshHUD();
+      const z0=P.p.z;ax(0,-1,0,0);T.step(12,()=>poll());if(!(P.p.z<z0-1))bad.push('左搖桿不會走 '+(P.p.z-z0));if(P.sprint)bad.push('推到底不該衝刺');set(10,1);poll();set(10,0);T.step(2,()=>poll());if(!P.sprint)bad.push('按左搖桿沒有衝刺');ax(0,0,0,0);poll();if(joy.x||joy.y)bad.push('放開還在走');
+      ax(.1,.1,1,0);const yw=P.yaw;poll(5);if(!(P.yaw<yw-.1))bad.push('右搖桿不會轉');if(joy.x)bad.push('死區沒有作用');ax(0,0,0,0);
+      set(0,1);poll();if(!keys.Space)bad.push('A 沒有跳');set(0,0);poll();if(keys.Space)bad.push('跳沒有放開');T.pad();
+      set(7,1);poll();if(!breaking)bad.push('RT 沒有挖');set(7,0);poll();if(breaking)bad.push('RT 沒有放開');
+      P.yaw=0;P.pitch=-1;P.v.set(0,0,0);T.step(2);const h=ray(reach());set(6,1);poll();set(6,0);poll();if(!h||inv[0].n!==4)bad.push('LT 沒有放方塊');
+      press(5);if(slot!==1)bad.push('RB 沒有換格');press(4);if(slot!==0)bad.push('LB 沒有換回');
+      press(1);if(!keys.ShiftLeft)bad.push('B 沒有蹲下');press(1);if(keys.ShiftLeft)bad.push('B 沒有站起來');
+      press(2);if(ui!=='inv')bad.push('X 沒有開背包');
+      const cell=document.querySelector('.cell[data-k=inv][data-i="0"]');padGo(cell);press(0);if(!held||held.id!==BRICK||inv[0])bad.push('背包裡拿不起來');const x0=padX;press(15);if(!(padX>x0+10))bad.push('十字鍵沒有往右');press(2);if(!inv[1]||inv[1].n!==1||held.n!==3)bad.push('X 沒有放一個 '+JSON.stringify([inv[1],held]));press(0);
+      const w=padX;ax(1,0,0,0);poll(5);ax(0,0,0,0);if(!(padX>w+20))bad.push('游標不會動');press(1);if(ui!==null)bad.push('B 沒有關背包 '+ui);
+      press(3);if(ui!=='wmap')bad.push('Y 沒有開地圖');const zm=wm.zoom,wx=wm.x;press(7);if(!(wm.zoom>zm))bad.push('地圖沒有放大');ax(0,0,1,0);poll(4);ax(0,0,0,0);if(!(wm.x>wx))bad.push('地圖不會移動');press(1);if(ui!==null)bad.push('B 沒有關地圖');
+      press(9);if(ui!=='menu')bad.push('Start 沒有開選單');const t0=document.querySelector('#mtabs .on').dataset.t;press(5);if(document.querySelector('#mtabs .on').dataset.t===t0)bad.push('RB 沒有換分頁');press(9);if(ui!==null)bad.push('Start 沒有回遊戲');
+      // 斷線：先暫停
+      set(7,1);poll();navigator.getGamepads=()=>[];dispatchEvent(new Event('gamepaddisconnected'));if(ui!=='menu'||breaking||padOn)bad.push('斷線沒有暫停');return bad}),'手把')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
