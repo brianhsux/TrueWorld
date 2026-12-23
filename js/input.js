@@ -46,7 +46,7 @@ addEventListener('keydown',e=>{
   if(ui==='wmap'){if(['Escape','KeyJ','KeyM'].includes(e.code)){e.preventDefault();setUI(null)}return}
   if(ui==='menu'){if(e.code==='Escape'&&started&&(dragMode||touchMode))setUI(null);return}
   if(ui==='tower'){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0&&tower&&tower.opts[i])towerPick(tower.opts[i]);if(['Escape','KeyE'].includes(e.code))e.preventDefault();return}
-  if(ui==='piano'){e.preventDefault();if(e.code==='Escape'){stopSong();setUI(null)}else{const i=PKEYS.indexOf(e.code);if(i>=0&&!e.repeat)pianoNote(i)}return}
+  if(ui==='piano'){e.preventDefault();if(e.code==='Escape'){if(!stopSong())setUI(null)}else{const i=PKEYS.indexOf(e.code);if(i>=0&&!e.repeat)pianoNote(i)}return}
   if(ui==='cook'||ui==='bp'||ui==='xp'||ui==='town'||ui==='mus'||ui==='paint'||ui==='ac'||ui==='drg'||ui==='arn'||ui==='stl'||ui==='dia'||ui==='dep'||ui==='bnt'||ui==='coop'||ui==='td'||ui==='sns'||ui==='trn'||ui==='aqu'||ui==='bgm'||ui==='ed'||ui==='mate'||ui==='wiki'||ui==='wl'||ui==='look'){if(['Escape','KeyE'].includes(e.code)){e.preventDefault();if(ui==='wiki'&&wkSel!=null)wkBack();else setUI(ui==='sns'?'menu':ui==='wiki'?wkFrom:ui==='coop'?(copLive&&started?null:'menu'):ui==='wl'||ui==='look'&&!started?'menu':null)}return}
   if(ui==='letter'){if(['Escape','Enter','Space','KeyE'].includes(e.code)){e.preventDefault();setUI(null)}return}
   if(ui)return;

@@ -1185,6 +1185,20 @@ export const cases=[
     // 楓糖漿：一棵樹一天一瓶
     const[x,y,z]=T.pad();for(let k=0;k<4;k++)setBlock(x,y+k,z-2,MAPLE);setBlock(x,y+4,z-2,MPL);inv.fill(null);slot=0;inv[0]={id:BOTTLE,n:3};const h={x,y,z:z-2,b:MAPLE};tapMaple(h);ck(countItem(SYRUP)===1&&countItem(BOTTLE)===2,'裝不到糖漿');tapMaple(h);ck(countItem(SYRUP)===1,'一天裝了兩次');ST.days=(ST.days||0)+1;tapMaple(h);ck(countItem(SYRUP)===2,'隔天裝不到');setBlock(x+4,y,z,MAPLE);tapMaple({x:x+4,y,z});ck(countItem(SYRUP)===2,'木頭也有糖漿');
     for(let k=0;k<6;k++){ck(POTTABLE.has(WFL+k)&&COMPOSTABLE.has(WFL+k)&&FLOWERS.has(WFL+k),'花 '+k);ck(drops(WFL+k)[0][0]===WFL+k,'花掉落 '+k)}ck(drops(MAPLE+1)[0][0]===MAPLE+1,'木板掉落');ck(DISH[PANCAKE],'沒有鬆餅');return bad}),'楓樹林')}},
+{name:'鋼琴：曲子都彈得到、跟著彈計分、漏掉、錄音、刪除、打賞一天一次、存檔',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(async()=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};T.calm();trySpawn=()=>{};clearMobs();clearEnts();T.pad();mode='survival';inv.fill(null);
+    for(const k in PSONG){const L=pnoLine(k,1);ck(L.length>20&&L.every((a,i)=>a[1]>=0&&a[1]<=16&&a[0]>=0&&(!i||a[0]>L[i-1][0])),'曲子 '+k)}
+    const raf=requestAnimationFrame;window.requestAnimationFrame=()=>0;const now=performance.now.bind(performance);let vt=1e6;performance.now=()=>vt;setUI('piano');
+    const go=(k,off,skip=0)=>{pno.k=k;pnoStart('play');const end=pno.L[pno.L.length-1][0]+950;for(let i=0;i<pno.L.length;i++){vt=pno.t0+pno.L[i][0]+off;pno.last=vt;pnoLoop();if(i%4<skip)continue;pianoNote(pno.L[i][1])}for(let q=0;q<8&&pno.m;q++){vt+=400;pnoLoop()}return pno.res};
+    let r=go('twinkle',20);ck(r&&r.pct===100&&r.st===3&&r.h[0]===pno.L.length&&r.combo===pno.L.length,'全中 '+JSON.stringify(r));ck(!r.tip&&countItem(EMERALD)===0,'沒村民也有打賞');ck(achieved.has('pno3')&&pnoSt().b.twinkle1===100,'成績');
+    r=go('korob',150);ck(r.pct===60&&r.st===1,'偏一點 '+r.pct);r=go('joy',0,2);ck(r.h[2]>10&&r.pct<60,'漏掉 '+JSON.stringify(r));
+    pno.k='joy';pnoStart('play');vt=pno.t0+pno.L[0][0];pianoNote(16);ck(pno.s===0&&pno.combo===0,'按錯也得分');vt+=30000;pnoLoop();ck(pno.m==='play'&&pno.J[0]!==3,'切出去回來漏掉一堆');ck(stopSong()===true&&!pno.m&&stopSong()===false,'停止');
+    const v=spawnMob('villager',P.p.x+3,P.p.y,P.p.z);r=go('sheep',0);ck(r.tip&&countItem(EMERALD)===4,'打賞 '+countItem(EMERALD));go('sheep',0);ck(countItem(EMERALD)===4,'一天打賞兩次');
+    pnoStart('rec');for(const[a,n]of[[500,0],[900,4],[1400,7],[1800,12]]){vt=1e7+a;pno.last=vt;pianoNote(n)}stopSong();const R=pnoSt().rec[0];ck(R&&R.length===4&&R[0][0]===0&&R[3][0]===1300&&pno.k==='@0','錄音 '+JSON.stringify(R));r=go('@0',0);ck(r.pct===100&&pnoSt().b['@0']==null,'彈自己的');
+    dirtySave=true;save(true);const s=JSON.parse(lastSaveTxt);ck(s.st.pno.rec.length===1&&s.st.pno.b.twinkle1===100,'存檔');
+    renderPiano();const del=()=>document.querySelector('#pnoctl [data-a=del]');del().click();ck(pnoSt().rec.length===1,'沒確認就刪掉');del().click();ck(pnoSt().rec.length===0&&pno.k==='twinkle','刪不掉');
+    pnoStart('listen');vt=pno.t0+100;pno.last=vt;pnoLoop();ck(pno.i===1,'播放');dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape'}));ck(ui==='piano'&&!pno.m,'第一下只停止');dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape'}));ck(ui!=='piano','第二下關閉');
+    performance.now=now;window.requestAnimationFrame=raf;return bad}),'鋼琴')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

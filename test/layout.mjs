@@ -59,6 +59,7 @@ export const SCREENS={
   xp:()=>{ST.xk={village:2};ST.xt=[9,9,'igloo','q'];setUI('xp')},
   bp:()=>{inv[2]={id:PLANKS,n:64};setUI('bp')},
   piano:()=>setUI('piano'),
+  pianop:()=>{setUI('piano');pno.k='korob';pnoStart('play');pno.t0=performance.now()-300},
   cook:()=>{[[TOMATO,5],[EGG,2],[CORN,9],[MILK,1],[BEEF,3]].forEach(([id,n],i)=>inv[i]={id,n});ST.cooked={[D_EGG]:2};openCook()},
   map:()=>openWorldMap(),mapw:()=>{ST.wmHint=1;openWorldMap();wmTap(wmc.clientWidth-30,60);if(wmPop.hidden)throw new Error('地圖卡片沒出現');$('#wmpop button').click()},photo:()=>openPhoto(),
   sign:()=>setUI('sign'),name:()=>setUI('name'),letter:()=>{$('#lettertext').textContent='你好，陌生人。\n如果你撿到這封信，代表海流還記得我。';setUI('letter')},

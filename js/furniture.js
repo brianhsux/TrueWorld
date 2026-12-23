@@ -29,20 +29,4 @@ function tickFurn(dt){
   const r=P.riding;if(r&&r.seat){if(dead||!decor.includes(r.seat)){if(dead)P.riding=null;else dismount();return}
     P.p.set(r.seat.x+.5,r.seat.y-.5,r.seat.z+.5);P.v.set(0,0,0);P.fallY=null;seatT+=dt;if(seatT>4){seatT=0;if(survival()&&P.hp<20&&P.food>4){P.hp=Math.min(20,P.hp+1);statsDirty=true}}}}
 function furnLights(){for(const d of decor)if(d.type==='furn'&&d.seed===3&&d.text!=='0'&&Math.abs(d.x-P.p.x)<40&&Math.abs(d.z-P.p.z)<40)dlAdd(d.x+.5,d.y+1.3,d.z+.5,0xffd89a,11,.95)}
-/* 鋼琴：十個白鍵、七個黑鍵，C4 到 E5；電腦可以用鍵盤彈。內建三首公版曲子 */
-const PWK=[0,2,4,5,7,9,11,12,14,16],PBK=[[1,0],[3,1],[6,3],[8,4],[10,5],[13,7],[15,8]],PKEYS='KeyA KeyW KeyS KeyE KeyD KeyF KeyT KeyG KeyY KeyH KeyU KeyJ KeyK KeyO KeyL KeyP Semicolon'.split(' ');
-const PSONG={twinkle:['小星星','C4 C4 G4 G4 A4 A4 G8 F4 F4 E4 E4 D4 D4 C8 G4 G4 F4 F4 E4 E4 D8 G4 G4 F4 F4 E4 E4 D8 C4 C4 G4 G4 A4 A4 G8 F4 F4 E4 E4 D4 D4 C8'],
-  joy:['快樂頌','E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E6 D2 D8 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D6 C2 C8'],
-  bells:['聖誕鈴聲','E4 E4 E8 E4 E4 E8 E4 G4 C6 D2 E8 F4 F4 F6 F2 F4 E4 E4 E2 E2 E4 D4 D4 E4 D8 G8 E4 E4 E8 E4 E4 E8 E4 G4 C6 D2 E8 F4 F4 F6 F2 F4 E4 E4 E2 E2 G4 G4 F4 D4 C8']};
-const PNOTE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};let songT=0;
-function pianoNote(n){const f=261.63*Math.pow(2,n/12);if(ac)try{tone(f,f,1,'triangle',.13);tone(f*2,f*2,.45,'sine',.045);tone(f*3,f*3,.2,'sine',.015)}catch(e){}
-  const k=$('#pianokeys [data-n="'+n+'"]');if(k){k.classList.add('on');setTimeout(()=>k.classList.remove('on'),150)}buzz(6)}
-function stopSong(){clearTimeout(songT);songT=0;for(const b of document.querySelectorAll('#pianosongs .on'))b.classList.remove('on')}
-function playSong(k){const was=$('#pianosongs [data-s="'+k+'"]').classList.contains('on');stopSong();if(was)return;$('#pianosongs [data-s="'+k+'"]').classList.add('on');const L=PSONG[k][1].split(' ');let i=0;
-  const step=()=>{if(ui!=='piano'||i>=L.length){const done=i>=L.length;stopSong();if(done)achieve('piano');return}const q=L[i++];pianoNote(PNOTE[q[0]]);songT=setTimeout(step,q[1]*85)};step()}
-{const box=document.createElement('div');box.id='pianobox';box.className='ov';box.hidden=true;
-  box.innerHTML='<div class="board"><div class="ckhead"><h2>鋼琴</h2><div id="pianosongs">'+Object.entries(PSONG).map(([k,s])=>`<button type="button" class="btn2" data-s="${k}">${s[0]}</button>`).join('')+'</div><button id="pianoclose" type="button" aria-label="關閉">✕</button></div><div id="pianokeys">'
-    +PWK.map(n=>`<i data-n="${n}"></i>`).join('')+PBK.map(([n,i])=>`<i class="bk" data-n="${n}" style="left:${(i+1)*10}%"></i>`).join('')+'</div></div>';
-  $('#letterbox').after(box);$('#pianoclose').addEventListener('click',()=>{stopSong();setUI(null,true)});
-  box.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-n]');if(k){e.preventDefault();pianoNote(+k.dataset.n)}});
-  box.addEventListener('click',e=>{if(e.target===box){stopSong();setUI(null);return}const b=e.target.closest('[data-s]');if(b)playSong(b.dataset.s)})}
+/* 鋼琴在 piano.js */
