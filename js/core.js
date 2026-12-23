@@ -301,7 +301,7 @@ defI(SNOWBALL,'雪球',{art:'snowball',stack:16});
 defI(FRAME,'物品展示框',{art:'frame'});
 defI(SHARD,'紫水晶碎片',{art:'shard'});
 defI(SPYGLASS,'望遠鏡',{art:'spyglass',stack:1});
-const RCTL=571;defI(RCTL,'遙控器',{art:'rctl',stack:1});const ECAM=570;defI(ECAM,'生態相機',{art:'ecam',stack:1});const GCLUB=569;defI(GCLUB,'高爾夫球桿',{art:'golf',stack:1});const SYRUP=567,PANCAKE=568;defI(SYRUP,'楓糖漿',{art:'syrup',food:4,sat:1,stack:16});defI(PANCAKE,'楓糖鬆餅',{art:'pancake',food:11,sat:1.3});
+const GRAP=572;defI(GRAP,'鉤爪',{art:'grap',stack:1});const RCTL=571;defI(RCTL,'遙控器',{art:'rctl',stack:1});const ECAM=570;defI(ECAM,'生態相機',{art:'ecam',stack:1});const GCLUB=569;defI(GCLUB,'高爾夫球桿',{art:'golf',stack:1});const SYRUP=567,PANCAKE=568;defI(SYRUP,'楓糖漿',{art:'syrup',food:4,sat:1,stack:16});defI(PANCAKE,'楓糖鬆餅',{art:'pancake',food:11,sat:1.3});
 defI(HONEY,'蜂蜜瓶',{art:'honey',food:6,sat:1.2,stack:16});
 defI(SHIELD,'盾牌',{art:'shield',stack:1,dur:200});
 defI(COMPASS,'指南針',{art:'compass',stack:1});

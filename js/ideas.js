@@ -23,6 +23,7 @@ const IDEAS=[
   ['train','火車',LOCO,'開火車','火車頭可以拉五節車廂，還能自己裝貨卸貨',()=>idaDone('rail')&&idaH(IINGOT,5),1],
   ['logic','中繼器與反相器',GTN,'做一盞會閃的燈','把反相器的輸出用電石粉繞一圈接回後面，它就會一直開開關關',()=>idaH(WIRE,3),1],
   ['belt','輸送帶與升降台',BELT,'做一條輸送帶','後面接箱子、前面接另一個箱子，東西會自己送過去',()=>idaH(BELT)||idaH(LEATHER,3)&&idaH(IINGOT,2)&&idaH(WIRE),1],
+  ['grap','鉤爪',GRAP,'用鉤爪爬上高處','射到牆上就會把你拉過去，高的地方不用再搭梯子',()=>idaH(GRAP)||idaH(IINGOT,3)&&idaH(STRING),1],
   ['radio','無線電',RDTX,'讓機關隔空動作','發射器和接收器設成同一個頻道，不用拉電線',()=>idaDone('logic')||idaDone('daysen')||idaH(WIRE,8),1],
   ['brd1','花卉育種',HYB+4,'種出一種新的花','把兩種花種在一起再撒骨粉，說不定會長出新品種',()=>idaH(BONEMEAL)&&[FLOWER_R,FLOWER_Y,FLOWER_B].some(f=>idaH(f)),1],
   ['eco1','生態相機',ECAM,'替動物拍照','做一台生態相機，拍得越好星星越多',()=>idaH(ECAM)||idaH(IINGOT,7)&&idaDay()>1,1],
