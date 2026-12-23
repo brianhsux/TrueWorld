@@ -961,6 +961,27 @@ export const cases=[
   await b.sleep(2500);await b.until("typeof BOOT==='object'&&BOOT.released&&ready&&!copBusy&&!saveFrozen",'客人回到自己的世界',30000);
   const h=await b.eval(p=>({dia:inv.some(s=>s&&s.id===DIAMOND&&s.n===7),gold:getBlock(...p)===BRICK,em:inv.some(s=>s&&s.id===EMERALD),wid:ST.wid||0}),home.p);if(!h.dia||!h.gold||h.em)throw new Error('客人自己的世界變了 '+JSON.stringify(h));
 }},
+{name:'防衛核心：放置、蓋塔、守波、失敗、存檔',async run(pg){await pg.load();await pg.play();
+  const r=await pg.eval(async()=>{T.calm();trySpawn=()=>{};clearEnts();inv.fill(null);slot=0;const[x,y,z]=T.pad();for(let a=-26;a<=26;a++)for(let b=-26;b<=26;b++)if(Math.max(Math.abs(a),Math.abs(b))>6)setBlock(x+a,y-1,z+b,STONE);const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};
+    craftSize=3;cgrid.fill(null);[GINGOT,DIAMOND,GINGOT,STONE,EMERALD,STONE,STONE,STONE,STONE].forEach((b,i)=>cgrid[i]=mkStack(b,1));const m=matchRecipe();ck(m&&m.out===TDCORE,'合成');cgrid.fill(null);
+    addItem(TDCORE,1);P.p.set(x+.5,y,z+2.5);P.yaw=0;P.pitch=-.75;T.step(2);useAction();ck(ST.td&&!inv[0],'放下核心');T.step(3);ck(twMob(-1),'看得到核心');
+    // 用準心打開面板
+    P.p.set(ST.td.p[0],y,ST.td.p[2]+2.6);P.yaw=0;P.pitch=-.15;T.step(2);useAction();ck(ui==='td','打開面板 '+ui);
+    twStart();ck(!twRun&&twMsg,'沒塔不能開始');
+    const cl=q=>{const b=$('#twbody').querySelector(q);if(!b||b.disabled)bad.push('按不到 '+q);else b.click()};
+    renderBastion();cl('[data-i="0"]');cl('[data-b="0"]');cl('[data-i="4"]');cl('[data-b="1"]');ck(ST.td.en===20&&ST.td.sl[0]&&ST.td.sl[4],'蓋塔扣能量 '+ST.td.en);T.step(20);ck(twMob(0)&&twMob(4),'塔的模型');
+    if(!twMob(0))return[...bad,JSON.stringify([ST.td,twSpot(0),y,ready,mobs.map(m=>[m.type,m.twi]),[...tickTold]])];const hp=twMob(0).hp;hurtMob(twMob(0),50,P.p);ck(twMob(0).hp===hp,'塔不會被打壞');
+    ST.td.en=999;cl('[data-i="4"]');cl('[data-i="4"]');cl('[data-a="up"]');cl('[data-a="up"]');ck(ST.td.sl[4][1]===3,'升級');
+    cl('[data-i="2"]');cl('[data-b="2"]');cl('[data-i="6"]');cl('[data-b="3"]');
+    const em=countItem(EMERALD);time=.2;cl('[data-a="go"]');ck(twRun&&ui===null,'開始第一波');
+    let far=0,seen=0;P.p.set(ST.td.p[0]+1,y+8,ST.td.p[2]);P.fly=true;mode='creative';mode='survival';
+    for(let i=0;i<90&&twRun;i++){T.step(30,()=>{P.hp=20;P.fly=true;P.v.set(0,0,0);P.p.y=y+8});seen=Math.max(seen,twRun?twRun.list.length:0)}
+    ck(!twRun&&ST.td.w===1&&ST.tdBest===1,'守住第一波 '+JSON.stringify([ST.td.w,!!twRun,twRun&&twRun.list.map(m=>[m.type,m.p.x|0,m.p.y|0,m.p.z|0,m.hp]),ST.td.hp]));ck(seen>0,'有怪物');
+    // 沒有塔打得到的時候核心會壞
+    ST.td.sl=[[4,1],0,0,0,0,0,0,0];ST.td.hp=6;P.fly=true;twStart();for(let i=0;i<90&&twRun;i++)T.step(30,()=>{P.hp=20;P.v.set(0,0,0);P.p.y=y+8});ck(!twRun&&ST.td.w===0&&ST.td.hp===100&&!ST.td.sl[0],'核心壞掉重來 '+JSON.stringify([!!twRun,ST.td]));ck(!mobs.some(m=>m.twd),'怪物清掉');
+    ST.td.sl[2]=[3,2];ST.td.en=77;P.fly=false;dirtySave=true;save(true);return bad});
+  none(r,'防衛核心');await pg.load();await pg.play();await pg.until("ST.td&&ST.td.en===77&&twMob(2)&&twMob(2).type==='twbolt'",'重新載入後塔還在');
+  none(await pg.eval(()=>{const bad=[];twSel=null;setUI('td');twAct({a:'pack'});if(!ST.td)bad.push('要再按一次才收');twAct({a:'pack'});if(ST.td||!countItem(TDCORE)||mobs.some(m=>m.tw))bad.push('收起核心');return bad}),'收起核心')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

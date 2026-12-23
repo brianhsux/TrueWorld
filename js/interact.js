@@ -126,7 +126,7 @@ function useAction(){
   if(mh&&(!h||mh.t<h.t)&&!(copGuest()&&mh.mob.type!=='villager')){const mb=mh.mob;
     if(s&&s.id===PWING){useWings(mb);return}
     if(s&&s.id===NAMETAG&&!mb.D.free){openNameTag(mb);return}
-    if(mb.type==='villager'){openTrade(mb);return}if(mb.type==='mate'){useMate(mb,s);return}
+    if(mb.type==='villager'){openTrade(mb);return}if(mb.type==='mate'){useMate(mb,s);return}if(mb.tw){useBastion(mb);return}
     if(barter(mb,s))return;
     if(RIDE.has(mb.type)&&mb!==P.riding&&!mb.baby){if(s&&(useTack(mb,s)||feedHorse(mb,s)))return;mountHorse(mb);swing();return}
     if(mb.type==='cat'&&!mb.tame&&feedCat(mb,s))return;
@@ -171,6 +171,7 @@ function useAction(){
   if(s&&s.id===BPRINT&&!inTower()){useBlueprint();return}
   if(s&&s.id===TKEY&&!inTower()){arnOpen();swing();return}
   if(towerSolid(s)){toast('塔裡不能放東西');return}
+  if(s&&s.id===TDCORE){twPlace(h);return}
   if(s&&s.id===RAIDS){useRaidScroll();return}
   if(s&&s.id===SEYE){useEye(h);return}
   if(s&&s.id===EGG){useEgg();return}

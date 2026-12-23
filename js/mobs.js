@@ -473,6 +473,7 @@ function tickMobs(dt){
     if(mb.tame&&!mb.sit&&dist>24&&!mb.dead){p.set(pp.x+(Math.random()-.5)*2,pp.y+.1,pp.z+(Math.random()-.5)*2);mb.v.set(0,0,0)}
     if(!mb.tame&&!mb.owned&&!mb.label&&(dist>96||!loadedAt(Math.floor(p.x),Math.floor(p.z)))){removeMob(mb);continue}
     if((mb.tame||mb.owned||mb.label)&&!loadedAt(Math.floor(p.x),Math.floor(p.z)))continue;
+    if(mb.tw){mb.hurtT=Math.max(0,mb.hurtT-dt);mb.R.root.position.copy(p);mb.R.root.rotation.y=0;mb.R.twHead.rotation.y=mb.twi<0?mb.R.twHead.rotation.y:mb.yaw;for(const m of mb.R.mats)m.emissive.setRGB(mb.hurtT>0?.5:0,0,0);continue}
     if(mb.dead){mb.dead-=dt;mb.R.root.rotation.z=Math.min(1.5,(.6-mb.dead)*5);if(mb.dead<=0){burst(p.x-.5,p.y,p.z-.5,WOOL,16,1.5);removeMob(mb)}continue}
     mb.hurtT=Math.max(0,mb.hurtT-dt);mb.atkT=Math.max(0,mb.atkT-dt);mb.panic=Math.max(0,mb.panic-dt);
     if(D.free){freeMobTick(mb,dt,dx,dy,dz,dist);mb.R.root.position.copy(p);mb.R.root.rotation.y=mb.yaw;const red=mb.hurtT>0;for(const m of mb.R.mats)m.emissive.setRGB(red?.6:0,0,0);continue}
@@ -487,6 +488,7 @@ function tickMobs(dt){
     if(mb.type==='cat'){const r=catSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}if(mb.R.tail)mb.R.tail.rotation.x=mb.sit?.9:-.5+Math.sin(performance.now()/300)*.15}
     if((mb.type==='skeleton'||mb.type==='shade')&&!mb.D.boss){const r=catFear(mb);if(r){custom=true;[face,want]=r}}
     if(mb.raid){const r=raidSteer(mb,dist);if(r){custom=true;[face,want]=r}}
+    if(mb.twd){const r=twSteer(mb,dt,dist,canTarget&&Math.abs(dy)<2);if(r){custom=true;[face,want]=r}}
     if(mb.type==='mate'){const r=mateSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}}
     if(mb.type==='snowg'){const r=snowSteer(mb,dt);if(r){custom=true;[face,want]=r}}
     if(mb.type==='lich'){const r=lichSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}}
@@ -531,12 +533,12 @@ function tickMobs(dt){
     else{mb.wanderT-=dt;if(mb.wanderT<=0){mb.wanderT=2+Math.random()*5;mb.move=Math.random()<.55;mb.dir=Math.random()*6.28}
       if(mb.home&&Math.hypot(mb.home[0]-p.x,mb.home[2]-p.z)>16){mb.dir=Math.atan2(mb.home[0]-p.x,mb.home[2]-p.z);mb.move=true}
       face=mb.dir;want=mb.move?D.speed*.55:0;
-      if(D.hostile&&!mb.label&&!mb.post&&!mb.raid&&!mb.trial&&daylight>.5&&dist>40&&Math.random()<dt*.05){removeMob(mb);continue}}
+      if(D.hostile&&!mb.label&&!mb.post&&!mb.raid&&!mb.twd&&!mb.trial&&daylight>.5&&dist>40&&Math.random()<dt*.05){removeMob(mb);continue}}
     // 轉向
     let dyaw=((face-mb.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;mb.yaw+=dyaw*Math.min(1,dt*6);
     const fx=Math.sin(mb.yaw),fz=Math.cos(mb.yaw);
     // 避開懸崖與水（被動生物）
-    if(want&&!chasing&&mb.ground){const ax=Math.floor(p.x+fx*.9),az=Math.floor(p.z+fz*.9);let ok=false;
+    if(want&&!chasing&&!mb.twd&&mb.ground){const ax=Math.floor(p.x+fx*.9),az=Math.floor(p.z+fz*.9);let ok=false;
       for(let k=0;k<=3;k++){const b=getBlock(ax,Math.floor(p.y)-k,az);if(b===WATER)break;if(SOLID[b]){ok=true;break}}
       if(!ok){mb.dir+=Math.PI*.8;mb.yaw+=.3;want=0}}
     const k=Math.min(1,dt*(mb.ground?10:2));
@@ -551,7 +553,7 @@ function tickMobs(dt){
     mb.ground=false;const bx=mobMove(mb,0,mb.v.x*dt),bz=mobMove(mb,2,mb.v.z*dt);if(mobMove(mb,1,mb.v.y*dt))mb.v.y=0;
     if((bx||bz)&&want){if(D.climb)mb.v.y=3.5;else if(mb.ground)mb.v.y=8.4;else if(!chasing)mb.dir+=1}
     // 白天曬太陽的殭屍會燃燒
-    if((mb.type==='zombie'||mb.type==='skeleton')&&daylight>.6&&!inW&&rainAmt<.5){const c=chunks.get(K(Math.floor(p.x)>>4,Math.floor(p.z)>>4));
+    if((mb.type==='zombie'||mb.type==='skeleton')&&!mb.twd&&daylight>.6&&!inW&&rainAmt<.5){const c=chunks.get(K(Math.floor(p.x)>>4,Math.floor(p.z)>>4));
       if(c&&!inTower()&&p.y+1>=c.hmap[(Math.floor(p.x)&15)+(Math.floor(p.z)&15)*CS]){mb.burnT-=dt;if(Math.random()<dt*8)burst(p.x-.5,p.y+1,p.z-.5,FURNACE_LIT,1,.5);if(mb.burnT<=0){mb.burnT=1;hurtMob(mb,1,null)}}}
     // 著火（火焰附魔）
     if(mb.fireT>0){mb.fireT-=dt;if(Math.random()<dt*10)burst(p.x-.5,p.y+.6,p.z-.5,FURNACE_LIT,1,.6);mb.fireTick=(mb.fireTick||0)-dt;if(mb.fireTick<=0){mb.fireTick=1;hurtMob(mb,1,null)}}
