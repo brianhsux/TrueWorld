@@ -55,6 +55,7 @@ function edDo(a){if(edQ.length){edTell('還在做，等一下');return}edMsg='';
   if(a==='paste'){if(!edClip){edTell('先複製一個範圍');return}edPaste=true;edTag='';setUI(null,true);toast('對準要貼的地方，按使用鍵貼上');return}
   if(a==='stop'){edPaste=false;renderEd();return}if(a==='turn'){edTurn();edTell('轉了 90 度');return}if(a==='air'){edAir=!edAir;renderEd();return}
   const w=edWhy(r);if(w){edTell(w);return}
+  if(a==='save'){const y=mbpWhy(r);if(y){edTell(y);return}mbpScan=true;mbpForm='name';mbpNote='';mbpNew=mbpFrom(r);setUI('bp');return}
   if(a==='copy'){const n=edCopy(r);if(n)edTell('複製了 '+n+' 格，按「貼上」放到別的地方');return}
   if(a==='swap'&&edFrom==null){edTell('先在「範圍裡有」點一種要換掉的方塊');return}
   const O=EDOPS[a];if(O)edRun(O[0],O[1](r,edBlk),r)}
@@ -69,7 +70,7 @@ const edBox=(()=>{const g=new THREE.Group(),b=new THREE.BoxGeometry(1,1,1),l=new
 let edGhost=null;function edHide(){edBox.visible=false;edTag='';if(edGhost){scene.remove(edGhost);edGhost.dispose();edGhost=null}}
 function edShow(r,ok){const s=edSize(r);edBox.visible=true;edBox.scale.set(s[0]+.02,s[2]+.02,s[1]+.02);edBox.position.set((r.x0+r.x1+1)/2,(r.y0+r.y1+1)/2,(r.z0+r.z1+1)/2);const c=ok?0xffd45a:0xff5a48;edBox.children[0].material.color.setHex(c);edBox.children[1].material.color.setHex(c)}
 function edDraw(r){const L=edAt(r,false).slice(0,5000);if(edGhost){scene.remove(edGhost);edGhost.dispose()}edGhost=new THREE.InstancedMesh(bpGeo,bpMat,L.length);edGhost.frustumCulled=false;edGhost.renderOrder=6;const m=new THREE.Matrix4();L.forEach((c,i)=>{m.makeTranslation(c[0]+.5,c[1]+.5,c[2]+.5);edGhost.setMatrixAt(i,m)});scene.add(edGhost)}
-function tickEditor(dt){if(edQ.length)edPut(1500);if((edT-=dt)>0)return;edT=.08;const s=inv[slot];if(!s||s.id!==EDWAND||survival()||dead||ui!==null&&ui!=='ed'){if(edBox.visible)edHide();return}
+function tickEditor(dt){if(edQ.length)edPut(1500);if((edT-=dt)>0)return;edT=.08;const s=inv[slot];if(!s||!(s.id===EDWAND&&!survival()||s.id===BPRINT&&mbpScan)||dead||ui!==null&&ui!=='ed'&&ui!=='bp'){if(edBox.visible)edHide();return}
   let r=edDim(),live=false;if(edPaste&&edClip){r=edSpot();live=true}else if(!edA||!edB){const h=edAim(),p=[h.x,h.y,h.z],a=edA||p;r={x0:Math.min(a[0],p[0]),x1:Math.max(a[0],p[0]),y0:Math.min(a[1],p[1]),y1:Math.max(a[1],p[1]),z0:Math.min(a[2],p[2]),z1:Math.max(a[2],p[2])}}
   const k=Object.values(r).join()+live;if(k===edTag)return;edTag=k;edShow(r,!edWhy(r));if(live)edDraw(r);else if(edGhost){scene.remove(edGhost);edGhost.dispose();edGhost=null}}
 /* ---- 選單 ---- */
@@ -81,8 +82,8 @@ function renderEd(){const r=edDim(),S=r&&edSize(r),C=r?edCount(r):[],w=r?edWhy(r
     (r?`<h3>調整範圍</h3><div class="edsteps">${step('up','上面')}${step('down','下面')}${step('side','四周')}</div>`:'')+
     `<h3>用這種方塊：${iname(edBlk)}</h3><div class="edpick">${(edMore?B:hot).map(b=>edChip('b',b,'',b===edBlk)).join('')}<button type="button" class="edmore" data-a="more">${edMore?'收起來':'全部方塊'}</button></div>`+
     (C.length?`<h3>範圍裡有${edFrom!=null?'：要換掉'+iname(edFrom):'（點一種來換掉）'}</h3><div class="edpick">${C.slice(0,14).map(([b,n])=>edChip('f',b,'<b>'+n+'</b>',b===edFrom)).join('')}</div>`:'')+
-    `<h3>動作</h3><div class="edacts">${edBtn('fill',edBlk,'填滿',!r)}${edBtn('shell',GLASS,'做空心',!r)}${edBtn('wall',FENCE,'圍牆',!r)}${edBtn('swap',DYE,'換方塊',!r||edFrom==null)}${edBtn('clear',BUCKET,'清空',!r)}${edBtn('copy',BPRINT,'複製',!r)}${edBtn('paste',FRAME,'貼上',!edClip)}${edBtn('undo',CLOCK,'復原',!edUn.length)}${edBtn('redo',ARROW,'重做',!edRe.length)}${edBtn('again',EDWAND,'重選範圍')}</div>`}
+    `<h3>動作</h3><div class="edacts">${edBtn('fill',edBlk,'填滿',!r)}${edBtn('shell',GLASS,'做空心',!r)}${edBtn('wall',FENCE,'圍牆',!r)}${edBtn('swap',DYE,'換方塊',!r||edFrom==null)}${edBtn('clear',BUCKET,'清空',!r)}${edBtn('copy',BPRINT,'複製',!r)}${edBtn('paste',FRAME,'貼上',!edClip)}${edBtn('save',BOOKI,'存成藍圖',!r)}${edBtn('undo',CLOCK,'復原',!edUn.length)}${edBtn('redo',ARROW,'重做',!edRe.length)}${edBtn('again',EDWAND,'重選範圍')}</div>`}
 {const box=document.createElement('div');box.id='edbox';box.className='ov';box.hidden=true;box.innerHTML='<div class="board"><div class="ckhead"><h2>建造魔杖</h2><button id="edclose" type="button" aria-label="關閉">✕</button></div><div id="edinfo" role="status"></div><div id="edbody"></div></div>';$('#letterbox').after(box);$('#edclose').addEventListener('click',()=>setUI(null,true));
   box.addEventListener('click',e=>{if(e.target===box){setUI(null,true);return}const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,t=$('#edbody').scrollTop;if(d.a==='more'){edMore=!edMore;renderEd()}else if(d.a){snd('pop');edDo(d.a)}else if(d.g)edGrow(d.g,+d.n);else if(d.b){edBlk=+d.b;edMsg='';renderEd()}else if(d.f){edFrom=edFrom===+d.f?null:+d.f;edMsg='';renderEd()}else return;$('#edbody').scrollTop=t});
   addEventListener('load',()=>{const sv=save;save=function(...a){if(edQ.length&&ready)edPut(1e9);return sv(...a)};const su=setUI;setUI=function(u,...r){if(u==='ed'){edMsg='';renderEd()}return su(u,...r)};
-    const f=tickFurn;tickFurn=function(dt){f(dt);tickEditor(dt)};const nw=newWorld;newWorld=function(...a){edQ=[];edJob=null;edA=edB=null;edPaste=false;edUn=[];edRe=[];edHide();return nw(...a)}})}
+    const f=tickFurn;tickFurn=function(dt){f(dt);tickEditor(dt)};const nw=newWorld;newWorld=function(...a){edQ=[];edJob=null;mbpStop();edPaste=false;edUn=[];edRe=[];edHide();return nw(...a)}})}

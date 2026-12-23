@@ -21,6 +21,7 @@ const bpHave=n=>!survival()||n.every(([i,k])=>countItem(i)>=k);
 /* 依玩家面向把本地座標轉成世界座標 */
 function bpSpot(){const h=ray(14);if(!h)return null;const a=Math.round(-P.yaw/(Math.PI/2))&3,f=[[0,-1],[1,0],[0,1],[-1,0]][a],r=[-f[1],f[0]];let y=h.y+1;if(isPlant(h.b))y=h.y;return{x:h.x,y,z:h.z,f,r}}
 const bpAt=(o,c)=>[o.x+o.r[0]*c[0]+o.f[0]*c[2],o.y+c[1],o.z+o.r[1]*c[0]+o.f[1]*c[2]];
+const bpFace=o=>o.f[1]===-1?0:o.f[0]===1?1:o.f[1]===1?2:3;
 const bpSide=(o,s)=>{const v=s==='f'?[-o.f[0],-o.f[1]]:s==='b'?o.f:s==='r'?o.r:[-o.r[0],-o.r[1]];return v[1]===-1?0:v[0]===1?1:v[1]===1?2:3};
 /* 不能蓋的原因；可以蓋就回傳空字串 */
 function bpWhy(o,D){for(const c of D.c){const[x,y,z]=bpAt(o,c);if(y<2||y>=H)return'太高或太低了';if(!loadedAt(x,z))return'那邊還沒載入，走近一點';const b=getBlock(x,y,z);
@@ -34,21 +35,22 @@ function bpDraw(o,D){const L=D.c.filter(c=>c[3]!==AIR&&c[3]!==DOOR_TOP);if(!bpGh
 function bpBegin(o,D){if(survival()){for(const[i,n]of D.need){takeItem(i,n);if(i===WBUCKET&&addItem(BUCKET,n)>0)spawnItem(BUCKET,n,P.p.x,P.p.y+1,P.p.z)}refreshHUD()}
   // 地板下面懸空的地方用泥土墊到地面，最多四格；石橋不墊
   if(D.n!=='石橋')for(const c of D.c)if(c[1]===-1){const[x,y,z]=bpAt(o,c);for(let k=(D.n==='水井'?2:1);k<=4&&!SOLID[getBlock(x,y-k,z)];k++)bpQ.push([x,y-k,z,DIRT])}
-  for(const c of D.c){const[x,y,z]=bpAt(o,c);if(c[3]===AIR&&getBlock(x,y,z)===AIR)continue;bpQ.push([x,y,z,c[3],c[4]?bpSide(o,c[4]):-1])}
+  for(const c of D.c){const[x,y,z]=bpAt(o,c);if(c[3]===AIR&&getBlock(x,y,z)===AIR)continue;let m=c[4]?bpSide(o,c[4]):c[5]??null;if(D.my)for(let i=0;i<bpFace(o);i++)m=edTurnMeta(c[3],m);bpQ.push([x,y,z,c[3],m??-1])}
   bpTotal=bpQ.length;bpSel=-1;bpHide();ST.bpN=(ST.bpN||0)+1;dirtySave=true;achieve('bp');if(ST.bpN>=6)achieve('bp6');toast('開工！'+D.n+'馬上就好')}
 let bpTotal=0;
 function bpPut(n){if(!bpQ.length)return;batch(()=>{for(let i=0;i<n&&bpQ.length;i++){const[x,y,z,b,s]=bpQ.shift(),k=MK(x,y,z);plants.delete(k);if(s>=0)meta.set(k,s);else meta.delete(k);setBlock(x,y,z,b);if(b!==AIR&&i%5===0)burst(x,y,z,b===WATER?GLASS:b,2)}});
   if(!bpQ.length){snd('levelup');toast('蓋好了！');dirtySave=true}else if(Math.random()<.5)snd('place')}
 /* 使用藍圖：還沒選或對著天空就打開清單，選好後對著地面就開工 */
-function useBlueprint(){if(bpQ.length){toast('正在蓋，等一下');return}if(bpSel<0||sneaking()){setUI('bp');return}const o=bpSpot();if(!o){setUI('bp');return}const D=BPD[bpSel],w=bpWhy(o,D);if(w){toast(w);snd('click');return}if(!bpHave(D.need)){toast('材料不夠');setUI('bp');return}bpBegin(o,D);swing()}
+function useBlueprint(){if(mbpScan){mbpCorner();return}if(bpQ.length){toast('正在蓋，等一下');return}if(bpSel<0||sneaking()){setUI('bp');return}const o=bpSpot();if(!o){setUI('bp');return}const D=bpGet(bpSel),w=bpWhy(o,D);if(w){toast(w);snd('click');return}if(!bpHave(D.need)){toast('材料不夠');setUI('bp');return}bpBegin(o,D);swing()}
 function tickBlueprint(dt){if(bpQ.length)bpPut(Math.max(1,Math.ceil(dt*bpTotal/2.5)));bpT-=dt;if(bpT>0)return;bpT=.12;const s=inv[slot];
   if(bpSel<0||!s||s.id!==BPRINT||dead||ui!==null){if(bpGhost)bpHide();return}const o=bpSpot();if(!o){if(bpGhost)bpHide();return}
-  const k=[bpSel,o.x,o.y,o.z,o.f].join();if(k!==bpKey){bpKey=k;bpDraw(o,BPD[bpSel])}bpMat.color.setHex(bpWhy(o,BPD[bpSel])?0xff5a48:0x70c8ff)}
-function renderBp(){$('#bplist').innerHTML=BPD.map((D,i)=>{const ok=bpHave(D.need);return`<div class="dish${ok?' ok':''}"><img src="${iconURL(BPICON[i],48)}" alt=""><div class="dinfo"><b>${D.n}</b><small>${D.t}</small><div class="dneed">${D.need.map(([id,n])=>{const h=countItem(id);return`<span class="${h>=n||!survival()?'ok':''}"><img src="${iconURL(id,40)}" alt="">${iname(id)} ${survival()?Math.min(h,999)+'/':'×'}${n}</span>`}).join('')}</div></div><button type="button" data-bp="${i}">選用</button></div>`}).join('')}
+  const k=[bpSel,o.x,o.y,o.z,o.f].join();if(k!==bpKey){bpKey=k;bpDraw(o,bpGet(bpSel))}bpMat.color.setHex(bpWhy(o,bpGet(bpSel))?0xff5a48:0x70c8ff)}
+function renderBp(){const card=(D,i,pic,more)=>{const ok=bpHave(D.need);return`<div class="dish${ok?' ok':''}">${pic}<div class="dinfo"><b>${mbpEsc(D.n)}</b><small>${D.t}</small><div class="dneed">${D.need.map(([id,n])=>{const h=countItem(id);return`<span class="${h>=n||!survival()?'ok':''}"><img src="${iconURL(id,40)}" alt="">${iname(id)} ${survival()?Math.min(h,999)+'/':'×'}${n}</span>`}).join('')}</div>${more}</div><button type="button" data-bp="${i}">選用</button></div>`};
+  $('#bplist').innerHTML=(mbpNote?`<p id="mbnote" role="status">${mbpEsc(mbpNote)}</p>`:'')+mbpTop()+(mbpForm==='name'?'':'<h3>內建設計</h3>'+BPD.map((D,i)=>card(D,i,`<img src="${iconURL(BPICON[i],48)}" alt="">`,'')).join('')+mbpList(card))}
 const BPICON=[DOOR,LADDER,FARMLAND,COBBLE,WBUCKET,FENCE];
-function bpPick(i){bpSel=i;setUI(null,true);snd('pop');toast(bpHave(BPD[i].need)?'對準地面看預覽，再按一次使用鍵就開工':'可以先看預覽，材料還不夠')}
+function bpPick(i){if(mbpScan)mbpStop();mbpForm=mbpNote='';mbpAsk=-1;bpSel=i;setUI(null,true);snd('pop');toast(bpHave(bpGet(i).need)?'對準地面看預覽，再按一次使用鍵就開工':'可以先看預覽，材料還不夠')}
 {const box=document.createElement('div');box.id='bpbox';box.className='ov';box.hidden=true;
   box.innerHTML='<div class="board"><div class="ckhead"><h2>建築藍圖</h2><button id="bpclose" type="button" aria-label="關閉">✕</button></div><div id="bplist"></div></div>';
-  $('#letterbox').after(box);$('#bpclose').addEventListener('click',()=>setUI(null,true));box.addEventListener('click',e=>{if(e.target===box){setUI(null);return}const b=e.target.closest('[data-bp]');if(b)bpPick(+b.dataset.bp)});
+  $('#letterbox').after(box);$('#bpclose').addEventListener('click',()=>setUI(null,true));box.addEventListener('click',e=>{if(e.target===box){setUI(null);return}const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.bp)bpPick(+b.dataset.bp);else if(b.dataset.m)mbpClick(b.dataset.m,+b.dataset.i)});
   // 存檔前先把還沒蓋完的部分蓋完，免得材料扣了房子卻少一半
-  addEventListener('load',()=>{const sv=save;save=function(...a){if(bpQ.length&&ready)bpPut(1e9);return sv(...a)};const su=setUI;setUI=function(u,...r){if(u==='bp')renderBp();return su(u,...r)}})}
+  addEventListener('load',()=>{const sv=save;save=function(...a){if(bpQ.length&&ready)bpPut(1e9);return sv(...a)};const su=setUI;setUI=function(u,...r){if(u!=='bp'&&ui==='bp'){if(mbpForm==='name')mbpStop();mbpForm=mbpNote=''}if(u==='bp')renderBp();return su(u,...r)}})}

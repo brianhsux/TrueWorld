@@ -871,6 +871,31 @@ export const cases=[
       edA=[X,Y,Z];edB=[X+70,Y,Z];if(!edWhy(edDim()).includes('64'))bad.push('太長沒擋');edB=[X+40,Y+20,Z+40];if(!edWhy(edDim()))bad.push('太大沒擋');
       const bx=Math.floor(P.p.x),by=Math.floor(P.p.y),bz=Math.floor(P.p.z);edA=[bx-1,by,bz-1];edB=[bx+1,by+3,bz+1];edBlk=STONE;edDo('fill');dirtySave=true;save();if(edQ.length)bad.push('存檔前沒做完');if(SOLID[getBlock(bx,Math.floor(P.p.y),bz)]||P.p.y<by+3)bad.push('把自己埋住了 '+P.p.y);go('undo');
       newWorld(5);if(edA||edUn.length)bad.push('換世界後還留著');mode='survival';return bad}),'建造魔杖')}},
+  {name:'自製藍圖：掃描、四個方向重蓋都一樣、扣材料、設計碼、壞碼不收、重開還在',async run(pg){
+    await pg.load();await pg.play();
+    none(await pg.eval(async()=>{const bad=[];T.calm();localStorage.removeItem('mybp');mbpAll=[];mbpUsed=[];const[px,py,pz]=T.pad();clearMobs();clearEnts();trySpawn=()=>{};const flat=(X,Z)=>{for(let x=X-9;x<=X+9;x++)for(let z=Z-9;z<=Z+9;z++)for(let y=py-1;y<py+9;y++)setBlock(x,y,z,y<py?DIRT:AIR)};
+      const X=px,Z=pz-5,st=PAL.find(b=>BL[b]&&BL[b].shape==='stair');batch(()=>flat(X,Z));
+      // 5×4 的小屋：地板埋在地裡、有門、樓梯、梯子、熔爐、花盆、上鎖的寶箱內容不能跟著走
+      batch(()=>{for(let x=0;x<5;x++)for(let z=0;z<4;z++){setBlock(X-2+x,py-1,Z+z,PLANKS);for(let y=0;y<3;y++)if(x===0||x===4||z===0||z===3)setBlock(X-2+x,py+y,Z+z,BRICK);setBlock(X-2+x,py+3,Z+z,COBBLE)}
+        setBlock(X,py,Z+3,DOOR);meta.set(MK(X,py,Z+3),0);setBlock(X,py+1,Z+3,DOOR_TOP);setBlock(X-1,py,Z+1,st);meta.set(MK(X-1,py,Z+1),1);setBlock(X+1,py,Z+1,FURNACE);meta.set(MK(X+1,py,Z+1),5);setBlock(X+1,py+1,Z+1,FPOT);meta.set(MK(X+1,py+1,Z+1),FLOWER_R)});
+      P.p.set(X+.5,py,Z+7.5);P.yaw=0;P.pitch=0;T.step(3);inv.fill(null);slot=0;inv[0]={id:BPRINT,n:1};mode='survival';
+      const r={x0:X-2,x1:X+2,y0:py-1,y1:py+1,z0:Z,z1:Z+3};edA=[r.x0,r.y0,r.z0];edB=[r.x1,r.y1,r.z1];mbpScan=true;mbpFit();mbpForm='name';setUI('bp');
+      if(mbpNew.D.h!==5)bad.push('沒有自動框到屋頂 '+mbpNew.D.h);if(mbpNew.D.base!==-1)bad.push('沒看出地板埋在地裡');if(!$('#mbname')||!$('#bplist .mbp'))bad.push('沒有取名表單或縮圖');
+      $('#mbname').value='<b>我家</b>超級長的名字真的很長';$('[data-m=save]').click();if(mbpAll.length!==1||mbpScan)bad.push('沒存起來');const D=mbpAll[0];if([...D.n].length>12)bad.push('名字太長');if($('#bplist b b'))bad.push('名字沒有跳脫');if(!achieved.has('mybp'))bad.push('沒有成就');
+      const pot=D.L.find(c=>c[3]===FPOT);if(!pot||pot[4]!=null)bad.push('花盆的花跟著走了');
+      // 設計碼來回一樣；改一個字就不收
+      const code=mbpCode(D),R=mbpRead('朋友傳的：\n'+code.slice(0,40)+'\n'+code.slice(40)+' 請收');if(!R||mbpCode(R)!==code||R.L.length!==D.L.length)bad.push('設計碼來回不同');if(mbpRead(code.slice(0,-1))||mbpRead(code.replace(/.(.{5})$/,'0$1').replace('TW1-','TW1-A'))||mbpRead('')||mbpRead('TW1-abc.def'))bad.push('壞碼也收');
+      {const s='x|2|1|1|0|'+BEDROCK+','+CHEST+'|0,1',b='TW1-'+btoa(s)+'.'+mbpSum(s);if(mbpRead(b.replace(/=+/,'')))bad.push('含基岩的設計碼也收')}{const s='x|99|1|1|0|1|0.2r';if(mbpRead('TW1-'+btoa(s).replace(/=+$/,'')+'.'+mbpSum(s)))bad.push('太大的設計碼也收')}
+      // 四個方向都蓋一次，再掃描回來要跟原本一樣
+      const i=BPD.length;for(let a=0;a<4;a++){batch(()=>flat(X,Z));const f=[[0,-1],[1,0],[0,1],[-1,0]][a],rr=[-f[1],f[0]],o={x:X,y:py,z:Z,f,r:rr};P.p.set(X-f[0]*7+.5,py,Z-f[1]*7+.5);P.yaw=-a*Math.PI/2;bpSel=i;const w=bpWhy(o,bpGet(i));if(w){bad.push('方向 '+a+' 不能蓋：'+w);continue}
+        inv.fill(null);for(const[id,n]of bpGet(i).need){let k=n;while(k>0){const t=Math.min(k,maxStack(id));addItem(id,t);k-=t}}bpBegin(o,bpGet(i));bpPut(1e9);if(inv.some(s=>s&&s.id!==BUCKET))bad.push('材料沒扣完');
+        const cs=mbpUsed[0].c.map(c=>bpAt(o,c)),q={x0:Math.min(...cs.map(c=>c[0])),x1:Math.max(...cs.map(c=>c[0])),y0:py-1,y1:py+3,z0:Math.min(...cs.map(c=>c[2])),z1:Math.max(...cs.map(c=>c[2]))};const N=mbpFrom(q).D;N.n=D.n;if(mbpCode(N)!==code){const A=new Map(D.L.map(c=>[c.slice(0,3).join(),c]));bad.push('方向 '+a+' 蓋出來不同 '+N.w+'x'+N.d+' '+JSON.stringify(N.L.find(c=>{const e=A.get(c.slice(0,3).join());return!e||e[3]!==c[3]||e[4]!==c[4]})))}}
+      // 介面：匯入、分享、刪除要按兩次
+      setUI('bp');$('[data-m=code]').click();$('#mbcode').value='亂打';$('[data-m=load]').click();if(!mbpNote.includes('不對')||$('#mbcode').value!=='亂打')bad.push('壞碼沒有說明');$('#mbcode').value=code;$('[data-m=load]').click();if(mbpAll.length!==2)bad.push('匯入失敗');$('[data-m=share]').click();if(!$('#mbcode')||$('#mbcode').value!==code)bad.push('設計碼沒顯示');$('[data-m=cancel]').click();
+      $('[data-m=del][data-i="1"]').click();if(mbpAll.length!==2)bad.push('按一次就刪了');$('[data-m=del][data-i="1"]').click();if(mbpAll.length!==1)bad.push('刪不掉');
+      // 用準心掃描
+      inv.fill(null);slot=0;inv[0]={id:BPRINT,n:1};$('[data-m=scan]').click();if(ui!==null||!mbpScan)bad.push('沒進入掃描');P.pitch=-.5;T.step(3);if(!edBox.visible)bad.push('掃描沒有框');edLast=0;useAction();edLast=0;P.yaw+=.3;T.step(2);useAction();if(ui!=='bp'||mbpForm!=='name')bad.push('選完兩角沒有取名 '+ui);$('#bpclose').click();if(mbpScan||mbpForm)bad.push('關掉後還在掃描');return bad}),'自製藍圖');
+    await pg.load();none(await pg.eval(()=>{const n=mbpAll.length;localStorage.removeItem('mybp');return n===1?[]:['重開後剩 '+n+' 份']}),'自製藍圖')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
