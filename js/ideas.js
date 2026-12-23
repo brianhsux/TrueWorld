@@ -82,6 +82,7 @@ const IDEAS=[
   ['firefly','螢火蟲罐',FJAR,'抓一隻螢火蟲','拿玻璃瓶對著夜裡飛的小光點使用',()=>season===1&&idaNight()&&idaH(BOTTLE),2],
   ['lantern1','天燈',SKYLAN,'放一盞天燈','夜裡點亮它，看它飄上去',()=>idaNight()&&(idaH(SKYLAN)||idaH(PAPER,5)&&idaH(TORCH)),2],
   ['rod','避雷針',LROD,'把閃電引下來','打雷的時候插一根避雷針，站遠一點看',()=>weather===2&&(idaH(CINGOT,3)||idaH(IINGOT,3)||idaH(LROD)),2],
+  ['wgwin','水槍和水仗',WGUN,'和村民打水仗','夏天的白天拿水槍噴村民，他們會噴回來',()=>season===1&&!idaNight()&&idaNear('villager'),2],
   ['snowfight','打雪仗',SNOWBALL,'和村民打雪仗','冬天的白天，村民會先朝你丟雪球，拿雪球丟回去',()=>season===3&&!idaNight()&&idaNear('villager'),2],
   ['bottle','漂流瓶與時鐘',BOTTLEMSG,'找漂流瓶','沿著海邊走，瓶子裡有信',()=>idaBio('beach'),2],
   ['archae','考古',BRUSH,'用刷子挖寶','沙漠裡有顏色怪怪的沙子，用刷子慢慢刷',()=>idaBio('desert'),2],

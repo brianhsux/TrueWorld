@@ -4,7 +4,7 @@
 let smartTouch=localStorage.getItem('smarttouch')!=='0',digId=null,digX=0,digY=0,barId=null;
 document.body.classList.toggle('smart',smartTouch);
 /* 按住時應該連續使用、而不是挖方塊的道具 */
-function holdUses(){const s=inv[slot];return!!s&&(!!wandSpell(s.id)||[BOW,XBOW,TRIDENT,SNOWBALL,SHIELD,BWAND].includes(s.id))}
+function holdUses(){const s=inv[slot];return!!s&&(!!wandSpell(s.id)||[BOW,XBOW,TRIDENT,SNOWBALL,WGUN,SHIELD,BWAND].includes(s.id))}
 /* 拿著這些東西時，點怪物或動物仍然是「使用」 */
 function tapUses(s){const I=IT[s.id];return holdUses()||!!POTIONS[s.id]||!!(I&&I.food)||[BOWL,GRAP,RCTL,ECAM,GCLUB,BUCKET,BOTTLE,PEARL,EGG,MILK,FROD,SEEDS,WHEATI,SLIMEBALL,BONE,NAMETAG,PWING,SPYGLASS,ROCKET,FIRE,EDWAND,TDCORE].includes(s.id)}
 /* 準星對準、而且比方塊近的生物 */
