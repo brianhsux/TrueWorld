@@ -15,7 +15,7 @@ const BPD=(()=>{
   const well=make(2,5,5,S=>{for(let z=0;z<5;z++)for(let x=-2;x<=2;x++){const r=Math.max(Math.abs(x),Math.abs(z-2));S(x,-1,z,r<2?WATER:COBBLE);if(r===2)S(x,-2,z,COBBLE);else{S(x,-2,z,COBBLE)}if(r===1)S(x,0,z,COBBLE);if(r<2)S(x,3,z,SLAB_P)}S(0,0,2,AIR);S(0,-1,2,WATER);for(const x of[-1,1])for(const z of[1,3])for(const y of[1,2])S(x,y,z,FENCE);for(const x of[-1,0,1])for(const z of[1,2,3])if(x||z!==2)S(x,-1,z,COBBLE)});
   const stable=make(4,7,5,S=>{for(let z=0;z<7;z++)for(let x=-4;x<=4;x++){const e=Math.abs(x)===4||z===6;if(z>=3){S(x,-1,z,PLANKS);if(e)for(let y=0;y<3;y++)S(x,y,z,(Math.abs(x)===4&&(z===3||z===6))?LOG:y===1&&x%2===0&&z===6?GLASS:PLANKS);S(x,3,z,SLAB_P)}else if((Math.abs(x)===4||z===0)&&!(x===0&&z===0))S(x,0,z,FENCE)}for(const x of[-4,4]){for(let y=0;y<3;y++)S(x,y,3,LOG);S(x,1,0,TORCH)}S(0,0,5,TORCH)});
   return[['小木屋','有門窗和尖屋頂',cabin],['瞭望塔','爬梯子上去，九格高',tower],['農田','中央有水，圍著柵欄',farm],['石橋','十四格長，過河過谷',bridge],['水井','有屋頂的裝飾水井',well],['馬廄','半開放棚子加圍欄',stable]].map(([n,t,c])=>{const need=new Map();for(const[,,,b]of c){const id=b===WATER?WBUCKET:b===FARMLAND?DIRT:b===DOOR_TOP||b===AIR?0:b;if(id)need.set(id,b===WATER?1:(need.get(id)||0)+1)}return{n,t,c,need:[...need]}})})();
-const BPNAT=new Set([GRASS,DIRT,STONE,SAND,SNOW,RSAND,LEAVES,PINE,PINKLEAF,LOG,ICE,WATER,MCAP_R,MCAP_B,KELP,PICE,BAMBOO,CACTUS,PUMPKIN,MELON]),BPSOFT=new Set([GRASS,DIRT,SAND,SNOW,WATER]);
+const BPNAT=new Set([GRASS,DIRT,STONE,SAND,SNOW,RSAND,LEAVES,PINE,PINKLEAF,LOG,BXWD,BXWD+8,BXWD+16,BXWD+24,ICE,WATER,MCAP_R,MCAP_B,KELP,PICE,BAMBOO,CACTUS,PUMPKIN,MELON]),BPSOFT=new Set([GRASS,DIRT,SAND,SNOW,WATER]);
 let bpSel=-1,bpGhost=null,bpKey='',bpT=0,bpQ=[],bpNow=null;
 const bpHave=n=>!survival()||n.every(([i,k])=>countItem(i)>=k);
 /* 依玩家面向把本地座標轉成世界座標 */

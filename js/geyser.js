@@ -3,7 +3,7 @@
 function gyChunk(cx,cz){if(inNether(cx*CS)||inVoid(cx*CS)||hash(cx,1101,cz)>=.22)return null;const x=cx*16+4+Math.floor(hash(cx,1102,cz)*8),z=cz*16+4+Math.floor(hash(cx,1103,cz)*8),c=column(x,z);
   if((c.bio!=='taiga'&&c.bio!=='icespike')||c.h<=SEA+1)return null;return[x,c.h,z,6+hash(cx,1104,cz)*6]}
 function geyserGen(ch){const g0=gyChunk(ch.cx,ch.cz);if(!g0)return;const d=ch.data,X0=ch.cx*CS,Z0=ch.cz*CS,lx=g0[0]-X0,lz=g0[2]-Z0;
-  let top=g0[1];for(let y=H-2;y>1;y--){const b=d[lx+lz*CS+y*CSCS];if(SOLID[b]&&b!==LEAVES&&b!==LOG){top=y;break}}const g=[g0[0],top,g0[2]];
+  let top=g0[1];for(let y=H-2;y>1;y--){const b=d[lx+lz*CS+y*CSCS];if(SOLID[b]&&b!==LEAVES&&!isLog(b)){top=y;break}}const g=[g0[0],top,g0[2]];
   for(let x=lx-3;x<=lx+3;x++)for(let z=lz-3;z<=lz+3;z++){if(x<0||x>=CS||z<0||z>=CS)continue;const r=Math.hypot(x-lx,z-lz);if(r>3.2)continue;const y=g[1];
     for(let k=1;k<(r<1.6?26:6)&&y+k<H;k++)d[x+z*CS+(y+k)*CSCS]=AIR;d[x+z*CS+y*CSCS]=r<.5?GEYSER:r<1.8?DSTONE:hash(X0+x,5,Z0+z)<.5?COBBLE:STONE;if(r<1.8)d[x+z*CS+(y-1)*CSCS]=DSTONE}}
 const gyPts=(()=>{const N=260,geo=new THREE.BufferGeometry(),pos=new Float32Array(N*3);geo.setAttribute('position',new THREE.BufferAttribute(pos,3));

@@ -20,7 +20,7 @@ function breakTime(b){
   let s=B.hard*(canHarvest(b)?1.5:5)/(correct?t.speed*(1+enchOf(inv[slot],'eff')*.45):1)/(fxOn('haste')?1.35:1);
   if(P.water&&!P.ground)s*=3;
   return s}
-function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHARD,1+(Math.random()*2|0)]];if(b===MGRASS)return Math.random()<.1?[[DIRT,1],[MSEED,1]]:[[DIRT,1]];if(b===MOON2)return[[MPETAL,1+(Math.random()*2|0)],[MSEED,1+(Math.random()*2|0)]];if(b===MOON0||b===MOON1)return[[MSEED,1]];if(b===SPIKE)return[];if(b===MLEAVES){const r=Math.random();return r<.15?[[MANASHARD,1]]:r<.23?[[MSAPL,1]]:[]}if(b===LOG)treantChop();if(b===AMCLUSTER)achieve('geode');if(b>CANDLE&&b<=CANDLE+3)return[[CANDLE,b-CANDLE+1]];if(b===GLOWVINE)return[[GBERRY,1+(Math.random()*2|0)]];if(b===MOSS)return[[MOSS,1]];if(b===SUSSAND)return[[SAND,1]];if(b===METEOR){const r=[[IINGOT,2+(Math.random()*3|0)]];if(Math.random()<.5)r.push([GLOWDUST,2]);if(Math.random()<.25)r.push([DIAMOND,1]);return r}if(b===MCAP_R||b===MCAP_B)return Math.random()<.25?[[b===MCAP_R?MUSH_R:MUSH_B,1]]:[];
+function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHARD,1+(Math.random()*2|0)]];if(b===MGRASS)return Math.random()<.1?[[DIRT,1],[MSEED,1]]:[[DIRT,1]];if(b===MOON2)return[[MPETAL,1+(Math.random()*2|0)],[MSEED,1+(Math.random()*2|0)]];if(b===MOON0||b===MOON1)return[[MSEED,1]];if(b===SPIKE)return[];if(b===MLEAVES){const r=Math.random();return r<.15?[[MANASHARD,1]]:r<.23?[[MSAPL,1]]:[]}if(isLog(b))treantChop();if(b===AMCLUSTER)achieve('geode');if(b>CANDLE&&b<=CANDLE+3)return[[CANDLE,b-CANDLE+1]];if(b===GLOWVINE)return[[GBERRY,1+(Math.random()*2|0)]];if(b===MOSS)return[[MOSS,1]];if(b===SUSSAND)return[[SAND,1]];if(b===METEOR){const r=[[IINGOT,2+(Math.random()*3|0)]];if(Math.random()<.5)r.push([GLOWDUST,2]);if(Math.random()<.25)r.push([DIAMOND,1]);return r}if(b===MCAP_R||b===MCAP_B)return Math.random()<.25?[[b===MCAP_R?MUSH_R:MUSH_B,1]]:[];
 
   switch(b){
     case GRASS:return[[DIRT,1]];
@@ -238,7 +238,7 @@ function useAction(){
   if(h&&h.b===DAYSEN){toggleDaySensor(h.x,h.y,h.z);return}
   if(h&&h.b===LEVER){const on=!((meta.get(MK(h.x,h.y,h.z))|0)&1);setSrc(h.x,h.y,h.z,on);snd('click');swing();return}
   if(h&&h.b===BUTTON){pressButton(h.x,h.y,h.z);swing();return}
-  if(h&&h.b===FGATE){const k=MK(h.x,h.y,h.z),m=(meta.get(k)|0)^2;meta.set(k,m);setBlock(h.x,h.y,h.z,FGATE);snd(m&2?'dig':'place');swing();return}
+  if(h&&BL[h.b].shape==='gate'){const k=MK(h.x,h.y,h.z),m=(meta.get(k)|0)^2;meta.set(k,m);setBlock(h.x,h.y,h.z,h.b);snd(m&2?'dig':'place');swing();return}
   // 鋤頭：把草地／泥土翻成耕地
   if(h&&s&&IT[s.id]&&IT[s.id].art==='hoe'&&(h.b===GRASS||h.b===DIRT)&&(getBlock(h.x,h.y+1,h.z)===AIR||getBlock(h.x,h.y+1,h.z)===TALLGRASS)){
     batch(()=>{setBlock(h.x,h.y+1,h.z,AIR);setBlock(h.x,h.y,h.z,FARMLAND)});snd('dig');swing();if(survival())wearTool();return}

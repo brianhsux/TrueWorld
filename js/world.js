@@ -76,10 +76,10 @@ function gen(cx,cz){
   for(let tz=-3;tz<CS+3;tz++)for(let tx=-3;tx<CS+3;tx++){
     const wx=X0+tx,wz=Z0+tz,r=hash(wx,7,wz);if(r>.075)continue;
     const c=column(wx,wz),h=c.h;if(h<=SEA+1||cave(wx,h,wz,h))continue;
-    const fr=Math.max(0,N.e.n2(wx/160,wz/160)),hv=hash(wx,3,wz);
+    const fr=Math.max(0,N.e.n2(wx/160,wz/160)),hv=hash(wx,3,wz),tlog=treeLog(c.bio,wx,wz);
     if((c.bio==='swamp'||c.bio==='taiga')&&r<.0035){shroomShape(put,wx,h+1,wz,hv<.5,hv<.5?4+(hv*4|0):5+((hv-.5)*6|0));continue}
     if(c.bio==='plains'&&r<.004+fr*.07){
-      const th=4+(hv*3|0);for(let y=1;y<=th;y++)put(wx,h+y,wz,LOG,1);
+      const th=4+(hv*3|0);for(let y=1;y<=th;y++)put(wx,h+y,wz,tlog,1);
       for(let dy=th-2;dy<=th+1;dy++){const rad=dy>=th?1:2;
         for(let dz=-rad;dz<=rad;dz++)for(let dx=-rad;dx<=rad;dx++){
           if(rad===2&&Math.abs(dx)===2&&Math.abs(dz)===2&&hash(wx+dx,dy,wz+dz)<.6)continue;
@@ -90,21 +90,21 @@ function gen(cx,cz){
     else if(c.bio==='icespike'&&r<.008){const hg=5+(hv*16|0),br=hg>14?2.2:1.4;for(let y=0;y<=hg;y++){const rad=br*(1-y/(hg+1));
         for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)if(dx*dx+dz*dz<=rad*rad+.3)put(wx+dx,h+y,wz+dz,PICE,1)}}
     else if(c.bio==='taiga'&&r<.02+fr*.05){
-      const th=6+(hv*4|0);for(let y=1;y<=th;y++)put(wx,h+y,wz,LOG,1);
+      const th=6+(hv*4|0);for(let y=1;y<=th;y++)put(wx,h+y,wz,tlog,1);
       for(let dy=2;dy<=th+1;dy++){const rad=dy===th+1?0:dy>=th-1?1:(th-dy)%2?1:2;
         for(let dz=-rad;dz<=rad;dz++)for(let dx=-rad;dx<=rad;dx++){if(rad===2&&Math.abs(dx)===2&&Math.abs(dz)===2)continue;put(wx+dx,h+dy,wz+dz,PINE,0)}}}
     else if(c.bio==='jungle'&&r<.03+fr*.05){
-      if(hv<.3){put(wx,h+1,wz,LOG,1);for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)for(let dy=1;dy<=2;dy++)if(Math.abs(dx)+Math.abs(dz)+dy<4)put(wx+dx,h+dy,wz+dz,LEAVES,0)}
-      else{const th=8+(hv*6|0);for(let y=1;y<=th;y++)put(wx,h+y,wz,LOG,1);
+      if(hv<.3){put(wx,h+1,wz,tlog,1);for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)for(let dy=1;dy<=2;dy++)if(Math.abs(dx)+Math.abs(dz)+dy<4)put(wx+dx,h+dy,wz+dz,LEAVES,0)}
+      else{const th=8+(hv*6|0);for(let y=1;y<=th;y++)put(wx,h+y,wz,tlog,1);
         // 藤蔓：爬在樹幹側面，也從樹冠邊緣垂下來
         for(const[ax,az]of[[1,0],[-1,0],[0,1],[0,-1]]){if(hash(wx+ax,31,wz+az)<.55)for(let y=2+(hash(wx,32+ax,wz+az)*3|0);y<=th-3;y++)if(hash(wx+ax,y,wz+az+40)<.85)put(wx+ax,h+y,wz+az,VINE,0);
           if(hash(wx+ax,33,wz+az)<.6){const L=2+(hash(wx+ax,34,wz+az)*5|0);for(let k=0;k<L;k++)put(wx+ax*4,h+th-2-k,wz+az*4,VINE,0)}}
         for(let dy=th-2;dy<=th+1;dy++){const rad=dy===th+1?1:dy===th-2?2:3;
           for(let dz=-rad;dz<=rad;dz++)for(let dx=-rad;dx<=rad;dx++){if(dx*dx+dz*dz>rad*rad+1)continue;put(wx+dx,h+dy,wz+dz,LEAVES,0)}}}}
-    else if(c.bio==='swamp'&&r<.012){const th=4+(hv*2|0);for(let y=1;y<=th;y++)put(wx,h+y,wz,LOG,1);
+    else if(c.bio==='swamp'&&r<.012){const th=4+(hv*2|0);for(let y=1;y<=th;y++)put(wx,h+y,wz,tlog,1);
       for(let dy=th-1;dy<=th;dy++){const rad=dy===th?2:3;for(let dz=-rad;dz<=rad;dz++)for(let dx=-rad;dx<=rad;dx++){if(dx*dx+dz*dz>rad*rad)continue;put(wx+dx,h+dy,wz+dz,LEAVES,0);
         if(dy===th-1&&dx*dx+dz*dz>=rad*rad-2&&hash(wx+dx,9,wz+dz)<.4)put(wx+dx,h+dy-1,wz+dz,LEAVES,0)}}}
-    else if(c.bio==='cherry'&&r<.016+fr*.03){const th=4+(hv*3|0);for(let y=1;y<=th;y++)put(wx,h+y,wz,LOG,1);
+    else if(c.bio==='cherry'&&r<.016+fr*.03){const th=4+(hv*3|0);for(let y=1;y<=th;y++)put(wx,h+y,wz,tlog,1);
       for(let dy=th-1;dy<=th+1;dy++){const rad=dy===th+1?2:3;for(let dz=-rad;dz<=rad;dz++)for(let dx=-rad;dx<=rad;dx++){if(dx*dx+dz*dz>rad*rad+(dy===th?2:0))continue;if(dy===th-1&&dx*dx+dz*dz<3)continue;put(wx+dx,h+dy,wz+dz,PINKLEAF,0)}}}
     else if((c.bio==='desert'||c.bio==='badlands'&&h<=SEA+9)&&r<.006){const th=1+(hv*3|0);for(let y=1;y<=th;y++)put(wx,h+y,wz,CACTUS,1)}
   }

@@ -8,7 +8,7 @@ function monkeySteer(mb,dt,dist,dx,dz){const t=performance.now()/1000,R=mb.R;
   const held=inv[slot];if(held&&held.id===APPLE&&dist<12&&!dead){if(dist<1.8)return[Math.atan2(dx,dz),0];return[Math.atan2(dx,dz),mb.D.speed*1.3]}
   // 碰到樹幹就往上爬
   const fx=Math.floor(mb.p.x+Math.sin(mb.yaw)*.6),fz=Math.floor(mb.p.z+Math.cos(mb.yaw)*.6),fb=getBlock(fx,Math.floor(mb.p.y+.5),fz);
-  if(fb===LOG||fb===LEAVES||fb===BAMBOO){mb.v.y=Math.max(mb.v.y,3.5)}
+  if(isLog(fb)||fb===LEAVES||fb===BAMBOO){mb.v.y=Math.max(mb.v.y,3.5)}
   else if(mb.ground&&Math.random()<dt*1.2)mb.v.y=5.5;
   if(Math.random()<dt*.6)mb.wd=(mb.wd??mb.yaw)+(Math.random()-.5)*2.5;return[mb.wd??mb.yaw,mb.D.speed]}
 function feedMonkey(mb,s){if(!s||s.id!==APPLE||mb.flip>0)return false;if(survival())useSelected(1);refreshHUD();swing();snd('eat');mobSound(mb,1);

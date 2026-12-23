@@ -2,7 +2,7 @@
 /* 手機快速合成：打開合成書時，合成格換成一張配方卡——列出每種材料「有／需要」，直接按「做」或「全部做」，成品進背包。
    做得出來的排前面；點材料可以跳到那個材料的配方。滑鼠操作維持原本的合成格 */
 /* 可以拿來當材料的：一般物品要沒有附魔；工具和盔甲有耐久也算，但附過魔的只給會保留附魔的升級配方用（rc.up） */
-const qcUse=(s,id,up)=>s&&s.id===id&&(IT[id]&&IT[id].dur?up||!s.e:s.d==null&&!s.e);
+const qcUse=(s,id,up)=>s&&asId(s.id,id)&&(IT[id]&&IT[id].dur?up||!s.e:s.d==null&&!s.e);
 const qcPlain=(id,up)=>inv.reduce((a,s)=>a+(qcUse(s,id,up)?s.n:0),0);
 function qcMax(rc){if(!survival())return 64;let m=Infinity;for(const[id,n]of needOf(rc))m=Math.min(m,Math.floor(qcPlain(id,rc.up)/n));return m}
 /* 一次「全部做」的次數：最多一組，也不超過背包放得下的量。不能堆疊的東西一次只做一個 */

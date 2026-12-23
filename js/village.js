@@ -83,8 +83,8 @@ function tickVillages(dt){
 
 /* ---------- 交易介面 ---------- */
 let curTrade=null;
-function countItem(id){let n=0;for(const s of inv)if(s&&s.id===id)n+=s.n;return n}
-function takeItem(id,n){for(let i=35;i>=0&&n>0;i--){const s=inv[i];if(s&&s.id===id){const t=Math.min(s.n,n);s.n-=t;n-=t;if(s.n<=0)inv[i]=null}}}
+function countItem(id){let n=0;for(const s of inv)if(s&&asId(s.id,id))n+=s.n;return n}
+function takeItem(id,n){for(const eq of[false,true])for(let i=35;i>=0&&n>0;i--){const s=inv[i];if(s&&(eq?asId(s.id,id):s.id===id)){const t=Math.min(s.n,n);s.n-=t;n-=t;if(s.n<=0)inv[i]=null}}}
 /* 每筆交易：[[付出的物品, 數量], [得到的物品, 數量]] */
 function canTrade(t){return countItem(t[0][0])>=tradeCost(t)}
 function openTrade(mb){curTrade=mb;openInv(2);$('#invtitle').textContent=mb.prof==='trader'?'流浪商人':mb.prof==='wizard'?'秘境法師':mb.prof==='elf'?'精靈':'村民（'+PROF[mb.prof].name+'）';mobSound(mb,1)}

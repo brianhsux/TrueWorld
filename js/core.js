@@ -176,6 +176,14 @@ const BXM={st:[STONE,SBRICK,BRICK,SANDSTONE,QBRICK,MBRICK,PRISM,BASALT,SNOWB,VBR
 {const o=(m,x)=>{const d=BL[m];return Object.assign({transp:1,hard:Math.max(1,d.hard),tool:d.tool,need:d.need,tier:d.tier},x)},nm=m=>BL[m].name.replace(/彩磚$/,'彩磚');
 BXM.st.forEach((m,k)=>defB(BXST+k,nm(m)+'階梯',BL[m].faces,o(m,{shape:'stair'})));BXM.sl.forEach((m,k)=>defB(BXSL+k,nm(m)+'台階',BL[m].faces,o(m,{shape:'slab',h:.5})));BXM.wa.forEach((m,k)=>defB(BXWA+k,nm(m)+'矮牆',BL[m].faces,o(m,{shape:'wall'})))}
 defB(BXPN,'玻璃片',[10,10,10],{transp:1,hard:.3,shape:'pane'});defB(BXPN+1,'鐵欄杆',[303,303,303],{transp:1,hard:3,tool:'pick',need:1,shape:'pane'});
+/* 樹種：每種八個編號（原木、木板、階梯、台階、柵欄、柵欄門，留兩個空位） */
+const BXWD=1136,BXWN=['白樺木','松木','櫻花木','叢林木'],WOODOF={};
+BXWN.forEach((n,k)=>{const i=BXWD+k*8,t=304+k*3,o={transp:1,hard:1,tool:'axe'};defB(i,n+'原木',[t+1,t,t+1],{hard:2,tool:'axe'});defB(i+1,n+'木板',[t+2,t+2,t+2],{...BL[PLANKS],id:i+1,name:n+'木板',faces:[t+2,t+2,t+2]});
+  defB(i+2,n+'階梯',[t+2,t+2,t+2],{...o,shape:'stair'});defB(i+3,n+'台階',[t+2,t+2,t+2],{...o,shape:'slab',h:.5});defB(i+4,n+'柵欄',[t+2,t+2,t+2],{...o,shape:'fence'});defB(i+5,n+'柵欄門',[t+2,t+2,t+2],{...o,shape:'gate'});WOODOF[i]=LOG;WOODOF[i+1]=PLANKS});
+/* 需要「原木」或「木板」的地方，任何樹種都算數 */
+const asId=(have,want)=>have===want||WOODOF[have]===want&&want!==undefined,isLog=b=>b===LOG||WOODOF[b]===LOG;
+/* 各地形長哪種樹；草原有一部分是白樺 */
+const treeLog=(bio,x,z)=>bio==='taiga'?BXWD+8:bio==='cherry'?BXWD+16:bio==='jungle'?BXWD+24:bio==='plains'&&hash(x,51,z)<.28?BXWD:LOG;
 const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
 for(let b=0;b<NB;b++){const d=BL[b];if(!d){if(b<256)SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
 AOQ[SPAWNER]=0;AOQ[ICE]=0;
@@ -299,10 +307,10 @@ defI(BOW,'弓',{stack:1,art:'bow',dur:200,dmg:1});
 defI(ARROW,'箭',{art:'arrow'});
 const isPlant=b=>{const s=BL[b]&&BL[b].shape;return s==='cross'||s==='torch'||s==='rail'||s==='wire'||s==='lever'||s==='button'||s==='plate'};
 /* 熔爐：燃料可燒秒數、冶煉表（每件 5 秒） */
-const FUEL={[COALI]:40,[CHARCOAL]:40,[LOG]:7.5,[PLANKS]:7.5,[CRAFT]:7.5,[CHEST]:7.5,[STICK]:2.5,[SAPLING]:2.5,[LBUCKET]:100};
+const FUEL={[COALI]:40,[CHARCOAL]:40,[LOG]:7.5,[PLANKS]:7.5,...Object.fromEntries(Object.keys(WOODOF).map(i=>[i,7.5])),[CRAFT]:7.5,[CHEST]:7.5,[STICK]:2.5,[SAPLING]:2.5,[LBUCKET]:100};
 /* 燒完會留下容器的燃料 */
 const FUEL_LEFT={[LBUCKET]:BUCKET};
-const SMELT={[IRON]:IINGOT,[GOLD]:GINGOT,[SAND]:GLASS,[COBBLE]:STONE,[LOG]:CHARCOAL,[PORK]:PORK_C,[MUTTON]:MUTTON_C,[FISH]:FISH_C,[CACTUS]:DYE+3,[CHICKEN]:CHICKEN_C,[BEEF]:STEAK,[POTATO]:BPOTATO};
+const SMELT={[IRON]:IINGOT,[GOLD]:GINGOT,[SAND]:GLASS,[COBBLE]:STONE,[LOG]:CHARCOAL,...Object.fromEntries(Object.keys(WOODOF).filter(i=>WOODOF[i]===LOG).map(i=>[i,CHARCOAL])),[PORK]:PORK_C,[MUTTON]:MUTTON_C,[FISH]:FISH_C,[CACTUS]:DYE+3,[CHICKEN]:CHICKEN_C,[BEEF]:STEAK,[POTATO]:BPOTATO};
 const SMELT_T=5;
 const isBlock=id=>(id>0&&id<256||id>=1024)&&!!BL[id];
 const iname=id=>isBlock(id)?BL[id].name:IT[id]?IT[id].name:'未知物品';

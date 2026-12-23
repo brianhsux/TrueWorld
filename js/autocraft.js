@@ -8,7 +8,7 @@ function acRecipe(k){const a=(ST.ac||0)[k];return a?RECIPES.find(r=>r.out===a[0]
 function acSet(k,rc){(ST.ac||(ST.ac={}))[k]=[rc.out,acSig(rc)];dirtySave=true}
 const acHave=(k,id)=>{const c=chests.get(k);return c?c.s.reduce((a,s)=>a+(qcUse(s,id)?s.n:0),0):0};
 /* 漏斗能不能把這個東西送進來：只收配方要的，每種最多留八份，才不會被其中一種塞滿 */
-function acTakes(k,s){const rc=acRecipe(k);if(!rc||!s)return false;const n=needOf(rc).get(s.id);return!!n&&qcUse(s,s.id)&&acHave(k,s.id)<Math.min(n*8,maxStack(s.id)*3)}
+function acTakes(k,s){const rc=acRecipe(k);if(!rc||!s)return false;const q=[...needOf(rc)].find(q=>asId(s.id,q[0])),n=q&&q[1];return!!n&&qcUse(s,s.id)&&acHave(k,q[0])<Math.min(n*8,maxStack(s.id)*3)}
 /* 做一次；材料不夠或成品沒地方放就不動 */
 function acMake(x,y,z){const k=MK(x,y,z),rc=acRecipe(k),c=chests.get(k);if(!rc||!c)return false;const need=[...needOf(rc)];if(need.some(([id,n])=>acHave(k,id)<n))return false;
   const ok=chestNear(x,y,z),o=ok&&getChest(ok);if(o){const mx=maxStack(rc.out),room=o.s.reduce((a,s)=>a+(!s?mx:s.id===rc.out&&s.d==null&&!s.e?Math.max(0,mx-s.n):0),0);if(room<rc.n)return false}

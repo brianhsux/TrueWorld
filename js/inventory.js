@@ -70,10 +70,10 @@ function matchRecipe(){
   const fill=cgrid.slice(0,W*W).filter(Boolean);
   if(fill.length===2&&fill[0].id===fill[1].id&&IT[fill[0].id]&&IT[fill[0].id].dur&&fill[0].n===1&&fill[1].n===1){const mx=IT[fill[0].id].dur;
     return{out:fill[0].id,n:1,d:Math.min(mx,fill[0].d+fill[1].d+Math.floor(mx*.1)),repair:true}}
-  for(const rc of RECIPES){if(rc.pat.length!==h||rc.pat[0].length!==w)continue;
+  for(const eq of[false,true])for(const rc of RECIPES){if(rc.pat.length!==h||rc.pat[0].length!==w)continue;
     for(const mir of[false,true]){let ok=true;
       for(let r=0;r<h&&ok;r++)for(let c=0;c<w;c++){const ch=rc.pat[r][mir?w-1-c:c],cell=cgrid[(r0+r)*W+c0+c],want=ch===' '?0:rc.key[ch];
-        if(want!==(cell?cell.id:0)){ok=false;break}}
+        if(want!==(cell?cell.id:0)&&!(eq&&cell&&asId(cell.id,want))){ok=false;break}}
       if(ok)return rc}}
   return null}
 function outStack(r){const s=mkStack(r.out,r.n);if(r.d!=null)s.d=r.d;if(r.up){const q=cgrid.find(c=>c&&c.e);if(q)s.e=structuredClone(q.e)}return s}

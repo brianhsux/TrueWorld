@@ -5,7 +5,7 @@
 const COZY=[['簡單的小屋',7,120],['溫馨的家',4.5,240],['夢想中的家',3,420]],COZN=[4,8,12],COZMAX=420;
 const COZT=[['bed','床'],['window','玻璃窗'],['chest','箱子'],['work','工作台'],['stove','熔爐'],['carpet','地毯'],['shelf','書架'],['cook','料理鍋'],['fire','壁爐'],['plant','盆栽'],['juke','唱片機'],['paint','掛畫'],['frame','展示框'],['banner','旗幟'],['f0','椅子'],['f1','沙發'],['f2','桌子'],['f3','落地燈'],['f5','鋼琴'],['f6','水族箱']];
 const COZB=new Map([[BED,'bed'],[GLASS,'window'],[CHEST,'chest'],[BARREL,'chest'],[CRAFT,'work'],[FURNACE,'stove'],[FURNACE_LIT,'stove'],[BOOKSH,'shelf'],[COOKPOT,'cook'],[FIREPL,'fire'],[CAMPFIRE,'fire'],[FPOT,'plant'],[JUKEBOX,'juke']]);for(let k=0;k<6;k++)COZB.set(CARPET+k,'carpet');
-const cozWall=b=>SOLID[b]||b===DOOR||b===DOOR_TOP||b===FGATE||b===TRAPD;let cozy=null,cozT=0,cozIn=0,cozHeal=0,cozOut=0,cozSaid='';
+const cozWall=b=>SOLID[b]||b===DOOR||b===DOOR_TOP||BL[b]&&BL[b].shape==='gate'||b===TRAPD;let cozy=null,cozT=0,cozIn=0,cozHeal=0,cozOut=0,cozSaid='';
 /* 回傳 {lv, have:Set, miss:[名稱]}；不是房間就回傳 null */
 function cozyScan(px=P.p.x,py=P.p.y,pz=P.p.z){const s=[Math.floor(px),Math.floor(py+1.2),Math.floor(pz)];if(cozWall(getBlock(...s)))return null;let y=s[1];while(y<s[1]+12&&!cozWall(getBlock(s[0],y,s[2])))y++;if(y>=s[1]+12)return null;
   const seen=new Set([MK(...s)]),Q=[s],have=new Set(),box=[s[0],s[1],s[2],s[0],s[1],s[2]];let door=0,light=0;

@@ -49,7 +49,7 @@ function renderAchv(){$('#achv').innerHTML=ACHV.map(a=>`<div class="${achieved.h
 let achvT=0;
 function tickAchv(dt){achvT-=dt;if(achvT>0||!survival())return;achvT=1;
   const has=id=>inv.some(s=>s&&s.id===id)||held&&held.id===id;
-  if(has(LOG))achieve('log');if(has(CRAFT))achieve('table');if(has(258))achieve('stonepick');if(has(FURNACE))achieve('furnace');
+  if(countItem(LOG))achieve('log');if(has(CRAFT))achieve('table');if(has(258))achieve('stonepick');if(has(FURNACE))achieve('furnace');
   if(has(TORCH))achieve('torch');if(has(IINGOT))achieve('iron');if(has(GINGOT))achieve('gold');if(has(DIAMOND))achieve('diamond');if(has(BREAD))achieve('bread');if(has(BOW))achieve('bow');if(has(OBSIDIAN))achieve('obsidian');if(has(LBUCKET))achieve('lavabucket');
   if(armor.every(Boolean))achieve('armor');if(P.lvl>=30)achieve('level30');if(P.p.y<12)achieve('deep')}
 renderAchv();

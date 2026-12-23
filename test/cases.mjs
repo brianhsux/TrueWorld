@@ -1075,6 +1075,18 @@ export const cases=[
     setBlock(...t,AIR);batch(()=>{for(let c=0;c<4;c++)setBlock(x,y+c,z,STONE)});P.p.set(x+.5,y,z+3.2);P.pitch=.06;T.step(12);const g=ray(reach());ck(g&&g.n[2]===1&&g.hy>.5,'看牆的上半 '+(g&&g.hy));useAction();ck(meta.get(MK(g.x,g.y,g.z+1))===8,'貼在上半');setBlock(g.x,g.y,g.z+1,AIR);T.step(12);inv[0]=mkStack(BXST+1,4);useAction();ck((meta.get(MK(g.x,g.y,g.z+1))|0)===7,'階梯倒放 '+meta.get(MK(g.x,g.y,g.z+1)));
     put(4,0,4,BXWA,0);put(5,0,4,BXWA,0);put(3,0,4,BXWA,0);put(-4,0,4,BXPN,0);put(-5,0,4,BXPN+1,0);ck(shapeParts(x+4,y,z+4,BXWA).length===2&&shapeParts(x-4,y,z+4,BXPN).length===2,'相連');dirtySave=true;save(true);return bad},p0),'建材');
   await pg.load();await pg.play();none(await pg.eval(([x,y,z])=>{const bad=[];for(const[a,c,b]of[[4,4,BXWA],[-4,4,BXPN],[-5,4,BXPN+1]])if(getBlock(x+a,y,z+c)!==b)bad.push('讀檔 '+[a,c,getBlock(x+a,y,z+c)]);if(!inv[0]||inv[0].id!==BXST+1)bad.push('背包裡的建材');return bad},p0),'讀檔')}},
+{name:'樹種：各地形長對的樹、同種配方優先、混著用、扣材料、合成書、樹苗、柵欄門',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(async()=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};T.calm();trySpawn=()=>{};inv.fill(null);slot=0;cgrid.fill(null);craftSize=3;
+    const at=(...L)=>{cgrid.fill(null);L.forEach((id,i)=>{if(id)cgrid[i]={id,n:1}});const r=matchRecipe();cgrid.fill(null);return r?r.out:0};
+    for(let k=0;k<4;k++){const L=BXWD+k*8,p=L+1;ck(at(L)===p,'原木做同色木板 '+k);ck(at(p,0,0,p,p,0,p,p,p)===p+1&&at(p,p,p)===p+2,'同色階梯台階 '+k);ck(at(p,p,0,p,p)===CRAFT,'做工作台 '+k);ck(FUEL[L]&&SMELT[L]===CHARCOAL&&FUEL[p],'燃料 '+k)}
+    ck(at(PLANKS)===0&&at(LOG)===PLANKS,'原本的木頭');ck(at(BXWD+1,PLANKS,0,BXWD+9,BXWD+17)===CRAFT,'混色工作台');ck(at(BXWD+1,PLANKS,BXWD+9)===SLAB_P,'混色台階');ck(at(BXWD+1,STICK,BXWD+1,BXWD+1,STICK,BXWD+1)===BXWD+4,'白樺柵欄');ck(at(COBBLE,PLANKS)===0,'別的不受影響');
+    addItem(BXWD+9,5);addItem(PLANKS,2);ck(countItem(PLANKS)===7&&countItem(BXWD+9)===5,'數量');takeItem(PLANKS,3);ck(countItem(BXWD+9)===4&&countItem(PLANKS)===4,'先扣一般木板 '+countItem(BXWD+9));const rc=RECIPES.findIndex(r=>r.out===CRAFT);ck(canMake(RECIPES[rc]),'合成書看得懂');useRecipe(rc);ck(cgrid.filter(c=>c&&c.id===BXWD+9).length===4,'排進去的是松木');cgrid.fill(null);inv.fill(null);
+    addItem(BXWD+17,3);addItem(STICK,2);const pk=RECIPES.findIndex(r=>r.out===WPICK);ck(qcMake(RECIPES[pk],1)===1&&countItem(WPICK)===1&&!countItem(PLANKS),'快速合成');
+    // 世界裡的樹
+    const want={taiga:BXWD+8,cherry:BXWD+16,jungle:BXWD+24},got={},wrong=[];const G={};for(let i=0;i<1600&&(!got.taiga||!got.cherry||!got.jungle||!got.plains);i++){const cx=(i%40-20)*5,cz=((i/40|0)-20)*5,bio=column(cx*16+8,cz*16+8).bio;if(got[bio]||!want[bio]&&bio!=='plains'||(G[bio]=(G[bio]||0)+1)>14)continue;const ch=gen(cx,cz),d=(ch||{}).data;if(!d)continue;const S=new Set(d);if(bio==='plains'){if(S.has(BXWD))got.plains=1}else if(S.has(want[bio]))got[bio]=1}
+    ck(got.taiga||!G.taiga,'針葉林松木');ck(got.cherry||!G.cherry,'櫻花木');ck(got.jungle||!G.jungle,'叢林木');ck(got.plains,'草原有白樺 '+JSON.stringify([got,G]));
+    const[x,y,z]=T.pad();setBlock(x,y-1,z-3,GRASS);const c0=column;column=(a,b)=>({...c0(a,b),bio:'cherry'});growTree(x,y,z-3);column=c0;ck(getBlock(x,y,z-3)===BXWD+16&&getBlock(x+1,y+3,z-3)===PINKLEAF,'樹苗長成櫻花樹');
+    setBlock(x+2,y,z,BXWD+13);P.p.set(x+.5,y,z+.5);P.yaw=-Math.PI/2;P.pitch=-.5;inv.fill(null);T.step(2);const h=ray(4);if(h&&h.b===BXWD+13){useAction();ck((meta.get(MK(x+2,y,z))|0)&2&&getBlock(x+2,y,z)===BXWD+13,'柵欄門打得開')}else bad.push('沒對準柵欄門');return bad}),'樹種')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

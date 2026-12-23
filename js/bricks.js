@@ -8,3 +8,5 @@ shaped(['PPP','PPP'],{P:GLASS},BXPN,16);shaped(['PPP','PPP'],{P:IINGOT},BXPN+1,1
 /* 彩磚：沙子圍一圈染料；沒有染料的顏色用兩種彩磚調 */
 [[0,BONEMEAL],[3,DYE+4],[4,DYE],[6,DYE+1],[7,DYE+3],[9,DYE+2]].forEach(([k,d])=>shaped(['SSS','SDS','SSS'],{S:SAND,D:d},BXCO+k,8));
 [[2,0,3],[1,0,2],[5,4,6],[8,0,9],[10,4,9],[11,0,4],[12,5,3]].forEach(([k,a,b])=>{shaped(['AB'],{A:BXCO+a,B:BXCO+b},BXCO+k,2);shaped(['BA'],{A:BXCO+a,B:BXCO+b},BXCO+k,2)});
+/* 木材：先找同樹種的配方，找不到才當成一般木頭 */
+for(let k=0;k<4;k++){const i=BXWD+k*8;shaped(['L'],{L:i},i+1,4);shaped(['P  ','PP ','PPP'],{P:i+1},i+2,4);shaped(['PPP'],{P:i+1},i+3,6);shaped(['PSP','PSP'],{P:i+1,S:STICK},i+4,3);shaped(['SPS','SPS'],{P:i+1,S:STICK},i+5);SLAB_FULL[i+3]=i+1}

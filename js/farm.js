@@ -13,12 +13,12 @@ function getChest(key){let c=chests.get(key);if(!c){c={s:new Array(27).fill(null
 /* 樹苗長成樹（一次重建） */
 function growTree(x,y,z){
   const th=4+(Math.random()*3|0);for(let k=1;k<=th+1;k++){const b=getBlock(x,y+k,z);if(k>0&&b!==AIR&&!isPlant(b)&&b!==LEAVES)return false}
-  batch(()=>{setBlock(x,y,z,LOG);for(let k=1;k<th;k++)setBlock(x,y+k,z,LOG);
+  const bio=column(x,z).bio,tl=treeLog(bio,x,z),lf=bio==='taiga'?PINE:bio==='cherry'?PINKLEAF:LEAVES;batch(()=>{setBlock(x,y,z,tl);for(let k=1;k<th;k++)setBlock(x,y+k,z,tl);
     for(let dy=th-3;dy<=th;dy++){const rad=dy>=th-1?1:2;
       for(let dz=-rad;dz<=rad;dz++)for(let dx=-rad;dx<=rad;dx++){
         if(rad===2&&Math.abs(dx)===2&&Math.abs(dz)===2&&Math.random()<.6)continue;
         if(dy===th&&Math.abs(dx)+Math.abs(dz)>1)continue;
-        const yy=y+dy,b=getBlock(x+dx,yy,z+dz);if(b===AIR||isPlant(b)&&b!==TORCH)setBlock(x+dx,yy,z+dz,LEAVES)}}});
+        const yy=y+dy,b=getBlock(x+dx,yy,z+dz);if(b===AIR||isPlant(b)&&b!==TORCH)setBlock(x+dx,yy,z+dz,lf)}}});
   burst(x,y+2,z,LEAVES,18,2);return true}
 
 /* 每秒檢查已種下的作物與樹苗 */
