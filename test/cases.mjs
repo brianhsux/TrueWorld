@@ -1256,6 +1256,17 @@ export const cases=[
     lay();plants.clear();inv.fill(null);slot=0;inv[0]={id:FLOWER_R,n:2};P.p.set(x+.5,y,z+2.5);P.yaw=0;P.pitch=-.75;T.step(1);useAction();ck(plants.size===1,'種下去沒登記 '+plants.size);const q=[...plants.keys()][0].split(',').map(Number);setBlock(q[0]+1,q[1],q[2],FLOWER_B);Math.random=()=>.002;brdTick(...q);Math.random=R;ck(cnt(HYB+1)===1,'自己不會長');lay();setBlock(x,y,z,FLOWER_R);setBlock(x+1,y,z,FLOWER_B);Math.random=()=>.005;brdTick(x,y,z);ck(cnt(HYB+1)===0,'太快');Math.random=R;const bee=spawnMob('bee',x+3,y+1,z);Math.random=()=>.005;brdTick(x,y,z);Math.random=R;ck(bee&&cnt(HYB+1)===1,'蜜蜂沒幫忙');clearMobs();
     lay();batch(()=>{for(let a=-2;a<=2;a++)for(const b of[-2,0,2])setBlock(x+a,y,z+b,a&1?FLOWER_B:FLOWER_R)});const f0=cnt(HYB+1);Math.random=()=>.001;brdTick(x,y,z);Math.random=R;ck(cnt(HYB+1)===f0,'太擠還在長');ck(BL[HYB+6].light===9&&BL[HYB+7].light===7,'不會亮');ck(drops(HYB+4)[0][0]===HYB+4&&STLV.get(HYB+7)>STLV.get(HYB),'掉落和價錢');
     for(let k=0;k<4;k++){tickPlants(2)}dirtySave=true;save(true);ck(Object.keys(JSON.parse(lastSaveTxt).st.brd).length===8,'存檔');return bad}),'花卉育種')}},
+{name:'無線電：同頻道連動、不同頻道不動、離很遠、拆掉就斷、遙控器、面板、讀檔、藍圖',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(async()=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};T.calm();trySpawn=()=>{};clearMobs();clearEnts();const[x,y,z]=T.pad();mode='survival';ui=null;const run=n=>{for(let i=0;i<n;i++)tickCircuit(.05);flushLate(999)},lamp=()=>getBlock(x+5,y,z)===LAMP_ON,ch=(X,c)=>{const k=MK(X,y,z);meta.set(k,(meta.get(k)|0)&~14|c<<1);rdDirty=true;if(getBlock(X,y,z)===RDTX)rdTx(X,y,z)};
+    setBlock(x-4,y,z,LEVER);setBlock(x-3,y,z,RDTX);setBlock(x+4,y,z,RDRX);setBlock(x+5,y,z,LAMP);rcScanNow();run(30);ck(!lamp(),'沒電就亮');setSrc(x-4,y,z,true);run(4);ck(lamp()&&(meta.get(MK(x+4,y,z))&1),'同頻道不亮');ck(achieved.has('radio'),'成就');
+    ch(x+4,3);run(4);ck(!lamp(),'不同頻道也亮');ch(x-3,3);run(4);ck(lamp(),'改成同頻道不亮');setSrc(x-4,y,z,false);run(4);ck(!lamp(),'斷電還亮');setSrc(x-4,y,z,true);run(4);
+    const h=t=>({x:t,y,z,b:getBlock(t,y,z),n:[0,1,0]});rdTurn(h(x+4));ck((meta.get(MK(x+4,y,z))>>1&7)===4,'換頻道');run(4);ck(!lamp(),'換走了還亮');ch(x+4,3);run(4);ck(lamp(),'換回來');
+    setBlock(x-3,y,z,AIR);run(30);ck(!lamp()&&!Object.keys(rdSt().t).length,'拆掉發射器還亮');
+    // 發射器離得很遠、沒有載入，狀態還在
+    rdSt().t['90000,40,90000']=3;run(30);ck(lamp(),'遠處的發射器');delete rdSt().t['90000,40,90000'];run(4);ck(!lamp(),'遠處的關掉');
+    inv.fill(null);slot=0;inv[0]={id:RCTL,n:1};P.p.set(x+.5,y,z+4);P.yaw=0;P.pitch=.3;useAction();ck(ui==='rdo'&&!$('#rdobox').hidden,'第一次沒打開面板');document.querySelector('#rdogrid [data-c="3"]').click();run(4);ck(lamp()&&document.querySelector('#rdogrid [data-c="3"]').classList.contains('on'),'面板打開頻道');setUI(null);useAction();run(4);ck(!lamp()&&ui===null,'遙控器關不掉');useAction();run(4);ck(lamp(),'遙控器打不開');keys.ShiftLeft=true;useAction();ck(ui==='rdo','蹲下沒開面板');keys.ShiftLeft=false;setUI(null);
+    // 導線接在接收器旁邊也會通電
+    setBlock(x+4,y,z+1,WIRE);recompute(x+4,y,z+1);ck(getBlock(x+4,y,z+1)===WIRE_ON,'導線沒電');ck(mbpMeta(RDRX,7)===6,'藍圖沒留頻道');dirtySave=true;save(true);const o=lastSaveTxt;rdFlip(3);run(4);newWorld(9);ck(rdSt().m===0&&!rdRx.size,'新世界還記得');load(o);ck(rdSt().m===8&&rdSt().c===3,'讀檔');return bad}),'無線電')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

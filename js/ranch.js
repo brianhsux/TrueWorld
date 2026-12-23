@@ -3,7 +3,7 @@
    水邊的作物長得比較快（田地周圍四格內有水）；灑水器讓四格內的作物長得更快，冬天也照樣長；
    收割機每隔幾秒收一株成熟的作物並重新種下，收成放進緊鄰的箱子；飼料槽放進飼料，附近的動物會自己來吃並生寶寶；
    鐮刀對著作物使用，一次收成 5×5 並重新種下 */
-const FARMR=4;let rcScan=0,rcT=0,rcFeed=0,rcFx=0;const rcL={[SPRINK]:[],[HARV]:[],[TROUGH]:[],[GTR]:[],[GTN]:[],[DRAIL]:[],[PKW]:[],[PKC]:[],[PKS]:[],[BELT]:[]};
+const FARMR=4;let rcScan=0,rcT=0,rcFeed=0,rcFx=0;const rcL={[SPRINK]:[],[HARV]:[],[TROUGH]:[],[GTR]:[],[GTN]:[],[DRAIL]:[],[PKW]:[],[PKC]:[],[PKS]:[],[BELT]:[],[RDTX]:[],[RDRX]:[]};
 function rcScanNow(){for(const k in rcL)rcL[k].length=0;const a=Math.floor(P.p.x)>>4,b=Math.floor(P.p.z)>>4;
   for(let cx=a-4;cx<=a+4;cx++)for(let cz=b-4;cz<=b+4;cz++){const e=edits.get(K(cx,cz));if(e)for(const[i,v]of e)if(rcL[v])rcL[v].push([cx*CS+i%CS,Math.floor(i/CSCS),cz*CS+Math.floor(i/CS)%CS])}}
 const sprinkled=(x,y,z)=>rcL[SPRINK].some(s=>Math.abs(s[0]-x)<=FARMR&&Math.abs(s[2]-z)<=FARMR&&Math.abs(s[1]-y)<=2&&getBlock(s[0],s[1],s[2])===SPRINK);
