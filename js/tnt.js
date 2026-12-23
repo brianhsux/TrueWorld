@@ -39,6 +39,7 @@ function explode(cx,cy,cz,r){
 function boneMeal(h){
   const{x,y,z,b}=h;let ok=false;
   if(b===MUSH_R||b===MUSH_B){if(Math.random()<.4)growShroom(x,y,z,b);ok=true}
+  else if(FLOWERS.has(b))ok=brdMeal(x,y,z);
   else if(b===SAPLING){if(Math.random()<.45){if(growTree(x,y,z)){plants.delete(MK(x,y,z));ok=true}}else ok=true}
   else if(isCrop(b)&&!cropRipe(b)){const top=cropBase(b)+3;setBlock(x,y,z,Math.min(top,b+1+(Math.random()*2|0)));ok=true}
   else if(b===CANE){let t=y;while(getBlock(x,t+1,z)===CANE)t++;let n=1;while(getBlock(x,y-n,z)===CANE)n++;if(getBlock(x,t+1,z)===AIR&&t-y+n<3){setBlock(x,t+1,z,CANE);ok=true}}

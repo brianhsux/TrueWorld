@@ -2,7 +2,7 @@
 /* 自己的攤位：把農產、魚和料理放上去訂好價錢，白天會有客人走過來買，收入存在攤位裡等你領。
    貨物放在 chests 的同一個位置（漏斗也能補貨），其他記在 ST.stall{位置:{m:還沒領的錢, p:{物品:價位}}}。錢用分計算，100 分是一顆綠寶石。
    賣得越多名氣越大，客人越常來；每天有兩樣東西特別搶手 */
-const STLV=new Map([[WHEATI,5],[CARROT,6],[POTATO,5],[TOMATO,12],[CORN,12],[BERRY,8],[APPLE,14],[PEACH,18],[ORANGE,18],[CHERRY,9],[EGG,8],[MILK,22],[HONEY,45],[BREAD,14],[BPOTATO,11],[PIE,45],[SUGAR,5],[FISH,15],[FISH_C,20],[PORK_C,18],[CHICKEN_C,18],[STEAK,24],[MUTTON_C,18],[LEATHER,18],[KELP,5],[COCOA,40],[ICECREAM,40],
+const STLV=new Map([...HYBN.map((_,k)=>[HYB+k,[14,14,18,18,18,18,30,60][k]]),[WHEATI,5],[CARROT,6],[POTATO,5],[TOMATO,12],[CORN,12],[BERRY,8],[APPLE,14],[PEACH,18],[ORANGE,18],[CHERRY,9],[EGG,8],[MILK,22],[HONEY,45],[BREAD,14],[BPOTATO,11],[PIE,45],[SUGAR,5],[FISH,15],[FISH_C,20],[PORK_C,18],[CHICKEN_C,18],[STEAK,24],[MUTTON_C,18],[LEATHER,18],[KELP,5],[COCOA,40],[ICECREAM,40],
   [F_CARP,22],[F_BASS,24],[F_SALMON,80],[F_CLOWN,115],[F_PUFF,60],[F_TUNA,320],[F_SQUIRE,150],[F_CAT,60],[F_PIR,80],[F_KOI,180],[F_MOON,300],[F_EEL,540],[F_BLIND,200]]);
 /* 料理比材料本身值錢，越費工越好賣 */
 for(const id of DISHES)STLV.set(id,Math.round(DISH[id].need.reduce((a,[i,n])=>a+(STLV.get(i)||8)*n,0)*1.35+10));

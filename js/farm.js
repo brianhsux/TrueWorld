@@ -40,6 +40,7 @@ function tickPlants(dt){
       if(Math.random()<1/10){setBlock(x,y+1,z,BAMBOO);plants.delete(key);plants.set(MK(x,y+1,z),1)}continue}
     if(b===SAPLING){if(Math.random()<1/70)if(growTree(x,y,z))plants.delete(key);continue}
     if(b===MSAPL){if(Math.random()<(inMagic(x)?1/35:1/60))if(growCrystalTree(x,y,z))plants.delete(key);continue}
+    if(FLOWERS.has(b)){brdTick(x,y,z);continue}
     if(isCrop(b)&&!cropRipe(b)){if(getBlock(x,y-1,z)!==FARMLAND){plants.delete(key);continue}if(cropGrows(x,y,z))setBlock(x,y,z,b+1);continue}
     plants.delete(key)}}
 

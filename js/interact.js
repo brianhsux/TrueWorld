@@ -308,7 +308,7 @@ if(h.b===TALLGRASS){x=h.x;y=h.y;z=h.z}
   if(isPark(s.id)&&!pkRoom(s.id,x,y,z,meta.get(MK(x,y,z))|0)){toast('放不下，要 '+PKSIZE[s.id-PKW]+' 的空地');return}
   if((s.id===WIRE||s.id===LEVER||isGate(s.id)||s.id===BUTTON||s.id===PLATE||s.id===RUNE_F||s.id===RUNE_I||s.id===RUNE_L)&&!SOLID[getBlock(x,y-1,z)])return;
   if(s.id===SPONGE&&setBlock(x,y,z,SPONGE)){ST.placed++;snd('place');useSelected(1);swing();soakSponge(x,y,z);return}
-  if(setBlock(x,y,z,s.id)){ST.placed++;if(checkGolem(x,y,z,s.id)||checkSnowman(x,y,z,s.id)||checkCGolem(x,y,z,s.id)){useSelected(1);swing();return}snd('place');useSelected(1);swing();if(s.id===DAYSEN)addDaySensor(x,y,z);if(s.id===BELT)rcScan=0;if(s.id===OBSV){const k=MK(x,y,z);meta.set(k,(meta.get(k)|0)^1);setBlock(x,y,z,OBSV)}if(s.id===CAUL)addCauldron(x,y,z);if(CIRC.has(s.id))recompute(x,y,z);if(s.id===SAPLING||s.id===CANE||s.id===BAMBOO||s.id===VINE||s.id===MSAPL)plants.set(MK(x,y,z),1);if(s.id===SAND)checkFall(x,y,z)}}
+  if(setBlock(x,y,z,s.id)){ST.placed++;if(checkGolem(x,y,z,s.id)||checkSnowman(x,y,z,s.id)||checkCGolem(x,y,z,s.id)){useSelected(1);swing();return}snd('place');useSelected(1);swing();if(FLOWERS.has(s.id))plants.set(MK(x,y,z),1);if(s.id===DAYSEN)addDaySensor(x,y,z);if(s.id===BELT)rcScan=0;if(s.id===OBSV){const k=MK(x,y,z);meta.set(k,(meta.get(k)|0)^1);setBlock(x,y,z,OBSV)}if(s.id===CAUL)addCauldron(x,y,z);if(CIRC.has(s.id))recompute(x,y,z);if(s.id===SAPLING||s.id===CANE||s.id===BAMBOO||s.id===VINE||s.id===MSAPL)plants.set(MK(x,y,z),1);if(s.id===SAND)checkFall(x,y,z)}}
 function pickBlock(){
   if(survival())return;const h=ray(reach());if(!h||h.b===BEDROCK)return;
   const j=inv.findIndex((s,i)=>i<9&&s&&s.id===h.b);if(j>=0)slot=j;else inv[slot]=mkStack(h.b,64);refreshHUD();showLabel()}

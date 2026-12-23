@@ -196,7 +196,9 @@ const BELT=1174,LIFT=1175;defB(BELT,'輸送帶',[328,327,327],{transp:1,hard:.8,
 const BGTAB=1176;defB(BGTAB,'棋桌',[333,332,8],{transp:1,hard:1,tool:'axe',shape:'bgtab'}); // 棋桌
 /* 楓葉三色與花海的花 */
 const MPL=1192,WFL=1195,WFLN=['薰衣草','粉紅鬱金香','橘色鬱金香','雛菊','向日葵','鈴蘭'];['紅','橘','金'].forEach((n,k)=>defB(MPL+k,n+'楓葉',[337+k,337+k,337+k],{transp:1,hard:.2}));
-WFLN.forEach((n,k)=>defB(WFL+k,n,[340+k,340+k,340+k],{transp:1,solid:0,hard:0,shape:'cross'}));const isMapleLeaf=b=>b>=MPL&&b<MPL+3,isWFlower=b=>b>=WFL&&b<WFL+6;
+WFLN.forEach((n,k)=>defB(WFL+k,n,[340+k,340+k,340+k],{transp:1,solid:0,hard:0,shape:'cross'}));const isMapleLeaf=b=>b>=MPL&&b<MPL+3,isWFlower=b=>b>=WFL&&b<WFL+6||isHyb(b);
+/* 育種才有的花 */
+const HYB=1204,HYBN=['金盞花','紫羅蘭','夜色鬱金香','雙色鬱金香','藍玫瑰','火焰向日葵','星夜蘭','彩虹玫瑰'],isHyb=b=>b>=HYB&&b<HYB+8;HYBN.forEach((n,k)=>defB(HYB+k,n,[352+k,352+k,352+k],{transp:1,solid:0,hard:0,shape:'cross',...(k>5?{light:k===6?9:7}:{})}));
 /* 迷你高爾夫 */
 const GHOLE=1201,GTEE=1202,GTURF=1203;defB(GHOLE,'球洞',[346,347,2],{transp:1,hard:.6,shape:'ghole'});defB(GTEE,'發球台',[348,347,2],{hard:.6});defB(GTURF,'人工草皮',[349,347,2],{hard:.5});
 const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);

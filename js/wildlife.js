@@ -5,7 +5,7 @@ const bfGroup=new THREE.Group();scene.add(bfGroup);
 for(let i=0;i<BFN;i++){const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:BFCOL[i%BFCOL.length],side:THREE.DoubleSide});
   const wl=new THREE.Mesh(new THREE.PlaneGeometry(.16,.13),m),wr=wl.clone();wl.position.x=-.08;wr.position.x=.08;
   const pl=new THREE.Group(),pr=new THREE.Group();pl.add(wl);pr.add(wr);g.add(pl,pr);g.visible=false;bfGroup.add(g);bfs.push({g,pl,pr,b:new THREE.Vector3(),on:false,ph:Math.random()*9})}
-const FLOWERS=new Set([FLOWER_R,FLOWER_Y,FLOWER_B,...WFLN.map((_,k)=>WFL+k)]);let bfScanT=0,bfSpots=[];
+const FLOWERS=new Set([FLOWER_R,FLOWER_Y,FLOWER_B,...WFLN.map((_,k)=>WFL+k),...HYBN.map((_,k)=>HYB+k)]);let bfScanT=0,bfSpots=[];
 function scanFlowers(){bfSpots=[];const x0=Math.floor(P.p.x),z0=Math.floor(P.p.z);
   for(let i=0;i<220&&bfSpots.length<BFN;i++){const x=x0+(Math.random()*33|0)-16,z=z0+(Math.random()*33|0)-16,c=chunks.get(K(x>>4,z>>4));if(!c)continue;const y=c.hmap[(x&15)+(z&15)*CS];
     if(FLOWERS.has(getBlock(x,y,z))||FLOWERS.has(getBlock(x,y-1,z)))bfSpots.push(new THREE.Vector3(x+.5,y+.6,z+.5))}}
