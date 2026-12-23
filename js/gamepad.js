@@ -23,7 +23,7 @@ function padClick(btn){const el=document.elementFromPoint(padX,padY);if(!el)retu
   if(el.matches('select')&&!btn){el.selectedIndex=(el.selectedIndex+1)%el.options.length;el.dispatchEvent(new Event('change',{bubbles:true}));return}
   if(el.matches('input:not([type=checkbox]):not([type=range]),textarea')&&!btn){el.focus();return}
   el.dispatchEvent(new PointerEvent('pointerdown',o));el.dispatchEvent(new MouseEvent('mousedown',o));el.dispatchEvent(new PointerEvent('pointerup',{...o,buttons:0}));el.dispatchEvent(new MouseEvent('mouseup',{...o,buttons:0}));if(!btn)el.dispatchEvent(new MouseEvent('click',o));padCur.classList.remove('hit');void padCur.offsetWidth;padCur.classList.add('hit')}
-function padBack(){if(ui==='menu'){if(started)padPlay();return}if(ui==='sign')closeSign();else if(ui==='name')closeNameTag(false);else if(ui==='wl'||ui==='look'&&!started)setUI('menu');else if(ui==='piano'){stopSong();setUI(null)}else if(ui==='photo')dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape'}));else if(ui!=='death'&&ui!=='tower'){padPlay()}}
+function padBack(){if(ui==='menu'){if(started)padPlay();return}if(ui==='sign')closeSign();else if(ui==='name')closeNameTag(false);else if(ui==='wiki'){if(wkSel!=null)wkBack();else setUI(wkFrom)}else if(ui==='wl'||ui==='look'&&!started)setUI('menu');else if(ui==='piano'){stopSong();setUI(null)}else if(ui==='photo')dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape'}));else if(ui!=='death'&&ui!=='tower'){padPlay()}}
 /* 手把不能鎖定滑鼠：先改用拖曳視角，之後真的動到滑鼠再換回來 */
 function padPlay(){if(!touchMode&&!dragMode&&!locked){dragMode=true;padDrag=true}setUI(null)}
 /* 每一幀：讀手把。d 是這一幀的秒數 */

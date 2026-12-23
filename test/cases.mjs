@@ -836,6 +836,17 @@ export const cases=[
       // 異界來回
       const s=skwIsle(0,0);await go(s.x+.5,s.y+1.02,s.z+1.5);diff=0;travel();for(let i=0;i<250&&(pendingPortal||!ready);i++){tickPortal(.05);await new Promise(r=>setTimeout(r,60))}if(!inNether(P.p.x))bad.push('進不了異界');P.p.x+=30;travel();for(let i=0;i<250&&(pendingPortal||!ready);i++){tickPortal(.05);await new Promise(r=>setTimeout(r,60))}
       T.step(15);if(inNether(P.p.x)||P.p.y<20||!P.ground)bad.push('回來時掉下去了 '+P.p.toArray().map(Math.round));return bad}),'後期')}},
+  {name:'物品百科：每樣東西都查得到、沒有副作用、搜尋、上一頁、入口',async run(pg){
+    await pg.load();await pg.play();
+    none(await pg.eval(()=>{const bad=[];T.calm();const a0=[...achieved].join(),st0=JSON.stringify(ST),n0=ents.length,rnd=Math.random;const M=wkBuild();if([...achieved].join()!==a0)bad.push('整理資料時解了成就');if(JSON.stringify(ST)!==st0)bad.push('整理資料時動到紀錄');if(ents.length!==n0)bad.push('整理資料時掉了東西');if(Math.random!==rnd||!achieve.toString().includes('achieved'))bad.push('沒有還原');
+      const L=wkAll();for(const id of L){const e=M.get(id);if(!(e&&e.rc.length)&&!wkHow(id).length)bad.push('沒有說明 '+iname(id));wkSel=id;const h=wkDetail().replace(/src="[^"]*"/g,'');if(/undefined|NaN|未知物品|null/.test(h))bad.push('內容有錯 '+iname(id));if(bad.length>6)break}
+      const has=(id,t)=>{const s=wkHow(id).join();if(!s.includes(t))bad.push(iname(id)+' 少了 '+t+'：'+s)};has(IINGOT,'鐵礦');has(LEATHER,'牛');has(PO_HEAL,'蘋果');has(BREAD,'農夫');has(COBBLE,'石頭');has(F_KOI,'櫻花');has(D_EGG,'番茄');
+      if(![...M.get(STICK).use].includes(TORCH))bad.push('木棍的用途少了火把');
+      // 背包入口：拿著東西就直接翻到那一頁
+      openInv(2);held={id:DIAMOND,n:1};$('#wkopen').click();held=null;if(ui!=='wiki'||wkSel!==DIAMOND||!$('#wkdet').textContent.includes('鑽石'))bad.push('背包入口不對 '+ui+wkSel);
+      const u=$('#wkdet .wkb');u.click();if(wkSel===DIAMOND)bad.push('點材料沒有翻頁');$('#wkback').click();if(wkSel!==DIAMOND)bad.push('上一頁不對');$('#wkback').click();if(wkSel!=null||$('#wklist').hidden)bad.push('回不到清單');
+      $('#wkq').value='法杖';$('#wkq').dispatchEvent(new Event('input'));const c=[...document.querySelectorAll('#wklist .wkb')];if(c.length<5||c.some(b=>!b.textContent.includes('法杖')))bad.push('搜尋不對 '+c.length);
+      $('#wikiclose').click();if(ui!==null)bad.push('關不掉 '+ui);setUI('menu');$('#wkmenu').click();if(ui!=='wiki')bad.push('選單入口打不開');$('#wikiclose').click();if(ui!=='menu')bad.push('應該回到選單 '+ui);return bad}),'百科')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
