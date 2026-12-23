@@ -33,6 +33,7 @@ const IDEAS=[
   ['radio','無線電',RDTX,'讓機關隔空動作','發射器和接收器設成同一個頻道，不用拉電線',()=>idaDone('logic')||idaDone('daysen')||idaH(WIRE,8),1],
   ['brd1','花卉育種',HYB+4,'種出一種新的花','把兩種花種在一起再撒骨粉，說不定會長出新品種',()=>idaH(BONEMEAL)&&[FLOWER_R,FLOWER_Y,FLOWER_B].some(f=>idaH(f)),1],
   ['eco1','生態相機',ECAM,'替動物拍照','做一台生態相機，拍得越好星星越多',()=>idaH(ECAM)||idaH(IINGOT,7)&&idaDay()>1,1],
+  ['sgl','路燈和燈串',LSTR,'掛一條燈串','點兩個方塊就掛好，晚上會發亮，有四種亮法',()=>idaH(STRING,3)&&idaH(TORCH),1],
   ['pza','石窯披薩',PZOVEN,'烤一個披薩','自己選配料、抓火候，每天還有客人訂披薩',()=>idaH(FLOUR)||idaH(CHEESE),1],
   ['ftb','足球',FOOTB,'踢進一顆球','放一座球門，帶球、蓄力射門，還能踢香蕉球',()=>idaH(LEATHER,2),1],
   ['gsh','扭蛋機和玩偶',GASHA,'轉一顆扭蛋','每天第一次免費，收集 48 種生物玩偶擺在家裡',()=>idaH(EMERALD),1],

@@ -4,7 +4,7 @@
    分隔線和斑馬線有兩個方向，另一個方向的編號是加 1；寬度存在 ST.rdw */
 const RODS=new Set([ROAD,ROADL,ROADL+1,ROADX,ROADX+1]),RODNAT=new Set([GRASS,DIRT,SAND,RSAND,STONE,SNOW,SNOWB,SANDSTONE,MOSS,MGRASS,FARMLAND,TERRA,TERRA+1,TERRA+2,TERRA+3]),RODW=[0,3,5,7];
 let rodP=null,rodAx=-1,rodTold=0,rodN=0;
-const isRoad=b=>RODS.has(b),rodDrop=b=>b===ROADL+1?ROADL:b===ROADX+1?ROADX:b,rodTurn=b=>b===ROADL||b===ROADX?b+1:b===ROADL+1||b===ROADX+1?b-1:b;
+const isRoad=b=>RODS.has(b),rodDrop=b=>b===LPOST||b===LHEAD||b===LHEAD+1?STLAMP:b===ROADL+1?ROADL:b===ROADX+1?ROADX:b,rodTurn=b=>b===ROADL||b===ROADX?b+1:b===ROADL+1||b===ROADX+1?b-1:b;
 const rodFoot=()=>P.ground&&isRoad(getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z)));
 /* 手動放的時候：線順著面向的方向，斑馬線讓人直著走過去 */
 const rodPlace=id=>{const X=Math.abs(Math.sin(P.yaw))>Math.SQRT1_2;return id===ROADL?ROADL+(X?1:0):id===ROADX?ROADX+(X?1:0):id};
