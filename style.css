@@ -1370,3 +1370,9 @@ body:not(.touch) #drgbar{position:fixed;left:50%;bottom:150px;transform:translat
 .dianav{display:flex;align-items:center;justify-content:space-between;margin-top:10px;color:#ffe9b8;font-weight:700}.dianav button{width:64px;height:44px;padding:0;border-radius:10px;border:2px solid #2c1d0f;background:linear-gradient(#a07030,#7a5020);display:grid;place-content:center;cursor:pointer;touch-action:manipulation}.dianav button:disabled{opacity:.35;cursor:default}
 .dianav button::before{content:"";width:11px;height:11px;border:solid #fff3d6;border-width:0 0 3px 3px;transform:translateX(2px) rotate(45deg)}#diaq::before{transform:translateX(-2px) rotate(225deg)}
 @media(max-height:440px){.diapg{padding:8px 16px}.diapg h3{font-size:16px;margin-bottom:4px}.diapg p{height:calc(100dvh - 206px);line-height:1.6;font-size:15px}.dianav{margin-top:6px}}
+
+/* 被新訊息擠下來的上一則提示：縮小放在下面一行 */
+#toastb{position:absolute;left:50%;top:calc(16% + 48px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:4px 13px;border-radius:15px;background:rgba(24,16,8,.5);border:1px solid rgba(255,231,163,.22);color:#efe4cf;font-size:15px;text-align:center;text-wrap:balance;text-shadow:0 1px 0 #000;opacity:0;transition:opacity .35s;pointer-events:none}
+#toastb.gold{color:#ffd85a}body.photo #toastb{display:none!important}body.touch #toastb{font-size:12.5px;padding:3px 10px;max-width:min(420px,calc(100vw - 24px))}#toastb u-i{width:1em;height:1em}
+@media(max-height:440px){body.touch #toastb{max-width:min(420px,52vw)}}
+body.attl:not(.touch) #toast{top:calc(17% + 50px)}@media(prefers-reduced-motion:reduce){#toastb{transition:none}}

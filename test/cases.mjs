@@ -207,7 +207,7 @@ export const cases=[
       const m=B('#mapc'),w=B('#wpbtn'),d=Math.hypot((w.left+w.right-m.left-m.right)/2,(w.top+w.bottom-m.top-m.bottom)/2);if(d<(m.width+w.width)/2-1)bad.push('路標鈕壓到小地圖 '+Math.round(d));
       if($('#mapxy').offsetWidth)bad.push('座標預設應該收起來');$('#xychk').click();if(!$('#mapxy').offsetWidth)bad.push('打開設定後沒有座標');else if(hit(B('#mapxy'),w))bad.push('座標和路標鈕重疊');$('#xychk').click();
       for(const l of[0,7,128]){P.lvl=l;drawXP();const x=B('#xp'),n=B('#xplvl'),L=l?n.left:x.left;if(Math.abs(L-B('#hearts').left)>8||Math.abs(x.right-B('#bar').right)>8)bad.push('等級 '+l+' 經驗條沒對齊 '+[L,B('#hearts').left,x.right,B('#bar').right].map(Math.round));if(l&&n.right>x.left)bad.push('等級數字壓到經驗條')}
-      atCur='';atSeen.clear();atT=0;for(let i=0;i<8&&atShow<=0;i++)tickAreaTitle(.6);if(!document.body.classList.contains('attl'))bad.push('地名沒有出現');showLabel();toast('點一下放置或使用，長按挖掘');
+      toastEnd=toastBEnd=0;atCur='';atSeen.clear();atT=0;for(let i=0;i<8&&atShow<=0;i++)tickAreaTitle(.6);if(!document.body.classList.contains('attl'))bad.push('地名沒有出現');showLabel();toast('點一下放置或使用，長按挖掘');toast('撿到了三個蘋果');if(hit(B('#areatitle'),B('#toastb'))||hit(B('#toastb'),B('#toast')))bad.push('第二行提示重疊');
       if(hit(B('#areatitle'),B('#toast')))bad.push('地名和提示重疊');if(hit(B('#areatitle'),B('#label')))bad.push('地名和物品名稱重疊');if(hit(B('#label'),B('#toast')))bad.push('物品名稱和提示重疊');
       for(let i=0;i<9;i++)tickAreaTitle(.5);if(document.body.classList.contains('attl'))bad.push('地名消失後沒有復原');
       setUI('menu');for(const b of document.querySelectorAll('#mtabs button')){b.click();await tick();look('選單 '+b.textContent)}
@@ -660,6 +660,11 @@ export const cases=[
       slot=inv.findIndex(s=>s&&s.id===REDENV);openRedEnv();if(countItem(REDENV)||countItem(EMERALD)+countItem(DIAMOND)<1)bad.push('紅包打不開');inv.fill(null);slot=0;P.fx={};dishEaten(MOONCAKE);if(fxOn('rested'))bad.push('春節吃月餅也算');dishEaten(NIANGAO);if(!fxOn('rested')||!achieved.has('festeat'))bad.push('應景食物沒效果');
       villages.set('t',[x+.5,y,z+.5]);festT=0;tickFest(.1);const g=festDeco.get('t');if(!g||g.lamps.length<20)bad.push('沒有燈籠');ST.days=2;festT=0;tickFest(.1);if(festDeco.size)bad.push('節日過了燈籠還在');
       ST.days=1;const n0=rockets.length;daylight=0;festFw=0;for(let i=0;i<20;i++){daylight=0;festFw=0;tickFest(.1)}if(rockets.length<=n0)bad.push('沒有煙火');season=2;ST.days=9;for(let i=0;i<80;i++){daylight=0;tickFest(.1)}if(moon.scale.x<2||moonPhase()!==4)bad.push('月亮沒變大 '+moon.scale.x.toFixed(1));ST.days=10;for(let i=0;i<120;i++){daylight=0;tickFest(.1)}if(moon.scale.x>1.1)bad.push('月亮沒變回來');villages.delete('t');clearMobs();return bad}),'節慶')}},
+  {name:'提示文字：依長度停留、舊訊息移到下一行、重要訊息不被擠掉、地名不重疊',async run(pg){await pg.size(900,600);await pg.load();await pg.play();
+    none(await pg.eval(async()=>{const bad=[],W=ms=>new Promise(r=>setTimeout(r,ms));T.calm();trySpawn=()=>{};toastEnd=toastBEnd=0;const A=$('#toast');if(!(toastMs('短',false)<toastMs('這是一段長得多的提示文字，要多一點時間才讀得完，所以停留久一點',false)))bad.push('長短一樣久');
+      toast('重要的節日消息',true);await W(100);toast('撿到木棍');const B=$('#toastb');if(!A.textContent.includes('木棍')||!B||!B.textContent.includes('節日')||+B.style.opacity!==1||!B.classList.contains('gold'))bad.push('舊訊息沒有移下去');const a=A.getBoundingClientRect(),b=B.getBoundingClientRect();if(b.top<a.bottom-1)bad.push('兩行重疊 '+a.bottom+' '+b.top);
+      toast('又撿到石頭');if(!B.textContent.includes('節日'))bad.push('重要訊息被擠掉');toast('又撿到石頭');if(B.textContent.includes('石頭'))bad.push('同一句出現兩次');if(!toastOn())bad.push('顯示中卻說沒有');
+      ui=null;atCur='';atSeen.clear();atShow=0;for(let i=0;i<12;i++)tickAreaTitle(.5);if(atShow>0)bad.push('地名和提示同時出現');toastEnd=toastBEnd=0;for(let i=0;i<6&&!(atShow>0);i++)tickAreaTitle(.5);if(!(atShow>0))bad.push('地名沒有補上');return bad}),'提示文字')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

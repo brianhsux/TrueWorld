@@ -2,7 +2,7 @@
 /* 四季節慶：每一季的第二天是節日（春節、端午、中秋、跨年）；現實世界剛好過節的那幾天，遊戲裡每天都算。
    節日裡村莊會掛起燈籠，和村民說話會收到應景的禮物，晚上有煙火或特別大的月亮；當天吃應景的食物會精神飽滿。
    農曆節日 2027 到 2032 年查表（瀏覽器的農曆在朔日接近午夜的年份會差一天，例如 2027 年春節），之後才用瀏覽器換算。資料在 ST.fest{d:哪一天, n:當天收了幾份, got:{節日:1}, ate:{節日:1}} */
-const FEST=[{n:'春節',t:'今天是春節！村民準備了紅包，晚上會放煙火',food:NIANGAO,gift:[REDENV,1],col:[0xe03028,0xffc840],say:'新年恭喜，這個紅包給你'},{n:'端午節',t:'今天是端午節！吃粽子、划船都很應景',food:ZONGZI,gift:[ZONGZI,2],col:[0x3f9a4a,0xf0d060],say:'剛蒸好的粽子，帶幾個走'},
+const FEST=[{n:'春節',t:'今天是春節！村民準備了紅包，晚上會放煙火',food:NIANGAO,gift:[REDENV,1],col:[0xe03028,0xffc840],say:'新年恭喜，平安順心'},{n:'端午節',t:'今天是端午節！吃粽子、划船都很應景',food:ZONGZI,gift:[ZONGZI,2],col:[0x3f9a4a,0xf0d060],say:'剛蒸好的粽子，帶幾個走'},
   {n:'中秋節',t:'今天是中秋節！晚上的月亮特別大',food:MOONCAKE,gift:[MOONCAKE,2],col:[0xffb040,0xfff0b0],say:'一起吃月餅、看月亮吧'},{n:'跨年',t:'今天跨年！天黑之後記得抬頭看煙火',food:TANGYUAN,gift:[ROCKET,4],col:[0x50a0ff,0xff60c0],say:'這些煙火給你，一起倒數吧'}];
 const FESTFMT=(()=>{try{const f=new Intl.DateTimeFormat('en-u-ca-chinese',{month:'numeric',day:'numeric'});return f.resolvedOptions().calendar==='chinese'?f:null}catch(e){return null}})();
 /* [春節, 端午, 中秋]，寫成 月*100+日 */

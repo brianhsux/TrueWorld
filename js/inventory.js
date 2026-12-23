@@ -89,7 +89,13 @@ function stackHTML(s,size){
   return h}
 function drawBar(){let h='';for(let i=0;i<9;i++)h+=`<div class="slot${i===slot?' on':''}"><b>${i+1}</b>${stackHTML(inv[i],48)}</div>`;bar.innerHTML=h}
 let labelT=0;function showLabel(){const l=$('#label'),s=inv[slot];l.textContent=s?iname(s.id)+(s.e?'（'+enchText(s)+'）':''):'';l.style.opacity=s?1:0;clearTimeout(labelT);labelT=setTimeout(()=>l.style.opacity=0,1400)}
-let toastT=0;function toast(s,gold){const t=$('#toast');t.textContent=s;t.classList.toggle('gold',!!gold);t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,1800)}
+/* 提示文字：停留時間看字數。還沒顯示完就來了新的，舊的會移到下面一行繼續顯示；金色的重要訊息不會被一般訊息擠掉 */
+let toastS='',toastBS='',toastT=0,toastBT=0,toastEnd=0,toastBEnd=0;const toastMs=(s,gold)=>Math.min(4600,Math.max(1800,1100+String(s).length*85))+(gold?500:0);
+function toastBelow(s,gold,ms){let b=$('#toastb');const now=performance.now(),t=$('#toast');if(!b){b=document.createElement('div');b.id='toastb';t.after(b)}else if(toastBEnd>now&&b.classList.contains('gold')&&!gold)return;
+  b.textContent=toastBS=s;b.classList.toggle('gold',gold);b.style.opacity=1;toastBEnd=now+ms;clearTimeout(toastBT);toastBT=setTimeout(()=>b.style.opacity=0,ms)}
+const toastOn=()=>performance.now()<Math.max(toastEnd,toastBEnd);
+function toast(s,gold){const t=$('#toast'),now=performance.now(),left=toastEnd-now,old=toastS;toastS=String(s);if(left>350&&old&&old!==String(s))toastBelow(old,t.classList.contains('gold'),Math.max(1300,left));
+  t.textContent=s;t.classList.toggle('gold',!!gold);t.style.opacity=1;const ms=toastMs(s,gold);toastEnd=now+ms;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,ms);const b=$('#toastb');if(b){if(toastBS===String(s)){b.style.opacity=0;toastBEnd=0}b.style.top=t.offsetTop+t.offsetHeight+6+'px'}}
 function pick(i){slot=(i+9)%9;drawBar();showLabel()}
 function refreshHUD(){drawBar();if(ui==='inv')renderInv();dirtySave=true}
 

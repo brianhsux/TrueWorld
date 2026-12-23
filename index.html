@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <!-- built: inline scripts -->
-<meta name="ver" content="619">
+<meta name="ver" content="620">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>方塊荒原</title>
@@ -1398,6 +1398,12 @@ body:not(.touch) #drgbar{position:fixed;left:50%;bottom:150px;transform:translat
 .dianav{display:flex;align-items:center;justify-content:space-between;margin-top:10px;color:#ffe9b8;font-weight:700}.dianav button{width:64px;height:44px;padding:0;border-radius:10px;border:2px solid #2c1d0f;background:linear-gradient(#a07030,#7a5020);display:grid;place-content:center;cursor:pointer;touch-action:manipulation}.dianav button:disabled{opacity:.35;cursor:default}
 .dianav button::before{content:"";width:11px;height:11px;border:solid #fff3d6;border-width:0 0 3px 3px;transform:translateX(2px) rotate(45deg)}#diaq::before{transform:translateX(-2px) rotate(225deg)}
 @media(max-height:440px){.diapg{padding:8px 16px}.diapg h3{font-size:16px;margin-bottom:4px}.diapg p{height:calc(100dvh - 206px);line-height:1.6;font-size:15px}.dianav{margin-top:6px}}
+
+/* 被新訊息擠下來的上一則提示：縮小放在下面一行 */
+#toastb{position:absolute;left:50%;top:calc(16% + 48px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:4px 13px;border-radius:15px;background:rgba(24,16,8,.5);border:1px solid rgba(255,231,163,.22);color:#efe4cf;font-size:15px;text-align:center;text-wrap:balance;text-shadow:0 1px 0 #000;opacity:0;transition:opacity .35s;pointer-events:none}
+#toastb.gold{color:#ffd85a}body.photo #toastb{display:none!important}body.touch #toastb{font-size:12.5px;padding:3px 10px;max-width:min(420px,calc(100vw - 24px))}#toastb u-i{width:1em;height:1em}
+@media(max-height:440px){body.touch #toastb{max-width:min(420px,52vw)}}
+body.attl:not(.touch) #toast{top:calc(17% + 50px)}@media(prefers-reduced-motion:reduce){#toastb{transition:none}}
 </style>
 </head>
 <body>
@@ -4655,14 +4661,14 @@ function tickKillStreak(dt){if(ksT>0)ksT-=dt;if(ksShow>0){ksShow-=dt;if(ksEl)ksE
 </script>
 <script>'use strict';
 /* 地區標題：走進不同的生態系或世界時，畫面上方會淡入淡出一行大標題（例如「— 櫻花林 —」）。
-   同一個地方要離開 20 秒以上再回來才會重新顯示，避免在交界處一直跳 */
+   同一個地方要離開 20 秒以上再回來才會重新顯示，避免在交界處一直跳。有提示文字時先等它顯示完，才不會疊在一起 */
 const AREA_N={beach:'海灘',badlands:'惡地',plains:'草原',jungle:'叢林',taiga:'針葉林',swamp:'沼澤',desert:'沙漠',mount:'高山',cherry:'櫻花林',icespike:'冰刺平原'};
 let atEl=null,atCur='',atT=0,atShow=0,atCand='',atCandT=0;const atSeen=new Map();
 function areaName(){if(inMagic(P.p.x))return '✨ 魔法秘境';if(inNether(P.p.x))return '🔥 異界・'+NBN[nbio(Math.floor(P.p.x),Math.floor(P.p.z))];if(inTower())return '無盡之塔';if(inVoid(P.p.x))return '🌌 虛空';
   if(P.p.y<SEA-12&&!P.eyeWater)return '地底洞穴';const c=column(Math.floor(P.p.x),Math.floor(P.p.z));return AREA_N[c.bio]||''}
 function tickAreaTitle(dt){atT-=dt;if(atShow>0){atShow-=dt;atEl.style.opacity=Math.min(1,atShow/.8,(3.6-atShow)/.6);if(atShow<=0)document.body.classList.remove('attl')}
   if(atT>0||!ready||ui!==null)return;atT=.5;const n=areaName();if(!n||n===atCur){atCand='';return}
-  if(n!==atCand){atCand=n;atCandT=0;return}atCandT+=.5;if(atCandT<1.5)return; // 要在新區域待 1.5 秒才算進入
+  if(n!==atCand){atCand=n;atCandT=0;return}atCandT+=.5;if(atCandT<1.5||toastOn())return; // 要在新區域待 1.5 秒才算進入
   atCur=n;const last=atSeen.get(n)||-99,now=performance.now()/1000;atSeen.set(n,now);if(now-last<20)return;
   if(!atEl){atEl=document.createElement('div');atEl.id='areatitle';$('#hud').appendChild(atEl)}atEl.textContent='— '+n+' —';atShow=3.6;document.body.classList.add('attl')}
 //# sourceURL=js/areatitle.js
@@ -4974,7 +4980,13 @@ function stackHTML(s,size){
   return h}
 function drawBar(){let h='';for(let i=0;i<9;i++)h+=`<div class="slot${i===slot?' on':''}"><b>${i+1}</b>${stackHTML(inv[i],48)}</div>`;bar.innerHTML=h}
 let labelT=0;function showLabel(){const l=$('#label'),s=inv[slot];l.textContent=s?iname(s.id)+(s.e?'（'+enchText(s)+'）':''):'';l.style.opacity=s?1:0;clearTimeout(labelT);labelT=setTimeout(()=>l.style.opacity=0,1400)}
-let toastT=0;function toast(s,gold){const t=$('#toast');t.textContent=s;t.classList.toggle('gold',!!gold);t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,1800)}
+/* 提示文字：停留時間看字數。還沒顯示完就來了新的，舊的會移到下面一行繼續顯示；金色的重要訊息不會被一般訊息擠掉 */
+let toastS='',toastBS='',toastT=0,toastBT=0,toastEnd=0,toastBEnd=0;const toastMs=(s,gold)=>Math.min(4600,Math.max(1800,1100+String(s).length*85))+(gold?500:0);
+function toastBelow(s,gold,ms){let b=$('#toastb');const now=performance.now(),t=$('#toast');if(!b){b=document.createElement('div');b.id='toastb';t.after(b)}else if(toastBEnd>now&&b.classList.contains('gold')&&!gold)return;
+  b.textContent=toastBS=s;b.classList.toggle('gold',gold);b.style.opacity=1;toastBEnd=now+ms;clearTimeout(toastBT);toastBT=setTimeout(()=>b.style.opacity=0,ms)}
+const toastOn=()=>performance.now()<Math.max(toastEnd,toastBEnd);
+function toast(s,gold){const t=$('#toast'),now=performance.now(),left=toastEnd-now,old=toastS;toastS=String(s);if(left>350&&old&&old!==String(s))toastBelow(old,t.classList.contains('gold'),Math.max(1300,left));
+  t.textContent=s;t.classList.toggle('gold',!!gold);t.style.opacity=1;const ms=toastMs(s,gold);toastEnd=now+ms;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,ms);const b=$('#toastb');if(b){if(toastBS===String(s)){b.style.opacity=0;toastBEnd=0}b.style.top=t.offsetTop+t.offsetHeight+6+'px'}}
 function pick(i){slot=(i+9)%9;drawBar();showLabel()}
 function refreshHUD(){drawBar();if(ui==='inv')renderInv();dirtySave=true}
 
@@ -12599,7 +12611,7 @@ function renderDia(){const D=dia(),n=D.n,i=diaI,q=DIAP[i],has=i<n;$('#diat').tex
 /* 四季節慶：每一季的第二天是節日（春節、端午、中秋、跨年）；現實世界剛好過節的那幾天，遊戲裡每天都算。
    節日裡村莊會掛起燈籠，和村民說話會收到應景的禮物，晚上有煙火或特別大的月亮；當天吃應景的食物會精神飽滿。
    農曆節日 2027 到 2032 年查表（瀏覽器的農曆在朔日接近午夜的年份會差一天，例如 2027 年春節），之後才用瀏覽器換算。資料在 ST.fest{d:哪一天, n:當天收了幾份, got:{節日:1}, ate:{節日:1}} */
-const FEST=[{n:'春節',t:'今天是春節！村民準備了紅包，晚上會放煙火',food:NIANGAO,gift:[REDENV,1],col:[0xe03028,0xffc840],say:'新年恭喜，這個紅包給你'},{n:'端午節',t:'今天是端午節！吃粽子、划船都很應景',food:ZONGZI,gift:[ZONGZI,2],col:[0x3f9a4a,0xf0d060],say:'剛蒸好的粽子，帶幾個走'},
+const FEST=[{n:'春節',t:'今天是春節！村民準備了紅包，晚上會放煙火',food:NIANGAO,gift:[REDENV,1],col:[0xe03028,0xffc840],say:'新年恭喜，平安順心'},{n:'端午節',t:'今天是端午節！吃粽子、划船都很應景',food:ZONGZI,gift:[ZONGZI,2],col:[0x3f9a4a,0xf0d060],say:'剛蒸好的粽子，帶幾個走'},
   {n:'中秋節',t:'今天是中秋節！晚上的月亮特別大',food:MOONCAKE,gift:[MOONCAKE,2],col:[0xffb040,0xfff0b0],say:'一起吃月餅、看月亮吧'},{n:'跨年',t:'今天跨年！天黑之後記得抬頭看煙火',food:TANGYUAN,gift:[ROCKET,4],col:[0x50a0ff,0xff60c0],say:'這些煙火給你，一起倒數吧'}];
 const FESTFMT=(()=>{try{const f=new Intl.DateTimeFormat('en-u-ca-chinese',{month:'numeric',day:'numeric'});return f.resolvedOptions().calendar==='chinese'?f:null}catch(e){return null}})();
 /* [春節, 端午, 中秋]，寫成 月*100+日 */
