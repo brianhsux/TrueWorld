@@ -47,7 +47,7 @@ let enchPos=null;
 function shelfCount(){if(!enchPos)return 15;const[x,y,z]=enchPos;let n=0;for(let dy=0;dy<=1;dy++)for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))!==2)continue;if(getBlock(x+dx,y+dy,z+dz)===BOOKSH&&getBlock(x+Math.sign(dx),y+dy,z+Math.sign(dz))===AIR)n++}return Math.min(15,n)}
 function enchOptions(){
   const s=enchSlot;if(!s)return[];const kind=enchKind(s.id);if(!kind)return[];
-  const keys=Object.keys(ENCH).filter(k=>ENCH[k].ok(kind));
+  const ar=IT[s.id].armor,keys=Object.keys(ENCH).filter(k=>ENCH[k].ok(kind,ar?ar.slot:-1));
   return[0,1,2].map(i=>{const r=rng(Math.imul(enchSeed^(i+1)*0x9E3779B1,0x85EBCA6B)+s.id*40503);r();r();const sf=(8+shelfCount()*20/15)/28,req=Math.max(i+1,Math.round((i===0?1+(r()*4|0):i===1?6+(r()*8|0):15+(r()*14|0))*sf));
     const k=keys[r()*keys.length|0],E=ENCH[k],lv=clamp(Math.round(E.max*req/28+.3),1,E.max);return{k,lv,req,cost:i+1}})}
 function renderEnch(){
@@ -55,10 +55,11 @@ function renderEnch(){
   {const n=shelfCount(),el=$('#shelfn');if(el)el.textContent=n?'周圍有 '+n+' 個書架':'附魔台周圍放書架可以提高附魔等級';if(n>=15)achieve('shelves')}
   cellEn.innerHTML=stackHTML(enchSlot,40);const ops=enchOptions(),can=o=>!survival()||P.lvl>=o.req;
   $('#enops').innerHTML=enchSlot&&!ops.length?'<p class="ennote">這件東西不能附魔</p>':!enchSlot?'<p class="ennote">放入工具、武器、盔甲、弓或釣竿</p>':
-    ops.map((o,i)=>`<div class="enop${can(o)?'':' no'}" data-i="${i}"><b>${ENCH[o.k].name} ${ROMAN[o.lv]}</b><small>需要等級 ${o.req}・花費 ${o.cost} 級</small><span>${o.cost}</span></div>`).join('')}
+    ops.map((o,i)=>`<div class="enop${can(o)?'':' no'}" data-i="${i}"><b>${ENCH[o.k].name} ${ROMAN[o.lv]}</b><small>${ENCH[o.k].desc}・需要 ${o.req} 級</small><span>${o.cost}</span></div>`).join('')}
 function doEnchant(i){
   const o=enchOptions()[i];if(!o||!enchSlot)return;
   if(survival()&&P.lvl<o.req){toast('等級不夠：需要 '+o.req+' 級');return}
   if(survival()){P.lvl-=o.cost;P.xp=0;drawXP()}
   enchSlot.e=Object.assign({},enchSlot.e||{},{[o.k]:Math.max(enchOf(enchSlot,o.k),o.lv)});
+  if(ENCH[o.k].not&&enchSlot.e[ENCH[o.k].not]){delete enchSlot.e[ENCH[o.k].not];toast(ENCH[o.k].name+'蓋掉了'+ENCH[ENCH[o.k].not].name)}
   enchSeed=Math.random()*1e9|0;snd('level');burst(P.p.x-.5,P.p.y+1,P.p.z-.5,DIAORE,12,1.5);achieve('enchant');renderInv()}

@@ -360,6 +360,20 @@ export const cases=[
       inv[8]={id:F_KOI,n:1};mountCart(D[6]);if(+D[6].text!==F_KOI||!D[6].fish||inv[8])bad.push('魚沒有放進水族箱');mountCart(D[5]);if(ui!=='piano')bad.push('鋼琴沒有打開');setUI(null);dirtySave=true;save(true);return bad},p0),'家具');
     await pg.load();await pg.play();
     none(await pg.eval(()=>{const F=decor.filter(d=>d.type==='furn'),bad=[];if(F.length!==7)return['讀檔後剩 '+F.length+' 件'];const q=F.find(d=>d.seed===6);if(+q.text!==F_KOI)bad.push('魚不見了');if(F.find(d=>d.seed===1).text!=='2')bad.push('沙發顏色不見');const n=ents.length;mountCart(F.find(d=>d.seed===0));removeDecor(q,true,true);const L=ents.slice(n).map(e=>e.id);if(!L.includes(F_KOI)||!L.includes(FURN0+6))bad.push('拆水族箱沒有掉東西');removeDecor(F.find(d=>d.seed===0),true,true);tickFurn(.1);if(P.riding)bad.push('椅子拆了還坐著');return bad}),'家具存檔')}},
+  {name:'附魔擴充：連鎖採集、絲綢之觸、弓、劍、靴子和頭盔',async run(pg){await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();const[x,y,z]=T.pad(),bad=[];clearMobs();clearEnts();inv.fill(null);slot=0;P.hp=20;
+      const pick=Object.keys(IT).map(Number).find(i=>IT[i]&&IT[i].tool&&IT[i].tool.type==='pick'&&IT[i].tool.tier>=3),axe=Object.keys(IT).map(Number).find(i=>IT[i]&&IT[i].tool&&IT[i].tool.type==='axe'&&IT[i].tool.tier>=2);
+      const got=id=>ents.filter(e=>e.id===id).reduce((a,e)=>a+e.n,0)+countItem(id),run=()=>{for(let i=0;i<60;i++)tickVein(.07)},hit=(X,Y,Z)=>breakBlock({x:X,y:Y,z:Z,b:getBlock(X,Y,Z)});
+      inv[0]={id:pick,n:1,d:300,e:{vein:2}};for(let i=0;i<6;i++)setBlock(x+3+i,y+3,z,DIAORE);hit(x+3,y+3,z);run();if(got(DIAMOND)!==6)bad.push('連鎖採礦得到 '+got(DIAMOND));
+      inv[0]={id:axe,n:1,d:300,e:{vein:3}};for(let i=0;i<5;i++)setBlock(x+3,y+3+i,z,LOG);hit(x+3,y+3,z);run();if(getBlock(x+3,y+5,z)!==LOG)bad.push('沒有樹葉的木柱也被連鎖');setBlock(x+4,y+7,z,LEAVES);hit(x+3,y+4,z);run();if(getBlock(x+3,y+7,z)===LOG)bad.push('整棵樹沒有倒');
+      inv[0]={id:pick,n:1,d:300,e:{silk:1}};setBlock(x+3,y+3,z,DIAORE);hit(x+3,y+3,z);setBlock(x+3,y+3,z,ICE);hit(x+3,y+3,z);if(got(DIAORE)!==1||got(ICE)!==1||getBlock(x+3,y+3,z)!==AIR)bad.push('絲綢之觸不對');
+      setBlock(x+3,y+3,z,STONE);inv[0].e={};hit(x+3,y+3,z);if(got(COBBLE)!==1)bad.push('沒附魔的石頭應該掉鵝卵石');
+      clearEnts();inv[0]={id:BOW,n:1,d:300,e:{multi:1,flame:1,inf:1}};inv[1]={id:ARROW,n:1};bowCool=0;clearArrows();fireBow();if(arrows.length!==3||!arrows.every(a=>a.flame&&a.lost))bad.push('多重箭不對');if(countItem(ARROW)!==1)bad.push('無限還是扣了箭');clearArrows();
+      const sw={id:ISWORD,n:1,d:300,e:{leech:2,loot:3,knock:2}};inv[0]=sw;P.hp=5;let k=0;for(;k<200&&P.hp<=5;k++){const m=spawnMob('zombie',x+1.5,y,z+.5);if(!m)break;m.hp=400;attackMob(m);if(Math.hypot(m.v.x,m.v.z)<9)bad.push('擊退沒有變遠');removeMob(m);if(bad.length>3)break}if(P.hp<=5)bad.push('吸血沒有回血');
+      P.hp=20;armor.fill(null);const boot=ARMOR+3,fall=e=>{armor[3]={id:boot,n:1,d:200,e};P.hp=20;P.hurtT=0;P.p.set(x+.5,y+9,z+.5);P.v.set(0,0,0);P.fallY=y+9;T.step(80);return 20-P.hp};const a=fall({}),b=fall({feather:4});if(!(a>=4&&b<=a/2))bad.push('輕落沒有減傷 '+a+' '+b);
+      armor[1]={id:ARMOR+1,n:1,d:200,e:{thorns:3}};const m=spawnMob('zombie',x+1.5,y,z+.5),h0=m.hp;for(let i=0;i<40&&m.hp===h0;i++)thornsHit(m);if(m.hp===h0)bad.push('荊棘沒有反擊');removeMob(m);armor.fill(null);
+      const sl=id=>{enchSlot={id,n:1,d:100};const S=new Set();for(let i=0;i<400;i++){enchSeed=i*7919;for(const o of enchOptions()){S.add(o.k);if(!ENCH[o.k].desc)bad.push('沒有說明 '+o.k)}}enchSlot=null;return S};const A=sl(ARMOR),B=sl(ARMOR+3);if(!A.has('breath')||A.has('feather')||!B.has('feather')||!B.has('swift')||B.has('breath'))bad.push('盔甲部位對錯附魔');
+      return bad}),'附魔擴充')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

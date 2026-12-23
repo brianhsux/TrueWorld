@@ -81,16 +81,16 @@ function breakBlock(h){
   if(h.b===BAMBOO)for(let yy=h.y+1;getBlock(h.x,yy,h.z)===BAMBOO;yy++){setBlock(h.x,yy,h.z,AIR);plants.delete(MK(h.x,yy,h.z));if(survival())spawnItem(BAMBOO,1,h.x+.5,yy+.3,h.z+.5)}
   if(h.b===CANE)for(let yy=h.y+1;getBlock(h.x,yy,h.z)===CANE;yy++){setBlock(h.x,yy,h.z,AIR);plants.delete(MK(h.x,yy,h.z));if(survival())spawnItem(CANE,1,h.x+.5,yy+.3,h.z+.5)}
   // 冰打破後變回水（底下有東西時）
-  if(h.b===ICE&&SOLID[getBlock(h.x,h.y-1,h.z)]||h.b===ICE&&getBlock(h.x,h.y-1,h.z)===WATER)setBlock(h.x,h.y,h.z,WATER);
+  if(h.b===ICE&&silky(ICE)&&survival());else if(h.b===ICE&&SOLID[getBlock(h.x,h.y-1,h.z)]||h.b===ICE&&getBlock(h.x,h.y-1,h.z)===WATER)setBlock(h.x,h.y,h.z,WATER);
   const up=getBlock(h.x,h.y+1,h.z);
   checkFall(h.x,h.y+1,h.z);waterCheck(h.x,h.y,h.z);if(h.b===OBSIDIAN)breakPortalNear(h.x,h.y,h.z);
   if(up===DOOR){setBlock(h.x,h.y+1,h.z,AIR);setBlock(h.x,h.y+2,h.z,AIR);meta.delete(MK(h.x,h.y+1,h.z));if(survival())spawnItem(DOOR,1,h.x+.5,h.y+1.3,h.z+.5)}
   if(CIRC.has(h.b)||isWire(up)||SRC.has(up))setTimeout(()=>recompute(h.x,h.y,h.z),0);
   if(isPlant(up)){const k2=MK(h.x,h.y+1,h.z);plants.delete(k2);setBlock(h.x,h.y+1,h.z,AIR);if(survival())for(const[id,n]of(up===TORCH?[[TORCH,1]]:drops(up)))spawnItem(id,n,h.x+.5,h.y+1.3,h.z+.5)}});
   if(survival()){
-    if(canHarvest(h.b)){const fo=FORTUNE.has(h.b)?enchOf(inv[slot],'luck'):0;
-      for(const[id,n]of drops(h.b))spawnItem(id,n+(fo?Math.floor(Math.random()*(fo+1)):0),h.x+.5,h.y+.4,h.z+.5);
-      if(XPORE[h.b])spawnXP(h.x+.5,h.y+.5,h.z+.5,XPORE[h.b]+Math.random()*2)}
+    if(canHarvest(h.b)){const sk=silky(h.b),fo=!sk&&FORTUNE.has(h.b)?enchOf(inv[slot],'luck'):0;
+      if(sk)achieve('silk');for(const[id,n]of sk?[[h.b,1]]:drops(h.b))spawnItem(id,n+(fo?Math.floor(Math.random()*(fo+1)):0),h.x+.5,h.y+.4,h.z+.5);
+      if(XPORE[h.b]&&!sk)spawnXP(h.x+.5,h.y+.5,h.z+.5,XPORE[h.b]+Math.random()*2)}
     if(BL[h.b].hard>0&&toolOf(inv[slot]))wearTool();
     P.exh+=.005}}
 

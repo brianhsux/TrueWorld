@@ -36,7 +36,7 @@ function physics(dt){
   const sh=keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>.96;
   const fw=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y,st=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   P.sprint=sh&&fw>.3&&(!survival()||P.food>6);
-  const sp=P.broom?(sh?20:13):P.fly?(sh?26:11):(P.sprint?6.4:4.4)*(P.water?(P.lava?.35:hasTide()?1.1:dolT>0?1.25:.6):1)*(fxOn('speed')?1.35:1)*(blocking()?.45:1)*(P.web?.18:1)*(P.qs?.22:1)*(P.ground&&getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===SOULS?.6:1)*(P.bush?.45:1)*(P.silkT>0?.45:1);
+  const sp=P.broom?(sh?20:13):P.fly?(sh?26:11):(P.sprint?6.4:4.4)*(P.water?(P.lava?.35:hasTide()?1.1:dolT>0?1.25:.6):1)*(fxOn('speed')?1.35:1)*(P.water?1:1+.08*wornEnch(3,'swift'))*(blocking()?.45:1)*(P.web?.18:1)*(P.qs?.22:1)*(P.ground&&getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===SOULS?.6:1)*(P.bush?.45:1)*(P.silkT>0?.45:1);
   let wx=-sy*fw+cy*st,wz=-cy*fw-sy*st;const l=Math.hypot(wx,wz);if(l){const m=Math.min(1,l)*sp/l;wx*=m;wz*=m}
   const onIce=P.ground&&[ICE,PICE].includes(getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z)));
   const k=Math.min(1,dt*(P.fly?8:onIce?1.6:P.ground?16:5));P.v.x+=(wx-P.v.x)*k;P.v.z+=(wz-P.v.z)*k;
@@ -60,7 +60,7 @@ function physics(dt){
   // 消耗：衝刺與游泳會更快餓
   const moved=Math.hypot(P.p.x-ox,P.p.z-oz);ST.walk+=moved;P.exh+=moved*(P.sprint?.1:P.water?.015:0);
   // 摔落傷害
-  if(P.ground&&!wasGround&&P.fallY!==null&&!P.fly&&!P.water){const d=P.fallY-P.p.y-(fxOn('jump')?3:0)-(fxOn('slowfall')?999:0)-(P.windS?8:0);P.windS=0;const onDrip=getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===DRIPU;if(onDrip&&d>1.2)damage(Math.max(2,Math.floor(d*2-2)),'摔在石筍上');else if(d>3.4)damage(Math.floor(d-3),'從高處摔落')}
+  if(P.ground&&!wasGround&&P.fallY!==null&&!P.fly&&!P.water){const d=P.fallY-P.p.y-(fxOn('jump')?3:0)-(fxOn('slowfall')?999:0)-(P.windS?8:0);P.windS=0;const onDrip=getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===DRIPU;if(onDrip&&d>1.2)damage(Math.max(2,Math.floor(d*2-2)),'摔在石筍上');else if(d>3.4)damage(Math.floor((d-3)*(1-.2*wornEnch(3,'feather'))),'從高處摔落')}
   if(P.fly||P.water||P.ladder)P.fallY=null;else if(P.ground)P.fallY=P.p.y;else if(P.fallY===null||P.p.y>P.fallY)P.fallY=P.p.y;
   if(P.p.y<-30){if(survival())damage(999,'掉出了世界');else{P.p.set(...P.spawn);toast('你掉出世界了，已傳送回出生點')}}}
 function unstick(){let n=0;while(n++<H&&(SOLID[getBlock(Math.floor(P.p.x),Math.floor(P.p.y),Math.floor(P.p.z))]||SOLID[getBlock(Math.floor(P.p.x),Math.floor(P.p.y+1),Math.floor(P.p.z))]))P.p.y=Math.floor(P.p.y)+1.01}
@@ -91,7 +91,7 @@ function survivalTick(dt){
   if(P.food<=0){P.starveT+=dt;if(P.starveT>=4){P.starveT=0;if(P.hp>1)damage(1,'餓死了')}}else P.starveT=0;
   P.exh+=dt*.012;
   // 氧氣
-  if(P.eyeWater&&!fxOn('breath')&&!hasTide()){const old=Math.ceil(P.air);P.air-=dt*(armor[0]&&armor[0].id===TSHELL?.3:1);if(Math.ceil(P.air)!==old)statsDirty=true;
+  if(P.eyeWater&&!fxOn('breath')&&!hasTide()){const old=Math.ceil(P.air);P.air-=dt*(armor[0]&&armor[0].id===TSHELL?.3:1)/(1+wornEnch(0,'breath'));if(Math.ceil(P.air)!==old)statsDirty=true;
     if(P.air<=0){P.air=0;P.drownT+=dt;if(P.drownT>=1){P.drownT=0;damage(2,'溺水了')}}}
   else if(P.air<10){P.air=Math.min(10,P.air+dt*4);statsDirty=true;P.drownT=0}
   // 岩漿與著火：碰到岩漿會燒 8 秒，跳進水裡才會熄

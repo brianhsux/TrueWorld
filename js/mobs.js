@@ -489,7 +489,7 @@ function tickMobs(dt){
       if(mb.ground){want=0;if(mb.hopT<=0){mb.hopT=ch?.9+Math.random()*.6:2+Math.random()*3;face=ch?Math.atan2(dx,dz):Math.random()*6.28;mb.yaw=face;
           mb.v.y=D.w>.8?7.6:6.4;mb.v.x=Math.sin(face)*D.speed;mb.v.z=Math.cos(face)*D.speed;mobSound(mb,.3)}else face=mb.yaw}
       else{face=mb.yaw;want=D.speed}
-      if(ch&&dist<D.w/2+.6&&Math.abs(dy)<1.2&&mb.atkT<=0){mb.atkT=1;petsDefend(mb);if(shieldBlock(p.x,p.z)){mb.v.x-=dx/(dist||1)*4;mb.v.z-=dz/(dist||1)*4}else{damage(survival()?armorHit(D.dmg):D.dmg,D.why);if(D.poison)poisonP(D.poison)}}
+      if(ch&&dist<D.w/2+.6&&Math.abs(dy)<1.2&&mb.atkT<=0){mb.atkT=1;petsDefend(mb);if(shieldBlock(p.x,p.z)){mb.v.x-=dx/(dist||1)*4;mb.v.z-=dz/(dist||1)*4}else{damage(survival()?armorHit(D.dmg):D.dmg,D.why);if(D.poison)poisonP(D.poison);thornsHit(mb)}}
       mb.R.root.scale.y=(D.scale||1)*(mb.ground?.85+.15*Math.min(1,Math.max(0,mb.hopT)):1.15)}
     if(mb.type==='wolf'&&(mb.tame||mb.angry)){custom=true;
       let tgt=null;
@@ -513,7 +513,7 @@ function tickMobs(dt){
     else if(chasing&&D.ranged){face=Math.atan2(dx,dz);want=dist>11?D.speed:dist<6?-D.speed*.7:0;
       if(dist<18&&mb.atkT<=0&&canSee(mb)&&D.snow){mb.atkT=3+Math.random();throwSnow(mb,dx,dy,dz,dist);mb.swing=.4}else if(dist<16&&mb.atkT<=0&&canSee(mb)&&D.potion){mb.atkT=2.6+Math.random();throwPotion(mb,dx,dy,dz,dist);mb.swing=.3}else if(dist<16&&mb.atkT<=0&&canSee(mb)){mb.atkT=2+Math.random();shootArrow(new THREE.Vector3(p.x,p.y+1.5,p.z),new THREE.Vector3(dx,dy-.3+dist*dist/36,dz),18,mb);mb.swing=.3}}
     else if(chasing){face=Math.atan2(dx,dz);want=dist>D.w/2+.5?D.speed:0;
-      if(dist<(D.w/2+.75)&&Math.abs(dy)<1.6&&mb.atkT<=0){mb.atkT=1;petsDefend(mb);if(shieldBlock(p.x,p.z)){mb.v.x-=dx/(dist||1)*4;mb.v.z-=dz/(dist||1)*4}else{damage(survival()?armorHit(D.dmg):D.dmg,D.why);if(D.poison)poisonP(D.poison)};if(D.fire&&survival())P.fire=Math.max(P.fire,4);if(P.hurtT>.45){P.v.x+=dx/(dist||1)*5;P.v.z+=dz/(dist||1)*5;P.v.y=Math.max(P.v.y,5)}if(mb.R.arms)mb.swing=.3}}
+      if(dist<(D.w/2+.75)&&Math.abs(dy)<1.6&&mb.atkT<=0){mb.atkT=1;petsDefend(mb);if(shieldBlock(p.x,p.z)){mb.v.x-=dx/(dist||1)*4;mb.v.z-=dz/(dist||1)*4}else{damage(survival()?armorHit(D.dmg):D.dmg,D.why);if(D.poison)poisonP(D.poison);thornsHit(mb)};if(D.fire&&survival())P.fire=Math.max(P.fire,4);if(P.hurtT>.45){P.v.x+=dx/(dist||1)*5;P.v.z+=dz/(dist||1)*5;P.v.y=Math.max(P.v.y,5)}if(mb.R.arms)mb.swing=.3}}
     else if(mb.panic>0){face=Math.atan2(-dx,-dz)+Math.sin(mb.panic*3)*.5;want=D.speed*1.6}
     else{mb.wanderT-=dt;if(mb.wanderT<=0){mb.wanderT=2+Math.random()*5;mb.move=Math.random()<.55;mb.dir=Math.random()*6.28}
       if(mb.home&&Math.hypot(mb.home[0]-p.x,mb.home[2]-p.z)>16){mb.dir=Math.atan2(mb.home[0]-p.x,mb.home[2]-p.z);mb.move=true}
