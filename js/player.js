@@ -36,7 +36,7 @@ function physics(dt){
   const sh=keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>.96;
   const fw=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y,st=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   P.sprint=sh&&fw>.3&&(!survival()||P.food>6);
-  const sp=P.broom||P.drg?(P.drg?(sh?22:14):sh?20:13):P.fly?(sh?26:11):(P.sprint?6.4:4.4)*(P.water?(P.lava?.35:hasTide()?1.1:dolT>0?1.25:.6)*(ST.kheart&&!P.lava?1.3:1)*(mus('sea')?1.1:1):1)*(fxOn('speed')?1.35:1)*(P.water?1:1+.08*wornEnch(3,'swift'))*(tower?1+.1*tb('swift'):1)*(P.fly||P.broom?1:(1+.04*tal('step'))*(setOn('leather')?1.08:1)*(mus('deep')?1.04:1)*(mzSand()?1.15:1))*(blocking()?.45:1)*(P.web?.18:1)*(P.qs?.22:1)*(P.ground&&getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===SOULS?.6:1)*(P.bush?.45:1)*(P.silkT>0?.45:1);
+  const sp=P.broom||P.drg?(P.drg?(sh?22:14):sh?20:13):P.fly?(sh?26:11):(P.sprint?6.4:4.4)*(P.water?(P.lava?.35:hasTide()?1.1:dolT>0?1.25:.6)*(ST.kheart&&!P.lava?1.3:1)*(mus('sea')?1.1:1):1)*(fxOn('speed')?1.35:1)*(fxOn('rested')&&!P.fly?1.05:1)*(P.water?1:1+.08*wornEnch(3,'swift'))*(tower?1+.1*tb('swift'):1)*(P.fly||P.broom?1:(1+.04*tal('step'))*(setOn('leather')?1.08:1)*(mus('deep')?1.04:1)*(mzSand()?1.15:1))*(blocking()?.45:1)*(P.web?.18:1)*(P.qs?.22:1)*(P.ground&&getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===SOULS?.6:1)*(P.bush?.45:1)*(P.silkT>0?.45:1);
   let wx=-sy*fw+cy*st,wz=-cy*fw-sy*st;const l=Math.hypot(wx,wz);if(l){const m=Math.min(1,l)*sp/l;wx*=m;wz*=m}
   const onIce=P.ground&&[ICE,PICE].includes(getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z)));
   const k=Math.min(1,dt*(P.fly?8:onIce?1.6:P.ground?16:5));P.v.x+=(wx-P.v.x)*k;P.v.z+=(wz-P.v.z)*k;
