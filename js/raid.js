@@ -7,7 +7,8 @@ const RWAVES=[{bandit:3},{bandit:4,cspider:2},{bandit:4,chief:1}],RAID_R=60;
 let raid=null;
 const heroOn=()=>(ST.heroT||0)>ST.play;
 /* 這筆交易實際要付的數量 */
-const tradeCost=t=>t[0][0]===EMERALD&&heroOn()?Math.ceil(t[0][1]/2):t[0][0]===EMERALD&&curTrade&&PROFS.includes(curTrade.prof)&&repRank()>=3?Math.ceil(t[0][1]*.8):t[0][1];
+const tradeCost=t=>frnCut(t,tradeCost0(t));
+const tradeCost0=t=>t[0][0]===EMERALD&&heroOn()?Math.ceil(t[0][1]/2):t[0][0]===EMERALD&&curTrade&&PROFS.includes(curTrade.prof)&&repRank()>=3?Math.ceil(t[0][1]*.8):t[0][1];
 const raidVillagers=c=>mobs.filter(m=>m.type==='villager'&&!m.dead&&Math.hypot(m.p.x-c[0],m.p.z-c[2])<45);
 function nearVillage(){let b=null,bd=40;for(const c of villages.values()){const d=Math.hypot(c[0]-P.p.x,c[2]-P.p.z);if(d<bd){bd=d;b=c}}return b}
 function useRaidScroll(){if(raid){toast('保衛戰已經在進行了');return false}

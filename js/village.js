@@ -69,7 +69,7 @@ const PROF={
   fletcher:{name:'弓箭手',col:0xd6ccb0,trades:[[[STICK,24],[EMERALD,1]],[[STRING,10],[EMERALD,1]],[[EMERALD,1],[ARROW,12]],[[EMERALD,2],[BOW,1]],[[EMERALD,1],[TORCH,10]],[[ROTTEN,24],[EMERALD,1]],[[EMERALD,5],[MAP,1]],[[EMERALD,3],[COMPASS,1]],[[EMERALD,8],[DISC0,1]],[[EMERALD,5],[RAIDS,1]]]},
   fisher:{name:'漁夫',col:0x3a6a8a,trades:[[[FISH,8],[EMERALD,1]],[[EMERALD,2],[FROD,1]],[[F_CARP,6],[EMERALD,1]],[[F_SALMON,3],[EMERALD,2]],[[F_CLOWN,3],[EMERALD,3]],[[F_TUNA,1],[EMERALD,3]],[[F_EEL,1],[EMERALD,5]],[[F_GOLD,1],[EMERALD,16]],[[EMERALD,1],[KELP,6]]]}};
 const PROFS=Object.keys(PROF);
-function spawnVillager(x,y,z,home){const mb=spawnMob('villager',x,y,z);mb.prof=PROFS[Math.random()*PROFS.length|0];mb.home=home;mb.R.mats[0].color.setHex(PROF[mb.prof].col);return mb}
+function spawnVillager(x,y,z,home){const mb=spawnMob('villager',x,y,z);mb.prof=PROFS[Math.random()*PROFS.length|0];mb.home=home;frnIdentity(mb,home);mb.R.mats[0].color.setHex(PROF[mb.prof].col);return mb}
 let villT=0;
 function tickVillages(dt){
   villT-=dt;if(villT>0)return;villT=2;
@@ -94,11 +94,11 @@ function openTrade(mb){curTrade=mb;openInv(2);$('#invtitle').textContent=mb.prof
 function renderTrade(){
   const box=$('#tradebox');box.hidden=!curTrade;if(!curTrade)return;
   const ic=s=>`<span class="ti">${stackHTML(mkStack(s[0],s[1]),40).replace(/<img/,'<img title="'+iname(s[0])+'"')}${s[1]>1?'':''}</span>`;
-  const h=(PROFS.includes(curTrade.prof)&&survival()?repBar():'')+questRow()+PROF[curTrade.prof].trades.map((t,i)=>repLocked(t)?`<div class="trow no lock">${ic([t[0][0],tradeCost(t)])}<b>→</b>${ic(t[1])}<small><strong>${iname(t[1][0])}</strong><em>聲望到「${REPRANK[t[2]][1]}」才賣</em></small></div>`:`<div class="trow${canTrade(t)?'':' no'}" data-i="${i}">${ic([t[0][0],tradeCost(t)])}<b>→</b>${ic(t[1])}<small><strong>${iname(t[1][0])}${t[1][1]>1?' ×'+t[1][1]:''}</strong><em>要 ${iname(t[0][0])} ×${tradeCost(t)}（有 ${countItem(t[0][0])}）</em></small></div>`).join('');
+  const h=(PROFS.includes(curTrade.prof)&&survival()?repBar():'')+frnRow()+questRow()+PROF[curTrade.prof].trades.map((t,i)=>repLocked(t)?`<div class="trow no lock">${ic([t[0][0],tradeCost(t)])}<b>→</b>${ic(t[1])}<small><strong>${iname(t[1][0])}</strong><em>聲望到「${REPRANK[t[2]][1]}」才賣</em></small></div>`:`<div class="trow${canTrade(t)?'':' no'}" data-i="${i}">${ic([t[0][0],tradeCost(t)])}<b>→</b>${ic(t[1])}<small><strong>${iname(t[1][0])}${t[1][1]>1?' ×'+t[1][1]:''}</strong><em>要 ${iname(t[0][0])} ×${tradeCost(t)}（有 ${countItem(t[0][0])}）</em></small></div>`).join('');
   if(box._h!==h)$('#trows').innerHTML=box._h=h}
 function doTrade(i){
   if(!curTrade)return;const t=PROF[curTrade.prof].trades[i];if(repLocked(t))return;
   if(!canTrade(t)&&survival()){toast('材料不夠：需要 '+iname(t[0][0])+' ×'+tradeCost(t));return}
   if(survival())takeItem(t[0][0],tradeCost(t));
   const s=mkStack(t[1][0],t[1][1]),l=addItem(s.id,s.n,s.d);if(l>0)spawnItem(s.id,l,P.p.x,P.p.y+1.4,P.p.z,undefined,undefined,undefined,s.d);
-  ST.tradeN=(ST.tradeN||0)+1;snd('craft');achieve('trade');addXP(2);if(PROFS.includes(curTrade.prof))addRep(1);renderInv()}
+  ST.tradeN=(ST.tradeN||0)+1;snd('craft');achieve('trade');addXP(2);if(PROFS.includes(curTrade.prof))addRep(1);frnTrade(curTrade);renderInv()}

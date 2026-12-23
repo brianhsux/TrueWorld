@@ -44,7 +44,7 @@
       return}
     if(s.mode==='place'){const c=cellAt(e);if(c&&c.dataset.k!=='pal'&&!(s.half&&c.dataset.k===s.k&&+c.dataset.i===s.i)){last=null;const f=()=>slotClick(c.dataset.k,+c.dataset.i,0);s.half?whole(f):f();say(held)}return}
     if(s.mode)return;
-    if(s.k==='row'){if(s.el.classList.contains('enop'))doEnchant(s.i);else if(s.el.dataset.q)doQuest();else if(s.el.dataset.i!=null)doTrade(s.i);return}
+    if(s.k==='row'){if(s.el.classList.contains('enop'))doEnchant(s.i);else if(s.el.dataset.q)doQuest();else if(s.el.dataset.fg)frnGift(+s.el.dataset.fg);else if(s.el.dataset.i!=null)doTrade(s.i);return}
     tap(s.k,s.i)});
   addEventListener('pointercancel',e=>{if(!g||e.pointerId!==g.id)return;const s=g;finish();if(s.mode==='drag')stash()});
   // 以下會用到較晚載入的 openInv 與格子，等全部腳本載入後再做

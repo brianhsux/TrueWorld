@@ -11,5 +11,5 @@ function questRow(){if(!curTrade)return'';const q=villagerQuest(curTrade);
 function doQuest(){const mb=curTrade,q=mb&&mb.quest;if(!q)return;
   if(countItem(q.id)<q.n&&survival()){toast('還差 '+(q.n-countItem(q.id))+' 個'+iname(q.id));return}
   if(survival())takeItem(q.id,q.n);const l=addItem(EMERALD,q.r);if(l>0)spawnItem(EMERALD,l,P.p.x,P.p.y+1.4,P.p.z);
-  addXP(10);questsDone++;addRep(5);mb.quest=null;mb.questCD=ST.play+90;snd('levelup');glowBurst(mb.p.x,mb.p.y+2.2,mb.p.z,0x60ff80,12,1);
+  addXP(10);questsDone++;addRep(5);frnAdd(mb,6);mb.quest=null;mb.questCD=ST.play+90;snd('levelup');glowBurst(mb.p.x,mb.p.y+2.2,mb.p.z,0x60ff80,12,1);
   toast(`委託完成！拿到綠寶石 ×${q.r}（已完成 ${questsDone} 個委託）`);achieve('quest');if(questsDone>=10)achieve('quest10');dirtySave=true;renderInv()}

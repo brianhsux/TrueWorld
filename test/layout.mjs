@@ -20,6 +20,7 @@ export const SCREENS={
   enchant:()=>{P.lvl=30;curEnch=true;enchPos=[P.p.x|0,P.p.y|0,P.p.z|0];openInv(2)},
   enchantFull:()=>{P.lvl=8;[257,260,263,266].forEach((id,i)=>inv[i]={id,n:1,d:30});curEnch=true;enchPos=[P.p.x|0,P.p.y|0,P.p.z|0];openInv(2);$('#invtitle').textContent='附魔台';eqPut(0)},
   tradeCan:()=>{inv[0]={id:EMERALD,n:9};const m=spawnMob('villager',P.p.x+2,P.p.y,P.p.z);m.prof=Object.keys(PROF)[1];openTrade(m)},
+  tradeFrn:()=>{ST.repGift=(ST.days||0)+1;ST.frd={t9:{p:64,l:(ST.days||0)+1}};const m=spawnMob('villager',P.p.x+2,P.p.y,P.p.z);m.prof='smith';m.tk=9;openTrade(m)},
   tradeRep:()=>{ST.rep=70;ST.repGift=(ST.days||0)+1;const m=spawnMob('villager',P.p.x+2,P.p.y,P.p.z);m.prof='scholar';openTrade(m);$('#trows').scrollTop=1e4},
   trade:()=>{const m=spawnMob('villager',P.p.x+2,P.p.y,P.p.z);m.prof=Object.keys(PROF)[0];openTrade(m)},
   raid:()=>{$('#bossname').textContent='村莊保衛戰・第 1/3 波 6 秒後來襲';$('#bossbar').hidden=false},

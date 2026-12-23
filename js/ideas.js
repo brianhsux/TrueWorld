@@ -48,6 +48,7 @@ const IDEAS=[
   ['mybp','自製藍圖和設計碼',BPRINT,'把自己的房子變成藍圖','掃描蓋好的建築，之後可以一直重蓋',()=>idaDone('bp'),1],
   ['town','自己的村莊',TOWNB,'成立自己的村莊','放下村莊之心，就能邀請村民來住',()=>idaDone('trade')&&idaDone('sleep'),1],
   ['stall','自己的攤位',STALL,'擺一個攤位','把用不到的東西放上去，會有客人來買',()=>idaDone('trade'),1],
+  ['frn1','村民好感度',CAKE,'和村民交朋友','打開交易畫面就能看到他喜歡什麼，一天可以送一份',()=>idaNear('villager'),2],
   ['quest','村民委託',EMERALD,'接一件村民委託','對著村民使用，看看他需要什麼',()=>idaNear('villager'),2],
   ['wish','許願池',EMERALD,'到井邊許願','把一顆綠寶石丟進村莊的井',()=>idaNear('villager')&&idaH(EMERALD),2],
   ['mate','冒險夥伴',ISWORD,'找個夥伴一起走','村莊裡有時會遇到願意同行的人',()=>idaDone('village')&&idaH(EMERALD,8),1],

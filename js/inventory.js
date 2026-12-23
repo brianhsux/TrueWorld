@@ -197,7 +197,7 @@ function slotClick(k,i,btn,shift){
 $('#inv').addEventListener('pointerdown',e=>{
   hx=e.clientX;hy=e.clientY;
   const eo=e.target.closest('.enop');if(eo){e.preventDefault();doEnchant(+eo.dataset.i);return}
-  const tr=e.target.closest('.trow');if(tr){e.preventDefault();if(tr.dataset.q)doQuest();else if(tr.dataset.i!=null)doTrade(+tr.dataset.i);return}
+  const tr=e.target.closest('.trow');if(tr){e.preventDefault();if(tr.dataset.q)doQuest();else if(tr.dataset.fg)frnGift(+tr.dataset.fg);else if(tr.dataset.i!=null)doTrade(+tr.dataset.i);return}
   const c=e.target.closest('.cell');
   if(!c){if(e.target===$('#inv')&&held&&e.button===0){/* 點面板外面：丟出手上物品 */const d=new THREE.Vector3();camera.getWorldDirection(d);spawnItem(held.id,held.n,P.p.x,P.p.y+1.4,P.p.z,d.x*5,2,d.z*5,held.d,held.e).thrown=true;held=null;renderInv()}return}
   e.preventDefault();slotClick(c.dataset.k,+c.dataset.i,e.button,e.shiftKey)});

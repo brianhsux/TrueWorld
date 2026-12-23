@@ -1549,3 +1549,12 @@ body.gkin #cross{filter:drop-shadow(0 0 3px #5dff8a) drop-shadow(0 0 1px #2ce86a
 .kypgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kypgrid button,.kyprow button,.kypw{min-height:50px;border:2px solid #2a1a0c;border-radius:11px;background:linear-gradient(#6d4a2a,#4c321b);color:#fbeed2;font:inherit;font-size:22px;font-weight:700;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.12)}.kypgrid button:active,.kyprow button:active,.kypw:active{transform:translateY(2px)}.kypgrid svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.kypgrid .ok{background:linear-gradient(#7fb858,#4d8433)}.kypgrid .del{background:linear-gradient(#a8603a,#74391e)}
 .kyprow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kyprow.two{grid-template-columns:1fr 1.5fr}.kyprow.two button,.kypw{font-size:14.5px;min-height:44px;padding:4px 8px}.kyprow button.on,.kypw.on{background:linear-gradient(#7fb858,#4d8433)}.kyprow button:disabled,.kypw:disabled{opacity:.45;cursor:default}.kypnum{margin:0;text-align:center;font-size:17px}.kypnum b{font-size:24px;margin-left:6px}
 @media(max-height:440px){#kypbox .board{width:min(520px,100%)}#kypbody:has(.kypgrid){display:grid;grid-template-columns:1fr 1.2fr;align-content:start}.kypgrid{grid-row:1/4;grid-column:2}.kypgrid button{min-height:44px}#kypbox .kyprow.two{grid-template-columns:1fr}}
+
+/* 村民好感度 */
+.frnbox{margin:4px 0;padding:6px 8px;border-radius:8px;background:rgba(80,22,40,.45);border:2px solid #6b2b40}
+.frnh{display:flex;align-items:center;justify-content:space-between;gap:8px}.frnh small{font-size:12px;color:#e8c8d0}.frnh small b{font-size:13px;color:#ffd34d}
+.frnv{display:flex;gap:4px}.frnv i{width:17px;height:16px;background:#4a2a34;clip-path:path('M8.5 15.5 L1.6 8.6 A4.4 4.4 0 0 1 8.5 3.2 A4.4 4.4 0 0 1 15.4 8.6 Z')}.frnv i.on{background:#ff5c86}
+.frnbox p{margin:5px 0 4px;font-size:12px;color:#dcc3c9}
+.frng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.frng .trow,body.touch .frng .trow{margin:0;padding:4px 2px;display:flex;justify-content:center;gap:3px;min-height:44px}
+.frng .trow .ti{width:32px;height:32px;flex:none}.frng .trow .ti img{width:28px;height:28px}
+.frng .trow small{margin:0;text-align:left;font-size:12px;line-height:1.25}
