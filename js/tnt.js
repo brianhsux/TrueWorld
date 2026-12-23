@@ -1,7 +1,7 @@
 'use strict';
 /* 炸藥桶：打火器點燃，約 3 秒後爆炸，會連鎖引爆附近的炸藥桶 */
 const lit=[];
-const BLAST_SAFE=new Set([BEDROCK,OBSIDIAN,PORTAL,WATER,LAVA,CHEST,FURNACE,FURNACE_LIT,DOOR,DOOR_TOP,SPAWNER]);
+const BLAST_SAFE=new Set([BEDROCK,OBSIDIAN,PORTAL,WATER,LAVA,CHEST,FURNACE,FURNACE_LIT,DOOR,DOOR_TOP,SPAWNER,BARREL,DISP,TROUGH,AUTOC]);
 function igniteTNT(x,y,z,fuse=3){
   setBlock(x,y,z,AIR);const m=new THREE.Mesh(blockGeo(TNT),entMat);m.scale.setScalar(1/.26);m.position.set(x+.5,y+.5,z+.5);scene.add(m);
   lit.push({x:x+.5,y,z:z+.5,v:0,fuse,m});snd('fuse')}

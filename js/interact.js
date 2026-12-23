@@ -66,7 +66,7 @@ function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHAR
 const XPORE={[COAL]:1,[DIAORE]:5,[EMORE]:5,[SPAWNER]:18,[QORE]:3},FORTUNE=new Set([COAL,DIAORE,EMORE,QORE,GLOW]);
 function breakBlock(h){
   const key=MK(h.x,h.y,h.z);ST.mined++;if(cropRipe(h.b))ST.harvN=(ST.harvN||0)+1;if(h.b===WAYST)wayBroken(h.x,h.y,h.z);if(h.b===BEENEST)angerBees(h.x+.5,h.y,h.z+.5,16);if(h.b===CAMPFIRE)campBroken(key,h.x,h.y,h.z);if(h.b===JUKEBOX)jukeBroken(key,h.x,h.y,h.z);
-  if(h.b===CHEST||h.b===BARREL||h.b===DISP||h.b===TROUGH){const c=chests.get(key);if(c){for(const s of c.s)if(s)spawnItem(s.id,s.n,h.x+.5,h.y+.5,h.z+.5,undefined,undefined,undefined,s.d,s.e);chests.delete(key);if(curChest===c)setUI(null)}}
+  if(h.b===AUTOC)acBroken(key);if(h.b===CHEST||h.b===BARREL||h.b===DISP||h.b===TROUGH||h.b===AUTOC){const c=chests.get(key);if(c){for(const s of c.s)if(s)spawnItem(s.id,s.n,h.x+.5,h.y+.5,h.z+.5,undefined,undefined,undefined,s.d,s.e);chests.delete(key);if(curChest===c)setUI(null)}}
   plants.delete(key);
   // 門是上下兩格，一起拆
   if(h.b===DOOR||h.b===DOOR_TOP){const oy=h.b===DOOR?h.y+1:h.y-1,ob=getBlock(h.x,oy,h.z);if(ob===DOOR||ob===DOOR_TOP)setBlock(h.x,oy,h.z,AIR);meta.delete(MK(h.x,Math.min(h.y,oy),h.z))}
@@ -187,6 +187,7 @@ function useAction(){
   if(s&&s.id===CART){if(h&&isRail(h.b)){spawnCart(h.x,h.y,h.z);useSelected(1);swing();snd('place')}return}
   if(h&&h.b===COOKPOT&&!sneaking()){openCook(h);swing();return}
   if(h&&h.b===TOWNB&&!sneaking()){useTown(h);swing();return}
+  if(h&&h.b===AUTOC&&!sneaking()){useAutoc(h);swing();return}
   if(h&&h.b===MUSEB&&!sneaking()){useMuseum();swing();return}
   if(h&&h.b===CRAFT){openInv(3);return}
   if(h&&h.b===ENCHANT){curEnch=true;enchPos=[h.x,h.y,h.z];openInv(2);$('#invtitle').textContent='附魔台';return}
