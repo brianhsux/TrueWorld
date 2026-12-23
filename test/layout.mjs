@@ -54,6 +54,7 @@ export const SCREENS={
   ecob:()=>{const S=ecoSt();bestTypes().slice(0,30).forEach((t,i)=>{seenMobs.add(t);if(i%3)S.s[t]=20+i*2});setUI('eco')},
   rdo:()=>{const S=rdSt();S.c=2;S.m=36;S.t['0,0,0']=0;setUI('rdo')},
   paintP:()=>{const c=document.createElement('canvas');c.width=112;c.height=84;const g=c.getContext('2d');g.fillStyle='#7ac';g.fillRect(0,0,112,84);const S=ecoSt(),u=c.toDataURL('image/jpeg',.6);bestTypes().slice(0,14).forEach((t,i)=>{S.s[t]=40+i;S.p[t]=u});openPaint(addDecor({type:'painting',x:0,y:80,z:0,nx:0,nz:1,w:1,seed:4,ax:0,ay:80,az:-1}))},
+  cnn:()=>{const[x,y,z]=T.pad();setBlock(x,y,z-2,CANNON);meta.set(MK(x,y,z-2),8);inv[0]={id:CBALL,n:20};inv[1]={id:POWDER,n:5};cnK=[x,y,z-2];cnLoad(x,y,z-2,CBALL,true);setUI('cnn')},
   bnt:()=>{ST.bntN=9;ST.bntK={bak:2};ST.bnt=['moya',900,900,3,0,-1];ST.bntD=[ST.days||0,2];setUI('bnt')},
   stl:()=>{ST.stallN=70;const k='0,90,0';getChest(k).s.splice(0,5,{id:PEACH,n:40},{id:D_FEAST,n:3},{id:F_TUNA,n:2},{id:BREAD,n:64},{id:COBBLE,n:4});stlK=k;stl(k).m=1234;setUI('stl')},
   arn:()=>{for(const k of['boss','lich','yeti','pharaoh'])achieved.add(k);ST.arn={golem:{s:2,t:{1:62.5,2:128},d:0},lich:{s:3,t:{1:80,2:150,3:240},d:0}};setUI('arn')},

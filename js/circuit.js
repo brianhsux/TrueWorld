@@ -1,6 +1,6 @@
 'use strict';
 /* 電路：電石粉做的導線把拉桿、按鈕、壓力板的訊號傳到燈、門、炸藥桶 */
-const SRC=new Set([LEVER,BUTTON,PLATE,DAYSEN,TARGET,OBSV,GTR,GTN,DRAIL,RDRX]),CIRC=new Set([BELT,RDTX,RDRX,GTR,GTN,DRAIL,OBSV,DISP,TARGET,DAYSEN,WIRE,WIRE_ON,LEVER,BUTTON,PLATE,LAMP,LAMP_ON,TNT,DOOR,DOOR_TOP,PISTON,NOTE]);
+const SRC=new Set([LEVER,BUTTON,PLATE,DAYSEN,TARGET,OBSV,GTR,GTN,DRAIL,RDRX]),CIRC=new Set([CANNON,BELT,RDTX,RDRX,GTR,GTN,DRAIL,OBSV,DISP,TARGET,DAYSEN,WIRE,WIRE_ON,LEVER,BUTTON,PLATE,LAMP,LAMP_ON,TNT,DOOR,DOOR_TOP,PISTON,NOTE]);
 const isWire=b=>b===WIRE||b===WIRE_ON;
 /* 中繼器和反相器的 meta：0–1 輸出方向（北東南西），2–3 延遲段數，4 正在輸出。只從前面送出訊號，只從後面收 */
 const GDIR=[[0,-1],[1,0],[0,1],[-1,0]],GDELAY=[.2,.5,1,2],isGate=b=>b===GTR||b===GTN,gateQ=new Map();
@@ -32,6 +32,7 @@ function device(x,y,z){const b=getBlock(x,y,z);
   else if(b===TNT){if(powered(x,y,z))igniteTNT(x,y,z)}
   else if(b===PISTON)pistonUpdate(x,y,z)
   else if(b===DISP)dispUpdate(x,y,z)
+  else if(b===CANNON)cnPow(x,y,z)
   else if(b===NOTE)noteUpdate(x,y,z)
   else if(b===DOOR||b===DOOR_TOP){const by=b===DOOR?y:y-1;if(getBlock(x,by,z)!==DOOR)return;const k=MK(x,by,z),m=meta.get(k)|0,on=powered(x,by,z)||powered(x,by+1,z),cur=!!(m&4);
     // 只在通電狀態改變時動作，手動開關仍然有效
