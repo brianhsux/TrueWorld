@@ -163,6 +163,7 @@ function useAction(){
   if(s&&s.id===WHISTLE){useWhistle();return}
   if(s&&s.id===WINDB){useWind();return}
   if(s&&s.id===POUCH){openBag(s);return}
+  if(s&&s.id===XCOMP){useExplorer();return}
   if(s&&s.id===BPRINT&&!inTower()){useBlueprint();return}
   if(s&&s.id===TKEY&&!inTower()){useTowerKey();swing();return}
   if(towerSolid(s)){toast('塔裡不能放東西');return}

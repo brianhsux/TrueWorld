@@ -423,6 +423,16 @@ export const cases=[
       addXP(5000);for(let i=0;i<5;i++)talAdd('dig');if(tal('dig')!==3)bad.push('超過上限 '+tal('dig'));for(const k of['might','mana','aim','ore','crop'])for(let i=0;i<3;i++)talAdd(k);if(maxMana()!==m0+6)bad.push('法力上限 '+maxMana());
       const m=spawnMob('zombie',x+2,y,z+2);m.hp=100;hurtMob(m,10,P.p);if(Math.abs(m.hp-87.9)>.01)bad.push('力道沒有加傷 '+m.hp);mode='creative';if(tal('might'))bad.push('創造模式不該有作用');mode='survival';setUI(null);dirtySave=true;save(true);return bad}),'天賦');
     await pg.load();await pg.play();none(await pg.eval(()=>{const bad=[];if(tal('dig')!==3||talSpent()!==18)bad.push('讀檔後天賦不見 '+talSpent());setUI('menu');document.querySelector('#talreset').click();if(talSpent()!==0||talPoints()<18)bad.push('重新分配不對');return bad}),'天賦存檔')}},
+  {name:'探險羅盤：每種地點都找得到、指向最近、抵達、換下一座、存讀檔',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();const bad=[];clearMobs();inv.fill(null);slot=0;ST.xt=0;ST.xf={};ST.xk={};inv[0]={id:XCOMP,n:1};useAction();if(ui!=='xp')bad.push('按使用沒有打開羅盤 '+ui);
+      const miss=[];for(const S of XPS){if(S[0]==='fort')continue;const t=performance.now(),b=xpFind(S[0]),ms=performance.now()-t;if(!b)miss.push(S[1]);if(ms>1500)bad.push(S[1]+' 找太久 '+ms.toFixed(0))}if(miss.length>4)bad.push('太多種找不到：'+miss);
+      if(xpPick('fort'))bad.push('主世界不該找得到異界堡壘');
+      // 用暴力法核對最近的村莊
+      const v=xpFind('village');if(v){let d=1e9;const a=Math.floor(P.p.x)>>4,c=Math.floor(P.p.z)>>4;for(let i=-70;i<=70;i++)for(let j=-70;j<=70;j++){const q=villageAt(a+i,c+j);if(q)d=Math.min(d,Math.hypot(q[0]*16+8-P.p.x,q[1]*16+8-P.p.z))}if(d<1e9&&Math.abs(d-v.d)>1)bad.push('不是最近的村莊 '+v.d+' / '+d)}
+      const k='strong';document.querySelector('[data-xp='+k+']').click();if(ui!==null||!ST.xt)bad.push('選了沒有目標');tickCompass();if(!$('#compass').textContent.includes('地底要塞'))bad.push('上方沒有顯示方向：'+$('#compass').textContent);
+      for(const q of['#starter','#daily','#quest']){const e=$(q);if(!e||e.hidden)continue;const A=e.getBoundingClientRect(),B=$('#compass').getBoundingClientRect();if(A.width&&A.left<B.right&&A.right>B.left&&A.top<B.bottom&&A.bottom>B.top)bad.push('方向提示被'+q+'蓋住')}
+      const a=[...ST.xt];P.p.x=a[0]+3;P.p.z=a[1];P.p.y=90;P.fly=true;xpT=0;tickExplorer(1);if(ST.xt||ST.xk[k]!==1||!achieved.has('xp1'))bad.push('抵達沒有記錄');const n=xpFind(k);if(!n||n.x===a[0]&&n.z===a[1])bad.push('下一座還是同一座');xpPick(k);dirtySave=true;save(true);return bad}),'羅盤');
+    await pg.load();await pg.play();none(await pg.eval(()=>ST.xt&&ST.xt[2]==='strong'&&ST.xk.strong===1?[]:['讀檔後目標不見']),'羅盤存檔')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

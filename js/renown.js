@@ -14,7 +14,7 @@ Object.entries({
   smith:[[[EMERALD,8],[SHIELD,1],1],[[EMERALD,12],[WHISTLE,1],2],[[EMERALD,14],[BARD,1],2],[[EMERALD,18],[DTOOL,1],3],[[EMERALD,30],[TCORE,1],4]],
   fletcher:[[[EMERALD,3],[SPYGLASS,1],1],[[EMERALD,4],[WINDB,6],2],[[EMERALD,12],[TKEY,1],2],[[EMERALD,10],[GLIDER,1],3]],
   fisher:[[[EMERALD,3],[BOAT,1],1],[[EMERALD,8],[FURN0+6,1],2],[[EMERALD,14],[TIDE,1],3],[[EMERALD,26],[TRIDENT,1],4]],
-  scholar:[[[EMERALD,6],[BPRINT,1],1],[[EMERALD,5],[PO_NIGHT,2],1],[[EMERALD,10],[FURN0+5,1],2],[[EMERALD,12],[RKEY,1],3],[[EMERALD,24],[STAMU,1],4]]}).forEach(([k,L])=>PROF[k].trades.push(...L));
+  scholar:[[[EMERALD,6],[BPRINT,1],1],[[EMERALD,7],[XCOMP,1],1],[[EMERALD,5],[PO_NIGHT,2],1],[[EMERALD,10],[FURN0+5,1],2],[[EMERALD,12],[RKEY,1],3],[[EMERALD,24],[STAMU,1],4]]}).forEach(([k,L])=>PROF[k].trades.push(...L));
 const repLocked=t=>survival()&&(t[2]||0)>repRank();
 const REPGIFT=[[BREAD,3],[APPLE,4],[TORCH,8],[ARROW,8],[HONEY,1],[EMERALD,1],[PIE,2],[PO_HEAL,1]];
 function repBar(){const r=repRank(),v=ST.rep||0,lo=REPRANK[r][0],hi=r<4?REPRANK[r+1][0]:lo;return`<div class="repbar"><b>村莊聲望：${REPRANK[r][1]}</b><small>${r<4?'再 '+(hi-v)+' 點升為'+REPRANK[r+1][1]:'最高等級'}</small><i><u style="width:${r<4?((v-lo)/(hi-lo)*100).toFixed(0):100}%"></u></i></div>`}
