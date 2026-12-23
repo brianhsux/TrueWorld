@@ -15,11 +15,13 @@ const DISHES=Object.keys(DISH).map(Number);
 const DISH_FX={haste:'俐落：挖得更快',regen:'回復：慢慢補血',speed:'迅捷：跑得更快',strong:'力量：攻擊更痛',breath:'水下呼吸',guard:'堅韌：受傷減少',jump:'跳躍：跳得更高',fire:'抗火：不怕岩漿'};
 const COOK_T=1.5;let cookPos=null,cookOrder=DISHES,cooking=0,cookT=0,cookRaf=0;
 const dishTime=t=>t>=60?(t/60).toFixed(t%60?1:0)+' 分':t+' 秒';
-function canCook(id){return!survival()||DISH[id].need.every(([i,n])=>countItem(i)>=n)}
+/* 材料寫 FISH 的表示任何魚都行 */
+const haveIng=i=>i===FISH?countFish():countItem(i),ingName=i=>i===FISH?'任何魚':iname(i);
+function canCook(id){return!survival()||DISH[id].need.every(([i,n])=>haveIng(i)>=n)}
 function dishEaten(id){const d=DISH[id];if(!d)return false;for(const k in d.fx)P.fx[k]=Math.max(P.fx[k]||0,d.fx[k]);fxKey='';
   glowBurst(P.p.x,P.p.y+1.2,P.p.z,0xffc860,8,.7);toast('😋 '+iname(id)+'：'+Object.keys(d.fx).map(k=>DISH_FX[k].split('：')[0]).join('、'));if(id===D_FEAST)achieve('feast');return true}
 function cookDone(id){const d=DISH[id];if(!canCook(id))return false;
-  if(survival())for(const[i,n]of d.need)takeItem(i,n);
+  if(survival())for(const[i,n]of d.need)i===FISH?takeFish(n):takeItem(i,n);
   for(const[i,n]of[[id,1],...(d.back&&survival()?[[d.back,1]]:[])]){const l=addItem(i,n);if(l>0)spawnItem(i,l,P.p.x,P.p.y+1,P.p.z)}
   const C=ST.cooked||(ST.cooked={}),first=!C[id];C[id]=(C[id]||0)+1;snd('pop');buzz(12);dirtySave=true;
   if(cookPos)for(let k=0;k<6;k++)glowBurst(cookPos[0]+.5,cookPos[1]+1,cookPos[2]+.5,0xffffff,1,.5);
@@ -30,7 +32,7 @@ function openCook(h){cookPos=h?[h.x,h.y,h.z]:null;cooking=0;cookOrder=[...DISHES
 function renderCook(){const C=ST.cooked||{};$('#cookn').textContent='煮過 '+DISHES.filter(i=>C[i]).length+'/'+DISHES.length;
   $('#cooklist').innerHTML=cookOrder.map(id=>{const d=DISH[id],ok=canCook(id),on=cooking===id;
     return`<div class="dish${ok?' ok':''}"><img src="${iconURL(id,48)}" alt=""><div class="dinfo"><b>${iname(id)}${C[id]?'<i>✓</i>':''}</b><small>${Object.entries(d.fx).map(([k,t])=>DISH_FX[k]+'（'+dishTime(t)+'）').join('、')}</small>
-      <div class="dneed">${d.need.map(([i,n])=>{const have=countItem(i);return`<span class="${have>=n||!survival()?'ok':''}"><img src="${iconURL(i,40)}" alt="">${iname(i)} ${survival()?Math.min(have,99)+'/':'×'}${n}</span>`}).join('')}</div></div>
+      <div class="dneed">${d.need.map(([i,n])=>{const have=haveIng(i);return`<span class="${have>=n||!survival()?'ok':''}"><img src="${iconURL(i,40)}" alt="">${ingName(i)} ${survival()?Math.min(have,99)+'/':'×'}${n}</span>`}).join('')}</div></div>
       <button type="button" data-id="${id}" ${ok&&!cooking?'':'disabled'} aria-label="煮${iname(id)}">${on?'<u></u>煮…':'煮'}</button></div>`}).join('')}
 /* 倒數用真實時間，畫面關掉就取消 */
 function startCook(id){if(cooking||!canCook(id))return;cooking=id;cookT=performance.now();snd('fizz');renderCook();

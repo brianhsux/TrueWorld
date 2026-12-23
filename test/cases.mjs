@@ -275,6 +275,18 @@ export const cases=[
       P.fx={};P.hp=20;P.hurtT=0;damage(6,'測試');const a=20-P.hp;P.hp=20;P.hurtT=0;P.fx.guard=9;damage(6,'測試');if(!(20-P.hp<a))bad.push('堅韌沒有減傷');P.fx={};P.hp=20;
       for(const id of DISHES){if(!IT[id]||!iconURL(id,48))bad.push('缺少料理 '+id);for(const k in DISH[id].fx)if(!DISH_FX[k])bad.push('缺少增益說明 '+k);for(const[i]of DISH[id].need)if(iname(i)==='未知物品')bad.push('缺少材料 '+i)}
       setBlock(x,y,z,AIR);return bad}),'料理')}},
+  {name:'釣魚：依地形、時間和天氣出現不同的魚，記錄尺寸與圖鑑，任何魚都能煮海鮮鍋',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(()=>{const bad=[];T.calm();T.pad();inv.fill(null);ST.fishes=0;const base={bio:'desert',cold:false,night:false,rain:false,storm:false,deep:false};
+      const got=c=>{const s=new Set();for(let i=0;i<6000;i++)s.add(pickFish({...base,...c}));return s};
+      const day=got({bio:'beach'});if(!day.has(F_CLOWN)||day.has(F_SQUIRE)||day.has(F_MOON)||day.has(F_CAT))bad.push('白天海邊的魚不對');
+      if(!got({bio:'beach',rain:true}).has(F_SQUIRE))bad.push('雨天沒有鬼頭刀');if(!got({night:true}).has(F_MOON))bad.push('夜晚沒有月光魚');if(!got({storm:true}).has(F_EEL))bad.push('雷雨沒有電鰻');if(!got({deep:true}).has(F_BLIND))bad.push('地底沒有盲魚');
+      const every=got({bio:'beach',cold:true,night:true,rain:true,storm:true,deep:true});for(const b of['beach','swamp','jungle','cherry','plains'])for(const id of got({bio:b,cold:true}))every.add(id);for(const s of SPECIES)if(!every.has(s[0]))bad.push('釣不到 '+iname(s[0]));
+      const x=Math.floor(P.p.x)+3,y=Math.floor(P.p.y),z=Math.floor(P.p.z);inv[0]=mkStack(FROD,1);slot=0;const n0=ents.length;let n=0;for(let i=0;i<40&&!ST.fishes;i++){castRod();bob.p.set(x,y,z);bob.bite=1;reelIn();n++}
+      if(!ST.fishes)bad.push('收了 '+n+' 次都沒有記錄');if(ents.length<=n0)bad.push('魚沒有飛出來');if(bob)bad.push('浮標沒收回');
+      for(let i=0;i<30;i++)fishCaught(F_TUNA);const t=ST.fishes[F_TUNA];if(!(t[0]>=30&&t[1]>=80&&t[1]<=260))bad.push('尺寸不對 '+t);renderFishes();if(!$('#fishes').textContent.includes('鮪魚')||!/^\d+\/14$/.test($('#fishesn').textContent))bad.push('圖鑑沒有更新');
+      setUI('menu');$('#mtabs [data-t=codex]').click();if(!$('#fishes').offsetHeight)bad.push('圖鑑分頁看不到魚');setUI(null);
+      inv.fill(null);inv[0]={id:F_GOLD,n:1};inv[1]={id:F_CARP,n:2};inv[2]={id:KELP,n:1};inv[3]={id:TOMATO,n:1};if(!canCook(D_SEA))bad.push('別種魚不能煮海鮮鍋');cookDone(D_SEA);if(countItem(F_GOLD)!==1||countItem(F_CARP))bad.push('扣魚的順序不對');
+      if(!SMELT[F_KOI]||PROF.fisher.trades.some(t=>iname(t[0][0])==='未知物品'||iname(t[1][0])==='未知物品'))bad.push('烤魚或漁夫交易不對');return bad}),'釣魚')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

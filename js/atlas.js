@@ -338,7 +338,7 @@ function itemArt(id){
     case'plane':for(let y=0;y<16;y++)for(let X=0;X<16;X++){const a=X-1,b=y-3;if(a>=0&&b>=0&&b<=a*.75&&a<14&&b<11-a*.05){px(X,y,b>a*.45?[200,205,215]:[250,250,248])}}for(let i=0;i<12;i++)px(2+i,4+Math.floor(i*.45),[170,175,190]);break;
     case'bwand':for(let i=0;i<9;i++)px(3+i,14-i,[200,170,110]);for(let y=0;y<16;y++)for(let X=0;X<16;X++){const d=Math.hypot(X-11.5,y-4.5);if(d>2.2&&d<3.4)px(X,y,[120,220,255]);else if(d<=2.2&&(X+y)%3===0)px(X,y,[230,250,255])}break;
     case'rod':for(let i=0;i<12;i++){px(2+i,14-i,HL);px(3+i,14-i,HD)}for(let y=3;y<=12;y++)px(13+(y>9?0:0),y,[220,220,220]);px(13,13,[200,40,40]);px(12,13,[200,40,40]);break;
-    case'fish':for(let y=0;y<16;y++)for(let X=0;X<16;X++){const d=Math.hypot((X-7)/1.7,y-8);if(d<3.6)px(X,y,d>2.9?md:y<7?ml:m)}
+    case'fish':for(let y=0;y<16;y++)for(let X=0;X<16;X++){const d=Math.hypot((X-7)/1.7,y-8);if(d<3.6){const q=it.pat,z=q&&d<=2.9&&(q==='line'?y===8&&X>4:q==='back'?y<7:q==='belly'?y>8:q==='band'?X===5||X===9:(X*5+y*3)%7<2);px(X,y,z?it.c2:d>2.9?md:y<7?ml:m)}}
       for(let k=0;k<4;k++){px(12+k,8-k,md);px(12+k,8+k,md);px(12+k,8,m)}px(4,7,[20,20,20]);px(4,6,[240,240,240]);break;
     case'sugar':{const rr=rng(3);for(let k=0;k<40;k++){const X=4+(rr()*8|0),Y=7+(rr()*6|0)-Math.abs(X-7.5)/2|0;px(X,Y,rr()<.5?[250,250,250]:[220,220,228])}break}
     case'pie':for(let y=0;y<16;y++)for(let X=0;X<16;X++){const d=Math.hypot((X-7.5)/1.4,(y-8.5)*1.1);if(d<5.5)px(X,y,d>4.6?[150,96,40]:y<8?[226,150,50]:[196,120,40])}break;

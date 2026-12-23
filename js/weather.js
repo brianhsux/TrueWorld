@@ -65,11 +65,11 @@ function removeBob(){if(!bob)return;scene.remove(bob.m);scene.remove(bob.ln);bob
 const FISHLOOT=[[FISH,.72],[STRING,.08],[STICK,.06],[ROTTEN,.05],[EMERALD,.04],[BOW,.025],[DIAMOND,.015],[IINGOT,.02]];
 function reelIn(){
   if(!bob)return;
-  if(bob.bite>0){let r=Math.random(),id=FISH;for(const[i,p]of FISHLOOT){if(r<p){id=i;break}r-=p}if(inMagic(bob.p.x))id=magicCatch();
+  if(bob.bite>0){let r=Math.random(),id=FISH;for(const[i,p]of FISHLOOT){if(r<p){id=i;break}r-=p}if(inMagic(bob.p.x))id=magicCatch();else if(id===FISH)id=pickFish(fishCtx(bob.p));
     const lk=enchOf(inv[slot],'luck');if(lk&&Math.random()<lk*.07)id=[EMERALD,DIAMOND,IINGOT,GINGOT][Math.random()*4|0];spawnXP(bob.p.x,bob.p.y+.5,bob.p.z,1+Math.random()*3);
     const d=new THREE.Vector3(P.p.x-bob.p.x,P.p.y+1.2-bob.p.y,P.p.z-bob.p.z);
     spawnItem(id,1,bob.p.x,bob.p.y+.3,bob.p.z,d.x*1.1,d.y*1.1+4,d.z*1.1,id===BOW?IT[BOW].dur:undefined);
-    if(id===FISH)achieve('fish');snd('pop');if(survival())wearTool()}
+    if(FISHY.has(id))achieve('fish');fishCaught(id);snd('pop');if(survival())wearTool()}
   removeBob();swing()}
 function tickFishing(dt){
   if(!bob)return;const s=inv[slot];
@@ -79,7 +79,7 @@ function tickFishing(dt){
     bob.v.multiplyScalar(Math.max(0,1-dt*4));bob.v.y+=((top+.9)-p.y)*dt*30;
     if(!bob.biteT&&!bob.bite)bob.biteT=(5+Math.random()*20)*(rainAmt>.5?.6:1)*(1-enchOf(inv[slot],'lure')*.2);
     if(bob.bite>0){bob.bite-=dt;if(bob.bite<=0){bob.biteT=(5+Math.random()*20)*(rainAmt>.5?.6:1)*(1-enchOf(inv[slot],'lure')*.2)}}
-    else{bob.biteT-=dt;if(bob.biteT<=0){bob.biteT=0;bob.bite=1.1;snd('splash');burst(p.x-.5,p.y-.3,p.z-.5,WATER,10,1.2)}}}
+    else{bob.biteT-=dt;if(bob.biteT<=0){bob.biteT=0;bob.bite=touchMode?1.5:1.1;snd('splash');buzz(40);toast(touchMode?'❗ 上鉤了，點一下收線！':'❗ 上鉤了，按右鍵收線！');burst(p.x-.5,p.y-.3,p.z-.5,WATER,10,1.2)}}}
   else if(b===LAVA){removeBob();return}
   else if(!bob.stuck){bob.v.y-=20*dt;bob.v.multiplyScalar(1-dt*.4)}
   if(!bob.stuck){const n=p.clone().addScaledVector(bob.v,dt);if(SOLID[getBlock(Math.floor(n.x),Math.floor(n.y),Math.floor(n.z))]){bob.stuck=true;bob.v.set(0,0,0)}else p.copy(n)}

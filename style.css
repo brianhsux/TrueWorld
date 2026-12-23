@@ -1231,3 +1231,4 @@ html.bootfail #menu #bootfail{display:block}
 #cookbox{box-sizing:border-box;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 #cookbox .board{max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)))}
 @media(max-width:340px){#cookbox .board{padding:12px 8px}.dish{grid-template-columns:36px minmax(0,1fr) 50px;gap:7px;padding:8px 7px}.dish>img{width:36px;height:36px}}
+#fishes img{width:26px;height:26px;image-rendering:pixelated;vertical-align:middle;margin-right:6px}#fishes div:not(.ok) img{filter:brightness(0);opacity:.55}

@@ -12,5 +12,5 @@ function sealSteer(mb,dt,dist,dx,dz){const t=performance.now()/1000,R=mb.R,inW=g
   if(dist<7&&!(keys.ShiftLeft||keys.ShiftRight)&&!mb.fed){if(mb.wd===undefined||Math.random()<dt)mb.wd=sealWaterDir(mb);const a=mb.wd??Math.atan2(-dx,-dz);
     if(mb.ground&&Math.random()<dt*4)mb.v.y=2.6;R.root.rotation.x=Math.sin(t*12)*.12;return[a,mb.D.speed*1.6]}
   R.root.rotation.x=0;return[mb.yaw,0]}
-function feedSeal(mb,s){if(!s||(s.id!==FISH&&s.id!==FISH_C))return false;if(survival())useSelected(1);refreshHUD();swing();snd('eat');mb.clap=2.5;mb.fed=true;mobSound(mb,1);
+function feedSeal(mb,s){if(!s||(!FISHY.has(s.id)&&s.id!==FISH_C))return false;if(survival())useSelected(1);refreshHUD();swing();snd('eat');mb.clap=2.5;mb.fed=true;mobSound(mb,1);
   glowBurst(mb.p.x,mb.p.y+.9,mb.p.z,0xff7090,6,.5);toast('🦭 海豹開心地拍鰭鼓掌！');achieve('seal');if(Math.random()<.3)spawnItem(PRISM,1,mb.p.x,mb.p.y+.6,mb.p.z);return true}

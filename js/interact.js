@@ -129,11 +129,11 @@ function useAction(){
     if(mb.type==='seal'&&feedSeal(mb,s))return;
     if(mb.type==='monkey'&&feedMonkey(mb,s))return;
     if(mb.type==='wolf'&&!mb.tame&&s&&s.id===BONE){useSelected(1);swing();if(Math.random()<.34)tameWolf(mb);else burst(mb.p.x-.5,mb.p.y+.8,mb.p.z-.5,COBBLE,5,.6);return}
-    if(mb.tame){if(s&&IT[s.id]&&(IT[s.id].art==='meat'||mb.type==='cat'&&(s.id===FISH||s.id===FISH_C))&&mb.hp<mb.D.hp*(mb.type==='wolf'?2.5:1)){mb.hp=Math.min(mb.type==='wolf'?20:mb.D.hp,mb.hp+5);useSelected(1);snd('eat')}else{mb.sit=!mb.sit;mb.target=null;toast(mb.sit?mb.D.name+'坐下了':mb.D.name+'會跟著你走')}swing();return}
+    if(mb.tame){if(s&&IT[s.id]&&(IT[s.id].art==='meat'||mb.type==='cat'&&(FISHY.has(s.id)||s.id===FISH_C))&&mb.hp<mb.D.hp*(mb.type==='wolf'?2.5:1)){mb.hp=Math.min(mb.type==='wolf'?20:mb.D.hp,mb.hp+5);useSelected(1);snd('eat')}else{mb.sit=!mb.sit;mb.target=null;toast(mb.sit?mb.D.name+'坐下了':mb.D.name+'會跟著你走')}swing();return}
     if(mb.type==='cow'&&milkCow(mb,s))return;
     if(mb.type==='moosh'&&s&&s.id===BOTTLE&&!(mb.baby>0)){useSelected(1);if(addItem(STEW,1)>0)spawnItem(STEW,1,P.p.x,P.p.y+1,P.p.z);refreshHUD();swing();snd('splash');achieve('moosh');return}
     const BREED={duck:SEEDS,penguin:FISH,moosh:WHEATI,hedgehog:BERRY,goat:WHEATI,deer:APPLE,axolotl:FISH,camel:CACTUS,fox:BERRY,frog:SLIMEBALL,turtle:FISH,panda:BAMBOO,cow:WHEATI,pig:CARROT,sheep:WHEATI,chicken:SEEDS};
-    if(s&&BREED[mb.type]===s.id){if(!mb.baby&&!(mb.loveCD>0)&&!(mb.love>0)){mb.love=30;useSelected(1);swing();burst(mb.p.x-.5,mb.p.y+mb.D.h,mb.p.z-.5,FLOWER_R,6,.8)}return}}
+    if(s&&(BREED[mb.type]===s.id||BREED[mb.type]===FISH&&FISHY.has(s.id))){if(!mb.baby&&!(mb.loveCD>0)&&!(mb.love>0)){mb.love=30;useSelected(1);swing();burst(mb.p.x-.5,mb.p.y+mb.D.h,mb.p.z-.5,FLOWER_R,6,.8)}return}}
   const cr=cartRay(4);if(cr&&(!h||cr.t<h.t)){mountCart(cr.cart);return}
   if(s&&s.id===SHIELD){raiseShield();return}
   if(s&&s.id===SPYGLASS){useSpy();return}
