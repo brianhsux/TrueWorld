@@ -1,0 +1,10 @@
+'use strict';
+/* 把生態相簿的照片掛到牆上：對掛畫使用，在下面的「照片」挑一張。照片直接存在掛畫的 text（data:image/jpeg…），相簿換了更好的一張也不受影響 */
+const pfrOk=t=>typeof t==='string'&&t.length<14000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(t);
+function pfrTex(u,w){const c=document.createElement('canvas');c.width=128*w;c.height=128;const g=c.getContext('2d'),t=new THREE.CanvasTexture(c),W=c.width;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;
+  const rim=()=>{g.fillStyle='#4a2f17';g.fillRect(0,0,W,128);g.fillStyle='#8a5c30';g.fillRect(3,3,W-6,122);g.fillStyle='#f6f0e0';g.fillRect(9,9,W-18,110)};rim();g.fillStyle='#b9c4c8';g.fillRect(14,14,W-28,100);
+  const im=new Image();im.onload=()=>{const a=(W-28)/100,iw=im.width,ih=im.height,sw=Math.min(iw,ih*a),sh=sw/a;rim();g.imageSmoothingEnabled=true;g.drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,14,14,W-28,100);t.needsUpdate=true};im.src=u;return t}
+{const pt=paintTex;paintTex=function(seed,w,text){return pfrOk(text)?pfrTex(text,w):pt(seed,w,text)}}
+function pfrHang(d,u){if(!d||!decor.includes(d)||!pfrOk(u))return false;pntD=null;d.text=u;scene.remove(d.m);if(d.tex)d.tex.dispose();decorMesh(d);dirtySave=true;snd('place');achieve('gallery');const n=new Set(decor.filter(q=>q.type==='painting'&&pfrOk(q.text)).map(q=>q.text)).size;if(n>=6)achieve('gallery6');return true}
+{const box=document.createElement('div');box.id='pntpho';box.hidden=true;$('#pntart').after(box);const rp=renderPaint;renderPaint=function(){rp();const S=ecoSt(),L=Object.keys(S.p).filter(t=>pfrOk(S.p[t])&&MOBDEF[t]).sort((a,b)=>S.s[b]-S.s[a]).slice(0,40);box.hidden=!L.length;if(box.dataset.k===L.join()+S.n)return;box.dataset.k=L.join()+S.n;box.innerHTML=L.length?'<b>生態照片</b>'+L.map(t=>`<button type="button" data-ph="${t}" aria-label="掛上${MOBDEF[t].name}的照片"><img src="${S.p[t]}" alt=""><span>${MOBDEF[t].name}</span></button>`).join(''):''};
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b)return;e.stopPropagation();const d=pntD,u=ecoSt().p[b.dataset.ph];if(pfrHang(d,u)){setUI(null);toast('掛上了'+MOBDEF[b.dataset.ph].name+'的照片')}})}
