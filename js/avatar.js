@@ -29,9 +29,10 @@ function avPose(dt){if(!av)avBuild();avHold();const B=av.body,sp=Math.hypot(P.p.
   const w=armor[1],wo=w&&(w.id===GLIDER||w.id===VWING);av.wing.forEach((g,i)=>{g.visible=!!wo;const s=i?1:-1;g.rotation.set(0,gl?0:-s*1.25,gl?s*.08:-s*.5);if(wo)g.children[0].material.color.setHex(w.id===VWING?0xb9a4ff:0xd8c8a0)});
   const red=P.hurtT>0,br=Math.max(.35,nightDay()+(1-nightDay())*daylight);for(const m of av.mats)m.emissive.setRGB(red?.55:0,0,0);if(av.obj)av.obj.material.color.setScalar(br)}
 /* 把鏡頭移開，執行 fn，再移回來。被牆擋住就靠近一點，太近就維持第一人稱 */
-function withCam(fn){if(!camOn())return fn(false);const c=camera,R=P.riding?4.6:3.7;avP.copy(c.position);avQ.copy(c.quaternion);c.getWorldDirection(avD);const f=camV===2?1:-1;avE.set(P.p.x,P.p.y+1.62,P.p.z);let d=0;
-  for(let t=.15;t<=R;t+=.15){avT.copy(avE).addScaledVector(avD,f*t);avT.y+=t*.12;if(SOLID[getBlock(Math.floor(avT.x),Math.floor(avT.y),Math.floor(avT.z))]||SOLID[getBlock(Math.floor(avT.x),Math.floor(avT.y-.2),Math.floor(avT.z))])break;d=t}
-  d-=.2;if(d<.9)return fn(false);c.position.copy(avE).addScaledVector(avD,f*d);c.position.y+=d*.12;
+function withCam(fn){if(!camOn())return fn(false);const c=camera,tall=c.aspect<1,R=(P.riding?4.6:3.7)*(tall?1.3:1),up=camV===2?.1:tall?.34:.16; // 直拿手機畫面窄，角色會擋住前面，拉遠也拉高
+  avP.copy(c.position);avQ.copy(c.quaternion);c.getWorldDirection(avD);const f=camV===2?1:-1;avE.set(P.p.x,P.p.y+1.62,P.p.z);let d=0;
+  for(let t=.15;t<=R;t+=.15){avT.copy(avE).addScaledVector(avD,f*t);avT.y+=t*up;if(SOLID[getBlock(Math.floor(avT.x),Math.floor(avT.y),Math.floor(avT.z))]||SOLID[getBlock(Math.floor(avT.x),Math.floor(avT.y-.2),Math.floor(avT.z))])break;d=t}
+  d-=.2;if(d<.9)return fn(false);c.position.copy(avE).addScaledVector(avD,f*d);c.position.y+=d*up;
   // 背後視角對準原本準心看著的地方，準心才不會偏掉
   if(camV===2)c.lookAt(avE.x,avE.y-.25,avE.z);else{const h=ray(9),t=h?h.t:12;avT.copy(avP).addScaledVector(avD,Math.max(1.5,t));c.lookAt(avT)}
   c.updateMatrixWorld();try{return fn(true)}finally{c.position.copy(avP);c.quaternion.copy(avQ);c.updateMatrixWorld()}}
@@ -46,6 +47,6 @@ function drawLook(){const c=$('#lkpic'),x=c.getContext('2d'),R=(col,a,b,w,h)=>{x
 function renderLook(){drawLook();$('#lklist').innerHTML=Object.entries(LKC).map(([k,[n,L]])=>`<div class="lkrow"><b>${n}</b><div>${L.map((c,i)=>`<button type="button" data-lk="${k}${i}" aria-label="${n} ${i+1}" aria-pressed="${look[k]===i}" style="--c:${c}"></button>`).join('')}</div></div>`).join('')}
 {const box=document.createElement('div');box.id='lookbox';box.className='ov';box.hidden=true;box.innerHTML='<div class="board"><div class="ckhead"><h2>角色外觀</h2><button id="lookclose" type="button" aria-label="關閉">✕</button></div><div class="lkwrap"><canvas id="lkpic" width="16" height="32"></canvas><div id="lklist"></div></div></div>';$('#letterbox').after(box);$('#lookclose').addEventListener('click',()=>setUI(started?null:'menu',true));
   box.addEventListener('click',e=>{if(e.target===box){setUI(started?null:'menu');return}const b=e.target.closest('[data-lk]');if(!b)return;const k=b.dataset.lk[0];look[k]=+b.dataset.lk.slice(1);localStorage.setItem('look',JSON.stringify(look));SKIN.set(lkCol('s'));if(av)avBuild();snd('click');renderLook()});
-  SKIN.set(lkCol('s'));const set=document.querySelector('.set'),a=document.createElement('label'),b=document.createElement('div');a.innerHTML='視角<select id="camv"><option value="0">第一人稱</option><option value="1">背後</option><option value="2">正面</option></select>';b.className='lkset';b.innerHTML='<span>角色外觀</span><button type="button" id="lookopen" class="btn2">更換</button>';set.append(a,b);
+  SKIN.set(lkCol('s'));const set=document.querySelector('.set'),a=document.createElement('label'),b=document.createElement('label');a.innerHTML='視角<select id="camv"><option value="0">第一人稱</option><option value="1">背後</option><option value="2">正面</option></select>';b.className='lkset';b.innerHTML='<span>角色外觀</span><button type="button" id="lookopen" class="btn2">更換</button>';set.append(a,b);
   $('#camv').value=camV;$('#camv').addEventListener('change',()=>setCam(+$('#camv').value,true));$('#lookopen').addEventListener('click',()=>setUI('look'));
   addEventListener('load',()=>{const su=setUI;setUI=function(u,...r){if(u==='look')renderLook();return su(u,...r)}})}

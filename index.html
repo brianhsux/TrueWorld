@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <!-- built: inline scripts -->
-<meta name="ver" content="609">
+<meta name="ver" content="610">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>方塊荒原</title>
@@ -4182,11 +4182,13 @@ const TAPR=24,ASSIST=Math.cos(13*Math.PI/180);let aimAsk=false;
 /* 暫時把鏡頭轉向 dir 執行 f，再轉回來：射線、放置、使用都以鏡頭方向為準 */
 function withDir(dir,f){const q=camera.quaternion.clone();camera.lookAt(camera.position.x+dir.x,camera.position.y+dir.y,camera.position.z+dir.z);camera.updateMatrixWorld();
   try{return f()}finally{camera.quaternion.copy(q);camera.updateMatrixWorld()}}
-function screenDir(x,y){const r=canvas.getBoundingClientRect();camera.updateMatrixWorld();return new THREE.Vector3((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2,.5).unproject(camera).sub(camera.position).normalize()}
+/* 第三人稱時畫面是從別的位置看出去的：先用那個鏡頭找到手指點著的東西，再換算成從眼睛看過去的方向 */
+function screenDir(x,y){const r=canvas.getBoundingClientRect(),ex=camera.position.x,ey=camera.position.y,ez=camera.position.z;return withCam(on=>{camera.updateMatrixWorld();const d=new THREE.Vector3((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2,.5).unproject(camera).sub(camera.position).normalize();if(!on)return d;
+  const t=withDir(d,()=>{const h=ray(16),m=mobRay(16);return Math.min(h?h.t+.05:16,m?m.t+.2:16)});return d.multiplyScalar(t).add(camera.position).sub(new THREE.Vector3(ex,ey,ez)).normalize()})}
 /* 手指點到的生物：先看正下方，再看周圍一圈 */
-function mobAtTap(x,y){const max=reach()-1.4;for(let k=-1;k<8;k++){const a=k*Math.PI/4,d=screenDir(x+(k<0?0:Math.cos(a)*TAPR),y+(k<0?0:Math.sin(a)*TAPR));
+function mobAtTap(x,y){const max=hitReach();for(let k=-1;k<8;k++){const a=k*Math.PI/4,d=screenDir(x+(k<0?0:Math.cos(a)*TAPR),y+(k<0?0:Math.sin(a)*TAPR));
     const m=withDir(d,()=>{const m=mobRay(max),h=m&&ray(reach());return m&&(!h||m.t<h.t)?m.mob:null});if(m)return{mob:m,dir:d}}return null}
-const TAPBLOCK=new Set([CRAFT,FURNACE,FURNACE_LIT,CHEST,VCHEST,BARREL,DISP,DOOR,DOOR_TOP,FGATE,TRAPD,LEVER,BUTTON,BED,ENCHANT,ANVIL,GRIND,BREW,BELL,NOTE,JUKEBOX,BUSH_R,WAYST,BEACON,ALCH,COOKPOT,TROUGH]);
+const TAPBLOCK=new Set([CRAFT,FURNACE,FURNACE_LIT,CHEST,VCHEST,BARREL,DISP,DOOR,DOOR_TOP,FGATE,TRAPD,LEVER,BUTTON,BED,ENCHANT,ANVIL,GRIND,BREW,BELL,NOTE,JUKEBOX,BUSH_R,WAYST,BEACON,ALCH,COOKPOT,TROUGH,TOWNB,MUSEB]);
 function tapAt(x,y){if(dead)return;const r=canvas.getBoundingClientRect(),off=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)>TAPR;
   if(smartTouch&&off){const hit=mobAtTap(x,y);
     if(hit){const mb=tapTarget(hit.mob);if(mb){if(attackCool<=0)attackMob(mb)}else if(hit.mob!==P.riding)withDir(hit.dir,useAction);return}
@@ -12051,9 +12053,10 @@ function avPose(dt){if(!av)avBuild();avHold();const B=av.body,sp=Math.hypot(P.p.
   const w=armor[1],wo=w&&(w.id===GLIDER||w.id===VWING);av.wing.forEach((g,i)=>{g.visible=!!wo;const s=i?1:-1;g.rotation.set(0,gl?0:-s*1.25,gl?s*.08:-s*.5);if(wo)g.children[0].material.color.setHex(w.id===VWING?0xb9a4ff:0xd8c8a0)});
   const red=P.hurtT>0,br=Math.max(.35,nightDay()+(1-nightDay())*daylight);for(const m of av.mats)m.emissive.setRGB(red?.55:0,0,0);if(av.obj)av.obj.material.color.setScalar(br)}
 /* 把鏡頭移開，執行 fn，再移回來。被牆擋住就靠近一點，太近就維持第一人稱 */
-function withCam(fn){if(!camOn())return fn(false);const c=camera,R=P.riding?4.6:3.7;avP.copy(c.position);avQ.copy(c.quaternion);c.getWorldDirection(avD);const f=camV===2?1:-1;avE.set(P.p.x,P.p.y+1.62,P.p.z);let d=0;
-  for(let t=.15;t<=R;t+=.15){avT.copy(avE).addScaledVector(avD,f*t);avT.y+=t*.12;if(SOLID[getBlock(Math.floor(avT.x),Math.floor(avT.y),Math.floor(avT.z))]||SOLID[getBlock(Math.floor(avT.x),Math.floor(avT.y-.2),Math.floor(avT.z))])break;d=t}
-  d-=.2;if(d<.9)return fn(false);c.position.copy(avE).addScaledVector(avD,f*d);c.position.y+=d*.12;
+function withCam(fn){if(!camOn())return fn(false);const c=camera,tall=c.aspect<1,R=(P.riding?4.6:3.7)*(tall?1.3:1),up=camV===2?.1:tall?.34:.16; // 直拿手機畫面窄，角色會擋住前面，拉遠也拉高
+  avP.copy(c.position);avQ.copy(c.quaternion);c.getWorldDirection(avD);const f=camV===2?1:-1;avE.set(P.p.x,P.p.y+1.62,P.p.z);let d=0;
+  for(let t=.15;t<=R;t+=.15){avT.copy(avE).addScaledVector(avD,f*t);avT.y+=t*up;if(SOLID[getBlock(Math.floor(avT.x),Math.floor(avT.y),Math.floor(avT.z))]||SOLID[getBlock(Math.floor(avT.x),Math.floor(avT.y-.2),Math.floor(avT.z))])break;d=t}
+  d-=.2;if(d<.9)return fn(false);c.position.copy(avE).addScaledVector(avD,f*d);c.position.y+=d*up;
   // 背後視角對準原本準心看著的地方，準心才不會偏掉
   if(camV===2)c.lookAt(avE.x,avE.y-.25,avE.z);else{const h=ray(9),t=h?h.t:12;avT.copy(avP).addScaledVector(avD,Math.max(1.5,t));c.lookAt(avT)}
   c.updateMatrixWorld();try{return fn(true)}finally{c.position.copy(avP);c.quaternion.copy(avQ);c.updateMatrixWorld()}}
@@ -12068,7 +12071,7 @@ function drawLook(){const c=$('#lkpic'),x=c.getContext('2d'),R=(col,a,b,w,h)=>{x
 function renderLook(){drawLook();$('#lklist').innerHTML=Object.entries(LKC).map(([k,[n,L]])=>`<div class="lkrow"><b>${n}</b><div>${L.map((c,i)=>`<button type="button" data-lk="${k}${i}" aria-label="${n} ${i+1}" aria-pressed="${look[k]===i}" style="--c:${c}"></button>`).join('')}</div></div>`).join('')}
 {const box=document.createElement('div');box.id='lookbox';box.className='ov';box.hidden=true;box.innerHTML='<div class="board"><div class="ckhead"><h2>角色外觀</h2><button id="lookclose" type="button" aria-label="關閉">✕</button></div><div class="lkwrap"><canvas id="lkpic" width="16" height="32"></canvas><div id="lklist"></div></div></div>';$('#letterbox').after(box);$('#lookclose').addEventListener('click',()=>setUI(started?null:'menu',true));
   box.addEventListener('click',e=>{if(e.target===box){setUI(started?null:'menu');return}const b=e.target.closest('[data-lk]');if(!b)return;const k=b.dataset.lk[0];look[k]=+b.dataset.lk.slice(1);localStorage.setItem('look',JSON.stringify(look));SKIN.set(lkCol('s'));if(av)avBuild();snd('click');renderLook()});
-  SKIN.set(lkCol('s'));const set=document.querySelector('.set'),a=document.createElement('label'),b=document.createElement('div');a.innerHTML='視角<select id="camv"><option value="0">第一人稱</option><option value="1">背後</option><option value="2">正面</option></select>';b.className='lkset';b.innerHTML='<span>角色外觀</span><button type="button" id="lookopen" class="btn2">更換</button>';set.append(a,b);
+  SKIN.set(lkCol('s'));const set=document.querySelector('.set'),a=document.createElement('label'),b=document.createElement('label');a.innerHTML='視角<select id="camv"><option value="0">第一人稱</option><option value="1">背後</option><option value="2">正面</option></select>';b.className='lkset';b.innerHTML='<span>角色外觀</span><button type="button" id="lookopen" class="btn2">更換</button>';set.append(a,b);
   $('#camv').value=camV;$('#camv').addEventListener('change',()=>setCam(+$('#camv').value,true));$('#lookopen').addEventListener('click',()=>setUI('look'));
   addEventListener('load',()=>{const su=setUI;setUI=function(u,...r){if(u==='look')renderLook();return su(u,...r)}})}
 //# sourceURL=js/avatar.js

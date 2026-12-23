@@ -6,11 +6,13 @@ const TAPR=24,ASSIST=Math.cos(13*Math.PI/180);let aimAsk=false;
 /* 暫時把鏡頭轉向 dir 執行 f，再轉回來：射線、放置、使用都以鏡頭方向為準 */
 function withDir(dir,f){const q=camera.quaternion.clone();camera.lookAt(camera.position.x+dir.x,camera.position.y+dir.y,camera.position.z+dir.z);camera.updateMatrixWorld();
   try{return f()}finally{camera.quaternion.copy(q);camera.updateMatrixWorld()}}
-function screenDir(x,y){const r=canvas.getBoundingClientRect();camera.updateMatrixWorld();return new THREE.Vector3((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2,.5).unproject(camera).sub(camera.position).normalize()}
+/* 第三人稱時畫面是從別的位置看出去的：先用那個鏡頭找到手指點著的東西，再換算成從眼睛看過去的方向 */
+function screenDir(x,y){const r=canvas.getBoundingClientRect(),ex=camera.position.x,ey=camera.position.y,ez=camera.position.z;return withCam(on=>{camera.updateMatrixWorld();const d=new THREE.Vector3((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2,.5).unproject(camera).sub(camera.position).normalize();if(!on)return d;
+  const t=withDir(d,()=>{const h=ray(16),m=mobRay(16);return Math.min(h?h.t+.05:16,m?m.t+.2:16)});return d.multiplyScalar(t).add(camera.position).sub(new THREE.Vector3(ex,ey,ez)).normalize()})}
 /* 手指點到的生物：先看正下方，再看周圍一圈 */
-function mobAtTap(x,y){const max=reach()-1.4;for(let k=-1;k<8;k++){const a=k*Math.PI/4,d=screenDir(x+(k<0?0:Math.cos(a)*TAPR),y+(k<0?0:Math.sin(a)*TAPR));
+function mobAtTap(x,y){const max=hitReach();for(let k=-1;k<8;k++){const a=k*Math.PI/4,d=screenDir(x+(k<0?0:Math.cos(a)*TAPR),y+(k<0?0:Math.sin(a)*TAPR));
     const m=withDir(d,()=>{const m=mobRay(max),h=m&&ray(reach());return m&&(!h||m.t<h.t)?m.mob:null});if(m)return{mob:m,dir:d}}return null}
-const TAPBLOCK=new Set([CRAFT,FURNACE,FURNACE_LIT,CHEST,VCHEST,BARREL,DISP,DOOR,DOOR_TOP,FGATE,TRAPD,LEVER,BUTTON,BED,ENCHANT,ANVIL,GRIND,BREW,BELL,NOTE,JUKEBOX,BUSH_R,WAYST,BEACON,ALCH,COOKPOT,TROUGH]);
+const TAPBLOCK=new Set([CRAFT,FURNACE,FURNACE_LIT,CHEST,VCHEST,BARREL,DISP,DOOR,DOOR_TOP,FGATE,TRAPD,LEVER,BUTTON,BED,ENCHANT,ANVIL,GRIND,BREW,BELL,NOTE,JUKEBOX,BUSH_R,WAYST,BEACON,ALCH,COOKPOT,TROUGH,TOWNB,MUSEB]);
 function tapAt(x,y){if(dead)return;const r=canvas.getBoundingClientRect(),off=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)>TAPR;
   if(smartTouch&&off){const hit=mobAtTap(x,y);
     if(hit){const mb=tapTarget(hit.mob);if(mb){if(attackCool<=0)attackMob(mb)}else if(hit.mob!==P.riding)withDir(hit.dir,useAction);return}
