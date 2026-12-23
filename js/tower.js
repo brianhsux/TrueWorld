@@ -70,7 +70,7 @@ function tickTower(dt){
   const d0=damage;damage=function(n,why){if(tower&&n<900&&tb('guard'))n=Math.max(1,Math.round(n*Math.pow(.88,tb('guard'))));return d0(n,why)};
   const x0=die;die=function(why){if(towerFall())return;return x0(why)};
   const m0=breakBlock;breakBlock=function(h){if(inTower())return;m0(h)}}
-const towerSolid=s=>inTower()&&s&&(isBlock(s.id)||[WBUCKET,LBUCKET,BUCKET,TKEY,BPRINT].includes(s.id)||s.id>=FURN0&&s.id<FURN0+7);
+const towerSolid=s=>inTower()&&s&&(isBlock(s.id)||[WBUCKET,LBUCKET,BUCKET,TKEY,BPRINT].includes(s.id)||furnK(s.id)>=0);
 function renderTower(){if(!tower)return;const f=tower.got;$('#towern').textContent='清掉第 '+f+' 層・最高 '+(ST.towerBest||0)+' 層';
   $('#towerlist').innerHTML=tower.opts.map(k=>{const[n,t,i]=TWBLESS[k],h=tb(k);return`<button type="button" class="twcard" data-b="${k}"><img src="${iconURL(i,48)}" alt=""><b>${n}${h&&TWBLESS[k][3]<90?' ×'+(h+1):''}</b><small>${t}</small></button>`}).join('');
   $('#towerout small').textContent=towerRewards(f,1+.25*tb('luck')).filter(s=>!s.e).map(s=>iname(s.id)+'×'+s.n).join('、')+(f>=5?'、附魔裝備×'+Math.floor(f/5):'')}
