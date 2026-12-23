@@ -187,6 +187,7 @@ function useAction(){
   if(s&&s.id===CART){if(h&&isRail(h.b)){spawnCart(h.x,h.y,h.z);useSelected(1);swing();snd('place')}return}
   if(h&&h.b===COOKPOT&&!sneaking()){openCook(h);swing();return}
   if(h&&h.b===TOWNB&&!sneaking()){useTown(h);swing();return}
+  if(h&&h.b===MUSEB&&!sneaking()){useMuseum();swing();return}
   if(h&&h.b===CRAFT){openInv(3);return}
   if(h&&h.b===ENCHANT){curEnch=true;enchPos=[h.x,h.y,h.z];openInv(2);$('#invtitle').textContent='附魔台';return}
   if(h&&(h.b===FURNACE||h.b===FURNACE_LIT)){openInv(2,MK(h.x,h.y,h.z));return}

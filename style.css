@@ -1259,13 +1259,13 @@ html.bootfail #menu #bootfail{display:block}
 #tinfo b{font-weight:inherit}
 #pets>div{padding:10px 12px!important}#pets>div::before,#pets>div::after{display:none!important}
 /* ===== 建築藍圖 ===== */
-:is(#bpbox,#xpbox,#townbox){box-sizing:border-box;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-:is(#bpbox,#xpbox,#townbox) .board{width:min(640px,100%);max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));display:flex;flex-direction:column;overflow:hidden;padding:16px 16px 14px;box-sizing:border-box}
-:is(#bplist,#xplist,#townlist){overflow-y:auto;min-height:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));overscroll-behavior:contain;padding:2px}
-:is(#bpclose,#xpclose,#townclose,#lookclose){font-size:0;width:42px;height:42px;padding:0;flex:none;border-radius:50%;display:grid;place-content:center;cursor:pointer;background:radial-gradient(circle at 50% 30%,#c0604a,#7e3324 75%);border:2px solid #2c1d0f;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #2c1d0f}
-:is(#bpclose,#xpclose,#townclose,#lookclose)::before{content:"";width:18px;height:18px;background:linear-gradient(#fff3d6,#fff3d6) center/3px 100% no-repeat,linear-gradient(#fff3d6,#fff3d6) center/100% 3px no-repeat;transform:rotate(45deg)}
-@media(max-height:440px){:is(#bpbox,#xpbox,#townbox) .board{width:min(860px,100%);padding:8px 12px}:is(#bpbox,#xpbox,#townbox) .ckhead{margin-bottom:6px}:is(#bpbox,#xpbox,#townbox) h2{font-size:19px}}
-@media(max-width:340px){:is(#bpbox,#xpbox,#townbox) .board{padding:12px 8px}}
+:is(#bpbox,#xpbox,#townbox,#musbox){box-sizing:border-box;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+:is(#bpbox,#xpbox,#townbox,#musbox) .board{width:min(640px,100%);max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));display:flex;flex-direction:column;overflow:hidden;padding:16px 16px 14px;box-sizing:border-box}
+:is(#bplist,#xplist,#townlist,#muslist){overflow-y:auto;min-height:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));overscroll-behavior:contain;padding:2px}
+:is(#bpclose,#xpclose,#townclose,#lookclose,#musclose){font-size:0;width:42px;height:42px;padding:0;flex:none;border-radius:50%;display:grid;place-content:center;cursor:pointer;background:radial-gradient(circle at 50% 30%,#c0604a,#7e3324 75%);border:2px solid #2c1d0f;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #2c1d0f}
+:is(#bpclose,#xpclose,#townclose,#lookclose,#musclose)::before{content:"";width:18px;height:18px;background:linear-gradient(#fff3d6,#fff3d6) center/3px 100% no-repeat,linear-gradient(#fff3d6,#fff3d6) center/100% 3px no-repeat;transform:rotate(45deg)}
+@media(max-height:440px){:is(#bpbox,#xpbox,#townbox,#musbox) .board{width:min(860px,100%);padding:8px 12px}:is(#bpbox,#xpbox,#townbox,#musbox) .ckhead{margin-bottom:6px}:is(#bpbox,#xpbox,#townbox,#musbox) h2{font-size:19px}}
+@media(max-width:340px){:is(#bpbox,#xpbox,#townbox,#musbox) .board{padding:12px 8px}}
 /* ===== 村莊聲望 ===== */
 .repbar{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline;padding:7px 10px;margin:3px 0;border-radius:6px;background:rgba(40,70,40,.5);border:2px solid #3c6a34}
 .repbar b{font-size:14px;color:#d5f5b0}.repbar small{text-align:right;font-size:12px;color:#e8dcc0}.repbar i{grid-column:1/3;height:6px;border-radius:3px;background:rgba(0,0,0,.45);overflow:hidden}.repbar u{display:block;height:100%;background:linear-gradient(#b8e87a,#6cb03a)}
@@ -1314,3 +1314,7 @@ body.camfront #cross{visibility:hidden}
 .lkset{display:flex;justify-content:space-between;align-items:center;gap:10px}
 @media(max-width:430px){.lkwrap{flex-direction:column}#lkpic{width:72px;height:144px;padding:8px}#lklist{width:100%}}
 @media(max-height:440px){#lkpic{width:72px;height:144px}#lklist{gap:6px;grid-template-columns:1fr 1fr}#lookbox .board{padding:8px 12px}}
+
+/* 展示台 */
+.dneed.mus span{color:#cdb48c}.dneed.mus span:not(.ok):not(.can) img{opacity:.45;filter:grayscale(1)}.dneed.mus span.can{color:#ffe28a}.dneed.mus span.ok{color:#bfe89a}
+#musn{font-size:15px;font-weight:400;color:#f0dcb8}

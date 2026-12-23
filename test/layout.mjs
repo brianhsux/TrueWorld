@@ -25,6 +25,7 @@ export const SCREENS={
   raid:()=>{$('#bossname').textContent='村莊保衛戰・第 1/3 波 6 秒後來襲';$('#bossbar').hidden=false},
   tower:()=>{tower={f:7,b:{luck:1},list:[],st:'pick',max:1,got:7,from:[0,80,0],opts:['bolt','guard','revive']};renderTower();setUI('tower');setTimeout(()=>tower=null,0)},
   menuUpd:()=>{showUpd();setUI('menu')},
+  mus:()=>{ST.mus={n:9};for(const i of[COALI,IINGOT,CINGOT,GINGOT,DIAMOND,EMERALD,SHARD,FISH,INK])ST.mus[i]=1;inv[0]={id:BONE,n:2};inv[1]={id:STRING,n:3};setUI('mus')},
   look:()=>{setUI('look')},
   town:()=>{ST.town={x:0,y:70,z:0,l:3,f:42,r:[['farmer',1],['smith',2],['scholar',3]],s:{[WHEATI]:18,[IINGOT]:9,[COALI]:15,[BOOKI]:3,[PAPER]:12},d:0,n:4};ST.town.e={k:'mkt',d:0,o:[[DIAMOND,1,9],[OBSIDIAN,4,5,1],[PO_HEAL,2,6]]};vlBeds=[1,2,3,4,5,6];inv[0]={id:EMERALD,n:9};setUI('town')},
   townWish:()=>{ST.town={x:0,y:70,z:0,l:3,f:42,r:[['farmer',1],['smith',2],['scholar',3]],s:{[WHEATI]:18,[IINGOT]:9,[COALI]:15,[BOOKI]:3,[PAPER]:12},d:0,n:4};ST.town.e={k:'wish',d:0,q:[BREAD,4,1]};vlBeds=[1,2,3,4,5,6];inv[0]={id:EMERALD,n:9};setUI('town')},
