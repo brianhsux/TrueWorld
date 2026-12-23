@@ -14,7 +14,7 @@ function snbV(dt,fw){const v=P.v,s=Math.hypot(v.x,v.z);
   if(!snbSnow()){const k=Math.min(1,dt*(s>5?2.5:7)),q=fw>0?2.4:fw<0?-1.6:0;v.x+=(-Math.sin(P.yaw)*q-v.x)*k;v.z+=(-Math.cos(P.yaw)*q-v.z)*k;return true}
   const st=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x;let h=s>.4?Math.atan2(v.x,v.z):snbAim(),n=s,t=0;const off=snbWrap(snbAim()-h);if(snb&&snb.sw&&Math.abs(off)<1.05)snb.sw=false;
   if(!(snb&&snb.sw)){const d=snbWrap(snbAim()-st*.75-h);t=clamp(d,-dt*2.7,dt*2.7);h+=t;n*=1-Math.abs(t)*.05}else if(st){t=-st*dt*1.4;h+=t}
-  snbLean+=(clamp(t/dt*n*.02,-.5,.5)-snbLean)*Math.min(1,dt*6);
+  if(dt>0)snbLean+=(clamp(t/dt*n*.02,-.5,.5)-snbLean)*Math.min(1,dt*6);
   n-=(n*.09+.35)*dt;if(fw<-.3)n-=9*dt;else if(fw>.3&&n<(P.sprint?7:5))n+=6*dt;n=clamp(n,0,SNBMX);v.x=Math.sin(h)*n;v.z=Math.cos(h)*n;return true}
 /* 高度變化換成速度 */
 function snbE(dh){const s=Math.hypot(P.v.x,P.v.z);if(s<.3)return;const n=Math.sqrt(Math.max(1.5,s*s+(dh>0?dh*SNBG:dh*SNBG*1.1))),k=Math.min(SNBMX,n)/s;P.v.x*=k;P.v.z*=k}
