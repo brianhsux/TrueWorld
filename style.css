@@ -1572,3 +1572,6 @@ body.touch #hudcards>#bgyhud{order:-1;width:auto}body.touch #hudcards>#bgyhud>b{
 .fwkr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.fwkr button{min-height:44px;padding:2px 4px;border:2px solid #2a1a0c;border-radius:10px;background:linear-gradient(#6d4a2a,#4c321b);color:#f6e4c2;font:inherit;font-size:15px;cursor:pointer}.fwkr button[aria-pressed=true]{border-color:#ffd34d;background:linear-gradient(#8a6236,#654424);color:#fff}.fwkr button.go{background:linear-gradient(#7fb858,#4d8433);color:#fff}
 @media(max-width:420px){.fwkc{grid-template-columns:repeat(5,1fr)}.fwkr button{font-size:14px}}
 @media(max-height:440px){.fwks{grid-template-columns:repeat(8,1fr)}.fwks svg{width:34px}.fwks button{font-size:12px}#fwkbody h3{margin:6px 0 4px}}
+/* 滑雪板 */
+#snbhud{min-width:150px;padding:6px 10px;border-radius:12px;border-left:4px solid #f0b030;background:linear-gradient(rgba(18,44,70,.82),rgba(10,26,46,.84));color:#e8f4ff;font-size:13px}#snbhud[hidden]{display:none}#snbhud b{display:block;font-size:14px}#snbhud span{white-space:pre-line}body.touch #hudcards>#snbhud{order:-1}
+body:not(.touch) :is(#snbhud,#iskhud){position:fixed;right:12px;top:200px;z-index:6;width:190px;box-sizing:border-box;pointer-events:none}#iskhud span{white-space:normal}body.photo :is(#snbhud,#iskhud),body:not(.playing) :is(#snbhud,#iskhud){display:none!important}

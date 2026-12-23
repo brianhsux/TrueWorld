@@ -33,6 +33,7 @@ const IDEAS=[
   ['radio','無線電',RDTX,'讓機關隔空動作','發射器和接收器設成同一個頻道，不用拉電線',()=>idaDone('logic')||idaDone('daysen')||idaH(WIRE,8),1],
   ['brd1','花卉育種',HYB+4,'種出一種新的花','把兩種花種在一起再撒骨粉，說不定會長出新品種',()=>idaH(BONEMEAL)&&[FLOWER_R,FLOWER_Y,FLOWER_B].some(f=>idaH(f)),1],
   ['eco1','生態相機',ECAM,'替動物拍照','做一台生態相機，拍得越好星星越多',()=>idaH(ECAM)||idaH(IINGOT,7)&&idaDay()>1,1],
+  ['snb','滑雪板',SNBD,'從雪山滑下來','皮革靴子、木板和鐵錠做滑雪板，找一條長長的雪坡',()=>idaH(SNBD)||season===3&&idaH(IINGOT),1],
   ['pwg','水車和風力機',WWHEEL,'自己發電','水車靠水、風力機靠風，不用拉桿也有電',()=>idaH(WIRE)||idaDone('disp'),1],
   ['mill','水車和風力機',MILLB,'蓋一座磨坊','電動石磨把小麥磨成麵粉，兩份麵粉就能做麵包',()=>idaDone('pwg'),1],
   ['fwk','煙火大會',FWBOX,'辦一場煙火大會','煙火筒可以選形狀和顏色，多放幾個再一起放',()=>idaH(POWDER)||idaH(ROCKET),1],

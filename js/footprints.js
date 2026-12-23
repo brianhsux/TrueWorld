@@ -5,7 +5,7 @@ const fpTex=(()=>{const c=document.createElement('canvas');c.width=32;c.height=6
 const FPN=48,fprints=[],fpGeo=new THREE.PlaneGeometry(.22,.4);fpGeo.rotateX(-Math.PI/2);
 for(let i=0;i<FPN;i++){const m=new THREE.Mesh(fpGeo,new THREE.MeshBasicMaterial({map:fpTex,transparent:true,opacity:0,depthWrite:false,color:0x506070}));m.visible=false;scene.add(m);fprints.push({m,t:0})}
 let fpI=0,fpD=0,fpSide=1;const fpLast=new THREE.Vector3();const FP_OK=new Set([SNOW,SNOWB,SAND,RSAND]);
-function tickFootprints(dt){if(gfxQ===0)return;const d=Math.hypot(P.p.x-fpLast.x,P.p.z-fpLast.z);
+function tickFootprints(dt){if(gfxQ===0||snb||isk)return;const d=Math.hypot(P.p.x-fpLast.x,P.p.z-fpLast.z);
   if(d>3){fpLast.copy(P.p);fpD=0}else if(P.ground&&!P.fly&&!P.riding){fpD+=d;fpLast.copy(P.p);
     if(fpD>.72){fpD=0;const by=Math.floor(P.p.y-.05),b=getBlock(Math.floor(P.p.x),by,Math.floor(P.p.z));
       if(FP_OK.has(b)){const f=fprints[fpI];fpI=(fpI+1)%FPN;fpSide=-fpSide;const yaw=P.yaw;

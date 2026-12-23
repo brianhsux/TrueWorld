@@ -60,7 +60,7 @@ function frame(now){
   else if(ui==='menu'&&!started){P.yaw+=dt*.05;P.pitch+=(-.18-P.pitch)*dt}
   if(ready&&!dead)safe('survivalTick',()=>survivalTick(live?dt:0),true);
   camShake=Math.max(0,camShake-dt);
-  camera.position.set(P.p.x,P.p.y+1.62,P.p.z);camera.rotation.set(P.pitch+(camShake?Math.sin(now/20)*camShake*.08:0),P.yaw,camShake?Math.sin(now/27)*camShake*.1:0);
+  camera.position.set(P.p.x,P.p.y+1.62,P.p.z);camera.rotation.set(P.pitch+(camShake?Math.sin(now/20)*camShake*.08:0),P.yaw,camShake?Math.sin(now/27)*camShake*.1:0);snbCam(dt);
   const tf=ui==='photo'?baseFov/phZoom:spying()?baseFov/5:ecoOn()?baseFov/ECOZ:baseFov+(P.fly||P.sprint?9:0);if(Math.abs(camera.fov-tf)>.1){camera.fov+=(tf-camera.fov)*Math.min(1,dt*8);camera.updateProjectionMatrix()}
   {const eb=getBlock(Math.floor(camera.position.x),Math.floor(camera.position.y),Math.floor(camera.position.z));P.eyeWater=eb===WATER||eb===KELP}
   P.eyeLava=getBlock(Math.floor(camera.position.x),Math.floor(camera.position.y),Math.floor(camera.position.z))===LAVA;
