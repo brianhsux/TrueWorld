@@ -1,7 +1,7 @@
 'use strict';
 /* 林間光束：晴朗白天走在樹林裡，陽光會從樹冠縫隙斜斜灑下一道道半透明的金色光柱，隨時間緩緩明滅。
    每 0.25 秒在附近隨機找「上方有樹葉、底下是空地」的位置補兩道，最多 22 道；下雨、夜晚、地底或省電模式不顯示 */
-const GR_LEAF=new Set([LEAVES,PINKLEAF,MLEAVES,PINE]),GR_N=22,grays=[];let grT=0;
+const GR_LEAF=new Set([LEAVES,PINKLEAF,MPL,MPL+1,MPL+2,MLEAVES,PINE]),GR_N=22,grays=[];let grT=0;
 const grMat=new THREE.ShaderMaterial({uniforms:{uA:{value:0},uC:{value:new THREE.Color(1,.92,.7)}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false,
   vertexShader:'varying vec2 vU;varying float vF;void main(){vU=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);vF=abs(dot(n,normalize(-mv.xyz)));gl_Position=projectionMatrix*mv;}',
   fragmentShader:'uniform float uA;uniform vec3 uC;varying vec2 vU;varying float vF;void main(){float a=smoothstep(0.,.25,vU.y)*smoothstep(1.,.7,vU.y)*pow(vF,2.)*uA;gl_FragColor=vec4(uC*a,a);}'});

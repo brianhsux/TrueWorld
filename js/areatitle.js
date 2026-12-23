@@ -4,7 +4,7 @@
 const AREA_N={beach:'海灘',badlands:'惡地',plains:'草原',jungle:'叢林',taiga:'針葉林',swamp:'沼澤',desert:'沙漠',mount:'高山',cherry:'櫻花林',icespike:'冰刺平原'};
 let atEl=null,atCur='',atT=0,atShow=0,atCand='',atCandT=0;const atSeen=new Map();
 function areaName(){if(inMagic(P.p.x))return '✨ 魔法秘境';if(inNether(P.p.x))return '🔥 異界・'+NBN[nbio(Math.floor(P.p.x),Math.floor(P.p.z))];if(inTower())return '無盡之塔';if(inVoid(P.p.x))return '🌌 虛空';
-  if(P.p.y<SEA-12&&!P.eyeWater)return '地底洞穴';const c=column(Math.floor(P.p.x),Math.floor(P.p.z));return AREA_N[c.bio]||''}
+  if(P.p.y<SEA-12&&!P.eyeWater)return '地底洞穴';const c=column(Math.floor(P.p.x),Math.floor(P.p.z));const md=c.bio==='plains'?meadow(Math.floor(P.p.x),Math.floor(P.p.z)):'';if(md)achieve(md==='maple'?'maple':'bloomf');return md==='maple'?'楓樹林':md==='bloom'?'花海':AREA_N[c.bio]||''}
 function tickAreaTitle(dt){atT-=dt;if(atShow>0){atShow-=dt;atEl.style.opacity=Math.min(1,atShow/.8,(3.6-atShow)/.6);if(atShow<=0)document.body.classList.remove('attl')}
   if(atT>0||!ready||ui!==null)return;atT=.5;const n=areaName();if(!n||n===atCur){atCand='';return}
   if(n!==atCand){atCand=n;atCandT=0;return}atCandT+=.5;if(atCandT<1.5||toastOn())return; // 要在新區域待 1.5 秒才算進入

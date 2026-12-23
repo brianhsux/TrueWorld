@@ -164,7 +164,7 @@ export const cases=[
   eq(await pg.eval("[...document.querySelectorAll('#blist img')].filter(i=>!i.src.startsWith('data:image')).length"),0,'有圖示是空的')}},
 {name:'存檔：資料庫連線被系統關掉會自動重連；離開頁面時背景寫入中斷不誤報',mobile:true,async run(pg){await pg.load();await pg.play();
   const r=await pg.eval(async()=>{idbDB.close();inv[3]={id:DIRT,n:37};dirtySave=true;save(true);await new Promise(r=>setTimeout(r,1200));const db=await idbReopen(),rec=await new Promise(r=>{const q=db.transaction('save').objectStore('save').get('main');q.onsuccess=()=>r(q.result)});db.close();return[JSON.stringify(idbDecode(rec)).includes('37'),!!$('#savewarn')]});eq(r,[true,false],'重新連線後存進資料庫');
-  eq(await pg.eval(async()=>{const o=writeAll;writeAll=()=>Promise.reject(new Error('中斷'));const w=console.warn;console.warn=()=>{};dirtySave=true;save(true);await new Promise(r=>setTimeout(r,200));const a=[!!$('#savewarn'),dirtySave];writeAll=o;console.warn=w;return a}),[false,true],'有保險檔就不警告，之後重存')}},
+  eq(await pg.eval(async()=>{const o=writeAll;writeAll=()=>Promise.reject(new Error('中斷'));const w=console.warn;console.warn=()=>{};dirtySave=true;save(true);for(let i=0;i<60&&!dirtySave;i++)await new Promise(r=>setTimeout(r,50));const a=[!!$('#savewarn'),dirtySave];writeAll=o;console.warn=w;return a}),[false,true],'有保險檔就不警告，之後重存')}},
 {name:'手機橫拿開鍵盤只剩一小條時，告示牌輸入框和完成鈕都看得到',mobile:true,async run(pg){await pg.load();await pg.play();await pg.size(852,310);
   const r=await pg.eval(()=>{openSign({text:'一\n二\n三'});const h=document.documentElement;h.style.setProperty('--vvh','47px');h.classList.add('kbtiny');const o=['#signtext','#signdone'].map(s=>{const r=$(s).getBoundingClientRect();return r.top>=0&&r.bottom<=47&&r.height>=36});h.classList.remove('kbtiny');return o});eq(r,[true,true],'都在鍵盤上方')}},
 {name:'背包內容改變時，合成書和交易列表沿用原本的格子，亮暗照樣更新',mobile:true,async run(pg){await pg.load();await pg.play();
@@ -1060,7 +1060,7 @@ export const cases=[
     mode='creative';renderIdeas();ck($('#ideas').hidden,'創造模式不出現');mode='survival';return bad}),'推薦')}},
 {name:'建材：新編號、合成、階梯轉角與倒放、台階合併、矮牆玻璃片、存檔',async run(pg){await pg.load();await pg.play();
   const p0=await pg.eval(()=>{T.calm();trySpawn=()=>{};tickDiary=()=>{};inv.fill(null);slot=0;return T.pad()});
-  none(await pg.eval(async([x,y,z])=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};const N=BL.map((d,i)=>i).filter(i=>i>=1024&&BL[i]);ck(N.length>=40,'數量 '+N.length);for(const i of N){ck(isBlock(i)&&PAL.includes(i)&&iconURL(i,32).length>100,'方塊 '+i);ck(RECIPES.some(r=>r.out===i||r.id===i||JSON.stringify(r).includes(String(i))),'沒有配方 '+iname(i))}ck(!isBlock(300)&&!isBlock(566)&&!SOLID[300],'物品不是方塊');
+  none(await pg.eval(async([x,y,z])=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};const N=BL.map((d,i)=>i).filter(i=>i>=1024&&BL[i]);ck(N.length>=40,'數量 '+N.length);for(const i of N){ck(isBlock(i)&&PAL.includes(i)&&iconURL(i,32).length>100,'方塊 '+i);ck(isMapleLeaf(i)||isWFlower(i)||RECIPES.some(r=>r.out===i||r.id===i||JSON.stringify(r).includes(String(i))),'沒有配方 '+iname(i))}ck(!isBlock(300)&&!isBlock(566)&&!SOLID[300],'物品不是方塊');
     batch(()=>{for(let a=-6;a<=6;a++)for(let b=-6;b<=6;b++){setBlock(x+a,y-1,z+b,STONE);for(let c=0;c<5;c++)setBlock(x+a,y+c,z+b,AIR)}});
     const put=(a,b,c,id,m)=>{meta.set(MK(x+a,y+b,z+c),m);setBlock(x+a,y+b,z+c,id)},vol=(a,b,c)=>shapeParts(x+a,y+b,z+c,getBlock(x+a,y+b,z+c)).slice(1).reduce((s,q)=>s+(q[3]-q[0])*(q[4]-q[1])*(q[5]-q[2]),0);
     // 一圈屋簷往中間上升：四個角都是外角；反過來一圈往外上升是內角
@@ -1171,6 +1171,20 @@ export const cases=[
     const nat=build,B=[TORCH,LAMP_ON,STONE,AIR,AIR,GLASS,WIRE_ON,WIRE,PLANKS];let rb=0,df=0;build=c=>{rb++;return nat(c)};for(let i=0;i<120;i++){setBlock(x+(Math.random()*40|0)-20,y+(Math.random()*6|0),z+(Math.random()*40|0)-20,B[Math.random()*B.length|0]);if(i%12)continue;for(const c of near){const q=sig(c);nat(c);if(sig(c)!==q)df++}}ck(!df,'畫面不同 '+df);ck(rb/120<6,'重建太多 '+rb/120);build=nat;
     batch(()=>{for(let a=-20;a<=20;a++)for(let b=-20;b<=20;b++)for(let c=0;c<6;c++)setBlock(x+a,y+c,z+b,AIR)});for(let k=0;k<8;k++){const X=x-16+k*4;meta.set(MK(X+1,y,z+4),1);setBlock(X+1,y,z+4,GTN);for(const[a,b]of[[0,0],[2,0],[2,1],[1,1],[0,1]])setBlock(X+a,y,z+4+b,WIRE);recompute(X,y,z+4);setBlock(X+3,y,z+4,LAMP)}
     let mx=0;const t0=performance.now();for(let i=0;i<240;i++){const t=performance.now();tc(1/60);mx=Math.max(mx,performance.now()-t)}const avg=(performance.now()-t0)/240;ck(avg<8,'閃燈每格 '+avg.toFixed(1)+' ms');for(let i=0;i<60&&lateQ.size;i++)flushLate();ck(!lateQ.size,'還有沒重建的');df=0;for(const c of near){const q=sig(c);nat(c);if(sig(c)!==q)df++}ck(!df,'排隊重建後畫面不同 '+df);return bad}),'方塊更新')}},
+{name:'楓樹林與花海：舊家附近不變、楓木與糖漿、花可以種和做染料',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(async()=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)},wait=async f=>{for(let i=0;i<300&&!f();i++)await new Promise(r=>setTimeout(r,50))};T.calm();trySpawn=()=>{};clearMobs();
+    const find=()=>{const o={};for(let i=0;i<90000&&!(o.maple&&o.bloom);i++){const x=(i%300-150)*16,z=((i/300|0)-150)*16,c=column(x,z);if(c.bio!=='plains'||c.h<SEA+3)continue;const m=meadow(x,z);if(m&&!o[m]&&meadow(x+16,z)===m&&meadow(x,z+16)===m)o[m]=[x,z]}return o};
+    let sd=seed,o;for(let k=0;k<8;k++){o=find();if(o.maple&&o.bloom)break;newWorld(++sd)}if(!o.maple||!o.bloom)return['找不到兩種景色'];
+    // 舊存檔：家在楓樹林裡，讀進來後附近不能變；切換世界（先開新世界再讀檔）也一樣
+    const[hx,hz]=o.maple;edits.set(K(hx>>4,hz>>4),new Map([[5000,PLANKS]]));dirtySave=true;save(true);const s=JSON.parse(lastSaveTxt),old=JSON.parse(lastSaveTxt);delete old.st.mdg;delete old.st.mdo;
+    newWorld(s.seed);meadow(0,0);ck(load(JSON.stringify(old)),'舊檔讀不進來');ck(meadow(hx,hz)==='','舊家旁邊變了');dirtySave=true;save(true);const s2=JSON.parse(lastSaveTxt);ck(s2.st.mdg===1&&s2.st.mdo.length>=9,'名單沒存');newWorld(s.seed);load(JSON.stringify(s2));ck(meadow(hx,hz)==='','第二次讀檔變了');
+    newWorld(s.seed);ck(meadow(hx,hz)==='maple','新世界沒有楓樹林');mode='survival';
+    const go=async([x,z])=>{P.p.set(x+.5,column(x,z).h+6,z+.5);P.v.set(0,0,0);P.fallY=null;P.fly=true;ready=false;tkey='';await wait(()=>ready&&pending===0)},cnt=(x,z,f)=>{let n=0;for(let a=-20;a<=20;a++)for(let b=-20;b<=20;b++){const h=column(x+a,z+b).h;for(let y=h;y<h+12;y++)if(f(getBlock(x+a,y,z+b)))n++}return n};
+    await go(o.bloom);ck(cnt(...o.bloom,isWFlower)>80,'花海沒有花');await go(o.maple);ck(cnt(...o.maple,isMapleLeaf)>60,'沒有楓葉');ck(cnt(...o.maple,b=>b===MAPLE)>5,'沒有楓木');ck(areaName()==='楓樹林'&&achieved.has('maple'),'地區名稱 '+areaName());
+    ck(isLog(MAPLE)&&WOODOF[MAPLE+1]===PLANKS,'楓木不算木頭');
+    // 楓糖漿：一棵樹一天一瓶
+    const[x,y,z]=T.pad();for(let k=0;k<4;k++)setBlock(x,y+k,z-2,MAPLE);setBlock(x,y+4,z-2,MPL);inv.fill(null);slot=0;inv[0]={id:BOTTLE,n:3};const h={x,y,z:z-2,b:MAPLE};tapMaple(h);ck(countItem(SYRUP)===1&&countItem(BOTTLE)===2,'裝不到糖漿');tapMaple(h);ck(countItem(SYRUP)===1,'一天裝了兩次');ST.days=(ST.days||0)+1;tapMaple(h);ck(countItem(SYRUP)===2,'隔天裝不到');setBlock(x+4,y,z,MAPLE);tapMaple({x:x+4,y,z});ck(countItem(SYRUP)===2,'木頭也有糖漿');
+    for(let k=0;k<6;k++){ck(POTTABLE.has(WFL+k)&&COMPOSTABLE.has(WFL+k)&&FLOWERS.has(WFL+k),'花 '+k);ck(drops(WFL+k)[0][0]===WFL+k,'花掉落 '+k)}ck(drops(MAPLE+1)[0][0]===MAPLE+1,'木板掉落');ck(DISH[PANCAKE],'沒有鬆餅');return bad}),'楓樹林')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

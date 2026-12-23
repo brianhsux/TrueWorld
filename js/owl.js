@@ -2,7 +2,7 @@
 /* 貓頭鷹：夜晚的森林裡，樹梢上會停著圓滾滾的貓頭鷹，「咕—咕—」地叫。牠的頭能轉到背後一直盯著你看；靠太近就會無聲地飛到另一棵樹上。天亮後就不見了 */
 let owlT=8;
 function owlPerch(x0,z0){for(let t=0;t<16;t++){const x=Math.floor(x0+(Math.random()-.5)*36),z=Math.floor(z0+(Math.random()-.5)*36);if(!loadedAt(x,z))continue;
-    for(let y=Math.min(H-3,column(x,z).h+16);y>column(x,z).h;y--){const b=getBlock(x,y,z);if(b===LEAVES||b===PINE||b===PINKLEAF||isLog(b)){if(getBlock(x,y+1,z)===AIR&&getBlock(x,y+2,z)===AIR)return[x+.5,y+1,z+.5];break}}}return null}
+    for(let y=Math.min(H-3,column(x,z).h+16);y>column(x,z).h;y--){const b=getBlock(x,y,z);if(b===LEAVES||b===PINE||b===PINKLEAF||isMapleLeaf(b)||isLog(b)){if(getBlock(x,y+1,z)===AIR&&getBlock(x,y+2,z)===AIR)return[x+.5,y+1,z+.5];break}}}return null}
 function owlSteer(mb,dt,dist,dx,dy,dz){mb.spd=0;const t=performance.now()/1000;
   if(mb.R.head){let a=Math.atan2(dx,dz)-mb.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));mb.R.head.rotation.y=a;if(Math.abs(a)>2.2&&dist<10)achieve('owl')}
   if(!mb.perch||dist<3.5&&!mb.flee){const p=owlPerch(mb.p.x,mb.p.z);if(p){mb.perch=p;mb.flee=1}}

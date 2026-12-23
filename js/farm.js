@@ -13,7 +13,7 @@ function getChest(key){let c=chests.get(key);if(!c){c={s:new Array(27).fill(null
 /* 樹苗長成樹（一次重建） */
 function growTree(x,y,z){
   const th=4+(Math.random()*3|0);for(let k=1;k<=th+1;k++){const b=getBlock(x,y+k,z);if(k>0&&b!==AIR&&!isPlant(b)&&b!==LEAVES)return false}
-  const bio=column(x,z).bio,tl=treeLog(bio,x,z),lf=bio==='taiga'?PINE:bio==='cherry'?PINKLEAF:LEAVES;batch(()=>{setBlock(x,y,z,tl);for(let k=1;k<th;k++)setBlock(x,y+k,z,tl);
+  const bio=column(x,z).bio,mp=bio==='plains'&&meadow(x,z)==='maple',tl=mp?MAPLE:treeLog(bio,x,z),lf=mp?mapleLeaf(x,z):bio==='taiga'?PINE:bio==='cherry'?PINKLEAF:LEAVES;batch(()=>{setBlock(x,y,z,tl);for(let k=1;k<th;k++)setBlock(x,y+k,z,tl);
     for(let dy=th-3;dy<=th;dy++){const rad=dy>=th-1?1:2;
       for(let dz=-rad;dz<=rad;dz++)for(let dx=-rad;dx<=rad;dx++){
         if(rad===2&&Math.abs(dx)===2&&Math.abs(dz)===2&&Math.random()<.6)continue;

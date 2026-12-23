@@ -17,6 +17,14 @@ function column(x,z){
   if(bio==='plains'){if(sw>=.5)bio='swamp';else if(hum>.1&&temp>-.02)bio='jungle';else if(hum<-.3&&temp<-.05)bio='cherry'}
   if(h<=SEA-4)h-=trenchDrop(x,z,h);
   return{h,bio,temp,hills,hum}}
+/* 草原裡的兩種景色：楓樹林和花海。舊世界裡蓋過東西的地方（每 128 格一塊，連同周圍一圈）維持原樣，名單記在 ST.mdo */
+let mdoSrc=null,mdoSet=null;
+function meadow(x,z){if(!ST.mdg){const S=new Set();for(const[k,m]of edits){if(!m.size)continue;const[a,b]=k.split(',').map(Number);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)S.add(((a>>3)+i)+','+((b>>3)+j))}ST.mdg=1;ST.mdo=[...S]}
+  const L=ST.mdo||[];if(mdoSrc!==L){mdoSrc=L;mdoSet=new Set(L)}if(mdoSet.size&&mdoSet.has((x>>7)+','+(z>>7)))return'';if((ST.wt|0)===1)return'';
+  const n=N.a.n2(x/210+70,z/210-40);return n>.38?'maple':n<-.38?'bloom':''}
+const mapleLeaf=(x,z)=>MPL+(hash(x,61,z)*3|0);
+const BLOOMN=[WFL,WFL+4,WFL+1,WFL+3,WFL+2,WFL+5];
+const bloomAt=(x,z)=>hash(x,63,z)<.12?BLOOMN[hash(x,64,z)*6|0]:BLOOMN[clamp(Math.floor((N.e.n2(x/26+9,z/26)+.62)/1.24*6),0,5)];
 function cave(x,y,z,h){
   if(y<2||(h>SEA+3?y>h:y>h-6))return false;
   const a=N.a.n3(x/32,y/20,z/32),b=N.b.n3(x/32+31,y/20,z/32);
@@ -54,7 +62,9 @@ function gen(cx,cz){
     const col=x+z*CS,surf=d[col+h*CSCS],up=col+(h+1)*CSCS;
     if(h>SEA&&h+1<H&&(surf===GRASS||surf===SAND||surf===RSAND)){
       const r1=hash(wx,11,wz);
-      if(surf===GRASS&&c.bio==='jungle'&&N.d.n2(wx/16+50,wz/16)>.28&&r1<.3){const th=4+(hash(wx,21,wz)*9|0);for(let k=1;k<=th&&h+k<H-1;k++)d[col+(h+k)*CSCS]=BAMBOO}
+      const md=surf===GRASS&&c.bio==='plains'?meadow(wx,wz):'';if(md==='bloom'&&r1<.46)d[up]=r1<.05?TALLGRASS:bloomAt(wx,wz);
+      else if(md==='maple'&&r1<.06)d[up]=r1<.045?TALLGRASS:r1<.052?MUSH_R:WFL+3;
+      else if(surf===GRASS&&c.bio==='jungle'&&N.d.n2(wx/16+50,wz/16)>.28&&r1<.3){const th=4+(hash(wx,21,wz)*9|0);for(let k=1;k<=th&&h+k<H-1;k++)d[col+(h+k)*CSCS]=BAMBOO}
       else if(surf===GRASS&&c.bio==='jungle'&&r1<.012)d[up]=MELON;
       else if(surf===GRASS&&r1<(c.bio==='plains'||c.bio==='jungle'?.09:c.bio==='cherry'?.06:.03))d[up]=TALLGRASS;
       else if(surf===GRASS&&c.bio==='cherry'&&r1<.075)d[up]=hash(wx,12,wz)<.6?FLOWER_R:FLOWER_B;
@@ -78,6 +88,10 @@ function gen(cx,cz){
     const c=column(wx,wz),h=c.h;if(h<=SEA+1||cave(wx,h,wz,h))continue;
     const fr=Math.max(0,N.e.n2(wx/160,wz/160)),hv=hash(wx,3,wz),tlog=treeLog(c.bio,wx,wz);
     if((c.bio==='swamp'||c.bio==='taiga')&&r<.0035){shroomShape(put,wx,h+1,wz,hv<.5,hv<.5?4+(hv*4|0):5+((hv-.5)*6|0));continue}
+    const md=c.bio==='plains'&&r<.075?meadow(wx,wz):'';
+    if(md==='maple'){if(r>=.014+fr*.02)continue;const th=5+(hv*3|0),lf=mapleLeaf(wx,wz);for(let y=1;y<=th;y++)put(wx,h+y,wz,MAPLE,1);
+      for(let dy=th-2;dy<=th+2;dy++){const rad=[2.3,3.2,3.2,2.3,1.2][dy-th+2];for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){if(dx*dx+dz*dz>rad*rad||dx*dx+dz*dz>rad*rad-2.2&&hash(wx+dx,dy,wz+dz)<.3)continue;put(wx+dx,h+dy,wz+dz,hash(wx+dx,dy+9,wz+dz)<.12?MPL+(lf-MPL+1)%3:lf,0)}}continue}
+    if(md==='bloom'&&r>=.0035)continue;
     if(c.bio==='plains'&&r<.004+fr*.07){
       const th=4+(hv*3|0);for(let y=1;y<=th;y++)put(wx,h+y,wz,tlog,1);
       for(let dy=th-2;dy<=th+1;dy++){const rad=dy>=th?1:2;

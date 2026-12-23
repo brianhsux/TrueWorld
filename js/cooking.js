@@ -14,6 +14,7 @@ const DISH={
   [D_OJ]:{need:[[ORANGE,3],[SUGAR,1]],fx:{haste:180}},
   [D_SALAD]:{need:[[APPLE,1],[PEACH,1],[ORANGE,1],[CHERRY,2]],fx:{speed:180,regen:20}},
   [D_CPIE]:{need:[[CHERRY,4],[WHEATI,2],[SUGAR,1]],fx:{strong:200,jump:120}},
+  [PANCAKE]:{need:[[WHEATI,2],[EGG,1],[MILK,1],[SYRUP,1]],fx:{speed:150,haste:150},back:BOTTLE},
   [NIANGAO]:{need:[[WHEATI,2],[SUGAR,2]],fx:{jump:150}},
   [ZONGZI]:{need:[[WHEATI,2],[PORK,1],[BAMBOO,1]],fx:{strong:120,haste:120}},
   [MOONCAKE]:{need:[[WHEATI,2],[EGG,1],[SUGAR,1]],fx:{night:240}},

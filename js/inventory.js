@@ -38,7 +38,7 @@ shaped(['S S','SSS','S S'],{S:STICK},LADDER,3);
 shaped(['I I',' I '],{I:IINGOT},BUCKET);
 shaped(['  S',' SX','S X'],{S:STICK,X:STRING},FROD);
 shaped([' D ','EOE','OOO'],{D:DIAMOND,E:EMERALD,O:OBSIDIAN},ENCHANT);
-shaped(['F'],{F:FLOWER_R},DYE,2);shaped(['F'],{F:FLOWER_Y},DYE+1,2);shaped(['F'],{F:FLOWER_B},DYE+2,2);shaped(['C','C'],{C:COALI},DYE+4,2);
+shaped(['F'],{F:FLOWER_R},DYE,2);shaped(['F'],{F:FLOWER_Y},DYE+1,2);shaped(['F'],{F:FLOWER_B},DYE+2,2);shaped(['F'],{F:WFL},DYE+2,2);shaped(['F'],{F:WFL+1},DYE,2);shaped(['F'],{F:WFL+2},DYE+1,2);shaped(['F'],{F:WFL+4},DYE+1,3);shaped(['C','C'],{C:COALI},DYE+4,2);
 for(let k=0;k<5;k++){shaped(['WD'],{W:WOOL,D:DYE+k},RWOOL+k);shaped(['W','D'],{W:WOOL,D:DYE+k},RWOOL+k)}for(let k=0;k<4;k++)shaped(['G','T'],{G:SGLASS+k,T:TORCH},NEON+k,2);shaped(['RB','TT'],{R:SGLASS,B:SGLASS+2,T:TORCH},NEON+4,4);for(let k=0;k<5;k++){shaped(['GD'],{G:GLASS,D:DYE+k},SGLASS+k);shaped(['G','D'],{G:GLASS,D:DYE+k},SGLASS+k)}
 shaped(['C'],{C:CANE},SUGAR);
 shaped(['I I','ISI','I I'],{I:IINGOT,S:STICK},RAIL,16);shaped(['G G','GSG','G G'],{G:GINGOT,S:STICK},PRAIL,6);shaped(['I I','III'],{I:IINGOT},CART);shaped(['P P','PPP'],{P:PLANKS},BOAT);

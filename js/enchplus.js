@@ -18,10 +18,10 @@ Object.entries({eff:'挖得更快',sharp:'傷害更高',fire:'讓敵人著火',u
   silk:'挖到方塊原樣',vein:'相連的礦和樹一起採',leech:'打中有機會回血',knock:'把敵人打更遠',loot:'敵人多掉東西',breath:'水裡憋氣更久',thorns:'打你的會受傷',feather:'摔落傷害減少',swift:'走得更快',multi:'一次射三支箭',flame:'讓目標著火',inf:'有一支箭就射不完'}).forEach(([k,d])=>ENCH[k].desc=d);
 const wornEnch=(sl,k)=>enchOf(armor[sl],k);
 /* 絲綢之觸：這些方塊會原樣掉落 */
-const SILK=new Set([GRASS,STONE,GLASS,LEAVES,PINE,PINKLEAF,MLEAVES,COAL,DIAORE,EMORE,QORE,SALTORE,CHORE,GLOW,ICE,BOOKSH,SNOW,MGRASS,MCRYST,AMCLUSTER,MELON,MCAP_R,MCAP_B]);
+const SILK=new Set([GRASS,STONE,GLASS,LEAVES,PINE,PINKLEAF,MPL,MPL+1,MPL+2,MLEAVES,COAL,DIAORE,EMORE,QORE,SALTORE,CHORE,GLOW,ICE,BOOKSH,SNOW,MGRASS,MCRYST,AMCLUSTER,MELON,MCAP_R,MCAP_B]);
 const silky=b=>SILK.has(b)&&enchOf(inv[slot],'silk')>0;
 /* 連鎖採集：挖掉一塊後，相連的同種礦石或樹幹接著一塊塊掉。樹幹要連著樹葉才算，免得拆掉木屋 */
-const VEINORE=new Set([COAL,IRON,GOLD,DIAORE,EMORE,QORE,SALTORE,CHORE,CUORE,MCRYST]),VEINLOG=new Set([LOG,MLOG,...Object.keys(WOODOF).map(Number).filter(isLog)]),VLEAF=new Set([LEAVES,PINE,PINKLEAF,MLEAVES]);
+const VEINORE=new Set([COAL,IRON,GOLD,DIAORE,EMORE,QORE,SALTORE,CHORE,CUORE,MCRYST]),VEINLOG=new Set([LOG,MLOG,...Object.keys(WOODOF).map(Number).filter(isLog)]),VLEAF=new Set([LEAVES,PINE,PINKLEAF,MPL,MPL+1,MPL+2,MLEAVES]);
 let veinQ=[],veinTool=null,veinT=0,veining=false;
 function veinFind(x,y,z,b,max){const seen=new Set([MK(x,y,z)]),q=[[x,y,z]],out=[];let leaf=false;
   for(let i=0;i<q.length&&i<200;i++){const[cx,cy,cz]=q[i];for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const nx=cx+dx,ny=cy+dy,nz=cz+dz,k=MK(nx,ny,nz);if(seen.has(k))continue;const n=getBlock(nx,ny,nz);if(VLEAF.has(n))leaf=true;if(n!==b)continue;seen.add(k);q.push([nx,ny,nz]);if(out.length<max)out.push([nx,ny,nz])}}

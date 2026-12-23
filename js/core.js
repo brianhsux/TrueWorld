@@ -177,8 +177,8 @@ const BXM={st:[STONE,SBRICK,BRICK,SANDSTONE,QBRICK,MBRICK,PRISM,BASALT,SNOWB,VBR
 BXM.st.forEach((m,k)=>defB(BXST+k,nm(m)+'階梯',BL[m].faces,o(m,{shape:'stair'})));BXM.sl.forEach((m,k)=>defB(BXSL+k,nm(m)+'台階',BL[m].faces,o(m,{shape:'slab',h:.5})));BXM.wa.forEach((m,k)=>defB(BXWA+k,nm(m)+'矮牆',BL[m].faces,o(m,{shape:'wall'})))}
 defB(BXPN,'玻璃片',[10,10,10],{transp:1,hard:.3,shape:'pane'});defB(BXPN+1,'鐵欄杆',[303,303,303],{transp:1,hard:3,tool:'pick',need:1,shape:'pane'});
 /* 樹種：每種八個編號（原木、木板、階梯、台階、柵欄、柵欄門，留兩個空位） */
-const BXWD=1136,BXWN=['白樺木','松木','櫻花木','叢林木'],WOODOF={};
-BXWN.forEach((n,k)=>{const i=BXWD+k*8,t=304+k*3,o={transp:1,hard:1,tool:'axe'};defB(i,n+'原木',[t+1,t,t+1],{hard:2,tool:'axe'});defB(i+1,n+'木板',[t+2,t+2,t+2],{...BL[PLANKS],id:i+1,name:n+'木板',faces:[t+2,t+2,t+2]});
+const BXWD=1136,BXWN=['白樺木','松木','櫻花木','叢林木','楓木'],BXWB=[1136,1144,1152,1160,1184],MAPLE=1184,WOODOF={};
+BXWN.forEach((n,k)=>{const i=BXWB[k],t=k<4?304+k*3:334,o={transp:1,hard:1,tool:'axe'};defB(i,n+'原木',[t+1,t,t+1],{hard:2,tool:'axe'});defB(i+1,n+'木板',[t+2,t+2,t+2],{...BL[PLANKS],id:i+1,name:n+'木板',faces:[t+2,t+2,t+2]});
   defB(i+2,n+'階梯',[t+2,t+2,t+2],{...o,shape:'stair'});defB(i+3,n+'台階',[t+2,t+2,t+2],{...o,shape:'slab',h:.5});defB(i+4,n+'柵欄',[t+2,t+2,t+2],{...o,shape:'fence'});defB(i+5,n+'柵欄門',[t+2,t+2,t+2],{...o,shape:'gate'});WOODOF[i]=LOG;WOODOF[i+1]=PLANKS});
 /* 需要「原木」或「木板」的地方，任何樹種都算數 */
 const asId=(have,want)=>have===want||WOODOF[have]===want&&want!==undefined,isLog=b=>b===LOG||WOODOF[b]===LOG;
@@ -194,6 +194,9 @@ const PKW=1171,PKC=1172,PKS=1173,isPark=b=>b>=PKW&&b<=PKS;
 /* 輸送帶（meta 0–3 是前進方向：北東南西）與升降台 */
 const BELT=1174,LIFT=1175;defB(BELT,'輸送帶',[328,327,327],{transp:1,hard:.8,tool:'pick',shape:'belt'});defB(LIFT,'升降台',[329,330,330],{hard:1.2,tool:'pick',light:7});
 const BGTAB=1176;defB(BGTAB,'棋桌',[333,332,8],{transp:1,hard:1,tool:'axe',shape:'bgtab'}); // 棋桌
+/* 楓葉三色與花海的花 */
+const MPL=1192,WFL=1195,WFLN=['薰衣草','粉紅鬱金香','橘色鬱金香','雛菊','向日葵','鈴蘭'];['紅','橘','金'].forEach((n,k)=>defB(MPL+k,n+'楓葉',[337+k,337+k,337+k],{transp:1,hard:.2}));
+WFLN.forEach((n,k)=>defB(WFL+k,n,[340+k,340+k,340+k],{transp:1,solid:0,hard:0,shape:'cross'}));const isMapleLeaf=b=>b>=MPL&&b<MPL+3,isWFlower=b=>b>=WFL&&b<WFL+6;
 const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
 for(let b=0;b<NB;b++){const d=BL[b];if(!d){if(b<256)SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
 AOQ[SPAWNER]=0;AOQ[ICE]=0;
@@ -293,6 +296,7 @@ defI(SNOWBALL,'雪球',{art:'snowball',stack:16});
 defI(FRAME,'物品展示框',{art:'frame'});
 defI(SHARD,'紫水晶碎片',{art:'shard'});
 defI(SPYGLASS,'望遠鏡',{art:'spyglass',stack:1});
+const SYRUP=567,PANCAKE=568;defI(SYRUP,'楓糖漿',{art:'syrup',food:4,sat:1,stack:16});defI(PANCAKE,'楓糖鬆餅',{art:'pancake',food:11,sat:1.3});
 defI(HONEY,'蜂蜜瓶',{art:'honey',food:6,sat:1.2,stack:16});
 defI(SHIELD,'盾牌',{art:'shield',stack:1,dur:200});
 defI(COMPASS,'指南針',{art:'compass',stack:1});

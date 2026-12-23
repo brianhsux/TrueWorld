@@ -43,6 +43,7 @@ function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHAR
     case MELON:return[[MELONS,3+(Math.random()*5|0)]];
     case SNOW:return[[SNOWBALL,1+(Math.random()*3|0)],[DIRT,1]];
     case AMCLUSTER:return[[SHARD,2+(Math.random()*3|0)]];
+    case MPL:case MPL+1:case MPL+2:{const r=Math.random();return r<.07?[[SAPLING,1]]:r<.16?[[STICK,1]]:[]}
     case PINKLEAF:return Math.random()<.1?[[STICK,1]]:[];
     case CHORE:return[[WIRE,4+(Math.random()*2|0)]];
     case WIRE_ON:return[[WIRE,1]];
@@ -229,6 +230,7 @@ function useAction(){
   if(h&&h.b===CAKE&&!(keys.ShiftLeft||keys.ShiftRight)){eatCake(h);return}
   if(h&&h.b===BREW){useBrew(h,s);return}
   if(s&&s.id===BOTTLE&&catchFirefly())return;
+  if(s&&s.id===BOTTLE&&h&&h.b===MAPLE){tapMaple(h);return}
   if(s&&s.id===BOTTLE){const hw=ray(reach(),true);if(hw&&hw.b===WATER){swing();snd('splash');if(survival()){useSelected(1);if(addItem(WBOTTLE,1)>0)spawnItem(WBOTTLE,1,P.p.x,P.p.y+1,P.p.z);refreshHUD()}else{inv[slot]={id:WBOTTLE,n:1};refreshHUD()}}return}
   if(s&&POTIONS[s.id]){drink(s);swing();return}
   if(h&&h.b===CAUL&&useCauldron(h))return;
@@ -289,7 +291,7 @@ if(h.b===TALLGRASS){x=h.x;y=h.y;z=h.z}
   if(s.id===LILY&&getBlock(x,y-1,z)!==WATER)return;
   if(s.id===MSAPL&&![GRASS,DIRT,MGRASS].includes(getBlock(x,y-1,z)))return;
   const FLW=[SAPLING,TALLGRASS,FLOWER_R,FLOWER_Y,FLOWER_B];
-  if(FLW.includes(s.id)&&getBlock(x,y-1,z)!==GRASS&&getBlock(x,y-1,z)!==DIRT)return;
+  if((FLW.includes(s.id)||isWFlower(s.id))&&getBlock(x,y-1,z)!==GRASS&&getBlock(x,y-1,z)!==DIRT)return;
   if((s.id===MUSH_R||s.id===MUSH_B||isRail(s.id))&&!SOLID[getBlock(x,y-1,z)])return;
   if(s.id===CANE){const bl=getBlock(x,y-1,z);if(bl!==CANE){if(bl!==GRASS&&bl!==DIRT&&bl!==SAND)return;
     let wet=false;for(const[ax,az]of[[1,0],[-1,0],[0,1],[0,-1]])if(getBlock(x+ax,y-1,z+az)===WATER)wet=true;if(!wet){toast('甘蔗要種在水邊');return}}}

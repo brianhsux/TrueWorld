@@ -30,3 +30,7 @@ function beeSteer(mb,dt,dist,dx,dy,dz){const p=mb.p;
   mb.rage=0;if(!mb.home)return;const hx=mb.home[0]+.5-p.x,hz=mb.home[2]+.5-p.z,hy=mb.home[1]-1-p.y;
   const night=daylight<.3||rainAmt>.5;
   if(night||hx*hx+hz*hz>49){mb.dir=Math.atan2(hx,hz);mb.ty=clamp(hy,-1.5,1.5)}}
+
+/* 楓糖漿：每棵樹（同一個 x、z）一天可以裝一瓶 */
+function tapMaple(h){const S=ST.syr||(ST.syr={}),k=h.x+','+h.z,d=ST.days||0;if(S[k]===d+1){toast('這棵樹今天裝過了，明天再來');return}let y=h.y,leaf=false;for(let q=1;q<9&&!leaf;q++)leaf=isMapleLeaf(getBlock(h.x+1,y+q,h.z))||isMapleLeaf(getBlock(h.x,y+q,h.z));if(!leaf){toast('要活的楓樹才有糖漿');return}
+  for(const q in S)if(S[q]!==d+1)delete S[q];S[k]=d+1;dirtySave=true;if(survival())useSelected(1);if(addItem(SYRUP,1)>0)spawnItem(SYRUP,1,P.p.x,P.p.y+1,P.p.z);swing();snd('splash');refreshHUD();achieve('syrup')}
