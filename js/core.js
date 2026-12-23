@@ -203,6 +203,7 @@ const HYB=1204,HYBN=['金盞花','紫羅蘭','夜色鬱金香','雙色鬱金香'
 const GHOLE=1201,GTEE=1202,GTURF=1203;defB(GHOLE,'球洞',[346,347,2],{transp:1,hard:.6,shape:'ghole'});defB(GTEE,'發球台',[348,347,2],{hard:.6});defB(GTURF,'人工草皮',[349,347,2],{hard:.5});
 const RDTX=1212,RDRX=1213;defB(RDTX,'無線發射器',[360,362,362],{transp:1,hard:.5,tool:'pick',shape:'radio'});defB(RDRX,'無線接收器',[361,362,362],{transp:1,hard:.5,tool:'pick',shape:'radio'});
 const CANNON=1214;defB(CANNON,'大砲',[380,381,9],{transp:1,hard:1.6,tool:'pick',shape:'cannon'});
+const GIFTB=1215,STOCK=1216,STOCKF=1217;defB(GIFTB,'禮物盒',[385,364,364],{transp:1,hard:.2,shape:'gift'});defB(STOCK,'聖誕襪',[383,383,383],{transp:1,solid:0,hard:.2,shape:'ladder'});defB(STOCKF,'裝了禮物的聖誕襪',[384,384,384],{transp:1,solid:0,hard:.2,shape:'ladder'});
 const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
 for(let b=0;b<NB;b++){const d=BL[b];if(!d){if(b<256)SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
 AOQ[SPAWNER]=0;AOQ[ICE]=0;

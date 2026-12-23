@@ -23,6 +23,7 @@ const IDEAS=[
   ['train','火車',LOCO,'開火車','火車頭可以拉五節車廂，還能自己裝貨卸貨',()=>idaDone('rail')&&idaH(IINGOT,5),1],
   ['logic','中繼器與反相器',GTN,'做一盞會閃的燈','把反相器的輸出用電石粉繞一圈接回後面，它就會一直開開關關',()=>idaH(WIRE,3),1],
   ['belt','輸送帶與升降台',BELT,'做一條輸送帶','後面接箱子、前面接另一個箱子，東西會自己送過去',()=>idaH(BELT)||idaH(LEATHER,3)&&idaH(IINGOT,2)&&idaH(WIRE),1],
+  ['sock','聖誕襪和禮物盒',STOCK,'掛一隻聖誕襪','掛在床附近睡一覺，早上可能會有禮物',()=>sckTime()&&idaDone('sleep')&&idaH(WOOL),1],
   ['cannon','大砲',CANNON,'蓋一座大砲','能裝砲彈、炸藥和煙火，也能把自己射出去',()=>idaH(CANNON)||idaH(POWDER)&&idaH(IINGOT,5),1],
   ['grap','鉤爪',GRAP,'用鉤爪爬上高處','射到牆上就會把你拉過去，高的地方不用再搭梯子',()=>idaH(GRAP)||idaH(IINGOT,3)&&idaH(STRING),1],
   ['radio','無線電',RDTX,'讓機關隔空動作','發射器和接收器設成同一個頻道，不用拉電線',()=>idaDone('logic')||idaDone('daysen')||idaH(WIRE,8),1],

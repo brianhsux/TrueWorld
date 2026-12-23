@@ -289,7 +289,7 @@ function lavaGeo(O,x,y,z,g,skyAt){
     O.i.push(base,base+1,base+2,base+2,base+1,base+3)}}
 function boxGeo(O,x,y,z,t,q,sk,lv,s){
   const U=UV[t];
-  for(let f=0;f<6;f++){const F=FD[f],base=O.p.length/3;
+  for(let f=0;f<6;f++){if((t===383||t===384)&&(s&1?f>1:f<4))continue;/* 聖誕襪只畫正反兩面 */const F=FD[f],base=O.p.length/3;
     for(let k=0;k<4;k++){const c=F.c[k];O.p.push(x+q[0]+c[0]*(q[3]-q[0]),y+q[1]+c[1]*(q[4]-q[1]),z+q[2]+c[2]*(q[5]-q[2]));
       let u=F.uv[k][0],v=F.uv[k][1];if(f===2||f===3){u=s&1?.5:u;v=s&1?v:.5}// 薄邊只取中間一條
       O.u.push(U[0]+(U[2]-U[0])*u,U[1]+(U[3]-U[1])*v);O.a.push(F.sh);O.s.push(sk);O.l.push(lv)}

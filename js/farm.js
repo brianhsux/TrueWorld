@@ -52,4 +52,4 @@ function sleepIn(x,y,z){if(bloodMoon){toast('血月下根本睡不著…');retur
   ST.lastSleep=ST.days||0;
   if(mobs.some(m=>m.D.hostile&&!m.dead&&m.p.distanceTo(P.p)<9)){toast('附近有怪物，現在不能睡！');return}
   const f=$('#sleep');f.style.opacity=1;ui='sleep';
-  setTimeout(()=>{time=.02;for(const m of [...mobs])if(m.D.hostile)removeMob(m);f.style.opacity=0;if(ui!=='sleep')return;ui=null;toast('早安！重生點已設定在床邊');achieve('sleep');dirtySave=true},1500)}
+  setTimeout(()=>{time=.02;for(const m of [...mobs])if(m.D.hostile)removeMob(m);f.style.opacity=0;if(ui!=='sleep')return;ui=null;toast('早安！重生點已設定在床邊');achieve('sleep');dirtySave=true;sckMorning(x,y,z)},1500)}

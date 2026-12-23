@@ -20,7 +20,7 @@ function breakTime(b){
   let s=B.hard*(canHarvest(b)?1.5:5)/(correct?t.speed*(1+enchOf(inv[slot],'eff')*.45):1)/(fxOn('haste')?1.35:1);
   if(P.water&&!P.ground)s*=3;
   return s}
-function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHARD,1+(Math.random()*2|0)]];if(b===MGRASS)return Math.random()<.1?[[DIRT,1],[MSEED,1]]:[[DIRT,1]];if(b===MOON2)return[[MPETAL,1+(Math.random()*2|0)],[MSEED,1+(Math.random()*2|0)]];if(b===MOON0||b===MOON1)return[[MSEED,1]];if(b===SPIKE)return[];if(b===MLEAVES){const r=Math.random();return r<.15?[[MANASHARD,1]]:r<.23?[[MSAPL,1]]:[]}if(isLog(b))treantChop();if(b===AMCLUSTER)achieve('geode');if(b>CANDLE&&b<=CANDLE+3)return[[CANDLE,b-CANDLE+1]];if(b===GLOWVINE)return[[GBERRY,1+(Math.random()*2|0)]];if(b===MOSS)return[[MOSS,1]];if(b===SUSSAND)return[[SAND,1]];if(b===METEOR){const r=[[IINGOT,2+(Math.random()*3|0)]];if(Math.random()<.5)r.push([GLOWDUST,2]);if(Math.random()<.25)r.push([DIAMOND,1]);return r}if(b===MCAP_R||b===MCAP_B)return Math.random()<.25?[[b===MCAP_R?MUSH_R:MUSH_B,1]]:[];
+function drops(b){if(b===STOCKF){const g=GIFTS[Math.random()*GIFTS.length|0];return[[STOCK,1],[g[0],g[1]]]}if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHARD,1+(Math.random()*2|0)]];if(b===MGRASS)return Math.random()<.1?[[DIRT,1],[MSEED,1]]:[[DIRT,1]];if(b===MOON2)return[[MPETAL,1+(Math.random()*2|0)],[MSEED,1+(Math.random()*2|0)]];if(b===MOON0||b===MOON1)return[[MSEED,1]];if(b===SPIKE)return[];if(b===MLEAVES){const r=Math.random();return r<.15?[[MANASHARD,1]]:r<.23?[[MSAPL,1]]:[]}if(isLog(b))treantChop();if(b===AMCLUSTER)achieve('geode');if(b>CANDLE&&b<=CANDLE+3)return[[CANDLE,b-CANDLE+1]];if(b===GLOWVINE)return[[GBERRY,1+(Math.random()*2|0)]];if(b===MOSS)return[[MOSS,1]];if(b===SUSSAND)return[[SAND,1]];if(b===METEOR){const r=[[IINGOT,2+(Math.random()*3|0)]];if(Math.random()<.5)r.push([GLOWDUST,2]);if(Math.random()<.25)r.push([DIAMOND,1]);return r}if(b===MCAP_R||b===MCAP_B)return Math.random()<.25?[[b===MCAP_R?MUSH_R:MUSH_B,1]]:[];
 
   switch(b){
     case GRASS:return[[DIRT,1]];
@@ -67,7 +67,7 @@ function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHAR
 const XPORE={[COAL]:1,[DIAORE]:5,[EMORE]:5,[SPAWNER]:18,[QORE]:3},FORTUNE=new Set([COAL,DIAORE,EMORE,QORE,GLOW]);
 function breakBlock(h){
   const key=MK(h.x,h.y,h.z);ST.mined++;if(cropRipe(h.b))ST.harvN=(ST.harvN||0)+1;if(h.b===WAYST)wayBroken(h.x,h.y,h.z);if(h.b===BEENEST)angerBees(h.x+.5,h.y,h.z+.5,16);if(h.b===CAMPFIRE)campBroken(key,h.x,h.y,h.z);if(h.b===JUKEBOX)jukeBroken(key,h.x,h.y,h.z);
-  if(h.b===CANNON)cnBroken(key,h);if(h.b===AUTOC)acBroken(key);if(h.b===STALL)stlBroken(key);if(h.b===CHEST||h.b===BARREL||h.b===DISP||h.b===TROUGH||h.b===AUTOC||h.b===STALL){const c=chests.get(key);if(c){for(const s of c.s)if(s)spawnItem(s.id,s.n,h.x+.5,h.y+.5,h.z+.5,undefined,undefined,undefined,s.d,s.e);chests.delete(key);if(curChest===c)setUI(null)}}
+  if(h.b===CANNON)cnBroken(key,h);if(h.b===GIFTB&&!copGuest())gftDrop(key,h.x,h.y,h.z);if(h.b===AUTOC)acBroken(key);if(h.b===STALL)stlBroken(key);if(h.b===CHEST||h.b===BARREL||h.b===DISP||h.b===TROUGH||h.b===AUTOC||h.b===STALL){const c=chests.get(key);if(c){for(const s of c.s)if(s)spawnItem(s.id,s.n,h.x+.5,h.y+.5,h.z+.5,undefined,undefined,undefined,s.d,s.e);chests.delete(key);if(curChest===c)setUI(null)}}
   plants.delete(key);
   // 門是上下兩格，一起拆
   if(h.b===DOOR||h.b===DOOR_TOP){const oy=h.b===DOOR?h.y+1:h.y-1,ob=getBlock(h.x,oy,h.z);if(ob===DOOR||ob===DOOR_TOP)setBlock(h.x,oy,h.z,AIR);meta.delete(MK(h.x,Math.min(h.y,oy),h.z))}
@@ -241,6 +241,7 @@ function useAction(){
   if(h&&isPark(h.b)){pkBoard(MK(h.x,h.y,h.z),-1);swing();return}
   if(s&&s.id===GCLUB){glfUse(h);return}if(h&&h.b===GTEE&&!(s&&isBlock(s.id))){toast('拿高爾夫球桿對發球台使用，就能開始');return}
   if(h&&h.b===BGTAB){bgmOpen();swing();return}
+  if(h&&h.b===GIFTB&&!sneaking()){gftUse(h,s);swing();return}if(h&&(h.b===STOCK||h.b===STOCKF)){sckUse(h);swing();return}
   if(h&&h.b===CANNON&&!(sneaking()&&s&&isBlock(s.id)&&s.id!==TNT)){if(copGuest()){toast('大砲只有開房間的人能操作');return}cnUse(h,s);swing();return}
   if(s&&s.id===RCTL){rdUse();return}if(h&&(h.b===RDTX||h.b===RDRX)&&!sneaking()){rdTurn(h);return}
   if(h&&h.b===GTR){turnGate(h);return}
@@ -286,7 +287,7 @@ if(h.b===TALLGRASS){x=h.x;y=h.y;z=h.z}
   if(s.id>=CARPET&&s.id<CARPET+6){const bl=getBlock(x,y-1,z);if(bl===AIR||bl===WATER||(BL[bl].shape&&BL[bl].shape!=='slab'&&BL[bl].shape!=='stair')){toast('地毯要鋪在方塊上面');return}}
   if(s.id===GRIND){const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);meta.set(MK(x,y,z),Math.abs(fx)>Math.abs(fz)?1:0)}
   if(s.id===TRAPD){meta.set(MK(x,y,z),((Math.round(P.yaw/(Math.PI/2))%4+4)%4)|(h.n[1]===-1||(h.n[1]===0&&(h.hy!=null?h.hy>.5:false))?8:0))}
-  if(s.id===LADDER){if(h.n[1]!==0)return;meta.set(MK(x,y,z),h.n[0]===1?3:h.n[0]===-1?1:h.n[2]===1?0:2)}
+  if(s.id===LADDER||s.id===STOCK){if(h.n[1]!==0)return;meta.set(MK(x,y,z),h.n[0]===1?3:h.n[0]===-1?1:h.n[2]===1?0:2)}
   if(s.id===DOOR){/* 門要兩格高、底下要有實心方塊 */
     if(getBlock(x,y+1,z)!==AIR||!SOLID[getBlock(x,y-1,z)])return;
     const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),sd=Math.abs(fz)>Math.abs(fx)?(fz<0?0:2):(fx>0?1:3);meta.set(MK(x,y,z),sd);
