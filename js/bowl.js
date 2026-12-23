@@ -41,7 +41,9 @@ function bwlCount(M){const c0=bwlCalc(M.R),n=c0.left-M.pins.filter(q=>q.up&&!q.g
   // 換一格就重擺，同一格就把倒的收走
   if(c.left===10||c.done)M.pins=bwlRack();else for(const q of M.pins){if(!q.up)q.gone=true;q.vd=q.va=0}M.st='';dirtySave=true;
   if(c.done){const was=S.b||0;S.n=(S.n||0)+1;S.b=Math.max(was,c.t);achieve('bwl');if(c.t>=150)achieve('bwl150');t+='　打完了，總分 '+c.t+(c.t>was&&was?'，新紀錄':'');const day=(ST.days||0)+1;if(survival()&&c.t>=80&&S.d!==day){S.d=day;const g=c.t>=180?3:c.t>=130?2:1,l=addItem(EMERALD,g);if(l>0)spawnItem(EMERALD,l,P.p.x,P.p.y+1,P.p.z);t+='，得到綠寶石 ×'+g;refreshHUD()}M.end=8}
-  toast(t,strike||c.done);bwlDraw(M)}
+  toast(t,strike||c.done);bwlDraw(M);if(copLive)copSend({k:'bw',p:[M.x,M.y,M.z],t:strike?1:spare?2:0,n,s:c.t,d:c.done?1:0,u:M.pins.reduce((a,q,i)=>a|(q.up&&!q.gone?1<<i:0),0)})}
+/* 朋友打的那一球：球瓶擺成一樣，說一聲結果 */
+function bwlGot(m){if(!copXYZ(m.p)||!copNum(m.n,0,10)||!copNum(m.s,0,300)||!copNum(m.u,0,1023)||getBlock(...m.p)!==PINSET)return;const M=bwlGet(...m.p);if(M.st)return;M.pins=bwlRack();M.pins.forEach((q,i)=>{if(!(m.u>>i&1))q.gone=true});bwlDraw(M);snd('break');toast(copP.n+(m.t===1?'：全倒！':m.t===2?'：補中！':'：'+(m.n|0)+' 瓶')+(m.d?'　總分 '+(m.s|0):''))}
 function bwlBallStep(dt){const B=bwlBall,p=B.p,v=B.v;B.t+=dt;
   // 出手後一秒多，轉視角會讓球轉彎
   if(B.t<1.3){const w=clamp(Math.atan2(Math.sin(P.yaw-B.yaw),Math.cos(P.yaw-B.yaw)),-.35,.35),s=Math.hypot(v.x,v.z);if(s>1&&Math.abs(w)>.02){const rx=v.z/s,rz=-v.x/s,k=w*13*dt;v.x+=rx*k;v.z+=rz*k}}

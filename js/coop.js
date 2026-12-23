@@ -44,7 +44,7 @@ function copGotMsg(m){copAge=performance.now();const H=copRole==='host';
   if(m.k==='it'){const s=copStk(m.s);if(s&&copXYZ(m.p))copSpawnIt(s,m.p);return}
   if(m.k==='xp'){if(copNum(m.n,0,500))addXP(m.n);return}
   if(m.k==='ar'){if(copXYZ(m.p)&&copXYZ(m.v))copArrowFx(m.p,m.v);return}
-  if(m.k==='kp'||m.k==='kr'){kypGot(m);return}
+  if(m.k==='kp'||m.k==='kr'){kypGot(m);return}if(m.k==='wg'){wguGot(m);return}if(m.k==='bw'){bwlGot(m);return}
   if(m.k==='gw'||m.k==='go'||m.k==='gt'){gftMsg(m);return}
   if(m.k==='cn'&&!H){if(copXYZ(m.p)&&copXYZ(m.v)&&CNAMMO.includes(m.i))cnFx(m);return}
   if(m.k==='say'){toast(copP.n+'：'+String(m.t).slice(0,40));snd('pop');copLog(copP.n,String(m.t).slice(0,40));return}
