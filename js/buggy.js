@@ -20,7 +20,7 @@ function bgyGo(c,a,d){const p=c.pos,o=p.clone();if(!collideMove(p,.68,1.3,a,d,nu
 function tickBgy(c,dt){const R=P.riding===c&&!dead,p=c.pos;let th=0,st=0,dr=false;
   if(R){th=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y;st=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x;if(Math.abs(th)<.2)th=0;if(Math.abs(st)<.15)st=0;st=clamp(st,-1,1);dr=sneaking();if(th&&!drlBurn(c,dt*Math.abs(th))){th=0;if(performance.now()-bgyTold>5000){bgyTold=performance.now();toast('沒有煤炭了，越野車開不動')}}}
   const bx=Math.floor(p.x),bz=Math.floor(p.z),bl=getBlock(bx,Math.floor(p.y-.08),bz),wet=boatWater(p.x,p.y+.4,p.z),ice=bl===ICE||bl===PICE;let fx=-Math.sin(c.yaw),fz=-Math.cos(c.yaw),s=c.vx*fx+c.vz*fz,l=c.vx*-fz+c.vz*fx;
-  const M=(wet?2.5:BGYSOFT.has(bl)?8.5:BGYROAD.has(bl)||bl>=1024?16:12)+(c.bo>0?5:0);c.bo=Math.max(0,c.bo-dt);
+  const M=(wet?2.5:BGYSOFT.has(bl)?8.5:isRoad(bl)?19:BGYROAD.has(bl)||bl>=1024?16:12)+(c.bo>0?5:0);c.bo=Math.max(0,c.bo-dt);
   if(c.gr||wet){if(th){if(th*s<0)s+=th*22*dt;else if(Math.abs(s)<(th>0?M:4.5))s+=th*(ice?4:c.bo>0?16:9)*(1.05-Math.abs(s)/(th>0?M:4.5))*dt}else s*=Math.max(0,1-dt*(R?.8:3));if(Math.abs(s)>M)s+=(Math.sign(s)*M-s)*Math.min(1,dt*2);
     const w=-st*2.3*clamp(Math.abs(s)/4.5,0,1)*(s<0?-1:1)/(1+Math.abs(s)/26)*(dr?1.35*clamp(1.25-Math.abs(l)/Math.max(1,Math.abs(s))*1.6,0,1):1)*dt;c.yaw+=w;if(R)P.yaw+=w;const vx=fx*s-fz*l,vz=fz*s+fx*l;fx=-Math.sin(c.yaw);fz=-Math.cos(c.yaw);s=vx*fx+vz*fz;l=vx*-fz+vz*fx;l*=Math.max(0,1-dt*(dr?2.1:ice?.8:8));
     if(dr&&Math.abs(l)>1.4&&s>4){c.df+=dt;if(Math.random()<dt*30)for(const k of[-.6,.6])glowBurst(p.x-fx*.8-fz*k,p.y+.15,p.z-fz*.8+fx*k,c.df>.8?0xffb040:0xd8d8d8,1,.5)}else if(c.df){if(c.df>.8&&R){c.bo=Math.min(1.5,c.df*.7);s+=3;snd('glide');achieve('bgydr')}c.df=0}}

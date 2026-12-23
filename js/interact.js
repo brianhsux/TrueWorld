@@ -20,7 +20,7 @@ function breakTime(b){
   let s=B.hard*(canHarvest(b)?1.5:5)/(correct?t.speed*(1+enchOf(inv[slot],'eff')*.45):1)/(fxOn('haste')?1.35:1);
   if(P.water&&!P.ground)s*=3;
   return s}
-function drops(b){if(b===STOCKF){const g=GIFTS[Math.random()*GIFTS.length|0];return[[STOCK,1],[g[0],g[1]]]}if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHARD,1+(Math.random()*2|0)]];if(b===MGRASS)return Math.random()<.1?[[DIRT,1],[MSEED,1]]:[[DIRT,1]];if(b===MOON2)return[[MPETAL,1+(Math.random()*2|0)],[MSEED,1+(Math.random()*2|0)]];if(b===MOON0||b===MOON1)return[[MSEED,1]];if(b===SPIKE)return[];if(b===MLEAVES){const r=Math.random();return r<.15?[[MANASHARD,1]]:r<.23?[[MSAPL,1]]:[]}if(isLog(b))treantChop();if(b===AMCLUSTER)achieve('geode');if(b>CANDLE&&b<=CANDLE+3)return[[CANDLE,b-CANDLE+1]];if(b===GLOWVINE)return[[GBERRY,1+(Math.random()*2|0)]];if(b===MOSS)return[[MOSS,1]];if(b===SUSSAND)return[[SAND,1]];if(b===METEOR){const r=[[IINGOT,2+(Math.random()*3|0)]];if(Math.random()<.5)r.push([GLOWDUST,2]);if(Math.random()<.25)r.push([DIAMOND,1]);return r}if(b===MCAP_R||b===MCAP_B)return Math.random()<.25?[[b===MCAP_R?MUSH_R:MUSH_B,1]]:[];
+function drops(b){b=rodDrop(b);if(b===STOCKF){const g=GIFTS[Math.random()*GIFTS.length|0];return[[STOCK,1],[g[0],g[1]]]}if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHARD,1+(Math.random()*2|0)]];if(b===MGRASS)return Math.random()<.1?[[DIRT,1],[MSEED,1]]:[[DIRT,1]];if(b===MOON2)return[[MPETAL,1+(Math.random()*2|0)],[MSEED,1+(Math.random()*2|0)]];if(b===MOON0||b===MOON1)return[[MSEED,1]];if(b===SPIKE)return[];if(b===MLEAVES){const r=Math.random();return r<.15?[[MANASHARD,1]]:r<.23?[[MSAPL,1]]:[]}if(isLog(b))treantChop();if(b===AMCLUSTER)achieve('geode');if(b>CANDLE&&b<=CANDLE+3)return[[CANDLE,b-CANDLE+1]];if(b===GLOWVINE)return[[GBERRY,1+(Math.random()*2|0)]];if(b===MOSS)return[[MOSS,1]];if(b===SUSSAND)return[[SAND,1]];if(b===METEOR){const r=[[IINGOT,2+(Math.random()*3|0)]];if(Math.random()<.5)r.push([GLOWDUST,2]);if(Math.random()<.25)r.push([DIAMOND,1]);return r}if(b===MCAP_R||b===MCAP_B)return Math.random()<.25?[[b===MCAP_R?MUSH_R:MUSH_B,1]]:[];
 
   switch(b){
     case GRASS:return[[DIRT,1]];
@@ -122,7 +122,7 @@ function tickMining(dt){
 /* 右鍵：使用工作台、吃東西、放置方塊 */
 function useAction(){
   if(dead)return;
-  const h=ray(reach()),s=inv[slot];if(s&&s.id===EDWAND){useEditor();return}if(s&&s.id===ECAM){ecoUse();return}if(s&&s.id===GRAP){grpUse();return}if(s&&s.id===WGUN){wguTrig();return}
+  const h=ray(reach()),s=inv[slot];if(s&&s.id===EDWAND){useEditor();return}if(s&&s.id===ECAM){ecoUse();return}if(s&&s.id===GRAP){grpUse();return}if(s&&s.id===WGUN){wguTrig();return}if(s&&s.id===PAVER){rodUse();return}
   const mh=mobRay(4);
   if(mh&&(!h||mh.t<h.t)&&!(copGuest()&&mh.mob.type!=='villager')){const mb=mh.mob;
     if(s&&s.id===PWING){useWings(mb);return}
@@ -314,7 +314,7 @@ if(h.b===TALLGRASS){x=h.x;y=h.y;z=h.z}
   if(isPark(s.id)&&!pkRoom(s.id,x,y,z,meta.get(MK(x,y,z))|0)){toast('放不下，要 '+PKSIZE[s.id-PKW]+' 的空地');return}
   if((s.id===WIRE||s.id===LEVER||isGate(s.id)||s.id===BUTTON||s.id===PLATE||s.id===RUNE_F||s.id===RUNE_I||s.id===RUNE_L)&&!SOLID[getBlock(x,y-1,z)])return;
   if(s.id===SPONGE&&setBlock(x,y,z,SPONGE)){ST.placed++;snd('place');useSelected(1);swing();soakSponge(x,y,z);return}
-  if(setBlock(x,y,z,s.id)){ST.placed++;if(checkGolem(x,y,z,s.id)||checkSnowman(x,y,z,s.id)||checkCGolem(x,y,z,s.id)){useSelected(1);swing();return}snd('place');useSelected(1);swing();if(FLOWERS.has(s.id))plants.set(MK(x,y,z),1);if(s.id===RDRX){rdRx.add(MK(x,y,z));rdDirty=true}if(s.id===DAYSEN)addDaySensor(x,y,z);if(s.id===BELT)rcScan=0;if(s.id===OBSV){const k=MK(x,y,z);meta.set(k,(meta.get(k)|0)^1);setBlock(x,y,z,OBSV)}if(s.id===CAUL)addCauldron(x,y,z);if(CIRC.has(s.id))recompute(x,y,z);if(s.id===SAPLING||s.id===CANE||s.id===BAMBOO||s.id===VINE||s.id===MSAPL)plants.set(MK(x,y,z),1);if(s.id===SAND)checkFall(x,y,z)}}
+  if(setBlock(x,y,z,rodPlace(s.id))){ST.placed++;if(checkGolem(x,y,z,s.id)||checkSnowman(x,y,z,s.id)||checkCGolem(x,y,z,s.id)){useSelected(1);swing();return}snd('place');useSelected(1);swing();if(FLOWERS.has(s.id))plants.set(MK(x,y,z),1);if(s.id===RDRX){rdRx.add(MK(x,y,z));rdDirty=true}if(s.id===DAYSEN)addDaySensor(x,y,z);if(s.id===BELT)rcScan=0;if(s.id===OBSV){const k=MK(x,y,z);meta.set(k,(meta.get(k)|0)^1);setBlock(x,y,z,OBSV)}if(s.id===CAUL)addCauldron(x,y,z);if(CIRC.has(s.id))recompute(x,y,z);if(s.id===SAPLING||s.id===CANE||s.id===BAMBOO||s.id===VINE||s.id===MSAPL)plants.set(MK(x,y,z),1);if(s.id===SAND)checkFall(x,y,z)}}
 function pickBlock(){
   if(survival())return;const h=ray(reach());if(!h||h.b===BEDROCK)return;
   const j=inv.findIndex((s,i)=>i<9&&s&&s.id===h.b);if(j>=0)slot=j;else inv[slot]=mkStack(h.b,64);refreshHUD();showLabel()}
