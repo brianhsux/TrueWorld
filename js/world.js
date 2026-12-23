@@ -178,11 +178,12 @@ function setBlock(x,y,z,b){
   const lx=x&15,lz=z&15,i=lx+lz*CS+y*CSCS,old=ch.data[i];ch.data[i]=b;if(typeof obsNotify==='function')obsNotify(x,y,z);
   let e=edits.get(K(cx,cz));if(!e)edits.set(K(cx,cz),e=new Map());e.set(i,b);
   if(LIGHT[b])ch.srcs.add(i);else ch.srcs.delete(i);
-  let hh=0;for(let yy=H-1;yy>=0;yy--)if(!TRANSP[ch.data[lx+lz*CS+yy*CSCS]]){hh=yy+1;break}ch.hmap[lx+lz*CS]=hh;
+  let hh=0;for(let yy=H-1;yy>=0;yy--)if(!TRANSP[ch.data[lx+lz*CS+yy*CSCS]]){hh=yy+1;break}const h0=ch.hmap[lx+lz*CS];ch.hmap[lx+lz*CS]=hh;
   // 光每走一格少一級：算出這一格最多有多亮（wide），鄰近區塊在這個距離內才需要重建
   let wide=Math.max(LIGHT[b],LIGHT[old]);
   if(!!TRANSP[b]!==!!TRANSP[old]||wide)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const c=chunks.get(K(cx+dx,cz+dz));if(!c||!c.srcs.size)continue;
     for(const j of c.srcs){const sx=c.cx*CS+j%CS,sz=c.cz*CS+(j/CS|0)%CS,sy=j/CSCS|0;const v=LIGHT[c.data[j]]-Math.abs(sx-x)-Math.abs(sz-z)-Math.abs(sy-y);if(v>wide)wide=v}}
+  if(h0!==hh)wide=Math.max(wide,3);// 天光往旁邊散兩格，取樣的又是相鄰那格，所以最遠影響三格
   const re=[ch];for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dz)continue;
     if(((dx===-1&&lx!==0)||(dx===1&&lx!==15)||(dz===-1&&lz!==0)||(dz===1&&lz!==15))&&(dx<0?lx+1:dx>0?CS-lx:0)+(dz<0?lz+1:dz>0?CS-lz:0)>wide)continue;const c=chunks.get(K(cx+dx,cz+dz));if(c&&!c.dirty)re.push(c)}
   if(batchSet)for(const c of re)batchSet.add(c);else for(const c of re)build(c);dirtySave=true;return true}

@@ -142,7 +142,7 @@ function useAction(){
     if(s&&(BREED[mb.type]===s.id||BREED[mb.type]===FISH&&FISHY.has(s.id))){if(!mb.baby&&!(mb.loveCD>0)&&!(mb.love>0)){mb.love=30;useSelected(1);swing();burst(mb.p.x-.5,mb.p.y+mb.D.h,mb.p.z-.5,FLOWER_R,6,.8)}return}}
   const cr=cartRay(4);if(cr&&(!h||cr.t<h.t)){mountCart(cr.cart);return}
   if(s&&s.id===SHIELD){raiseShield();return}
-  if(s&&s.id===SPYGLASS){useSpy();return}
+  if(s&&s.id===SPYGLASS){if(sneaking()&&!(spyT>0))setUI('cst');else useSpy();return}
   if(s&&s.id===SNOWBALL){useSnowball();return}
   if(s&&s.id===BWAND){blowBubbles();return}
   if(s&&s.id===PLANE){throwPlane();return}
@@ -241,7 +241,7 @@ function useAction(){
   if(h&&isPark(h.b)){pkBoard(MK(h.x,h.y,h.z),-1);swing();return}
   if(s&&s.id===GCLUB){glfUse(h);return}if(h&&h.b===GTEE&&!(s&&isBlock(s.id))){toast('拿高爾夫球桿對發球台使用，就能開始');return}
   if(h&&h.b===BGTAB){bgmOpen();swing();return}
-  if(h&&h.b===GIFTB&&!sneaking()){gftUse(h,s);swing();return}if(h&&(h.b===STOCK||h.b===STOCKF)){sckUse(h);swing();return}
+  if(h&&h.b===STARPJ&&!sneaking()){csjUse(h);swing();return}if(h&&h.b===GIFTB&&!sneaking()){gftUse(h,s);swing();return}if(h&&(h.b===STOCK||h.b===STOCKF)){sckUse(h);swing();return}
   if(h&&h.b===CANNON&&!(sneaking()&&s&&isBlock(s.id)&&s.id!==TNT)){if(copGuest()){toast('大砲只有開房間的人能操作');return}cnUse(h,s);swing();return}
   if(s&&s.id===RCTL){rdUse();return}if(h&&(h.b===RDTX||h.b===RDRX)&&!sneaking()){rdTurn(h);return}
   if(h&&h.b===GTR){turnGate(h);return}

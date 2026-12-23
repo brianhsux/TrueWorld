@@ -9,10 +9,12 @@ const vllMine=mb=>mb.type==='villager'&&!!mb.home&&!mb.shop&&(PROFS.includes(mb.
 const vllDoor=b=>b===DOOR||b===DOOR_TOP;
 function vllOpen(x,y,z){const b=getBlock(x,y,z);return vllDoor(b)||b!==WATER&&b!==LAVA&&b!==CACTUS&&b!==FIRE&&!boxOf(x,y,z)}
 function vllStand(x,y,z){if(!vllOpen(x,y,z)||!vllOpen(x,y+1,z)||vllDoor(getBlock(x,y-1,z)))return false;const q=boxOf(x,y-1,z);if(!q)return false;let t=-9;for(const b of q)t=Math.max(t,b[4]);return t<=y+.01&&t>y-.6}
-function vllPath(x0,y0,z0,g,near,max=2600){const id=(x,y,z)=>((x-x0+64)*128+(z-z0+64))*64+(y-y0+32),hh=(x,y,z)=>Math.max(0,Math.abs(x-g[0])+Math.abs(z-g[2])-near)+Math.abs(y-g[1])*.5,Q=[],G=new Map(),F=new Map();
+/* 頭上有沒有屋頂 */
+const vllRoof=(x,y,z)=>{for(let k=2;k<14;k++)if(SOLID[getBlock(x,y+k,z)])return true;return false};
+function vllPath(x0,y0,z0,g,near,max=2600,roof=false){const id=(x,y,z)=>((x-x0+64)*128+(z-z0+64))*64+(y-y0+32),hh=(x,y,z)=>Math.max(0,Math.abs(x-g[0])+Math.abs(z-g[2])-near)+Math.abs(y-g[1])*.5,Q=[],G=new Map(),F=new Map();
   const push=(f,n)=>{let i=Q.length;Q.push([f,n]);while(i>0){const p=(i-1)>>1;if(Q[p][0]<=Q[i][0])break;[Q[p],Q[i]]=[Q[i],Q[p]];i=p}},pop=()=>{const r=Q[0],l=Q.pop();if(Q.length){Q[0]=l;let i=0;for(;;){let a=i*2+1;if(a>=Q.length)break;if(a+1<Q.length&&Q[a+1][0]<Q[a][0])a++;if(Q[i][0]<=Q[a][0])break;[Q[a],Q[i]]=[Q[i],Q[a]];i=a}}return r};
   let s=null;for(const d of[0,1,-1])if(vllStand(x0,y0+d,z0)){s=[x0,y0+d,z0];break}if(!s)return null;G.set(id(...s),0);push(hh(...s),s);
-  while(Q.length&&max-->0){const c=pop()[1],[x,y,z]=c,k=id(x,y,z),gc=G.get(k);if(Math.abs(x-g[0])+Math.abs(z-g[2])<=near&&Math.abs(y-g[1])<=1){const L=[c];let q=k;while(F.has(q)){const p=F.get(q);L.push(p);q=id(...p)}return L.reverse()}
+  while(Q.length&&max-->0){const c=pop()[1],[x,y,z]=c,k=id(x,y,z),gc=G.get(k);if(Math.abs(x-g[0])+Math.abs(z-g[2])<=near&&Math.abs(y-g[1])<=1&&(!roof||vllRoof(x,y,z))){const L=[c];let q=k;while(F.has(q)){const p=F.get(q);L.push(p);q=id(...p)}return L.reverse()}
     for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Z=z+b;if(Math.abs(X-x0)>50||Math.abs(Z-z0)>50)continue;let Y=null;if(vllStand(X,y,Z))Y=y;else if(vllStand(X,y+1,Z)&&vllOpen(x,y+2,z))Y=y+1;else if(vllOpen(X,y,Z)&&vllOpen(X,y+1,Z)){if(vllStand(X,y-1,Z))Y=y-1;else if(vllOpen(X,y-1,Z)&&vllStand(X,y-2,Z))Y=y-2}
       if(Y==null||Math.abs(Y-y0)>24)continue;const n=gc+1+Math.abs(Y-y)*.4+(isCrop(getBlock(X,Y,Z))?1.5:0),q=id(X,Y,Z);if(G.has(q)&&G.get(q)<=n)continue;G.set(q,n);F.set(q,c);push(n+hh(X,Y,Z),[X,Y,Z])}}return null}
 /* ---- 附近有哪些地方：床、工作的地方、作物、水邊。每個村子 45 秒重看一次 ---- */
@@ -33,7 +35,7 @@ function vllSteer(mb,dt,dx,dz,dist){if(!vllMine(mb))return null;const V=mb.vl||(
   if(V.wake>0){V.wake-=dt;if(mb.lie)vllUp(mb);V.s='pick';V.w=null;return[Math.atan2(dx,dz),0]}
   const a=vllDay();if(a!==V.a){V.a=a;V.s='pick';V.w=null;V.g=null;if(mb.lie)vllUp(mb);V.cd=Math.random()*5}
   if(V.cd>0){V.cd-=dt;return null}
-  if(V.s==='pick'){if(vllBud>0)return[mb.yaw,0];vllBud=.12;const q=vllPick(mb,V);if(!q){V.cd=12+Math.random()*8;return null}V.g=q[0];const w=vllPath(Math.floor(mb.p.x),Math.floor(mb.p.y+.1),Math.floor(mb.p.z),q[0],q[1]);if(!w){V.g=null;V.bad=(V.bad||0)+1;if(V.bad>2){V.bed=null;V.bad=0;if(dist>5)vllBack(mb)}V.cd=6+Math.random()*6;return null}V.w=w;V.i=0;V.st=0;V.s='go';V.bad=0}
+  if(V.s==='pick'){if(vllBud>0)return[mb.yaw,0];vllBud=.12;const q=vllPick(mb,V);if(!q){V.cd=12+Math.random()*8;return null}V.g=q[0];const w=vllPath(Math.floor(mb.p.x),Math.floor(mb.p.y+.1),Math.floor(mb.p.z),q[0],q[1],2600,/* 回家要進到屋裡，不能停在牆外；床在露天就沒辦法 */V.a==='home'&&vllRoof(...q[0]));if(!w){V.g=null;V.bad=(V.bad||0)+1;if(V.bad>2){V.bed=null;V.bad=0;if(dist>5)vllBack(mb)}V.cd=6+Math.random()*6;return null}V.w=w;V.i=0;V.st=0;V.s='go';V.bad=0}
   if(V.s==='go'){const w=V.w,c=w[V.i],ex=c[0]+.5-mb.p.x,ez=c[2]+.5-mb.p.z,d=Math.hypot(ex,ez);for(const n of[c,w[V.i+1]])if(n&&getBlock(n[0],n[1],n[2])===DOOR&&Math.hypot(n[0]+.5-mb.p.x,n[2]+.5-mb.p.z)<1.7)vllDoorOpen(n[0],n[1],n[2]);
     V.st+=dt;if(d<.28){V.i++;V.st=0;if(V.i>=w.length){V.s='do';V.t=a==='work'?14+Math.random()*12:a==='chat'?20+Math.random()*25:1e9;V.fx=1}return[mb.yaw,mb.D.speed*.3]}
     if(V.st>3.5){V.s='pick';V.w=null;V.cd=1+Math.random()*2}return[Math.atan2(ex,ez),mb.D.speed*(a==='home'||a==='sleep'?.75:.6)]}
