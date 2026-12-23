@@ -48,7 +48,7 @@ function safe(name,fn,keep){const n=tickErr.get(name)|0;if(n>=30&&!keep)return;
   try{fn();if(n&&n<30)tickErr.delete(name)}catch(e){tickErr.set(name,n+1);if(!tickTold.has(name)){tickTold.add(name);console.error('['+name+']',e);toast(keep?'遊戲出了問題，請重新整理頁面':'有個功能出錯了，其他照常運作')}}}
 let last=performance.now(),fps=60,infoT=0;
 function frame(now){
-  requestAnimationFrame(frame);const rawDt=(now-last)/1000,rdt=Math.min(.05,rawDt);last=now;fps+=(1/Math.max(Math.min(rawDt,1),1e-3)-fps)*.05; // FPS 用實際幀間隔算（物理步長仍限制在 0.05 秒）
+  requestAnimationFrame(frame);const rawDt=(now-last)/1000,rdt=Math.max(0,Math.min(.05,rawDt));last=now;fps+=(1/Math.max(Math.min(rawDt,1),1e-3)-fps)*.05; // FPS 用實際幀間隔算（物理步長仍限制在 0.05 秒）
   // 打擊停頓：重擊瞬間遊戲時間放慢到 8%（見 hitstop.js）
   let dt=rdt;if(hitStopT>0){hitStopT-=rdt;dt=rdt*.08}
   safe('stream',()=>stream(),true);

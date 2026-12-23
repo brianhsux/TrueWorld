@@ -9,7 +9,7 @@ function setUI(next){
   const prev=ui;
   if(prev==='inv'&&next!=='inv')closeInv();
   ui=next;
-  $('#menu').hidden=next!=='menu';$('#inv').hidden=next!=='inv';$('#death').hidden=next!=='death';$('#signbox').hidden=next!=='sign';$('#wmap').hidden=next!=='wmap';$('#win').hidden=next!=='win';$('#namebox').hidden=next!=='name';$('#letterbox').hidden=next!=='letter';$('#cookbox').hidden=next!=='cook';$('#pianobox').hidden=next!=='piano';$('#towerbox').hidden=next!=='tower';$('#bpbox').hidden=next!=='bp';$('#xpbox').hidden=next!=='xp';$('#townbox').hidden=next!=='town';$('#lookbox').hidden=next!=='look';$('#musbox').hidden=next!=='mus';$('#pntbox').hidden=next!=='paint';$('#acbox').hidden=next!=='ac';$('#drgbox').hidden=next!=='drg';$('#arnbox').hidden=next!=='arn';
+  $('#menu').hidden=next!=='menu';$('#inv').hidden=next!=='inv';$('#death').hidden=next!=='death';$('#signbox').hidden=next!=='sign';$('#wmap').hidden=next!=='wmap';$('#win').hidden=next!=='win';$('#namebox').hidden=next!=='name';$('#letterbox').hidden=next!=='letter';$('#cookbox').hidden=next!=='cook';$('#pianobox').hidden=next!=='piano';$('#towerbox').hidden=next!=='tower';$('#bpbox').hidden=next!=='bp';$('#xpbox').hidden=next!=='xp';$('#townbox').hidden=next!=='town';$('#lookbox').hidden=next!=='look';$('#musbox').hidden=next!=='mus';$('#pntbox').hidden=next!=='paint';$('#acbox').hidden=next!=='ac';$('#drgbox').hidden=next!=='drg';$('#arnbox').hidden=next!=='arn';$('#stlbox').hidden=next!=='stl';
   document.body.classList.toggle('playing',next===null);
   if(next!==null){
     for(const k in keys)keys[k]=false;breaking=false;mouseHeld=-1;drag=null;looks.clear();digId=null;joyReset();stopMining();
@@ -47,7 +47,7 @@ addEventListener('keydown',e=>{
   if(ui==='menu'){if(e.code==='Escape'&&started&&(dragMode||touchMode))setUI(null);return}
   if(ui==='tower'){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0&&tower&&tower.opts[i])towerPick(tower.opts[i]);if(['Escape','KeyE'].includes(e.code))e.preventDefault();return}
   if(ui==='piano'){e.preventDefault();if(e.code==='Escape'){stopSong();setUI(null)}else{const i=PKEYS.indexOf(e.code);if(i>=0&&!e.repeat)pianoNote(i)}return}
-  if(ui==='cook'||ui==='bp'||ui==='xp'||ui==='town'||ui==='mus'||ui==='paint'||ui==='ac'||ui==='drg'||ui==='arn'||ui==='look'){if(['Escape','KeyE'].includes(e.code)){e.preventDefault();setUI(ui==='look'&&!started?'menu':null)}return}
+  if(ui==='cook'||ui==='bp'||ui==='xp'||ui==='town'||ui==='mus'||ui==='paint'||ui==='ac'||ui==='drg'||ui==='arn'||ui==='stl'||ui==='look'){if(['Escape','KeyE'].includes(e.code)){e.preventDefault();setUI(ui==='look'&&!started?'menu':null)}return}
   if(ui==='letter'){if(['Escape','Enter','Space','KeyE'].includes(e.code)){e.preventDefault();setUI(null)}return}
   if(ui)return;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F3','Tab'].includes(e.code))e.preventDefault();

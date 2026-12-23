@@ -1259,13 +1259,13 @@ html.bootfail #menu #bootfail{display:block}
 #tinfo b{font-weight:inherit}
 #pets>div{padding:10px 12px!important}#pets>div::before,#pets>div::after{display:none!important}
 /* ===== 建築藍圖 ===== */
-:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox,#arnbox){box-sizing:border-box;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox,#arnbox) .board{width:min(640px,100%);max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));display:flex;flex-direction:column;overflow:hidden;padding:16px 16px 14px;box-sizing:border-box}
-:is(#bplist,#xplist,#townlist,#muslist,#arnlist){overflow-y:auto;min-height:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));overscroll-behavior:contain;padding:2px}
-:is(#bpclose,#xpclose,#townclose,#lookclose,#musclose,#pntclose,#acclose,#drgclose,#arnclose){font-size:0;width:42px;height:42px;padding:0;flex:none;border-radius:50%;display:grid;place-content:center;cursor:pointer;background:radial-gradient(circle at 50% 30%,#c0604a,#7e3324 75%);border:2px solid #2c1d0f;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #2c1d0f}
-:is(#bpclose,#xpclose,#townclose,#lookclose,#musclose,#pntclose,#acclose,#drgclose,#arnclose)::before{content:"";width:18px;height:18px;background:linear-gradient(#fff3d6,#fff3d6) center/3px 100% no-repeat,linear-gradient(#fff3d6,#fff3d6) center/100% 3px no-repeat;transform:rotate(45deg)}
-@media(max-height:440px){:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox,#arnbox) .board{width:min(860px,100%);padding:8px 12px}:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox,#arnbox) .ckhead{margin-bottom:6px}:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox,#arnbox) h2{font-size:19px}}
-@media(max-width:340px){:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox,#arnbox) .board{padding:12px 8px}}
+:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox,#arnbox,#stlbox){box-sizing:border-box;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox,#arnbox,#stlbox) .board{width:min(640px,100%);max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));display:flex;flex-direction:column;overflow:hidden;padding:16px 16px 14px;box-sizing:border-box}
+:is(#bplist,#xplist,#townlist,#muslist,#arnlist,#stllist){overflow-y:auto;min-height:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));overscroll-behavior:contain;padding:2px}
+:is(#bpclose,#xpclose,#townclose,#lookclose,#musclose,#pntclose,#acclose,#drgclose,#arnclose,#stlclose){font-size:0;width:42px;height:42px;padding:0;flex:none;border-radius:50%;display:grid;place-content:center;cursor:pointer;background:radial-gradient(circle at 50% 30%,#c0604a,#7e3324 75%);border:2px solid #2c1d0f;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #2c1d0f}
+:is(#bpclose,#xpclose,#townclose,#lookclose,#musclose,#pntclose,#acclose,#drgclose,#arnclose,#stlclose)::before{content:"";width:18px;height:18px;background:linear-gradient(#fff3d6,#fff3d6) center/3px 100% no-repeat,linear-gradient(#fff3d6,#fff3d6) center/100% 3px no-repeat;transform:rotate(45deg)}
+@media(max-height:440px){:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox,#arnbox,#stlbox) .board{width:min(860px,100%);padding:8px 12px}:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox,#arnbox,#stlbox) .ckhead{margin-bottom:6px}:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox,#arnbox,#stlbox) h2{font-size:19px}}
+@media(max-width:340px){:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox,#arnbox,#stlbox) .board{padding:12px 8px}}
 /* ===== 村莊聲望 ===== */
 .repbar{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline;padding:7px 10px;margin:3px 0;border-radius:6px;background:rgba(40,70,40,.5);border:2px solid #3c6a34}
 .repbar b{font-size:14px;color:#d5f5b0}.repbar small{text-align:right;font-size:12px;color:#e8dcc0}.repbar i{grid-column:1/3;height:6px;border-radius:3px;background:rgba(0,0,0,.45);overflow:hidden}.repbar u{display:block;height:100%;background:linear-gradient(#b8e87a,#6cb03a)}
@@ -1359,3 +1359,7 @@ body:not(.touch) #drgbar{position:fixed;left:50%;bottom:150px;transform:translat
 /* 首領再戰 */
 .dish.arn{grid-template-columns:44px minmax(0,1fr)}.arnlv{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.arnlv button{font-size:15px;letter-spacing:1px}
 .dish .arnlv button.got{background:linear-gradient(#ffdc7a,#d9a030);border-color:#6a4410;box-shadow:0 3px 0 #6a4410;color:#4a2c08}
+
+/* 攤位 */
+#stllist .drgm{white-space:nowrap}.dish.stlg{grid-template-columns:44px minmax(0,1fr)}.stlp{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dish .stlp button{font-size:15px;background:rgba(40,25,12,.6);color:#f0dcb8;box-shadow:none;border:2px solid #3b2714}.dish .stlp button[aria-pressed=true]{background:linear-gradient(#a07030,#7a5020);color:#fff3d0;border-color:#ffd45a}
+.stlhot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-radius:10px;background:rgba(170,60,40,.45);color:#ffe9b8;font-size:14px}.stlhot span{display:flex;align-items:center;gap:5px}.stlhot img{width:24px;height:24px;image-rendering:pixelated}
