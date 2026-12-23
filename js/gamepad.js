@@ -37,7 +37,7 @@ function padPoll(d){const g=padGet();if(!g){if(padOn)padSet(false);return}
   if(ui===null&&!dead){// 走路：搖桿推到底只是快走，按一下左搖桿才衝刺，直到放開
     if(joy.id===null){const l=Math.hypot(A[0],A[1]),k=l>1?1/l:1;if(hit(10))padRun=!padRun;if(l<.3)padRun=false;const m=padRun?1:.95;joy.x=A[0]*k*m;joy.y=A[1]*k*m;if(padRun&&l>.5){joy.x*=1/Math.max(l*k,.01);joy.y*=1/Math.max(l*k,.01)}}
     if(swOpen){if(Math.hypot(A[2],A[3])>.4){swV.x=A[2]*60;swV.y=A[3]*60;swAim(0,0)}}
-    else{const s=(1.1+padSens*.42)*d*(spying()?.3:1),c=v=>v*(.35+.65*Math.abs(v));P.yaw-=c(A[2])*s;P.pitch=clamp(P.pitch-c(A[3])*s*.75*(padInv?-1:1),-1.55,1.55)}
+    else{const s=(1.1+padSens*.42)*d*(spying()?.3:ecoOn()?.5:1),c=v=>v*(.35+.65*Math.abs(v));P.yaw-=c(A[2])*s;P.pitch=clamp(P.pitch-c(A[3])*s*.75*(padInv?-1:1),-1.55,1.55)}
     if(hit(0))keys.Space=true;if(up(0))keys.Space=false;
     const low=P.fly||P.onLift||P.riding&&(P.riding.balloon||P.riding.sub);if(hit(1)){if(low)keys.KeyC=true;else if(P.riding||P.drg)keys.ShiftLeft=true;else{keys.ShiftLeft=!keys.ShiftLeft;const b=$('#bsneak');b.classList.toggle('on',keys.ShiftLeft);toast(keys.ShiftLeft?'蹲下':'站起來')}}
     if(up(1)){keys.KeyC=false;if(P.riding||P.drg)keys.ShiftLeft=false}

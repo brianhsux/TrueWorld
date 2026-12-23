@@ -4,7 +4,7 @@
 const LKC={s:['膚色',['#f6d3b3','#e0a87c','#d8a37a','#a86f48','#7a4a2c','#8fc98a']],h:['頭髮',['#2a1c14','#5a3820','#a8662c','#e0b850','#c8ccd4','#c04a5a','#5a7ae0']],t:['上衣',['#3f8f8a','#c0453c','#4a68c8','#e0a030','#5a9a48','#8a58b8','#e8e4da','#3a3c46']],p:['褲子',['#3c4a78','#5a4632','#4a4c54','#7a3a3a','#3a6a4a','#c8b890']]};
 let camV=(()=>{const v=+localStorage.getItem('camv');return v===1||v===2?v:0})(),look=(()=>{const d={s:2,h:1,t:0,p:0};try{const o=JSON.parse(localStorage.getItem('look')||'{}');for(const k in d)if(LKC[k][1][o[k]])d[k]=o[k]}catch(e){}return d})();
 let av=null,avPh=0,avX=0,avZ=0,avY=0;const avQ=new THREE.Quaternion(),avP=new THREE.Vector3(),avD=new THREE.Vector3(),avE=new THREE.Vector3(),avT=new THREE.Vector3();
-const lkCol=k=>LKC[k][1][look[k]],camOn=()=>camV>0&&started&&!dead&&!inSub()&&!spying()&&ui!=='menu';
+const lkCol=k=>LKC[k][1][look[k]],camOn=()=>camV>0&&started&&!dead&&!inSub()&&!spying()&&!ecoOn()&&ui!=='menu';
 const lkFace=x=>{px8(x,lkCol('s'),[[0,0,8,8]]);px8(x,lkCol('h'),[[0,0,8,2],[0,2],[7,2]]);px8(x,'#fff',[[1,3],[6,3]]);px8(x,'#2a3a5a',[[2,3],[5,3]]);px8(x,'rgba(0,0,0,.18)',[[3,4,2,1]]);px8(x,'#8a4a3c',[[3,6,2,1]])};
 function avBuild(){if(av)scene.remove(av.root);const root=new THREE.Group(),body=new THREE.Group(),mats=[],M=c=>{const m=mat(c);mats.push(m);return m},sk=M(lkCol('s')),hr=M(lkCol('h')),sh=M(lkCol('t')),pt=M(lkCol('p')),bt=M(0x4a3626);root.add(body);
   const piv=(x,y)=>{const g=new THREE.Group();g.position.set(x,y,0);body.add(g);return g};curMats=mats;const A=[[],[],[],[]],am=[0,1,2,3].map(()=>M(0xffffff)),arm=(k,w,h,d,x,y,z,p)=>{const m=boxM(w,h,d,am[k],x,y,z,p);m.visible=false;A[k].push(m)};

@@ -9,7 +9,7 @@ function setUI(next){
   const prev=ui;
   if(prev==='inv'&&next!=='inv')closeInv();
   ui=next;
-  $('#menu').hidden=next!=='menu';$('#inv').hidden=next!=='inv';$('#death').hidden=next!=='death';$('#signbox').hidden=next!=='sign';$('#wmap').hidden=next!=='wmap';$('#win').hidden=next!=='win';$('#namebox').hidden=next!=='name';$('#letterbox').hidden=next!=='letter';$('#cookbox').hidden=next!=='cook';$('#pianobox').hidden=next!=='piano';$('#towerbox').hidden=next!=='tower';$('#bpbox').hidden=next!=='bp';$('#xpbox').hidden=next!=='xp';$('#townbox').hidden=next!=='town';$('#lookbox').hidden=next!=='look';$('#musbox').hidden=next!=='mus';$('#pntbox').hidden=next!=='paint';$('#acbox').hidden=next!=='ac';$('#drgbox').hidden=next!=='drg';$('#arnbox').hidden=next!=='arn';$('#stlbox').hidden=next!=='stl';$('#diabox').hidden=next!=='dia';$('#depbox').hidden=next!=='dep';$('#bntbox').hidden=next!=='bnt';$('#wlbox').hidden=next!=='wl';$('#wikibox').hidden=next!=='wiki';$('#edbox').hidden=next!=='ed';$('#matebox').hidden=next!=='mate';$('#coopbox').hidden=next!=='coop';$('#tdbox').hidden=next!=='td';$('#snsbox').hidden=next!=='sns';$('#trnbox').hidden=next!=='trn';$('#aqubox').hidden=next!=='aqu';$('#bgmbox').hidden=next!=='bgm';
+  $('#menu').hidden=next!=='menu';$('#inv').hidden=next!=='inv';$('#death').hidden=next!=='death';$('#signbox').hidden=next!=='sign';$('#wmap').hidden=next!=='wmap';$('#win').hidden=next!=='win';$('#namebox').hidden=next!=='name';$('#letterbox').hidden=next!=='letter';$('#cookbox').hidden=next!=='cook';$('#pianobox').hidden=next!=='piano';$('#towerbox').hidden=next!=='tower';$('#bpbox').hidden=next!=='bp';$('#xpbox').hidden=next!=='xp';$('#townbox').hidden=next!=='town';$('#lookbox').hidden=next!=='look';$('#musbox').hidden=next!=='mus';$('#pntbox').hidden=next!=='paint';$('#acbox').hidden=next!=='ac';$('#drgbox').hidden=next!=='drg';$('#arnbox').hidden=next!=='arn';$('#stlbox').hidden=next!=='stl';$('#diabox').hidden=next!=='dia';$('#depbox').hidden=next!=='dep';$('#bntbox').hidden=next!=='bnt';$('#wlbox').hidden=next!=='wl';$('#wikibox').hidden=next!=='wiki';$('#edbox').hidden=next!=='ed';$('#matebox').hidden=next!=='mate';$('#coopbox').hidden=next!=='coop';$('#tdbox').hidden=next!=='td';$('#snsbox').hidden=next!=='sns';$('#trnbox').hidden=next!=='trn';$('#aqubox').hidden=next!=='aqu';$('#bgmbox').hidden=next!=='bgm';$('#ecobox').hidden=next!=='eco';
   document.body.classList.toggle('playing',next===null);
   if(next!==null){
     for(const k in keys)keys[k]=false;breaking=false;mouseHeld=-1;drag=null;looks.clear();digId=null;joyReset();stopMining();
@@ -47,7 +47,7 @@ addEventListener('keydown',e=>{
   if(ui==='menu'){if(e.code==='Escape'&&started&&(dragMode||touchMode))setUI(null);return}
   if(ui==='tower'){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0&&tower&&tower.opts[i])towerPick(tower.opts[i]);if(['Escape','KeyE'].includes(e.code))e.preventDefault();return}
   if(ui==='piano'){e.preventDefault();if(e.code==='Escape'){if(!stopSong())setUI(null)}else{const i=PKEYS.indexOf(e.code);if(i>=0&&!e.repeat)pianoNote(i)}return}
-  if(ui==='cook'||ui==='bp'||ui==='xp'||ui==='town'||ui==='mus'||ui==='paint'||ui==='ac'||ui==='drg'||ui==='arn'||ui==='stl'||ui==='dia'||ui==='dep'||ui==='bnt'||ui==='coop'||ui==='td'||ui==='sns'||ui==='trn'||ui==='aqu'||ui==='bgm'||ui==='ed'||ui==='mate'||ui==='wiki'||ui==='wl'||ui==='look'){if(['Escape','KeyE'].includes(e.code)){e.preventDefault();if(ui==='wiki'&&wkSel!=null)wkBack();else setUI(ui==='sns'?'menu':ui==='wiki'?wkFrom:ui==='coop'?(copLive&&started?null:'menu'):ui==='wl'||ui==='look'&&!started?'menu':null)}return}
+  if(ui==='cook'||ui==='bp'||ui==='xp'||ui==='town'||ui==='mus'||ui==='paint'||ui==='ac'||ui==='drg'||ui==='arn'||ui==='stl'||ui==='dia'||ui==='dep'||ui==='bnt'||ui==='coop'||ui==='td'||ui==='sns'||ui==='trn'||ui==='aqu'||ui==='bgm'||ui==='eco'||ui==='ed'||ui==='mate'||ui==='wiki'||ui==='wl'||ui==='look'){if(['Escape','KeyE'].includes(e.code)){e.preventDefault();if(ui==='wiki'&&wkSel!=null)wkBack();else setUI(ui==='sns'?'menu':ui==='wiki'?wkFrom:ui==='coop'?(copLive&&started?null:'menu'):ui==='wl'||ui==='look'&&!started?'menu':null)}return}
   if(ui==='letter'){if(['Escape','Enter','Space','KeyE'].includes(e.code)){e.preventDefault();setUI(null)}return}
   if(ui)return;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F3','Tab'].includes(e.code))e.preventDefault();
@@ -79,7 +79,7 @@ addEventListener('mouseup',e=>{
   if(drag){if(!drag.moved&&ui===null){if(drag.btn===2)useAction();else if(drag.btn===1)pickBlock()}drag=null}});
 addEventListener('mousemove',e=>{
   if(ui!==null)return;
-  if(locked){const k=sens*(spying()?.25:1);P.yaw-=e.movementX*k;P.pitch-=e.movementY*k}
+  if(locked){const k=sens*(spying()?.25:ecoOn()?.45:1);P.yaw-=e.movementX*k;P.pitch-=e.movementY*k}
   else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){drag.moved=true;breaking=false}
     if(drag.moved){P.yaw-=dx*sens*1.5;P.pitch-=dy*sens*1.5;drag.x=e.clientX;drag.y=e.clientY}}
   P.pitch=clamp(P.pitch,-1.55,1.55)});
@@ -131,7 +131,7 @@ bar.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const s
    傳統操作：用「挖／放」按鈕切換模式 */
 const HOLD_MS=230;
 function syncDig(){breaking=digId!==null||[...looks.values()].some(L=>L.dig)}
-function turnBy(dx,dy){const ts=sens*2.4*(spying()?.35:1);P.yaw-=dx*ts;P.pitch=clamp(P.pitch-dy*ts,-1.55,1.55)}
+function turnBy(dx,dy){const ts=sens*2.4*(spying()?.35:ecoOn()?.5:1);P.yaw-=dx*ts;P.pitch=clamp(P.pitch-dy*ts,-1.55,1.55)}
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||ui!==null)return;e.preventDefault();audioOn();try{canvas.setPointerCapture(e.pointerId)}catch(_){}
   looks.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:touchAt(e),held:0,moved:false,next:0,dig:!smartTouch&&!mineMode&&!looks.size});syncDig()});
 canvas.addEventListener('pointermove',e=>{const L=looks.get(e.pointerId);if(!L)return;const dx=e.clientX-L.x,dy=e.clientY-L.y;L.x=e.clientX;L.y=e.clientY;

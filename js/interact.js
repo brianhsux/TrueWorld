@@ -105,7 +105,7 @@ function stopMining(){if(mine.active){mine.active=false;setCrack(0,0,0,-1)}}
 function tickMining(dt){
   breakCool=Math.max(0,breakCool-dt);
   attackCool=Math.max(0,attackCool-dt);
-  if(!breaking||ui||dead){stopMining();return}
+  if(ecoUp&&breaking){ecoLower();ecoLock=true}if(!breaking||ui||dead||ecoLock){stopMining();return}
   const h=inTower()?null:ray(reach()),m=mobRay(hitReach()),cr=cartRay(4);
   if(cr&&(!h||cr.t<h.t)&&(!m||cr.t<m.t)){stopMining();if(breakCool<=0){removeCart(cr.cart,true);snd('break');swing();breakCool=.3}return}
   if(m&&(!h||m.t<h.t)){stopMining();if(attackCool<=0)attackMob(m.mob);return}
@@ -122,7 +122,7 @@ function tickMining(dt){
 /* 右鍵：使用工作台、吃東西、放置方塊 */
 function useAction(){
   if(dead)return;
-  const h=ray(reach()),s=inv[slot];if(s&&s.id===EDWAND){useEditor();return}
+  const h=ray(reach()),s=inv[slot];if(s&&s.id===EDWAND){useEditor();return}if(s&&s.id===ECAM){ecoUse();return}
   const mh=mobRay(4);
   if(mh&&(!h||mh.t<h.t)&&!(copGuest()&&mh.mob.type!=='villager')){const mb=mh.mob;
     if(s&&s.id===PWING){useWings(mb);return}

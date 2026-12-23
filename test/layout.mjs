@@ -50,6 +50,8 @@ export const SCREENS={
   lift:()=>{const x=Math.floor(P.p.x),y=Math.floor(P.p.y-.1),z=Math.floor(P.p.z);setBlock(x,y,z,LIFT);setUI(null);P.onLift=true;toast('升降台：按跳躍往上，按蹲下往下')},
   bgmr:()=>{bgmNew('r',2);bgm.msg='對手沒地方下，輪空一次';setUI('bgm')},bgmc:()=>{bgmNew('c',1);setUI('bgm')},
   golf:()=>{setUI(null);const[x,y,z]=T.pad();setBlock(x,y-1,z,GTEE);setBlock(x,y-1,z-6,GHOLE);inv[0]={id:GCLUB,n:1};slot=0;P.p.set(x+1.2,y,z+1.5);P.yaw=0;P.pitch=-.3;glfStart({x,y:y-1,z,b:GTEE});glfUse(null);tickGolf(.3)},
+  ecov:async()=>{const[x,y,z]=T.pad();clearMobs();trySpawn=()=>{};P.p.set(x+.5,y,z+3.5);P.yaw=0;P.pitch=-.2;inv[0]={id:ECAM,n:1};slot=0;setUI(null);const m=spawnMob('hedgehog',x+.5,y,z-.5);m.D={...m.D,speed:0};T.step(2);ecoUse();ecoCD=0;T.step(2);ecoSnap();ecoCT=99;ecoT=0;tickEco(.01)},
+  ecob:()=>{const S=ecoSt();bestTypes().slice(0,30).forEach((t,i)=>{seenMobs.add(t);if(i%3)S.s[t]=20+i*2});setUI('eco')},
   bnt:()=>{ST.bntN=9;ST.bntK={bak:2};ST.bnt=['moya',900,900,3,0,-1];ST.bntD=[ST.days||0,2];setUI('bnt')},
   stl:()=>{ST.stallN=70;const k='0,90,0';getChest(k).s.splice(0,5,{id:PEACH,n:40},{id:D_FEAST,n:3},{id:F_TUNA,n:2},{id:BREAD,n:64},{id:COBBLE,n:4});stlK=k;stl(k).m=1234;setUI('stl')},
   arn:()=>{for(const k of['boss','lich','yeti','pharaoh'])achieved.add(k);ST.arn={golem:{s:2,t:{1:62.5,2:128},d:0},lich:{s:3,t:{1:80,2:150,3:240},d:0}};setUI('arn')},
