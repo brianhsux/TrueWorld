@@ -44,6 +44,7 @@ function shapeParts(wx,y,wz,b){const sh=BL[b].shape,m=meta.get(MK(wx,y,wz))|0;
   if(sh==='logic'){const on=m&16,L=318,D=317,b0=getBlock(wx,y,wz),r=[[0,0,0,1,.125,1,316],[.44,.125,.3,.56,.16,.8,on?L:D],[.34,.125,.34,.66,.16,.42,on?L:D],[.4,.125,.08,.6,.5,.26,on?L:D]];
     if(b0===GTN)r.push([.18,.125,.72,.82,.32,.88,on?D:L]);else{const q=.46+(m>>2&3)*.13;r.push([.4,.125,q-.07,.6,.5,q+.09,on?L:D])}
     return r.map(q=>{for(let k=m&3;k>0;k--)q=[1-q[5],q[1],q[0],1-q[2],q[4],q[3],q[6]];return q})}
+  if(sh==='belt'){const L=[[0,0,0,1,1,1,327]];for(const o of[.06,.54])for(let k=0;k<4;k++)for(const s of k?[-1,1]:[0])L.push([.44+s*k*.1,1,o+k*.08,.56+s*k*.1,1.02,o+k*.08+.13,331]);return L.map(q=>{for(let k=m&3;k>0;k--)q=[1-q[5],q[1],q[0],1-q[2],q[4],q[3],q[6]];return q})}
   if(sh==='button')return[[.34,0,.38,.66,m&1?.05:.12,.62]];
   if(sh==='plate')return[[.06,0,.06,.94,m&1?.03:.06,.94]];
   if(sh==='hopper'){const t=BL[HOPPER].faces[1],tp=BL[HOPPER].faces[0];return[[0,.62,0,1,1,.125,t],[0,.62,.875,1,1,1,t],[0,.62,.125,.125,1,.875,t],[.875,.62,.125,1,1,.875,t],[.125,.62,.125,.875,.68,.875,tp],[.25,.25,.25,.75,.62,.75,t],[.375,0,.375,.625,.25,.625,t]]}
@@ -98,9 +99,9 @@ function shapeBoxes(x,y,z,b){const sh=BL[b].shape,m=meta.get(MK(x,y,z))|0;let r;
   else r=[[0,0,0,1,1,1]];
   return r.map(q=>[x+q[0],y+q[1],z+q[2],x+q[3],y+q[4],z+q[5]])}
 function shapeGeo(O,x,y,z,b,wx,wz,sk,lv){for(const q of shapeParts(wx,y,wz,b))partGeo(O,x,y,z,q.length>6?[q[6],q[6],q[6]]:FACES[b],q,b===WIRE_ON?1:sk,b===WIRE_ON?1:lv)}
-const SHAPED=new Set(['wall','pane','stair','fence','gate','wire','lever','park','logic','button','plate','camp','lantern','bell','compost','pole','anvil','jar','pot','drip','scaff','rod','hopper','candle','trap','carpet','phead','grind','dsen','caul','tegg','chime']);
+const SHAPED=new Set(['wall','pane','stair','fence','gate','wire','lever','belt','park','logic','button','plate','camp','lantern','bell','compost','pole','anvil','jar','pot','drip','scaff','rod','hopper','candle','trap','carpet','phead','grind','dsen','caul','tegg','chime']);
 // 放置時決定朝向
 function shapeMeta(id,h){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),alongX=Math.abs(fx)>Math.abs(fz);
   const top=h.n[1]===-1||h.n[1]===0&&h.hy>.5;if(BL[id].shape==='stair')return(alongX?(fx>0?0:1):(fz>0?2:3))|(top?4:0);if(BL[id].shape==='slab')return top?8:0;
-  if(BL[id].shape==='gate'||BL[id].shape==='park')return alongX?1:0;if(BL[id].shape==='logic')return alongX?(fx>0?1:3):(fz<0?0:2);return null}
+  if(BL[id].shape==='gate'||BL[id].shape==='park')return alongX?1:0;if(BL[id].shape==='logic'||BL[id].shape==='belt')return alongX?(fx>0?1:3):(fz<0?0:2);return null}
 const SLAB_FULL={[SLAB_P]:PLANKS,[SLAB_C]:COBBLE,[SLAB_S]:STONE,...Object.fromEntries(BXM.sl.map((m,k)=>[BXSL+k,m]))};

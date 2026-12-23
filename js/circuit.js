@@ -1,6 +1,6 @@
 'use strict';
 /* 電路：電石粉做的導線把拉桿、按鈕、壓力板的訊號傳到燈、門、炸藥桶 */
-const SRC=new Set([LEVER,BUTTON,PLATE,DAYSEN,TARGET,OBSV,GTR,GTN,DRAIL]),CIRC=new Set([GTR,GTN,DRAIL,OBSV,DISP,TARGET,DAYSEN,WIRE,WIRE_ON,LEVER,BUTTON,PLATE,LAMP,LAMP_ON,TNT,DOOR,DOOR_TOP,PISTON,NOTE]);
+const SRC=new Set([LEVER,BUTTON,PLATE,DAYSEN,TARGET,OBSV,GTR,GTN,DRAIL]),CIRC=new Set([BELT,GTR,GTN,DRAIL,OBSV,DISP,TARGET,DAYSEN,WIRE,WIRE_ON,LEVER,BUTTON,PLATE,LAMP,LAMP_ON,TNT,DOOR,DOOR_TOP,PISTON,NOTE]);
 const isWire=b=>b===WIRE||b===WIRE_ON;
 /* 中繼器和反相器的 meta：0–1 輸出方向（北東南西），2–3 延遲段數，4 正在輸出。只從前面送出訊號，只從後面收 */
 const GDIR=[[0,-1],[1,0],[0,1],[-1,0]],GDELAY=[.2,.5,1,2],isGate=b=>b===GTR||b===GTN,gateQ=new Map();

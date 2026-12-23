@@ -1132,6 +1132,22 @@ export const cases=[
     GDC.forEach((c,i)=>{$('#gdcs [data-c="'+i+'"]').click();ck(vis()===c[2].split('|').length&&$('#gdcs').hidden,'數量 '+c[0]+' '+vis());$('#gdch [data-back]').click()});ck(!$('#gdcs').hidden&&vis()===0,'回得去');
     $('#gdcs [data-c="3"]').click();const q=$('#gq'),ty=v=>{q.value=v;q.dispatchEvent(new Event('input'))};ty('摩天輪');ck(vis()>=1&&vis()<8&&!all.find(d=>d.querySelector('summary').textContent==='遊樂園').hidden&&$('#gdch').hidden,'搜尋跨分類 '+vis());ty('');ck(!$('#gdch').hidden&&vis()===GDC[3][2].split('|').length,'清掉搜尋回到原本的分類');
     ck(idaOpen('火車'),'翻不到');const d=all.find(d=>d.querySelector('summary').textContent.trim()==='火車');ck(d.open&&!d.hidden&&d.getBoundingClientRect().height>40&&GDC[gdcOn][0]==='交通','建議翻到的段落 '+gdcOn);ck(all.filter(q=>q.open).length===1,'其他段落應該是收起來的');return bad}),'指南分類')}},
+{name:'輸送帶與升降台：送人送貨、箱子到箱子、通電停下、轉彎、上下樓',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(async()=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};T.calm();trySpawn=()=>{};clearMobs();clearEnts();inv.fill(null);slot=0;const[x,y,z]=T.pad();batch(()=>{for(let a=-9;a<=9;a++)for(let b=-9;b<=9;b++){setBlock(x+a,y-1,z+b,STONE);for(let c=0;c<12;c++)setBlock(x+a,y+c,z+b,AIR)}});
+    const put=(a,b,id,m,c=0)=>{if(m!=null)meta.set(MK(x+a,y+c,z+b),m);setBlock(x+a,y+c,z+b,id)},run=(s,d=1/30)=>{for(let i=0;i<s/d;i++){stepEnts(d);tickBelts(d)}};
+    // 箱子 → 輸送帶（往東四格再往南兩格）→ 木桶
+    put(-3,0,CHEST);for(let a=-2;a<=1;a++)put(a,0,BELT,1);put(2,0,BELT,2);put(2,1,BELT,2);put(2,2,BARREL);P.p.set(x-6.5,y,z-6.5);const A=getChest(MK(x-3,y,z)),B=getChest(MK(x+2,y,z+2));A.s[0]=mkStack(COBBLE,5);A.s[4]=mkStack(IPICK,1);A.s[4].d=77;rcScanNow();run(12);const nb=B.s.filter(Boolean);ck(!A.s.some(Boolean),'箱子沒有拿完');ck(nb.reduce((a,s)=>a+s.n,0)===6,'送到 '+JSON.stringify(nb));ck(nb.some(s=>s.id===IPICK&&s.d===77),'耐久不見');ck(!ents.length,'路上還有');
+    // 通電停下
+    A.s[0]=mkStack(COBBLE,3);put(-2,-1,LEVER,1);bltStop.clear();run(3);ck(A.s[0]&&A.s[0].n===3,'通電還在送');setBlock(x-2,y,z-1,AIR);ST.bltN=98;bltStop.clear();run(8);ck(!A.s[0]&&achieved.has('belt'),'斷電後沒有恢復');
+    // 送人、送羊，牆邊停住不會卡進去
+    put(2,0,AIR);put(2,0,STONE);put(2,0,STONE,null,1);P.p.set(x-1.5,y+1,z+.3);P.v.set(0,0,0);P.fallY=null;const m=spawnMob('sheep',x-.5,y+1,z+.5);m.move=false;for(let i=0;i<20;i++){physics(1/30);tickBelts(1/30)}const px=P.p.x;ck(px>x-1.2,'人沒有被送走 '+(px-x));ck(Math.abs(P.p.z-z-.5)<.15,'沒有靠到中間');ck(m.p.x>x,'羊沒有被送走');clearMobs();for(let i=0;i<150;i++){physics(1/30);tickBelts(1/30)}ck(P.p.x<x+1.75&&P.p.x>x+1.4,'牆邊 '+(P.p.x-x));
+    // 放下的方向和編輯器轉向
+    inv[0]=mkStack(BELT,2);P.p.set(x-5.5,y,z+5.5);P.yaw=-Math.PI/2;P.pitch=-.9;T.step(1);useAction();let g=null;for(let a=-6;a<=0;a++)for(let b=4;b<=7;b++)if(getBlock(x+a,y,z+b)===BELT)g=[x+a,y,z+b];ck(g&&(meta.get(MK(...g))|0)===1,'朝東');ck(edTurnMeta(BELT,1)===2,'轉向');
+    // 升降台：中間隔著樓板
+    put(6,6,LIFT,null,-1);for(let a=5;a<=7;a++)for(let b=5;b<=7;b++)put(a,b,STONE,null,4);put(6,6,LIFT,null,9);const go=(k,n=40)=>{keys[k]=true;for(let i=0;i<n;i++)physics(1/30);keys[k]=false;physics(1/30)};P.p.set(x+6.3,y,z+6.5);P.v.set(0,0,0);P.hp=20;for(let i=0;i<5;i++)physics(1/30);ck(P.onLift,'站上去沒有認出來');go('Space');ck(Math.abs(P.p.y-y-10)<.1,'沒有上樓 '+(P.p.y-y));for(let i=0;i<10;i++)physics(1/30);ck(Math.abs(P.p.y-y-10)<.1,'上樓後亂跳');go('KeyC');ck(Math.abs(P.p.y-y)<.1&&P.hp===20,'沒有下樓 '+(P.p.y-y));ck(achieved.has('lift'),'成就');
+    put(6,6,LIFT,null,-6);put(6,6,AIR,null,-5);put(6,6,AIR,null,-4);for(let i=0;i<5;i++)physics(1/30);$('#bsneak').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));ck(!!lft&&!keys.ShiftLeft&&!keys.KeyC,'蹲下鍵沒有往下');lft=null;put(6,6,AIR,null,-6);P.p.y=y;
+    put(6,6,STONE,null,11);go('Space',8);ck(P.p.y<y+2,'上面擋住還能上');put(6,6,AIR,null,11);
+    P.p.set(x-5.5,y,z-5.5);for(let i=0;i<5;i++)physics(1/30);ck(!P.onLift,'離開後還認為在上面');return bad}),'輸送帶與升降台')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

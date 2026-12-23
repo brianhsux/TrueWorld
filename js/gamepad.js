@@ -39,7 +39,7 @@ function padPoll(d){const g=padGet();if(!g){if(padOn)padSet(false);return}
     if(swOpen){if(Math.hypot(A[2],A[3])>.4){swV.x=A[2]*60;swV.y=A[3]*60;swAim(0,0)}}
     else{const s=(1.1+padSens*.42)*d*(spying()?.3:1),c=v=>v*(.35+.65*Math.abs(v));P.yaw-=c(A[2])*s;P.pitch=clamp(P.pitch-c(A[3])*s*.75*(padInv?-1:1),-1.55,1.55)}
     if(hit(0))keys.Space=true;if(up(0))keys.Space=false;
-    const low=P.fly||P.riding&&(P.riding.balloon||P.riding.sub);if(hit(1)){if(low)keys.KeyC=true;else if(P.riding||P.drg)keys.ShiftLeft=true;else{keys.ShiftLeft=!keys.ShiftLeft;const b=$('#bsneak');b.classList.toggle('on',keys.ShiftLeft);toast(keys.ShiftLeft?'蹲下':'站起來')}}
+    const low=P.fly||P.onLift||P.riding&&(P.riding.balloon||P.riding.sub);if(hit(1)){if(low)keys.KeyC=true;else if(P.riding||P.drg)keys.ShiftLeft=true;else{keys.ShiftLeft=!keys.ShiftLeft;const b=$('#bsneak');b.classList.toggle('on',keys.ShiftLeft);toast(keys.ShiftLeft?'蹲下':'站起來')}}
     if(up(1)){keys.KeyC=false;if(P.riding||P.drg)keys.ShiftLeft=false}
     if(hit(7))breaking=true;if(up(7))breaking=false;
     if(hit(6)){useAction();if(ui===null){mouseHeld=2;holdT=.3}}if(up(6))mouseHeld=-1;
