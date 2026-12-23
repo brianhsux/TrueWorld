@@ -144,6 +144,6 @@ async function copCopy(){const t=$('#copcode');t.select();try{await navigator.cl
     // 同玩的時候不能換世界、匯入或改模式，免得把別人的世界當成自己的
     document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#newworld,#bkimp,#bkexp,#wlbtn'+(copRole==='guest'?',.mode':''));if(t&&(copLive||copBusy)){e.preventDefault();e.stopImmediatePropagation();toast('先離開同玩，再來做這件事')}},true);
     const wk=wmMarks;wmMarks=function(){const L=wk();if(copLive&&copP&&copP.ok&&wmSame(copP.p.x,wm.x))L.push([NAMETAG,copP.n,copP.p.x,copP.p.z]);return L};
-    const b=document.createElement('button');b.id='copbtn';b.type='button';b.innerHTML=`<img src="${cpnPic({c:2,lk:[1,2,3,2],w:null,ar:[null,null,null,null]})}" alt=""><b>和朋友一起玩</b><small>同一個 Wi-Fi 就能連線</small>`;$('#wlbtn').after(b);b.addEventListener('click',()=>{snd('pop');setUI('coop')});
+    const b=document.createElement('button');b.id='copbtn';b.type='button';b.innerHTML=`<img src="${cpnPic({c:2,lk:[1,2,3,2],w:null,ar:[null,null,null,null]})}" alt=""><b>和朋友一起玩</b><small>同一個 Wi-Fi</small>`;$('#wlbtn').after(b);b.addEventListener('click',()=>{snd('pop');setUI('coop')});
     const back=sessionStorage.getItem('copback');if(back){sessionStorage.removeItem('copback');setTimeout(()=>toast(back+'。你的世界和離開時一樣'),600)}
     addEventListener('pagehide',()=>{if(copRole==='guest'&&copLive)copSend({k:'me',d:copSelf()});if(copLive)copSend({k:'by'})})})}

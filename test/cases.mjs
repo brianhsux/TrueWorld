@@ -1125,6 +1125,13 @@ export const cases=[
     // 準星對著座位也能坐；拆掉底座會下來、模型也不見
     const r=lay(PKC);const s=pkSeat(r,0);P.p.set(s[0]+2.4*(s[0]>x+.5?1:-1),y,s[2]);const dx=s[0]-P.p.x,dy=s[1]+.25-P.p.y-1.62,dz=s[2]-P.p.z;P.yaw=Math.atan2(-dx,-dz);P.pitch=Math.atan2(dy,Math.hypot(dx,dz));camera.position.set(P.p.x,P.p.y+1.62,P.p.z);camera.rotation.set(P.pitch,P.yaw,0,'YXZ');camera.updateMatrixWorld();useAction();ck(P.riding&&P.riding.park,'看著木馬坐不上去');
     setBlock(x,y,z,AIR);step(1);ck(!P.riding,'拆掉還坐著');rcScanNow();pkScan();ck(!pkR.size,'模型還在');return bad}),'遊樂園')}},
+{name:'指南分類：每一段都有分到、只列那一類、搜尋不受影響、從建議翻得到',mobile:true,async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(()=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};T.calm();const all=[...document.querySelectorAll('.guide details')],names=all.map(d=>d.querySelector('summary').textContent.trim()),L=GDC.flatMap(c=>c[2].split('|'));
+    for(const n of names)ck(L.filter(q=>q===n).length===1,'沒分類或重複：'+n);for(const n of L)ck(names.includes(n),'分類裡有不存在的：'+n);for(const c of GDC)ck(isBlock(c[1])&&BL[c[1]]||IT[c[1]],'圖示 '+c[0]);
+    setUI('menu');$('#mtabs [data-t="guide"]').click();const vis=()=>$('.guide').hidden?0:all.filter(d=>!d.hidden).length;ck($('#gdcs').children.length===GDC.length&&!$('#gdcs').hidden&&vis()===0,'一開始只有分類');for(const i of $('#gdcs').querySelectorAll('img'))ck(i.src.startsWith('data:'),'圖示沒畫');
+    GDC.forEach((c,i)=>{$('#gdcs [data-c="'+i+'"]').click();ck(vis()===c[2].split('|').length&&$('#gdcs').hidden,'數量 '+c[0]+' '+vis());$('#gdch [data-back]').click()});ck(!$('#gdcs').hidden&&vis()===0,'回得去');
+    $('#gdcs [data-c="3"]').click();const q=$('#gq'),ty=v=>{q.value=v;q.dispatchEvent(new Event('input'))};ty('摩天輪');ck(vis()>=1&&vis()<8&&!all.find(d=>d.querySelector('summary').textContent==='遊樂園').hidden&&$('#gdch').hidden,'搜尋跨分類 '+vis());ty('');ck(!$('#gdch').hidden&&vis()===GDC[3][2].split('|').length,'清掉搜尋回到原本的分類');
+    ck(idaOpen('火車'),'翻不到');const d=all.find(d=>d.querySelector('summary').textContent.trim()==='火車');ck(d.open&&!d.hidden&&d.getBoundingClientRect().height>40&&GDC[gdcOn][0]==='交通','建議翻到的段落 '+gdcOn);ck(all.filter(q=>q.open).length===1,'其他段落應該是收起來的');return bad}),'指南分類')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
