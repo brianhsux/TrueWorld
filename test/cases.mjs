@@ -398,6 +398,16 @@ export const cases=[
       b.p.set(P.p.x,P.p.y+2,P.p.z);P.v.y=-20;petT=0;tickPets(.6);if(!fxOn('slowfall'))bad.push('鸚鵡沒有緩降');P.v.y=0;setMobName(w,'<i>小黑</i>');setUI('menu');const q=document.querySelectorAll('#pets>div');if(q.length!==3||q[0].querySelector('b').textContent!=='<i>小黑</i>')bad.push('寵物清單不對');setUI(null);dirtySave=true;save(true);return bad}),'寵物養成');
     await pg.load();await pg.play();
     none(await pg.eval(()=>{const L=mobs.filter(m=>m.tame),w=L.find(m=>m.type==='wolf');if(L.length!==3)return['讀檔後剩 '+L.length];const bad=[];if(petLv(w)!==10||w.pet.c!==2||w.collarM.color.getHex()!==FCOL[2])bad.push('狼的等級或項圈不見');if(L.some(m=>petLv(m)!==10))bad.push('等級不見');petCall(0);return bad}),'寵物存檔')}},
+  {name:'建築藍圖：六種設計都蓋得出來、扣材料、不會蓋掉自己的東西',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();const[x,y,z]=T.pad(),bad=[];clearMobs();clearEnts();
+      const ground=()=>batch(()=>{for(let dz=-17;dz<=2;dz++)for(let dx=-7;dx<=7;dx++)for(let q=-2;q<=12;q++)setBlock(x+dx,y+q,z+dz,q===-1?GRASS:q===-2?DIRT:AIR)});
+      const see=()=>{P.p.set(x+.5,y+.01,z+.5);P.v.set(0,0,0);P.yaw=0;P.pitch=-.55;T.step(1)};
+      BPD.forEach((D,i)=>{ground();see();inv.fill(null);slot=0;inv[0]={id:BPRINT,n:1};for(const[id,n]of D.need){let k=n;while(k>0){const t=Math.min(k,maxStack(id));addItem(id,t);k-=t}}
+        useBlueprint();if(ui!=='bp')bad.push(D.n+'：清單沒開');bpPick(i);bpT=0;tickBlueprint(.2);if(!bpGhost)bad.push(D.n+'：沒有預覽');const o=bpSpot(),w=bpWhy(o,D);if(w){bad.push(D.n+'：'+w);return}
+        useBlueprint();bpPut(1e9);for(const c of D.c){const q=bpAt(o,c),b=getBlock(...q);if(b!==c[3]&&!(c[3]===AIR&&b===WATER)){bad.push(D.n+'：'+c+' 變成 '+b);break}}
+        for(const[id]of D.need)if(countItem(id))bad.push(D.n+'：'+iname(id)+'沒扣完');if(countItem(BPRINT)!==1)bad.push('藍圖被用掉')});
+      see();bpSel=0;const o={x,y,z:z-3,f:[0,-1],r:[1,0]};ground();setBlock(x,y,z-5,CHEST);if(!bpWhy(o,BPD[0]).includes('別的建築'))bad.push('沒有保護箱子');setBlock(x,y,z-5,AIR);if(bpWhy(o,BPD[0]))bad.push('空地不能蓋：'+bpWhy(o,BPD[0]));o.z=z;if(!bpWhy(o,BPD[0]).includes('退後'))bad.push('會把人蓋進牆裡');
+      inv.fill(null);inv[0]={id:BPRINT,n:1};see();bpSel=1;useBlueprint();if(bpQ.length||ui!=='bp')bad.push('沒材料也能蓋');setUI(null);return bad}),'藍圖')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

@@ -23,6 +23,7 @@ export const SCREENS={
   trade:()=>{const m=spawnMob('villager',P.p.x+2,P.p.y,P.p.z);m.prof=Object.keys(PROF)[0];openTrade(m)},
   raid:()=>{$('#bossname').textContent='村莊保衛戰・第 1/3 波 6 秒後來襲';$('#bossbar').hidden=false},
   tower:()=>{tower={f:7,b:{luck:1},list:[],st:'pick',max:1,got:7,from:[0,80,0],opts:['bolt','guard','revive']};renderTower();setUI('tower');setTimeout(()=>tower=null,0)},
+  bp:()=>{inv[2]={id:PLANKS,n:64};setUI('bp')},
   piano:()=>setUI('piano'),
   cook:()=>{[[TOMATO,5],[EGG,2],[CORN,9],[MILK,1],[BEEF,3]].forEach(([id,n],i)=>inv[i]={id,n});ST.cooked={[D_EGG]:2};openCook()},
   map:()=>openWorldMap(),photo:()=>openPhoto(),
