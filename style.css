@@ -1244,7 +1244,7 @@ html.bootfail #menu #bootfail{display:block}
 #pianokeys i.bk{position:absolute;top:8px;width:6.4%;height:58%;margin-left:-3.2%;background:linear-gradient(#4a3e38,#18120f);box-shadow:inset 0 -6px 0 #0a0706,0 2px 4px rgba(0,0,0,.5);border-radius:0 0 5px 5px}#pianokeys i.bk.on{background:#c88a28}
 @media(max-width:480px){#pianobox .ckhead{flex-wrap:wrap}#pianobox .ckhead h2{flex:1}#pianosongs{order:3;flex-basis:100%;justify-content:stretch}#pianosongs .btn2{flex:1;padding:8px 4px}}
 /* ===== 無盡之塔：選祝福 ===== */
-#towerbox{box-sizing:border-box;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#towerbox,#lookbox{box-sizing:border-box;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 #towerbox .board{width:min(640px,100%);max-height:100%;overflow-y:auto;padding:14px;box-sizing:border-box}
 #towerlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .twcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;min-height:44px;color:#f3e6ff;text-align:center;cursor:pointer;touch-action:manipulation;border:2px solid #7a4cc0;border-radius:10px;background:radial-gradient(circle at 50% 20%,#5a3590,#2a1746 80%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 4px 0 #1a0e2c}
@@ -1262,8 +1262,8 @@ html.bootfail #menu #bootfail{display:block}
 :is(#bpbox,#xpbox,#townbox){box-sizing:border-box;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 :is(#bpbox,#xpbox,#townbox) .board{width:min(640px,100%);max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));display:flex;flex-direction:column;overflow:hidden;padding:16px 16px 14px;box-sizing:border-box}
 :is(#bplist,#xplist,#townlist){overflow-y:auto;min-height:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));overscroll-behavior:contain;padding:2px}
-:is(#bpclose,#xpclose,#townclose){font-size:0;width:42px;height:42px;padding:0;flex:none;border-radius:50%;display:grid;place-content:center;cursor:pointer;background:radial-gradient(circle at 50% 30%,#c0604a,#7e3324 75%);border:2px solid #2c1d0f;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #2c1d0f}
-:is(#bpclose,#xpclose,#townclose)::before{content:"";width:18px;height:18px;background:linear-gradient(#fff3d6,#fff3d6) center/3px 100% no-repeat,linear-gradient(#fff3d6,#fff3d6) center/100% 3px no-repeat;transform:rotate(45deg)}
+:is(#bpclose,#xpclose,#townclose,#lookclose){font-size:0;width:42px;height:42px;padding:0;flex:none;border-radius:50%;display:grid;place-content:center;cursor:pointer;background:radial-gradient(circle at 50% 30%,#c0604a,#7e3324 75%);border:2px solid #2c1d0f;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #2c1d0f}
+:is(#bpclose,#xpclose,#townclose,#lookclose)::before{content:"";width:18px;height:18px;background:linear-gradient(#fff3d6,#fff3d6) center/3px 100% no-repeat,linear-gradient(#fff3d6,#fff3d6) center/100% 3px no-repeat;transform:rotate(45deg)}
 @media(max-height:440px){:is(#bpbox,#xpbox,#townbox) .board{width:min(860px,100%);padding:8px 12px}:is(#bpbox,#xpbox,#townbox) .ckhead{margin-bottom:6px}:is(#bpbox,#xpbox,#townbox) h2{font-size:19px}}
 @media(max-width:340px){:is(#bpbox,#xpbox,#townbox) .board{padding:12px 8px}}
 /* ===== 村莊聲望 ===== */
@@ -1300,3 +1300,17 @@ body.touch #hudcards>#noise{order:-1;width:168px}body.photo #noise,body:not(.pla
 /* ===== 新版提醒 ===== */
 #updbar{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin:10px 0 0;padding:8px 14px;box-sizing:border-box;border-radius:9px;border:2px solid #8a5a14;background:linear-gradient(#ffd866,#eaa832);box-shadow:0 3px 0 #6a420c;color:#3a2206;font:700 14px/1.35 inherit;font-family:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
 #updbar b{font-size:16px;white-space:nowrap}#updbar span{font-weight:600}#updbar:active{transform:translateY(2px);box-shadow:0 1px 0 #6a420c}#updbar:disabled{opacity:.7;cursor:default}
+
+/* 視角與角色外觀 */
+body.camfront #cross{visibility:hidden}
+#lookbox .board{width:min(520px,100%);max-height:100%;overflow-y:auto;padding:14px;box-sizing:border-box}
+.lkwrap{display:flex;gap:16px;align-items:center;margin-top:10px}
+#lkpic{width:112px;height:224px;flex:none;image-rendering:pixelated;padding:12px;box-sizing:content-box;border-radius:10px;background:linear-gradient(#8ecbf4,#cfeaf8 70%,#6fae4e 70%)}
+#lklist{flex:1;display:grid;gap:12px;min-width:0}
+.lkrow b{display:block;margin-bottom:6px;color:#ffe6b0}
+.lkrow>div{display:flex;flex-wrap:wrap;gap:8px}
+.lkrow button{width:40px;height:40px;padding:0;border-radius:9px;border:2px solid rgba(0,0,0,.45);background:var(--c);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.2);cursor:pointer}
+.lkrow button[aria-pressed=true]{outline:3px solid #ffd45a;outline-offset:1px}
+.lkset{display:flex;justify-content:space-between;align-items:center;gap:10px}
+@media(max-width:430px){.lkwrap{flex-direction:column}#lkpic{width:72px;height:144px;padding:8px}#lklist{width:100%}}
+@media(max-height:440px){#lkpic{width:72px;height:144px}#lklist{gap:6px;grid-template-columns:1fr 1fr}#lookbox .board{padding:8px 12px}}
