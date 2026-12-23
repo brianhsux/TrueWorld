@@ -39,7 +39,7 @@ function physics(dt){
   const sp=P.broom||P.drg?(P.drg?(sh?22:14):sh?20:13):P.fly?(sh?26:11):(P.sprint?6.4:4.4)*(P.water?(P.lava?.35:hasTide()?1.1:dolT>0?1.25:.6)*(ST.kheart&&!P.lava?1.3:1)*(mus('sea')?1.1:1):1)*(fxOn('speed')?1.35:1)*(fxOn('rested')&&!P.fly?1.05:1)*(diaDone()&&!P.fly?1.04:1)*(P.water?1:1+.08*wornEnch(3,'swift'))*(tower?1+.1*tb('swift'):1)*(P.fly||P.broom?1:(1+.04*tal('step'))*(setOn('leather')?1.08:1)*(mus('deep')?1.04:1)*(mzSand()?1.15:1))*(blocking()?.45:1)*(P.web?.18:1)*(P.qs?.22:1)*(P.ground&&getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===SOULS?.6:1)*(P.bush?.45:1)*(P.silkT>0?.45:1);
   let wx=-sy*fw+cy*st,wz=-cy*fw-sy*st;const l=Math.hypot(wx,wz);if(l){const m=Math.min(1,l)*sp/l;wx*=m;wz*=m}
   const onIce=P.ground&&[ICE,PICE].includes(getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z)));
-  const k=Math.min(1,dt*(P.fly?8:onIce?1.6:P.ground?16:5));P.v.x+=(wx-P.v.x)*k;P.v.z+=(wz-P.v.z)*k;
+  const k=Math.min(1,dt*(P.fly?8:onIce?1.6:P.ground?16:5));if(!iskV(dt,wx,wz,fw,onIce)){P.v.x+=(wx-P.v.x)*k;P.v.z+=(wz-P.v.z)*k}
   const wasGround=P.ground;
   if(P.fly){const u=(keys.Space?1:0)-(keys.KeyC?1:0);let ty=u*sp;if((P.broom||P.drg)&&fw>0)ty+=Math.sin(P.pitch)*sp*fw;P.v.y+=(ty-P.v.y)*Math.min(1,dt*8)}
   else if(P.water&&!(P.wexit>0)){P.v.y-=10*dt;if(keys.Space||P.wallSwim)P.v.y+=24*dt;P.v.y=clamp(P.v.y,-3.5,4)}
