@@ -206,6 +206,7 @@ const CANNON=1214;defB(CANNON,'大砲',[380,381,9],{transp:1,hard:1.6,tool:'pick
 const GIFTB=1215,STOCK=1216,STOCKF=1217;defB(GIFTB,'禮物盒',[385,364,364],{transp:1,hard:.2,shape:'gift'});defB(STOCK,'聖誕襪',[383,383,383],{transp:1,solid:0,hard:.2,shape:'ladder'});defB(STOCKF,'裝了禮物的聖誕襪',[384,384,384],{transp:1,solid:0,hard:.2,shape:'ladder'});
 const STARPJ=1218;defB(STARPJ,'星象儀',[386,386,386],{transp:1,hard:.6,tool:'pick',shape:'starpj'});
 const KEYPAD=1219,COUNTR=1220;defB(KEYPAD,'密碼盤',[388,388,388],{transp:1,solid:0,hard:.5,tool:'pick',shape:'keypad'});defB(COUNTR,'計數器',[389,362,362],{transp:1,hard:.5,tool:'pick',shape:'count'});
+const PINSET=1221;defB(PINSET,'球瓶機',[390,390,390],{transp:1,hard:1,tool:'axe',shape:'pinset'});
 const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
 for(let b=0;b<NB;b++){const d=BL[b];if(!d){if(b<256)SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
 AOQ[SPAWNER]=0;AOQ[ICE]=0;
@@ -305,7 +306,7 @@ defI(SNOWBALL,'雪球',{art:'snowball',stack:16});
 defI(FRAME,'物品展示框',{art:'frame'});
 defI(SHARD,'紫水晶碎片',{art:'shard'});
 defI(SPYGLASS,'望遠鏡',{art:'spyglass',stack:1});
-const SKATE=574;defI(SKATE,'冰刀鞋',{art:'skate',stack:1,col:[236,238,244],armor:{slot:3,pts:1},dur:260});const CBALL=573;defI(CBALL,'砲彈',{art:'cball'});const GRAP=572;defI(GRAP,'鉤爪',{art:'grap',stack:1});const RCTL=571;defI(RCTL,'遙控器',{art:'rctl',stack:1});const ECAM=570;defI(ECAM,'生態相機',{art:'ecam',stack:1});const GCLUB=569;defI(GCLUB,'高爾夫球桿',{art:'golf',stack:1});const SYRUP=567,PANCAKE=568;defI(SYRUP,'楓糖漿',{art:'syrup',food:4,sat:1,stack:16});defI(PANCAKE,'楓糖鬆餅',{art:'pancake',food:11,sat:1.3});
+const BOWL=575;defI(BOWL,'保齡球',{art:'bwball',stack:1});const SKATE=574;defI(SKATE,'冰刀鞋',{art:'skate',stack:1,col:[236,238,244],armor:{slot:3,pts:1},dur:260});const CBALL=573;defI(CBALL,'砲彈',{art:'cball'});const GRAP=572;defI(GRAP,'鉤爪',{art:'grap',stack:1});const RCTL=571;defI(RCTL,'遙控器',{art:'rctl',stack:1});const ECAM=570;defI(ECAM,'生態相機',{art:'ecam',stack:1});const GCLUB=569;defI(GCLUB,'高爾夫球桿',{art:'golf',stack:1});const SYRUP=567,PANCAKE=568;defI(SYRUP,'楓糖漿',{art:'syrup',food:4,sat:1,stack:16});defI(PANCAKE,'楓糖鬆餅',{art:'pancake',food:11,sat:1.3});
 defI(HONEY,'蜂蜜瓶',{art:'honey',food:6,sat:1.2,stack:16});
 defI(SHIELD,'盾牌',{art:'shield',stack:1,dur:200});
 defI(COMPASS,'指南針',{art:'compass',stack:1});

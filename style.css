@@ -1558,3 +1558,5 @@ body.gkin #cross{filter:drop-shadow(0 0 3px #5dff8a) drop-shadow(0 0 1px #2ce86a
 .frng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.frng .trow,body.touch .frng .trow{margin:0;padding:4px 2px;display:flex;justify-content:center;gap:3px;min-height:44px}
 .frng .trow .ti{width:32px;height:32px;flex:none}.frng .trow .ti img{width:28px;height:28px}
 .frng .trow small{margin:0;text-align:left;font-size:12px;line-height:1.25}
+/* 保齡球 */
+#bwlhud{min-width:150px;padding:6px 10px;border-radius:12px;border-left:4px solid #a080ff;background:linear-gradient(rgba(40,30,78,.8),rgba(20,14,44,.82));color:#ece4ff;font-size:13px}#bwlhud[hidden]{display:none}#bwlhud b{display:block;font-size:14px}body.touch #hudcards>#bwlhud{order:-1;width:auto}body.touch #hudcards>#bwlhud>b{display:block}body:not(.touch) #bwlhud{position:fixed;right:12px;top:200px;z-index:6;width:218px;box-sizing:border-box}body.photo #bwlhud,body:not(.playing) #bwlhud{display:none}

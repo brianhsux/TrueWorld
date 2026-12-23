@@ -33,6 +33,7 @@ const IDEAS=[
   ['radio','無線電',RDTX,'讓機關隔空動作','發射器和接收器設成同一個頻道，不用拉電線',()=>idaDone('logic')||idaDone('daysen')||idaH(WIRE,8),1],
   ['brd1','花卉育種',HYB+4,'種出一種新的花','把兩種花種在一起再撒骨粉，說不定會長出新品種',()=>idaH(BONEMEAL)&&[FLOWER_R,FLOWER_Y,FLOWER_B].some(f=>idaH(f)),1],
   ['eco1','生態相機',ECAM,'替動物拍照','做一台生態相機，拍得越好星星越多',()=>idaH(ECAM)||idaH(IINGOT,7)&&idaDay()>1,1],
+  ['bwl','保齡球',BOWL,'打一局保齡球','放一台球瓶機，前面留一條長長的平地就能打',()=>idaDay()>2&&idaH(IINGOT,2),1],
   ['golf','迷你高爾夫',GHOLE,'蓋一洞高爾夫','放發球台和球洞，中間想擺什麼障礙都可以',()=>idaDay()>2&&idaH(WOOL,2)&&idaH(IINGOT,2),1],
   ['bgm','棋桌',BGTAB,'找村民下棋','黑白棋和四子棋，每天第一次贏有綠寶石',()=>idaH(BGTAB)||idaDay()>1&&idaH(PLANKS,3)&&idaH(PAPER),1],
   ['park','遊樂園',PKW,'蓋一座遊樂園','摩天輪、旋轉木馬、鞦韆，放下底座就整座出現',()=>idaDone('rail')||idaH(IINGOT,8)&&idaH(WOOL),1],
