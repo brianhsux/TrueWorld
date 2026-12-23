@@ -38,7 +38,7 @@ const ENCH={
 const ROMAN=['','I','II','III','IV','V'];
 const enchOf=(s,k)=>s&&s.e&&s.e[k]||0;
 const enchText=s=>s&&s.e?Object.entries(s.e).map(([k,l])=>ENCH[k]?ENCH[k].name+' '+ROMAN[l]:'').join('、'):'';
-function enchKind(id){const it=IT[id];if(!it||!it.dur)return null;if(it.armor)return'armor';if(it.tool)return it.tool.type;return it.art==='bow'?'bow':it.art==='rod'?'rod':null}
+function enchKind(id){const it=IT[id];if(!it||!it.dur)return null;if(it.armor)return'armor';if(it.tool)return it.tool.type;return it.art==='bow'||it.art==='xbow'?'bow':it.art==='rod'?'rod':null}
 /* 耐久附魔：有機率不扣耐久 */
 const unbSave=s=>{const l=enchOf(s,'unb');return l>0&&Math.random()<l/(l+1)};
 let enchSlot=null,enchSeed=Math.random()*1e9|0,curEnch=false;

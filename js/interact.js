@@ -105,7 +105,7 @@ function tickMining(dt){
   breakCool=Math.max(0,breakCool-dt);
   attackCool=Math.max(0,attackCool-dt);
   if(!breaking||ui||dead){stopMining();return}
-  const h=inTower()?null:ray(reach()),m=mobRay(reach()-1.4),cr=cartRay(4);
+  const h=inTower()?null:ray(reach()),m=mobRay(hitReach()),cr=cartRay(4);
   if(cr&&(!h||cr.t<h.t)&&(!m||cr.t<m.t)){stopMining();if(breakCool<=0){removeCart(cr.cart,true);snd('break');swing();breakCool=.3}return}
   if(m&&(!h||m.t<h.t)){stopMining();if(attackCool<=0)attackMob(m.mob);return}
   if(!h){stopMining();return}
@@ -239,6 +239,7 @@ function useAction(){
   if(s&&s.id===BONEMEAL){if(h&&boneMeal(h)){useSelected(1);swing()}return}
   if(s&&s.id===FIRE){if(h){swing();if(lightPortal(h)){achieve('portal');if(survival())wearTool()}else{snd('fire');burst(h.x+h.n[0],h.y+h.n[1],h.z+h.n[2],FURNACE_LIT,6,.6)}}return}
   if(s&&s.id===BOW){fireBow();return}
+  if(s&&s.id===XBOW){fireXbow();return}
   if(s&&s.id===TRIDENT){throwTrident();return}
   if(s&&s.id===KHEART){useHeart();return}
   if(s&&s.id===SUB){if(h&&placeSubAt(h)){useSelected(1);swing();snd('splash')}return}
