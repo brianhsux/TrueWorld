@@ -2,7 +2,7 @@
 /* 兩人同玩的補充（連線和世界同步在 coop.js）：
    畫面上的朋友小卡（方向、距離、生命）、倒下提醒、一個人睡覺兩邊都天亮、看得到對方的車船、
    告示牌、掛畫、家具這些裝飾兩邊一致，還有可以直接點開的邀請連結 */
-const cpqKinds={b:boatMesh,s:sledMesh,u:subMesh,d:drillMesh,a:balloonMesh,c:cartMesh},cpqTypes=new Set(['sign','frame','stand','banner','scare','furn','painting']);
+const cpqKinds={b:boatMesh,s:sledMesh,u:subMesh,d:drillMesh,a:balloonMesh,c:cartMesh,l:()=>trnMesh(true),w:()=>trnMesh(false)},cpqTypes=new Set(['sign','frame','stand','banner','scare','furn','painting']);
 let cpqEl=null,cpqT=0,cpqDT=0,cpqVid=0,cpqSnap=null,cpqDown=false,cpqKey='';const cpqCars=new Map();
 /* ---- 小卡 ---- */
 function cpqCard(){const on=copLive&&copP&&copP.ok&&ui===null&&!dead;if(!on){if(cpqEl)cpqEl.hidden=true;return}
@@ -10,9 +10,9 @@ function cpqCard(){const on=copLive&&copP&&copP.ok&&ui===null&&!dead;if(!on){if(
   cpqEl.hidden=false;const dx=copP.p.x-P.p.x,dz=copP.p.z-P.p.z,d=Math.hypot(dx,dz),same=wmSame(copP.p.x,P.p.x),a=Math.atan2(dx,-dz)+P.yaw,hp=Math.max(0,copP.hp),k=[same?Math.round(a*20):'x',Math.round(d),hp,copP.n].join();if(k===cpqKey)return;cpqKey=k;
   const q=c=>cpqEl.querySelector(c);q('.ar').style.transform=`rotate(${a}rad)`;q('.ar').style.opacity=same&&d>2?1:.25;q('.nm').textContent=copP.n;q('.ds').textContent=hp<=0?'倒下了':same?Math.round(d)+' 格':'別的世界';q('.hb u').style.width=hp*5+'%';cpqEl.classList.toggle('low',hp<=6);cpqEl.setAttribute('aria-label',copP.n+'，生命 '+Math.ceil(hp)+'，打開同玩畫面')}
 /* ---- 車船：只是看得到的模型，坐上去的還是主人自己的 ---- */
-const cpqKind=c=>c.balloon?'a':c.sled?'s':c.sub?'u':c.drill?'d':c.boat?'b':'c';
-function cpqSendCars(){const L=[];for(const c of[...boats,...carts]){if(L.length>=14)break;const m=c.m;if(!m||m.position.distanceTo(copP.p)>70)continue;if(!c.cv)c.cv=++cpqVid;L.push([c.cv,cpqKind(c),...[m.position.x,m.position.y,m.position.z,m.rotation.y].map(v=>Math.round(v*50)/50)])}copFast({k:'vh',r:P.riding&&!P.riding.R?1:0,l:L})}
-function cpqGotCars(m){copP.rd=!!m.r;if(!Array.isArray(m.l))return;const now=performance.now();for(const q of m.l.slice(0,14)){if(!Array.isArray(q)||!Object.hasOwn(cpqKinds,q[1])||!copXYZ(q.slice(2,5))||!Number.isFinite(q[5]))continue;let c=cpqCars.get(q[0]);if(c&&c.k!==q[1]){cpqDrop(q[0]);c=null}if(!c){if(cpqCars.size>30)return;c={k:q[1],g:cpqKinds[q[1]](),to:new THREE.Vector3(),y:q[5]};c.g.position.set(q[2],q[3],q[4]);cpqCars.set(q[0],c)}c.to.set(q[2],q[3],q[4]);c.y=q[5];c.t=now;if(c.g.position.distanceTo(c.to)>8)c.g.position.copy(c.to)}}
+const cpqKind=c=>c.trn?c.i?'w':'l':c.balloon?'a':c.sled?'s':c.sub?'u':c.drill?'d':c.boat?'b':'c';
+function cpqSendCars(){const L=[];for(const c of[...boats,...carts,...[...trnGfx.values()].flatMap(G=>G.cars)]){if(L.length>=30)break;const m=c.m;if(!m||m.position.distanceTo(copP.p)>70)continue;if(!c.cv)c.cv=++cpqVid;L.push([c.cv,cpqKind(c),...[m.position.x,m.position.y,m.position.z,m.rotation.y].map(v=>Math.round(v*50)/50)])}copFast({k:'vh',r:P.riding&&!P.riding.R?1:0,l:L})}
+function cpqGotCars(m){copP.rd=!!m.r;if(!Array.isArray(m.l))return;const now=performance.now();for(const q of m.l.slice(0,30)){if(!Array.isArray(q)||!Object.hasOwn(cpqKinds,q[1])||!copXYZ(q.slice(2,5))||!Number.isFinite(q[5]))continue;let c=cpqCars.get(q[0]);if(c&&c.k!==q[1]){cpqDrop(q[0]);c=null}if(!c){if(cpqCars.size>60)return;c={k:q[1],g:cpqKinds[q[1]](),to:new THREE.Vector3(),y:q[5]};c.g.position.set(q[2],q[3],q[4]);cpqCars.set(q[0],c)}c.to.set(q[2],q[3],q[4]);c.y=q[5];c.t=now;if(c.g.position.distanceTo(c.to)>8)c.g.position.copy(c.to)}}
 function cpqDrop(id){const c=cpqCars.get(id);if(!c)return;cpqCars.delete(id);scene.remove(c.g);c.g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
 function cpqMoveCars(dt){const now=performance.now(),k=Math.min(1,dt*12);for(const[id,c]of[...cpqCars]){if(now-c.t>2500){cpqDrop(id);continue}c.g.position.lerp(c.to,k);const d=((c.y-c.g.rotation.y+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;c.g.rotation.y+=d*k}}
 /* ---- 裝飾：每秒比對一次，只送有變的 ---- */

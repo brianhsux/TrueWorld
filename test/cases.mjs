@@ -1004,6 +1004,26 @@ export const cases=[
   await pg.until("typeof OLD==='undefined'&&typeof BOOT==='object'&&BOOT.released&&ready&&pending===0",'反悔後重新載入',30000);
   none(await pg.eval(async p=>{const bad=[];if(getBlock(...p)===BRICK||countItem(DIRT)!==3)bad.push('反悔沒有回到後來的樣子');await wlLoad();const id=wlId();await wlCreate(5,0);if(snsL.length&&snsW===snsKey())bad.push('新世界不該有別人的備份點');if(!await wlDelete(id))bad.push('刪不掉');await new Promise(r=>setTimeout(r,400));
     const keys=await new Promise(r=>{const q=idbDB.transaction('save').objectStore('save').getAllKeys();q.onsuccess=()=>r(q.result)});if(keys.some(k=>k.startsWith('s:'+id)))bad.push('刪掉的世界還留著備份點');return bad},p),'反悔和刪除')}},
+{name:'火車：放置、接車廂、來回、車站裝卸、補煤、上下車、拆除、存檔',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(async()=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};T.calm();trySpawn=()=>{};tickDiary=()=>{};clearEnts();inv.fill(null);slot=0;const[x,y,z]=T.pad();batch(()=>{for(let a=-3;a<=24;a++)for(let b=-3;b<=3;b++){setBlock(x+a,y-1,z+b,STONE);for(let c=0;c<3;c++)setBlock(x+a,y+c,z+b,AIR)}for(let a=0;a<=20;a++)setBlock(x+a,y,z,RAIL)});
+    // 盡頭轉個彎
+    batch(()=>{setBlock(x+21,y,z,RAIL);setBlock(x+21,y,z+1,RAIL);setBlock(x+21,y,z+2,RAIL)});
+    setBlock(x+2,y,z+1,CHEST);const A=getChest(MK(x+2,y,z+1));A.s.fill(null);A.s[0]=mkStack(IINGOT,64);A.s[1]=mkStack(COALI,40);A.s[2]=mkStack(BREAD,5);setBlock(x+15,y,z-1,CHEST);const B=getChest(MK(x+15,y,z-1));B.s.fill(null);
+    addItem(LOCO,1);addItem(WAGON,3);P.yaw=-Math.PI/2;P.p.set(x+4.5,y,z+2.5);P.pitch=0;trnPlace({b:RAIL,x:x+4,y,z},LOCO);const t=trnAll()[0];ck(t&&!countItem(LOCO),'放火車頭');slot=inv.findIndex(s=>s&&s.id===WAGON);trnPlace({b:RAIL,x:x+4,y,z},WAGON);trnPlace({b:RAIL,x:x+4,y,z},WAGON);ck(t.w.length===2&&countItem(WAGON)===1,'接兩節 '+t.w.length);
+    T.step(3);const G=trnGfx.get(t);ck(G&&G.cars.length===3,'模型');const gap=()=>{let m=0;for(let i=1;i<3;i++)m=Math.max(m,Math.abs(Math.hypot(G.cars[i].px-G.cars[i-1].px,G.cars[i].pz-G.cars[i-1].pz)-1.22));return m};ck(gap()<.02,'車廂間距');
+    // 設成裝貨站，再到另一頭設卸貨站
+    trnCur=t;t.g=0;trnAct('st');ck(t.s.length===1&&t.s[0][3]===0,'設車站');t.s.push([x+17,y,z,1]);t.f=10;t.si=-1;t.d=1;t.g=2;
+    let mx=0,mn=1e9,load=0,mg=0;for(let i=0;i<150&&!(B.s.some(s=>s&&s.id===IINGOT)&&B.s.filter(s=>s&&s.id===IINGOT).reduce((q,s)=>q+s.n,0)===64);i++){T.step(15,()=>{P.hp=20;P.p.set(x+8.5,y,z+2.8);P.v.set(0,0,0);mx=Math.max(mx,t.x);mn=Math.min(mn,t.x);mg=Math.max(mg,gap())});if(t.w.some(w=>w.some(s=>s&&s.id===IINGOT)))load=1}
+    ck(load,'裝上貨');ck(B.s.some(s=>s&&s.id===IINGOT&&s.n===64),'鐵錠送到 '+JSON.stringify([t.x-x,t.f,t.d,t.v,t.s,A.s.slice(0,3),B.s.slice(0,2)]));ck(!A.s[0],'原本的箱子空了');ck(t.f>60,'自己補煤 '+t.f);ck(mg<.5,'轉彎時車廂沒散 '+mg.toFixed(2));
+    // 拿掉車站，跑到盡頭會自己回頭
+    t.s=[];let turned=0,ld=t.d;t.f=600;for(let i=0;i<60;i++){T.step(15,()=>{P.p.set(x+8.5,y,z+2.8);P.v.set(0,0,0)});if(t.d!==ld){turned++;ld=t.d}}ck(turned>=2,'來回開 '+turned);
+    // 上車、下車
+    trnCur=t;setUI('trn');trnAct('ride');ck(P.riding&&P.riding.trn===t&&ui===null,'上車');const px=P.p.x;T.step(40);ck(Math.hypot(P.p.x-G.cars[0].px,P.p.z-G.cars[0].pz)<.2,'跟著走');dismount();ck(!P.riding,'下車');
+    // 有東西的車廂拆不掉
+    t.g=0;for(let i=0;i<20;i++)T.step(10);t.w[1][0]=mkStack(DIRT,1);removeCart(G.cars[2],true);ck(t.w.length===2,'有貨不能拆');t.w[1][0]=null;removeCart(G.cars[2],true);ck(t.w.length===1&&countItem(WAGON)===2,'拆車廂');
+    t.w[0][3]=mkStack(DIAMOND,3);t.f=123;dirtySave=true;save(true);return bad}),'火車');
+  await pg.load();await pg.play();await pg.until("trnAll().length===1&&trnGfx.size===1&&trnAll()[0].w[0][3].id===DIAMOND",'重新載入後火車還在');
+  none(await pg.eval(()=>{const bad=[];clearEnts();const t=trnAll()[0];setBlock(t.x,t.y,t.z,AIR);T.step(3);if(trnAll().length||trnGfx.size)bad.push('鐵軌拆掉火車要散開');if(!ents.some(e=>e.id===DIAMOND)&&!countItem(DIAMOND))bad.push('貨物要掉出來');return bad}),'拆鐵軌')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

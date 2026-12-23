@@ -185,6 +185,7 @@ function useAction(){
   if(s&&s.id===BALLOON){if(h&&placeBalloonAt(h)){useSelected(1);swing();snd('place');toast('坐進籃子：跳躍上升、蹲下下降，落地後蹲下離開')}return}
   if(s&&s.id===SLED){if(h&&placeSledAt(h)){useSelected(1);swing();snd('place');toast('坐上雪橇：在雪地或冰上按前進，下坡會越滑越快')}return}
   if(s&&s.id===BOAT){if(h&&placeBoatAt(h)){useSelected(1);swing();snd('place')}return}
+  if(s&&(s.id===LOCO||s.id===WAGON)){trnPlace(h,s.id);return}
   if(s&&s.id===CART){if(h&&isRail(h.b)){spawnCart(h.x,h.y,h.z);useSelected(1);swing();snd('place')}return}
   if(h&&h.b===COOKPOT&&!sneaking()){openCook(h);swing();return}
   if(h&&h.b===TOWNB&&!sneaking()){useTown(h);swing();return}

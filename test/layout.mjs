@@ -45,6 +45,7 @@ export const SCREENS={
   tdup:()=>{ST.td={p:[P.p.x,P.p.y,P.p.z+3],hp:64,w:12,en:585,sl:[[0,2],0,0,0,0,0,0,0]};twSel=0;twMsg='';setUI('td')},
   copcard:()=>{copRole='host';copP={n:'最長的朋友名字十個字',g:'guest00000',lk:[0,0,0,0],p:P.p.clone(),to:P.p.clone(),yaw:0,pit:0,hp:14,h:0,ar:[0,0,0,0],R:null,ok:true};copP.p.x+=140;copStep='on';copLive=true;setUI(null);cpqCard();copLive=false},
   sns:()=>{const n=Date.now();idbDB=idbDB||{};snsL=[0,1,2,3,30,55,900].map((h,i)=>({t:n-h*36e5,day:123-i,w:'amb'[i%3],k:1234,img:''}));snsW=snsKey();snsArm=snsL[1].t;snsMsg='會回到 '+snsWhen(snsArm)+' 的樣子。確定的話再按一次。';setUI('sns')},
+  trn:()=>{const x=Math.floor(P.p.x),y=Math.floor(P.p.y),z=Math.floor(P.p.z),T={x,y,z,from:'n',t:.5,d:1,g:1,f:260,w:Array.from({length:5},()=>Array(27).fill(null)),s:[[x,y,z,0],[x+9,y,z,1],[x,y,z+9,2]]};ST.trains=[T];trnCur=T;trnMsg='後面的鐵軌太短，往前開一點再設';setUI('trn');ST.trains=0;ST.trains=[T]},
   bnt:()=>{ST.bntN=9;ST.bntK={bak:2};ST.bnt=['moya',900,900,3,0,-1];ST.bntD=[ST.days||0,2];setUI('bnt')},
   stl:()=>{ST.stallN=70;const k='0,90,0';getChest(k).s.splice(0,5,{id:PEACH,n:40},{id:D_FEAST,n:3},{id:F_TUNA,n:2},{id:BREAD,n:64},{id:COBBLE,n:4});stlK=k;stl(k).m=1234;setUI('stl')},
   arn:()=>{for(const k of['boss','lich','yeti','pharaoh'])achieved.add(k);ST.arn={golem:{s:2,t:{1:62.5,2:128},d:0},lich:{s:3,t:{1:80,2:150,3:240},d:0}};setUI('arn')},
