@@ -7,7 +7,7 @@ const mbpEsc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),mbpNam
 /* 這種方塊放進設計裡會變成什麼；不能重蓋的（特殊方塊、作物、岩漿）變成空的 */
 function mbpBlk(b){b=MBPAS[b]??b;if(b===AIR||b===DOOR_TOP||b===WATER||b===FARMLAND)return b;return!BL[b]||BL[b].hidden||EDNEVER.has(b)||MBPDROP.has(b)||isCrop(b)?AIR:b}
 /* 只留下朝向；花盆裡的花、堆肥桶的進度這類內容不跟著走，免得憑空變出東西 */
-function mbpMeta(b,m){if(m==null)return undefined;const s=BL[b].shape;return b===DOOR||['ladder','vine','stair','slab','trap','gate','lantern'].includes(s)||BL[b].front!=null||[PISTON,OBSV,DISP,ANVIL,GRIND,NOTE,CHEST,BARREL].includes(b)?m:undefined}
+function mbpMeta(b,m){if(m==null)return undefined;const s=BL[b].shape;if(s==='logic')return m&15;return b===DOOR||['ladder','vine','stair','slab','trap','gate','lantern'].includes(s)||BL[b].front!=null||[PISTON,OBSV,DISP,ANVIL,GRIND,NOTE,CHEST,BARREL].includes(b)?m:undefined}
 const mbpTurn=c=>({...c,w:c.d,d:c.w,L:c.L.map(([x,y,z,b,m])=>[c.d-1-z,y,x,b,edTurnMeta(b,m)])});
 /* 把框起來的範圍變成設計；玩家面對的那一側當正面 */
 function mbpFrom(r){let L=[],skip=0,n=0;edEach(r,(x,y,z)=>{const o=getBlock(x,y,z);let b=mbpBlk(o);if(b===DOOR&&(y===r.y1||getBlock(x,y+1,z)!==DOOR_TOP)||b===DOOR_TOP&&(y===r.y0||getBlock(x,y-1,z)!==DOOR))b=AIR;if(b!==o&&b===AIR)skip++;if(b)n++;L.push([x-r.x0,y-r.y0,z-r.z0,b,b?mbpMeta(b,meta.get(MK(x,y,z))):undefined])});

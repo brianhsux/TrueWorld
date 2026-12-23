@@ -236,7 +236,7 @@ function build(ch){
   for(let y=0;y<H;y++)for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){
     const b=d[x+z*CS+y*CSCS];if(!b)continue;
     if(b===TORCH){torchGeo(O,x,y,z);continue}
-    const shp=BL[b].shape;if(shp==='rail'){railGeo(O,x,y,z,b,railShape(X0+x,y,Z0+z),skyAt(x,y,z),bl?LFALL[bl(x,y,z)]:0);continue}
+    const shp=BL[b].shape;if(shp==='rail'){railGeo(O,x,y,z,b,railShape(X0+x,y,Z0+z),skyAt(x,y,z),bl?LFALL[bl(x,y,z)]:0,b===DRAIL&&(meta.get(MK(X0+x,y,Z0+z))|0)&1);continue}
     if(shp==='portal'){const ax=meta.get(MK(X0+x,y,Z0+z))|0;boxGeo(O,x,y,z,72,ax?[.4,0,0,.6,1,1]:[0,0,.4,1,1,.6],1,1,ax);continue}
     if(SHAPED.has(shp)||shp==='slab'&&(meta.get(MK(X0+x,y,Z0+z))&8)){shapeGeo(O,x,y,z,b,X0+x,Z0+z,skyAt(x,y,z),bl?LFALL[bl(x,y,z)]:0);continue}
     if(shp==='cross'){crossGeo(O,x,y,z,b,skyAt(x,y,z),bl?LFALL[bl(x,y,z)]:0);continue}

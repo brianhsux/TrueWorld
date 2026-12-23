@@ -184,6 +184,10 @@ BXWN.forEach((n,k)=>{const i=BXWD+k*8,t=304+k*3,o={transp:1,hard:1,tool:'axe'};d
 const asId=(have,want)=>have===want||WOODOF[have]===want&&want!==undefined,isLog=b=>b===LOG||WOODOF[b]===LOG;
 /* 各地形長哪種樹；草原有一部分是白樺 */
 const treeLog=(bio,x,z)=>bio==='taiga'?BXWD+8:bio==='cherry'?BXWD+16:bio==='jungle'?BXWD+24:bio==='plains'&&hash(x,51,z)<.28?BXWD:LOG;
+/* 電路元件：中繼器、反相器、偵測鐵軌 */
+const GTR=1168,GTN=1169,DRAIL=1170;
+defB(GTR,'中繼器',[320,320,320],{transp:1,solid:0,hard:.3,shape:'logic'});defB(GTN,'反相器',[321,321,321],{transp:1,solid:0,hard:.3,shape:'logic'});
+defB(DRAIL,'偵測鐵軌',[319,319,319],{transp:1,solid:0,hard:.7,tool:'pick',shape:'rail'});
 const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
 for(let b=0;b<NB;b++){const d=BL[b];if(!d){if(b<256)SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
 AOQ[SPAWNER]=0;AOQ[ICE]=0;
@@ -305,7 +309,7 @@ defI(LEATHER,'皮革',{art:'leather'});
 ARMOR_SLOTS.forEach((sn,k)=>defI(LARMOR+k,'皮革'+sn,{stack:1,art:['helm','chest','legs','boots'][k],col:[150,96,56],armor:{slot:k,pts:[1,3,2,1][k]},dur:[55,80,75,65][k]}));
 defI(BOW,'弓',{stack:1,art:'bow',dur:200,dmg:1});
 defI(ARROW,'箭',{art:'arrow'});
-const isPlant=b=>{const s=BL[b]&&BL[b].shape;return s==='cross'||s==='torch'||s==='rail'||s==='wire'||s==='lever'||s==='button'||s==='plate'};
+const isPlant=b=>{const s=BL[b]&&BL[b].shape;return s==='cross'||s==='torch'||s==='rail'||s==='wire'||s==='lever'||s==='logic'||s==='button'||s==='plate'};
 /* 熔爐：燃料可燒秒數、冶煉表（每件 5 秒） */
 const FUEL={[COALI]:40,[CHARCOAL]:40,[LOG]:7.5,[PLANKS]:7.5,...Object.fromEntries(Object.keys(WOODOF).map(i=>[i,7.5])),[CRAFT]:7.5,[CHEST]:7.5,[STICK]:2.5,[SAPLING]:2.5,[LBUCKET]:100};
 /* 燒完會留下容器的燃料 */

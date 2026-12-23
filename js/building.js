@@ -36,11 +36,14 @@ function shapeParts(wx,y,wz,b){const sh=BL[b].shape,m=meta.get(MK(wx,y,wz))|0;
     else r.push([.125,.375,.4375,.875,.5625,.5625],[.125,.75,.4375,.875,.9375,.5625],[.4375,.5625,.4375,.5625,.75,.5625]);
     return m&1?r.map(swapXZ):r}
   if(sh==='wire'){const r=[[.36,0,.36,.64,.03,.64]],cn=b2=>isWire(b2)||CIRC.has(b2)&&!isWire(b2)&&b2!==DOOR_TOP;
-    for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){let c=false;for(const dy of[0,1,-1]){const nb=getBlock(wx+dx,y+dy,wz+dz);if(dy===0?cn(nb):isWire(nb))c=true}
+    for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){let c=false;for(const dy of[0,1,-1]){const nb=getBlock(wx+dx,y+dy,wz+dz);if(dy===0?cn(nb)&&(!isGate(nb)||!!((meta.get(MK(wx+dx,y,wz+dz))|0)&1)===!!dx):isWire(nb))c=true}
       if(c)r.push(dx?[dx>0?.64:0,0,.42,dx>0?1:.36,.03,.58]:[.42,0,dz>0?.64:0,.58,.03,dz>0?1:.36]);
       if(isWire(getBlock(wx+dx,y+1,wz+dz)))r.push(dx?[dx>0?.96:0,0,.42,dx>0?1:.04,1.03,.58]:[.42,0,dz>0?.96:0,.58,1.03,dz>0?1:.04])}
     return r}
   if(sh==='lever'){const cb=BL[COBBLE].faces[0],pl=BL[LOG].faces[1],on=m&1;return[[.3,0,.25,.7,.14,.75,cb],on?[.45,.1,.55,.55,.62,.65,pl]:[.45,.1,.35,.55,.62,.45,pl]]}
+  if(sh==='logic'){const on=m&16,L=318,D=317,b0=getBlock(wx,y,wz),r=[[0,0,0,1,.125,1,316],[.44,.125,.3,.56,.16,.8,on?L:D],[.34,.125,.34,.66,.16,.42,on?L:D],[.4,.125,.08,.6,.5,.26,on?L:D]];
+    if(b0===GTN)r.push([.18,.125,.72,.82,.32,.88,on?D:L]);else{const q=.46+(m>>2&3)*.13;r.push([.4,.125,q-.07,.6,.5,q+.09,on?L:D])}
+    return r.map(q=>{for(let k=m&3;k>0;k--)q=[1-q[5],q[1],q[0],1-q[2],q[4],q[3],q[6]];return q})}
   if(sh==='button')return[[.34,0,.38,.66,m&1?.05:.12,.62]];
   if(sh==='plate')return[[.06,0,.06,.94,m&1?.03:.06,.94]];
   if(sh==='hopper'){const t=BL[HOPPER].faces[1],tp=BL[HOPPER].faces[0];return[[0,.62,0,1,1,.125,t],[0,.62,.875,1,1,1,t],[0,.62,.125,.125,1,.875,t],[.875,.62,.125,1,1,.875,t],[.125,.62,.125,.875,.68,.875,tp],[.25,.25,.25,.75,.62,.75,t],[.375,0,.375,.625,.25,.625,t]]}
@@ -95,9 +98,9 @@ function shapeBoxes(x,y,z,b){const sh=BL[b].shape,m=meta.get(MK(x,y,z))|0;let r;
   else r=[[0,0,0,1,1,1]];
   return r.map(q=>[x+q[0],y+q[1],z+q[2],x+q[3],y+q[4],z+q[5]])}
 function shapeGeo(O,x,y,z,b,wx,wz,sk,lv){for(const q of shapeParts(wx,y,wz,b))partGeo(O,x,y,z,q.length>6?[q[6],q[6],q[6]]:FACES[b],q,b===WIRE_ON?1:sk,b===WIRE_ON?1:lv)}
-const SHAPED=new Set(['wall','pane','stair','fence','gate','wire','lever','button','plate','camp','lantern','bell','compost','pole','anvil','jar','pot','drip','scaff','rod','hopper','candle','trap','carpet','phead','grind','dsen','caul','tegg','chime']);
+const SHAPED=new Set(['wall','pane','stair','fence','gate','wire','lever','logic','button','plate','camp','lantern','bell','compost','pole','anvil','jar','pot','drip','scaff','rod','hopper','candle','trap','carpet','phead','grind','dsen','caul','tegg','chime']);
 // 放置時決定朝向
 function shapeMeta(id,h){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),alongX=Math.abs(fx)>Math.abs(fz);
   const top=h.n[1]===-1||h.n[1]===0&&h.hy>.5;if(BL[id].shape==='stair')return(alongX?(fx>0?0:1):(fz>0?2:3))|(top?4:0);if(BL[id].shape==='slab')return top?8:0;
-  if(BL[id].shape==='gate')return alongX?1:0;return null}
+  if(BL[id].shape==='gate')return alongX?1:0;if(BL[id].shape==='logic')return alongX?(fx>0?1:3):(fz<0?0:2);return null}
 const SLAB_FULL={[SLAB_P]:PLANKS,[SLAB_C]:COBBLE,[SLAB_S]:STONE,...Object.fromEntries(BXM.sl.map((m,k)=>[BXSL+k,m]))};

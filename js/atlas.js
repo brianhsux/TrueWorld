@@ -269,6 +269,12 @@ BXCN.forEach((n,k)=>{const c=[[236,236,232],[176,180,184],[104,108,114],[34,36,4
 tile(t,(x,y,r)=>k===0?(((x*3+y*7+(y>>2)*5)%23<3&&y%4===1)||(y%7===3&&x%6<3)?J([58,54,50],r,.2):J(bk,r,.07)):J(bk,r,.25).map(v=>v*(k===2?(y%5===2&&x%4<3?.7:1):x%4===1?.72:1)));
 tile(t+1,(x,y,r)=>{const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));return d>6?J(bk,r,.2):J(top.map(v=>v*((d|0)%2?1.05:.88)),r,.1)});
 tile(t+2,(x,y,r)=>J(pl,r,.12).map(v=>v*(y%4===3?.74:1)*(x===((y>>2)%2?4:12)?.82:1)))});
+tile(316,(x,y,r)=>x===0||y===0||x===15||y===15?J([126,126,130],r,.1):J([176,176,180],r,.1));
+tile(317,(x,y,r)=>J([70,40,44],r,.15));tile(318,(x,y,r)=>J([120,250,255],r,.08));
+for(const[t,on]of[[319,0],[322,1]])tile(t,(x,y,r)=>x>=5&&x<=10&&y>=4&&y<=11?(x===5||x===10||y===4||y===11?J([120,120,126],r,.1):on?J([120,250,255],r,.08):J([58,92,104],r,.12)):(x===3||x===12)?J([170,170,176],r,.06):(y%4===1||y%4===2)&&x>=1&&x<=14?J([122,88,52],r,.2):[0,0,0,0]);
+for(const t of[320,321])tile(t,(x,y,r)=>{if(y>=11)return y===11||y===15||x===0||x===15?J([126,126,130],r,.1):J([176,176,180],r,.1);
+  if(t===320)return(x>=3&&x<=5&&y>=4)||(x>=10&&x<=12&&y>=4)?y<6?J([120,250,255],r,.1):J([96,62,50],r,.15):y>=8&&y<=9&&x>5&&x<10?J([70,200,230],r,.1):[0,0,0,0];
+  return x>=6&&x<=9&&y>=2?y<5?J([120,250,255],r,.1):J([96,62,50],r,.15):Math.abs(x-7.5)>=3&&Math.abs(x-7.5)<=5&&y>=8?J([70,40,44],r,.15):[0,0,0,0]});
 tile(303,(x,y,r)=>x%4===1||x%4===2?J(x%4===1?[150,156,166]:[104,110,120],r,.1):y===2||y===13?J([120,126,136],r,.1):[0,0,0,0]);
 tile(280,(x,y,r)=>{const e=Math.min(x,y,15-x,15-y);if(e<1)return J([58,62,72],r,.1);if(e<2)return J([150,156,168],r,.08);if(x>3&&x<12&&y>3&&y<12){const a=(x-4)%3,b=(y-4)%3;return a===2||b===2?[44,40,38]:(x>6&&x<10)&&(y>6&&y<10)?[255,206,92]:J([176,128,74],r,.12)}return J([96,102,116],r,.1)});
 tile(281,(x,y,r)=>{const e=Math.min(x,y,15-x,15-y);if(e<1)return J([58,62,72],r,.1);if(e<2)return J([150,156,168],r,.08);if(e>4)return e===5?[44,40,38]:J([28,26,28],r,.2);return(x+y)%5===0?[214,150,72]:J([96,102,116],r,.1)});
@@ -504,7 +510,7 @@ function iconURL(id,s=48){
   const key=id+'@'+s;if(iconCache.has(key))return iconCache.get(key);
   const cv=document.createElement('canvas');cv.width=cv.height=s;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
   if(isBlock(id)&&BL[id].shape==='torch'){const t=FACES[id][0];c.drawImage(atlas,(t%AW)*16+4,(t/AW|0)*16+4,8,12,s*.25,s*.1,s*.5,s*.8)}
-  else if(isBlock(id)&&(BL[id].shape==='cross'||BL[id].shape==='wire'||BL[id].shape==='lever'||BL[id].shape==='door'||BL[id].shape==='ladder'||BL[id].shape==='vine'||BL[id].shape==='rail'||BL[id].shape==='pane')){const t=FACES[id][0];c.drawImage(atlas,(t%AW)*16,(t/AW|0)*16,16,16,s*.08,s*.08,s*.84,s*.84)}
+  else if(isBlock(id)&&(BL[id].shape==='cross'||BL[id].shape==='wire'||BL[id].shape==='lever'||BL[id].shape==='logic'||BL[id].shape==='door'||BL[id].shape==='ladder'||BL[id].shape==='vine'||BL[id].shape==='rail'||BL[id].shape==='pane')){const t=FACES[id][0];c.drawImage(atlas,(t%AW)*16,(t/AW|0)*16,16,16,s*.08,s*.08,s*.84,s*.84)}
   else if(isBlock(id)&&(BL[id].shape==='fence'||BL[id].shape==='gate'||BL[id].shape==='stair'||BL[id].shape==='wall')){const t=FACES[id][1],sx=(t%AW)*16,sy=(t/AW|0)*16,k=s/16,R=(x,y,w,h)=>c.drawImage(atlas,sx+x,sy+y,w,h,x*k,y*k,w*k,h*k);
     if(BL[id].shape==='stair'){R(1,1,7,7);R(1,8,14,7)}
     else if(BL[id].shape==='wall'){R(5,1,6,14);R(0,4,5,11);R(11,4,5,11)}

@@ -1087,6 +1087,27 @@ export const cases=[
     ck(got.taiga||!G.taiga,'針葉林松木');ck(got.cherry||!G.cherry,'櫻花木');ck(got.jungle||!G.jungle,'叢林木');ck(got.plains,'草原有白樺 '+JSON.stringify([got,G]));
     const[x,y,z]=T.pad();setBlock(x,y-1,z-3,GRASS);const c0=column;column=(a,b)=>({...c0(a,b),bio:'cherry'});growTree(x,y,z-3);column=c0;ck(getBlock(x,y,z-3)===BXWD+16&&getBlock(x+1,y+3,z-3)===PINKLEAF,'樹苗長成櫻花樹');
     setBlock(x+2,y,z,BXWD+13);P.p.set(x+.5,y,z+.5);P.yaw=-Math.PI/2;P.pitch=-.5;inv.fill(null);T.step(2);const h=ray(4);if(h&&h.b===BXWD+13){useAction();ck((meta.get(MK(x+2,y,z))|0)&2&&getBlock(x+2,y,z)===BXWD+13,'柵欄門打得開')}else bad.push('沒對準柵欄門');return bad}),'樹種')}},
+{name:'電路元件：中繼器延遲與方向、反相器、閃燈、偵測鐵軌、讀檔後繼續',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(async()=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};T.calm();trySpawn=()=>{};clearMobs();inv.fill(null);slot=0;craftSize=3;
+    const at=(...L)=>{cgrid.fill(null);L.forEach((id,i)=>{if(id)cgrid[i]={id,n:1}});const r=matchRecipe();cgrid.fill(null);return r?r.out:0};
+    ck(at(STICK,WIRE,STICK,STONE,STONE,STONE)===GTR&&at(WIRE,STICK,0,STONE,STONE)===GTN&&at(IINGOT,0,IINGOT,IINGOT,PLATE,IINGOT,IINGOT,WIRE,IINGOT)===DRAIL,'配方');
+    const[x,y,z]=T.pad();P.p.set(x+.5,y,z+4.5);const run=s=>{for(let i=0;i<s*50;i++)tickCircuit(.02)},put=(a,b,id,m)=>{if(m!=null)meta.set(MK(x+a,y,z+b),m);setBlock(x+a,y,z+b,id);recompute(x+a,y,z+b)},lit=(a,b)=>getBlock(x+a,y,z+b)===LAMP_ON;
+    // 拉桿→中繼器（朝東）→燈，旁邊的燈不會亮
+    put(-3,0,LEVER,0);put(-2,0,GTR,1|8);put(-1,0,LAMP);put(-2,1,LAMP);put(-2,-1,LAMP);setSrc(x-3,y,z,true);run(.8);ck(!lit(-1,0),'太早亮');run(.4);ck(lit(-1,0),'一秒後要亮');ck(!lit(-2,1)&&!lit(-2,-1),'往旁邊漏電');
+    setSrc(x-3,y,z,false);run(.1);setSrc(x-3,y,z,true);run(.1);setSrc(x-3,y,z,false);run(2.4);ck(!lit(-1,0),'關掉後要暗');setSrc(x-3,y,z,true);run(.1);setSrc(x-3,y,z,false);let seen=0;for(let i=0;i<30;i++){run(.1);if(lit(-1,0))seen++}ck(seen>=8&&!lit(-1,0),'短訊號 '+seen);
+    // 從前面進來的電不能倒灌
+    put(-1,0,AIR);put(-1,0,LEVER,0);put(-3,0,LAMP);setSrc(x-1,y,z,true);run(1.5);ck(!lit(-3,0),'倒灌');
+    // 反相器
+    put(1,0,LEVER,0);put(2,0,GTN,1);put(3,0,LAMP);run(.4);ck(lit(3,0),'反相器沒電時要亮');setSrc(x+1,y,z,true);run(.4);ck(!lit(3,0),'反相器有電時要暗');
+    // 閃燈：輸出繞回後面
+    put(1,3,WIRE);put(2,3,GTN,1);for(const[a,b]of[[3,3],[3,4],[2,4],[1,4]])put(a,b,WIRE);let ch=0,l=null;const t0=performance.now();for(let i=0;i<100;i++){run(.04);const q=getBlock(x+3,y,z+3)===WIRE_ON;if(q!==l){ch++;l=q}}ck(ch>=12&&ch<=30,'閃燈次數 '+ch);ck(achieved.has('logic'),'成就 logic');const cost=(performance.now()-t0)/200;if(cost>6)bad.push('閃燈太慢 '+cost);
+    gateQ.clear();rcScanNow();run(2.2);ck(gateQ.size>0,'計時不見後要能繼續');put(2,3,AIR);
+    // 放置方向與切換延遲
+    inv[0]=mkStack(GTR,3);P.p.set(x+.5,y,z-3.5);P.yaw=0;P.pitch=-.9;T.step(1);useAction();let g=null;for(let a=-2;a<=2;a++)for(let b=-7;b<=-3;b++)if(getBlock(x+a,y,z+b)===GTR)g=[x+a,y,z+b];if(g){const m0=meta.get(MK(...g))|0;ck((m0&3)===0,'朝北 '+m0);inv[0]=null;T.step(1);useAction();ck(((meta.get(MK(...g))|0)&12)===4,'切換延遲');setBlock(...g,AIR)}else bad.push('放不下去');
+    ck(edTurnMeta(GTR,1|8)===(2|8),'編輯器轉向');
+    // 偵測鐵軌
+    for(let a=-4;a<=4;a++)for(let b=5;b<=7;b++)put(a,b,AIR);for(let a=-4;a<=4;a++)setBlock(x+a,y,z+6,a===1?DRAIL:RAIL);put(1,7,LAMP);P.p.set(x+.5,y,z+9.5);const c=spawnCart(x-3,y,z+6);c.v=8*(c.dx>0?1:-1);let on=0;for(let i=0;i<90;i++){tickCarts(1/30);tickCircuit(1/30);if(lit(1,7))on++}ck(on>=10&&on<80&&!lit(1,7),'偵測鐵軌 '+on);ck(achieved.has('drail'),'成就 drail');clearCarts();
+    meta.set(MK(x+1,y,z+6),1);setBlock(x+1,y,z+6,DRAIL);recompute(x+1,y,z+6);rcScanNow();run(3);ck(!lit(1,7),'車不在了要關掉');return bad}),'電路元件')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

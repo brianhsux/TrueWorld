@@ -1,6 +1,6 @@
 'use strict';
 /* 鐵軌與礦車：軌道會自動接成直線或彎道，礦車沿著軌道走 */
-const isRail=b=>b===RAIL||b===PRAIL;
+const isRail=b=>b===RAIL||b===PRAIL||b===DRAIL;
 const SIDES={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]},OPP={n:'s',s:'n',e:'w',w:'e'};
 const ENDS={ns:['n','s'],ew:['e','w'],ne:['n','e'],nw:['n','w'],se:['s','e'],sw:['s','w'],un:['n','s'],us:['n','s'],ue:['e','w'],uw:['e','w']};
 /* 上坡：旁邊高一格的地方有鐵軌，這一格就斜上去。形狀寫成 u＋往上的方向。左右兩邊已經是直線時不變斜坡 */
@@ -18,8 +18,8 @@ function railShape(x,y,z){
   return(E||W)&&!(N||S)?'ew':'ns'}
 /* 鐵軌網格：材質上方朝北；直軌 0 度是南北向，彎道 0 度連接北與西 */
 const RAILROT={ns:0,ew:1,nw:0,ne:1,se:2,sw:3,un:0,us:0,ue:1,uw:1};
-function railGeo(O,x,y,z,b,shape,sk,lv){
-  const t=b===PRAIL?70:/^[ns][ew]$/.test(shape)?71:69,U=UV[t],rot=RAILROT[shape];
+function railGeo(O,x,y,z,b,shape,sk,lv,on){
+  const t=b===PRAIL?70:b===DRAIL?on?322:319:/^[ns][ew]$/.test(shape)?71:69,U=UV[t],rot=RAILROT[shape];
   const W=[[0,0],[1,0],[1,1],[0,1]],T=[[0,0],[1,0],[1,1],[0,1]],base=O.p.length/3,up=shape[0]==='u'?SIDES[shape[1]]:null;
   for(let i=0;i<4;i++){const w=W[i],hi=up&&(up[0]?w[0]===(up[0]>0?1:0):w[1]===(up[1]>0?1:0))?1:0,tc=T[(i-rot+4)%4];O.p.push(x+w[0],y+.0625+hi,z+w[1]);O.u.push(U[0]+(U[2]-U[0])*tc[0],U[3]-(U[3]-U[1])*tc[1]);O.a.push(1);O.s.push(sk);O.l.push(lv)}
   O.i.push(base,base+1,base+2,base,base+2,base+3,base,base+2,base+1,base,base+3,base+2)}
