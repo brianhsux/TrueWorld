@@ -13,11 +13,20 @@ function partGeo(O,x,y,z,fc,q,sk,lv){
       O.u.push(U[0]+(U[2]-U[0])*u,U[1]+(U[3]-U[1])*v);O.a.push(F.sh);O.s.push(sk);O.l.push(lv)}
     O.i.push(base,base+1,base+2,base+2,base+1,base+3)}}
 const STAIRTOP=[[.5,.5,0,1,1,1],[0,.5,0,.5,1,1],[0,.5,.5,1,1,1],[0,.5,0,1,1,.5]];
-const fenceLink=b=>b===FENCE||b===FGATE||(SOLID[b]&&AOQ[b]);
+const fenceLink=b=>FENCEY.has(BL[b]&&BL[b].shape)||(SOLID[b]&&AOQ[b]),FENCEY=new Set(['fence','gate','wall']),paneLink=b=>BL[b]&&BL[b].shape==='pane'||b===GLASS||b>=SGLASS&&b<SGLASS+5||(SOLID[b]&&AOQ[b]),SIDE4=[[1,0],[-1,0],[0,1],[0,-1]];
+/* 階梯：meta 0-3 是往上的方向（+x −x +z −z），+4 倒著放。背後或前面接著轉向的階梯時，自動變成外角或內角 */
+const stairAt=(x,y,z)=>{const b=getBlock(x,y,z);return BL[b]&&BL[b].shape==='stair'?(meta.get(MK(x,y,z))|0)&7:-1};
+function stairTop(x,y,z,m){const f=m&3,h=m&4,[fx,fz]=SIDE4[f],A=STAIRTOP[f],and=(a,b)=>a.map((v,i)=>i<3?Math.max(v,b[i]):Math.min(v,b[i])),turn=q=>q>=0&&(q&4)===h&&(q&3)>>1!==f>>1,same=k=>{const[a,c]=SIDE4[k];return stairAt(x+a,y,z+c)===m};
+  const b=stairAt(x+fx,y,z+fz);if(turn(b)&&!same((b&3)^1))return[and(A,STAIRTOP[b&3])];
+  const c=stairAt(x-fx,y,z-fz);if(turn(c)&&!same(c&3))return[A,and(STAIRTOP[f^1],STAIRTOP[c&3])];return[A]}
+const flipY=q=>[q[0],1-q[4],q[2],q[3],1-q[1],q[5]],stairBox=(x,y,z,m)=>{const r=[[0,0,0,1,.5,1],...stairTop(x,y,z,m&7)];return m&4?r.map(flipY):r};
 const swapXZ=q=>[q[2],q[1],q[0],q[5],q[4],q[3]];
 // 形狀的網格方塊（0～1 局部座標）
 function shapeParts(wx,y,wz,b){const sh=BL[b].shape,m=meta.get(MK(wx,y,wz))|0;
-  if(sh==='stair')return[[0,0,0,1,.5,1],STAIRTOP[m&3]];
+  if(sh==='stair')return stairBox(wx,y,wz,m);
+  if(sh==='slab')return[m&8?[0,.5,0,1,1,1]:[0,0,0,1,.5,1]];
+  if(sh==='wall'){const L=SIDE4.map(([a,c])=>fenceLink(getBlock(wx+a,y,wz+c))),st=L[0]&&L[1]&&!L[2]&&!L[3]||L[2]&&L[3]&&!L[0]&&!L[1],up=getBlock(wx,y+1,wz),r=st&&!up?[]:[[.25,0,.25,.75,1,.75]],h=up&&SOLID[up]?1:.8125,e=r.length?.25:.5;if(L[0])r.push([1-e,0,.3125,1,h,.6875]);if(L[1])r.push([0,0,.3125,e,h,.6875]);if(L[2])r.push([.3125,0,1-e,.6875,h,1]);if(L[3])r.push([.3125,0,0,.6875,h,e]);return r}
+  if(sh==='pane'){const L=SIDE4.map(([a,c])=>paneLink(getBlock(wx+a,y,wz+c)));if(L[0]&&L[1]&&!L[2]&&!L[3])return[[0,0,.4375,1,1,.5625]];if(L[2]&&L[3]&&!L[0]&&!L[1])return[[.4375,0,0,.5625,1,1]];const r=[[.4375,0,.4375,.5625,1,.5625]];if(L[0])r.push([.5625,0,.4375,1,1,.5625]);if(L[1])r.push([0,0,.4375,.4375,1,.5625]);if(L[2])r.push([.4375,0,.5625,.5625,1,1]);if(L[3])r.push([.4375,0,0,.5625,1,.4375]);return r}
   if(sh==='fence'){const r=[[.375,0,.375,.625,1,.625]];
     for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){if(!fenceLink(getBlock(wx+dx,y,wz+dz)))continue;
       for(const[y0,y1]of[[.375,.5625],[.75,.9375]]){const q=dx?[dx>0?.625:0,y0,.4375,dx>0?1:.375,y1,.5625]:[.4375,y0,dz>0?.625:0,.5625,y1,dz>0?1:.375];r.push(q)}}
@@ -60,7 +69,10 @@ function shapeParts(wx,y,wz,b){const sh=BL[b].shape,m=meta.get(MK(wx,y,wz))|0;
   return[[0,0,0,1,1,1]]}
 // 碰撞方塊（世界座標）；柵欄與關著的門高 1.5，跳不過去
 function shapeBoxes(x,y,z,b){const sh=BL[b].shape,m=meta.get(MK(x,y,z))|0;let r;
-  if(sh==='stair')r=[[0,0,0,1,.5,1],STAIRTOP[m&3]];
+  if(sh==='stair')r=stairBox(x,y,z,m);
+  else if(sh==='slab')r=[m&8?[0,.5,0,1,1,1]:[0,0,0,1,.5,1]];
+  else if(sh==='wall')r=shapeParts(x,y,z,b).map(q=>[q[0],0,q[2],q[3],1.5,q[5]]);
+  else if(sh==='pane')r=shapeParts(x,y,z,b);
   else if(sh==='fence'){r=[[.375,0,.375,.625,1.5,.625]];for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(fenceLink(getBlock(x+dx,y,z+dz)))r.push(dx?[dx>0?.625:0,0,.375,dx>0?1:.375,1.5,.625]:[.375,0,dz>0?.625:0,.625,1.5,dz>0?1:.375])}
   else if(sh==='camp')r=[[0,0,0,1,.45,1]];
   else if(sh==='trap')r=[trapBox(m)];
@@ -83,9 +95,9 @@ function shapeBoxes(x,y,z,b){const sh=BL[b].shape,m=meta.get(MK(x,y,z))|0;let r;
   else r=[[0,0,0,1,1,1]];
   return r.map(q=>[x+q[0],y+q[1],z+q[2],x+q[3],y+q[4],z+q[5]])}
 function shapeGeo(O,x,y,z,b,wx,wz,sk,lv){for(const q of shapeParts(wx,y,wz,b))partGeo(O,x,y,z,q.length>6?[q[6],q[6],q[6]]:FACES[b],q,b===WIRE_ON?1:sk,b===WIRE_ON?1:lv)}
-const SHAPED=new Set(['stair','fence','gate','wire','lever','button','plate','camp','lantern','bell','compost','pole','anvil','jar','pot','drip','scaff','rod','hopper','candle','trap','carpet','phead','grind','dsen','caul','tegg','chime']);
+const SHAPED=new Set(['wall','pane','stair','fence','gate','wire','lever','button','plate','camp','lantern','bell','compost','pole','anvil','jar','pot','drip','scaff','rod','hopper','candle','trap','carpet','phead','grind','dsen','caul','tegg','chime']);
 // 放置時決定朝向
 function shapeMeta(id,h){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),alongX=Math.abs(fx)>Math.abs(fz);
-  if(BL[id].shape==='stair')return alongX?(fx>0?0:1):(fz>0?2:3);
+  const top=h.n[1]===-1||h.n[1]===0&&h.hy>.5;if(BL[id].shape==='stair')return(alongX?(fx>0?0:1):(fz>0?2:3))|(top?4:0);if(BL[id].shape==='slab')return top?8:0;
   if(BL[id].shape==='gate')return alongX?1:0;return null}
-const SLAB_FULL={[SLAB_P]:PLANKS,[SLAB_C]:COBBLE,[SLAB_S]:STONE};
+const SLAB_FULL={[SLAB_P]:PLANKS,[SLAB_C]:COBBLE,[SLAB_S]:STONE,...Object.fromEntries(BXM.sl.map((m,k)=>[BXSL+k,m]))};

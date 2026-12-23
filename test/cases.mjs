@@ -1058,6 +1058,23 @@ export const cases=[
     addItem(F_KOI,2);addItem(PLANKS,20);addItem(STRING,4);addItem(PAPER,8);addItem(EMERALD,9);achieved.add('sleep');achieved.add('trade');const m=spawnMob('villager',P.p.x+3,P.p.y,P.p.z);ck(has('quest'),'村民在旁邊');idaPick();ck(idaNow.length===3&&idaNow[0][6]===2,'三件，把握當下的在前 '+idaNow.map(q=>q[0]));const a=idaNow.map(q=>q[0]);idaPick(true);ck(!idaNow.some(q=>a.includes(q[0])),'換一批不重複');
     setUI('menu');document.querySelector('#mtabs [data-t="guide"]').click();ck(!$('#ideas').hidden&&document.querySelectorAll('.idg [data-g]').length===3,'選單上三張');const b=document.querySelector('.idg button');b.click();const d=[...document.querySelectorAll('.guide details')].find(d=>d.classList.contains('idf'));ck(d&&d.open&&d.querySelector('summary').textContent===b.dataset.g,'翻到指南');const r=d.getBoundingClientRect();ck(r.top<innerHeight&&r.bottom>0,'捲到看得見');
     mode='creative';renderIdeas();ck($('#ideas').hidden,'創造模式不出現');mode='survival';return bad}),'推薦')}},
+{name:'建材：新編號、合成、階梯轉角與倒放、台階合併、矮牆玻璃片、存檔',async run(pg){await pg.load();await pg.play();
+  const p0=await pg.eval(()=>{T.calm();trySpawn=()=>{};tickDiary=()=>{};inv.fill(null);slot=0;return T.pad()});
+  none(await pg.eval(async([x,y,z])=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};const N=BL.map((d,i)=>i).filter(i=>i>=1024&&BL[i]);ck(N.length>=40,'數量 '+N.length);for(const i of N){ck(isBlock(i)&&PAL.includes(i)&&iconURL(i,32).length>100,'方塊 '+i);ck(RECIPES.some(r=>r.out===i||r.id===i||JSON.stringify(r).includes(String(i))),'沒有配方 '+iname(i))}ck(!isBlock(300)&&!isBlock(566)&&!SOLID[300],'物品不是方塊');
+    batch(()=>{for(let a=-6;a<=6;a++)for(let b=-6;b<=6;b++){setBlock(x+a,y-1,z+b,STONE);for(let c=0;c<5;c++)setBlock(x+a,y+c,z+b,AIR)}});
+    const put=(a,b,c,id,m)=>{meta.set(MK(x+a,y+b,z+c),m);setBlock(x+a,y+b,z+c,id)},vol=(a,b,c)=>shapeParts(x+a,y+b,z+c,getBlock(x+a,y+b,z+c)).slice(1).reduce((s,q)=>s+(q[3]-q[0])*(q[4]-q[1])*(q[5]-q[2]),0);
+    // 一圈屋簷往中間上升：四個角都是外角；反過來一圈往外上升是內角
+    const ring=(m,M)=>{for(let i=-2;i<=2;i++){if(Math.abs(i)<2){put(i,0,-2,BXST+2,m[0]);put(i,0,2,BXST+2,m[1])}put(-2,0,i,BXST+2,m[2]);put(2,0,i,BXST+2,m[3])}put(-2,0,-2,BXST+2,m[0]);put(2,0,-2,BXST+2,m[0]);put(-2,0,2,BXST+2,m[1]);put(2,0,2,BXST+2,m[1])};
+    ring([2,3,0,1]);for(const[a,c]of[[-2,-2],[2,-2],[-2,2],[2,2]])ck(Math.abs(vol(a,0,c)-.125)<1e-6,'外角 '+[a,c,vol(a,0,c)]);ck(vol(0,0,-2)===.25,'直的不變');
+    ring([3,2,1,0]);for(const[a,c]of[[-2,-2],[2,-2],[-2,2],[2,2]])ck(Math.abs(vol(a,0,c)-.375)<1e-6,'內角 '+[a,c,vol(a,0,c)]);
+    put(0,2,0,BXST,4);const q=shapeBoxes(x,y+2,z,BXST);ck(q.some(b=>b[1]===y+2.5&&b[4]===y+3&&b[0]===x&&b[3]===x+1),'倒放的平面在上半');setBlock(x,y+2,z,AIR);meta.delete(MK(x,y+2,z));
+    // 台階：上半、下半、碰撞、合併
+    batch(()=>{for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)for(let c=0;c<4;c++)setBlock(x+a,y+c,z+b,AIR)});put(0,2,0,BXSL,8);P.fly=false;P.p.set(x+.5,y,z+.5);P.v.set(0,9,0);let top=0;T.step(40,()=>{top=Math.max(top,P.p.y-y)});ck(top>.6&&top<.75,'頭頂到上半台階 '+top.toFixed(2));P.p.set(x+.5,y+3.4,z+.5);P.v.set(0,0,0);P.fallY=null;T.step(60);ck(Math.abs(P.p.y-y-3)<.02,'站在上半台階 '+(P.p.y-y).toFixed(2));setBlock(x,y+2,z,AIR);
+    P.p.set(x+.5,y,z+3.5);P.v.set(0,0,0);P.yaw=0;P.pitch=-.42;P.fallY=null;T.step(2);inv[0]=mkStack(BXSL+1,8);slot=0;const h=ray(reach());ck(h&&h.n[1]===1,'看地板');useAction();const t=[h.x,h.y+1,h.z];ck(getBlock(...t)===BXSL+1&&!(meta.get(MK(...t))&8),'放下半台階');P.pitch=-.273;T.step(12);useAction();ck(getBlock(...t)===BRICK&&inv[0].n===6,'兩個合成整塊 '+iname(getBlock(...t)));
+    // 對著牆的上半部放
+    setBlock(...t,AIR);batch(()=>{for(let c=0;c<4;c++)setBlock(x,y+c,z,STONE)});P.p.set(x+.5,y,z+3.2);P.pitch=.06;T.step(12);const g=ray(reach());ck(g&&g.n[2]===1&&g.hy>.5,'看牆的上半 '+(g&&g.hy));useAction();ck(meta.get(MK(g.x,g.y,g.z+1))===8,'貼在上半');setBlock(g.x,g.y,g.z+1,AIR);T.step(12);inv[0]=mkStack(BXST+1,4);useAction();ck((meta.get(MK(g.x,g.y,g.z+1))|0)===7,'階梯倒放 '+meta.get(MK(g.x,g.y,g.z+1)));
+    put(4,0,4,BXWA,0);put(5,0,4,BXWA,0);put(3,0,4,BXWA,0);put(-4,0,4,BXPN,0);put(-5,0,4,BXPN+1,0);ck(shapeParts(x+4,y,z+4,BXWA).length===2&&shapeParts(x-4,y,z+4,BXPN).length===2,'相連');dirtySave=true;save(true);return bad},p0),'建材');
+  await pg.load();await pg.play();none(await pg.eval(([x,y,z])=>{const bad=[];for(const[a,c,b]of[[4,4,BXWA],[-4,4,BXPN],[-5,4,BXPN+1]])if(getBlock(x+a,y,z+c)!==b)bad.push('讀檔 '+[a,c,getBlock(x+a,y,z+c)]);if(!inv[0]||inv[0].id!==BXST+1)bad.push('背包裡的建材');return bad},p0),'讀檔')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

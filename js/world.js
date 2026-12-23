@@ -25,7 +25,7 @@ function cave(x,y,z,h){
 
 const chunks=new Map(),edits=new Map();
 function gen(cx,cz){
-  const ch={cx,cz,data:new Uint8Array(VOL),hmap:new Uint8Array(CSCS),srcs:new Set(),m:null,wm:null,dirty:true};
+  const ch={cx,cz,data:new Uint16Array(VOL),hmap:new Uint8Array(CSCS),srcs:new Set(),m:null,wm:null,dirty:true};
   const d=ch.data,X0=cx*CS,Z0=cz*CS;
   if(inVoid(X0))voidFill(ch);else if(inMagic(X0))magicFill(ch);else if(inNether(X0)){netherFill(ch);netherDress(ch);fortress(ch)}else if(ST.wt===2)skwFill(ch);else{
   for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){
@@ -144,7 +144,7 @@ function doorSide(x,y,z,b){const m=meta.get(MK(x,b===DOOR_TOP?y-1:y,z))|0;return
 /* 碰撞用外框（世界座標），沒有碰撞回傳 null */
 function boxOf(x,y,z){const b=getBlock(x,y,z);
   if(b===DOOR||b===DOOR_TOP){const q=sideBox(doorSide(x,y,z,b),.1875);return[[x+q[0],y,z+q[2],x+q[3],y+1,z+q[5]]]}
-  if(!SOLID[b])return null;if(SHAPED.has(BL[b].shape))return shapeBoxes(x,y,z,b);return[[x,y,z,x+1,y+BH[b],z+1]]}
+  if(!SOLID[b])return null;if(SHAPED.has(BL[b].shape)||BL[b].shape==='slab'&&(meta.get(MK(x,y,z))&8))return shapeBoxes(x,y,z,b);return[[x,y,z,x+1,y+BH[b],z+1]]}
 /* 軸向移動一小步，撞到就貼齊；回傳是否撞到 */
 function collideMove(p,hw,h,a,d,onGround){
   p.setComponent(a,p.getComponent(a)+d);
@@ -238,7 +238,7 @@ function build(ch){
     if(b===TORCH){torchGeo(O,x,y,z);continue}
     const shp=BL[b].shape;if(shp==='rail'){railGeo(O,x,y,z,b,railShape(X0+x,y,Z0+z),skyAt(x,y,z),bl?LFALL[bl(x,y,z)]:0);continue}
     if(shp==='portal'){const ax=meta.get(MK(X0+x,y,Z0+z))|0;boxGeo(O,x,y,z,72,ax?[.4,0,0,.6,1,1]:[0,0,.4,1,1,.6],1,1,ax);continue}
-    if(SHAPED.has(shp)){shapeGeo(O,x,y,z,b,X0+x,Z0+z,skyAt(x,y,z),bl?LFALL[bl(x,y,z)]:0);continue}
+    if(SHAPED.has(shp)||shp==='slab'&&(meta.get(MK(X0+x,y,Z0+z))&8)){shapeGeo(O,x,y,z,b,X0+x,Z0+z,skyAt(x,y,z),bl?LFALL[bl(x,y,z)]:0);continue}
     if(shp==='cross'){crossGeo(O,x,y,z,b,skyAt(x,y,z),bl?LFALL[bl(x,y,z)]:0);continue}
     if(shp==='vine'){const s=vineSide(X0+x,y,Z0+z);boxGeo(O,x,y,z,FACES[b][0],sideBox(s,.04),skyAt(x,y,z),bl?LFALL[bl(x,y,z)]:0,s);continue}
     if(shp==='door'||shp==='ladder'){const s=shp==='door'?doorSide(X0+x,y,Z0+z,b):(meta.get(MK(X0+x,y,Z0+z))|0);

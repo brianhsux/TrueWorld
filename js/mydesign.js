@@ -7,7 +7,7 @@ const mbpEsc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),mbpNam
 /* 這種方塊放進設計裡會變成什麼；不能重蓋的（特殊方塊、作物、岩漿）變成空的 */
 function mbpBlk(b){b=MBPAS[b]??b;if(b===AIR||b===DOOR_TOP||b===WATER||b===FARMLAND)return b;return!BL[b]||BL[b].hidden||EDNEVER.has(b)||MBPDROP.has(b)||isCrop(b)?AIR:b}
 /* 只留下朝向；花盆裡的花、堆肥桶的進度這類內容不跟著走，免得憑空變出東西 */
-function mbpMeta(b,m){if(m==null)return undefined;const s=BL[b].shape;return b===DOOR||['ladder','vine','stair','trap','gate','lantern'].includes(s)||BL[b].front!=null||[PISTON,OBSV,DISP,ANVIL,GRIND,NOTE,CHEST,BARREL].includes(b)?m:undefined}
+function mbpMeta(b,m){if(m==null)return undefined;const s=BL[b].shape;return b===DOOR||['ladder','vine','stair','slab','trap','gate','lantern'].includes(s)||BL[b].front!=null||[PISTON,OBSV,DISP,ANVIL,GRIND,NOTE,CHEST,BARREL].includes(b)?m:undefined}
 const mbpTurn=c=>({...c,w:c.d,d:c.w,L:c.L.map(([x,y,z,b,m])=>[c.d-1-z,y,x,b,edTurnMeta(b,m)])});
 /* 把框起來的範圍變成設計；玩家面對的那一側當正面 */
 function mbpFrom(r){let L=[],skip=0,n=0;edEach(r,(x,y,z)=>{const o=getBlock(x,y,z);let b=mbpBlk(o);if(b===DOOR&&(y===r.y1||getBlock(x,y+1,z)!==DOOR_TOP)||b===DOOR_TOP&&(y===r.y0||getBlock(x,y-1,z)!==DOOR))b=AIR;if(b!==o&&b===AIR)skip++;if(b)n++;L.push([x-r.x0,y-r.y0,z-r.z0,b,b?mbpMeta(b,meta.get(MK(x,y,z))):undefined])});
@@ -26,7 +26,7 @@ function mbpCode(D){const pal=[],ix=new Map(),runs=[];const G=new Map(D.L.map(c=
 /* 讀設計碼；壞掉、太大或含有不認識的方塊就回傳 null */
 function mbpRead(t){try{const m=/TW1-([\w-]+)\.([a-z0-9]+)/.exec(String(t).replace(/\s+/g,''));if(!m||m[1].length>200000)return null;const s=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));if(mbpSum(s)!==m[2])return null;const q=s.split('|');if(q.length!==7)return null;
   const[w,d,h,base]=q.slice(1,5).map(Number);if(![w,d,h].every(v=>Number.isInteger(v)&&v>0&&v<=MBPLEN)||base!==0&&base!==-1)return null;
-  const pal=q[5].split(',').map(k=>{if(k==='x')return null;const[b,a]=k.split('_').map(Number);if(!Number.isInteger(b)||b<0||b>255||mbpBlk(b)!==b||a!=null&&!(Number.isInteger(a)&&a>=0&&a<32))throw 0;return[b,b?mbpMeta(b,a):undefined]}),L=[];let i=0;
+  const pal=q[5].split(',').map(k=>{if(k==='x')return null;const[b,a]=k.split('_').map(Number);if(!Number.isInteger(b)||b<0||b&&!isBlock(b)||mbpBlk(b)!==b||a!=null&&!(Number.isInteger(a)&&a>=0&&a<32))throw 0;return[b,b?mbpMeta(b,a):undefined]}),L=[];let i=0;
   for(const u of q[6].split(',')){const[v,n]=u.split('.').map(e=>parseInt(e,36)),p=pal[v];if(p===undefined)return null;for(let k=0;k<(n||1);k++,i++){if(i>=w*d*h)return null;if(p)L.push([i%w,i/(w*d)|0,(i/w|0)%d,p[0],p[1]])}}
   return i===w*d*h&&L.some(c=>c[3])?{n:mbpName(decodeURIComponent(q[0])),w,d,h,base,L}:null}catch(_){return null}}
 /* ---- 存放 ---- */

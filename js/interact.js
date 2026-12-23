@@ -9,7 +9,7 @@ function ray(max,hitWater){
   const sx=Math.sign(dir.x),sy=Math.sign(dir.y),sz=Math.sign(dir.z);
   const dx=sx?1/Math.abs(dir.x):Infinity,dy=sy?1/Math.abs(dir.y):Infinity,dz=sz?1/Math.abs(dir.z):Infinity;
   let tx=sx?(sx>0?x+1-o.x:o.x-x)*dx:Infinity,ty=sy?(sy>0?y+1-o.y:o.y-y)*dy:Infinity,tz=sz?(sz>0?z+1-o.z:o.z-z)*dz:Infinity,t=0,n=[0,0,0];
-  while(t<=max){const b=getBlock(x,y,z);if(b&&(!isLiq(b)||hitWater))return{x,y,z,n,b,t};
+  while(t<=max){const b=getBlock(x,y,z);if(b&&(!isLiq(b)||hitWater))return{x,y,z,n,b,t,hy:o.y+dir.y*t-y};
     if(tx<ty&&tx<tz){x+=sx;t=tx;tx+=dx;n=[-sx,0,0]}else if(ty<tz){y+=sy;t=ty;ty+=dy;n=[0,-sy,0]}else{z+=sz;t=tz;tz+=dz;n=[0,0,-sz]}}
   return null}
 
@@ -266,8 +266,10 @@ function useAction(){
   if(s&&IT[s.id]&&IT[s.id].armor&&survival()){const k=IT[s.id].armor.slot,old=armor[k];armor[k]=s;inv[slot]=old;snd('tool');statsKey='';refreshHUD();return}
   if(s&&IT[s.id]&&IT[s.id].food){if(eat(s)){useSelected(1);swing()}return}
   if(!h||!s||!isBlock(s.id))return;
-  if(SLAB_FULL[s.id]&&h.b===s.id&&h.n[1]===1){setBlock(h.x,h.y,h.z,SLAB_FULL[s.id]);snd('place');useSelected(1);swing();return}
-  let x=h.x+h.n[0],y=h.y+h.n[1],z=h.z+h.n[2];if(h.b===TALLGRASS){x=h.x;y=h.y;z=h.z}
+  let x=h.x+h.n[0],y=h.y+h.n[1],z=h.z+h.n[2];
+  /* 兩個同種台階合成整塊：疊在空著的那一半，或從旁邊放進同一格 */
+  if(SLAB_FULL[s.id]){const up=meta.get(MK(h.x,h.y,h.z))&8,own=h.b===s.id&&(h.n[1]===(up?-1:1)||h.n[1]===0&&(up?h.hy<.5:h.hy>.5));if(own){x=h.x;y=h.y;z=h.z}if(own||getBlock(x,y,z)===s.id){if(x<P.p.x+.3&&x+1>P.p.x-.3&&y<P.p.y+1.8&&y+1>P.p.y+.01&&z<P.p.z+.3&&z+1>P.p.z-.3&&!(own&&!up&&P.p.y>=y+.5))return;meta.delete(MK(x,y,z));setBlock(x,y,z,SLAB_FULL[s.id]);if(own&&!up&&Math.floor(P.p.x)===x&&Math.floor(P.p.z)===z)unstick();snd('place');useSelected(1);swing();return}}
+if(h.b===TALLGRASS){x=h.x;y=h.y;z=h.z}
   const t=getBlock(x,y,z),p=P.p;
   if(t!==AIR&&!isLiq(t)&&t!==TALLGRASS)return;if(isLiq(t))flowDist.delete(MK(x,y,z));
   if(s.id===ANVIL&&Math.abs(Math.sin(P.yaw))>Math.SQRT1_2)meta.set(MK(x,y,z),1);

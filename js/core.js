@@ -169,8 +169,15 @@ defB(BEENEST,'蜂巢',[93,94,93],{hard:.8,tool:'axe',front:95});
 defB(SLIMEBLK,'黏液方塊',[92,92,92],{transp:1,hard:0});
 defB(LAMP_ON,'電石燈（亮）',[83,83,83],{hard:.4,light:15,hidden:1});
 for(let s=0;s<4;s++)defB(WHEAT0+s,'小麥（'+['幼苗','生長中','快熟了','成熟'][s]+'）',[38+s,38+s,38+s],{transp:1,solid:0,hard:0,shape:'cross',hidden:1});
-const NB=256,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
-for(let b=0;b<NB;b++){const d=BL[b];if(!d){SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
+/* 建材：從 1024 開始編號（256～1023 是物品） */
+const BXST=1024,BXSL=1056,BXWA=1088,BXPN=1104,BXCO=1120,BXCN=['白','淺灰','灰','黑','紅','橘','黃','綠','淺藍','藍','紫','粉紅','棕'];
+BXCN.forEach((n,k)=>defB(BXCO+k,n+'色彩磚',[290+k,290+k,290+k],{hard:1.4,tool:'pick',need:1}));
+const BXM={st:[STONE,SBRICK,BRICK,SANDSTONE,QBRICK,MBRICK,PRISM,BASALT,SNOWB,VBRICK,BXCO],sl:[SBRICK,BRICK,SANDSTONE,QBRICK,MBRICK,PRISM,BASALT,SNOWB,VBRICK,BXCO],wa:[COBBLE,SBRICK,BRICK,SANDSTONE,MOSSY,QBRICK,VBRICK]};
+{const o=(m,x)=>{const d=BL[m];return Object.assign({transp:1,hard:Math.max(1,d.hard),tool:d.tool,need:d.need,tier:d.tier},x)},nm=m=>BL[m].name.replace(/彩磚$/,'彩磚');
+BXM.st.forEach((m,k)=>defB(BXST+k,nm(m)+'階梯',BL[m].faces,o(m,{shape:'stair'})));BXM.sl.forEach((m,k)=>defB(BXSL+k,nm(m)+'台階',BL[m].faces,o(m,{shape:'slab',h:.5})));BXM.wa.forEach((m,k)=>defB(BXWA+k,nm(m)+'矮牆',BL[m].faces,o(m,{shape:'wall'})))}
+defB(BXPN,'玻璃片',[10,10,10],{transp:1,hard:.3,shape:'pane'});defB(BXPN+1,'鐵欄杆',[303,303,303],{transp:1,hard:3,tool:'pick',need:1,shape:'pane'});
+const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
+for(let b=0;b<NB;b++){const d=BL[b];if(!d){if(b<256)SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
 AOQ[SPAWNER]=0;AOQ[ICE]=0;
 const FACES=BL.map(d=>d&&d.faces);
 
@@ -297,7 +304,7 @@ const FUEL={[COALI]:40,[CHARCOAL]:40,[LOG]:7.5,[PLANKS]:7.5,[CRAFT]:7.5,[CHEST]:
 const FUEL_LEFT={[LBUCKET]:BUCKET};
 const SMELT={[IRON]:IINGOT,[GOLD]:GINGOT,[SAND]:GLASS,[COBBLE]:STONE,[LOG]:CHARCOAL,[PORK]:PORK_C,[MUTTON]:MUTTON_C,[FISH]:FISH_C,[CACTUS]:DYE+3,[CHICKEN]:CHICKEN_C,[BEEF]:STEAK,[POTATO]:BPOTATO};
 const SMELT_T=5;
-const isBlock=id=>id>0&&id<256&&!!BL[id];
+const isBlock=id=>(id>0&&id<256||id>=1024)&&!!BL[id];
 const iname=id=>isBlock(id)?BL[id].name:IT[id]?IT[id].name:'未知物品';
 const maxStack=id=>isBlock(id)?64:IT[id]?IT[id].stack:64;
 const toolOf=s=>s&&IT[s.id]&&IT[s.id].tool||null;

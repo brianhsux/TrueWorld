@@ -17,7 +17,7 @@ function wkBuild(){if(wkM)return wkM;const M=wkM=new Map(),g=id=>{let e=M.get(id
   for(const p in PROF)for(const[a,b]of PROF[p].trades||[]){add(b[0],'跟村民買',PROF[p].name+'（'+iname(a[0])+'×'+a[1]+'）');if(b[0]===EMERALD)g(a[0]).how2=PROF[p].name}
   for(const[n,L]of wkBoxes())for(const l of L)add(wkId(l[0]),'可能找到',n);
   // 挖方塊會掉什麼：每種方塊多試幾次（掉落有機率），和方塊本身同名的不用列
-  const rs=Math.random,ac0=achieve;let q=1;achieve=()=>{};/* 試挖紫水晶簇會解成就，先關掉 */Math.random=()=>(q=q*16807%2147483647)/2147483647;try{for(let b=1;b<256;b++){if(!BL[b]||BL[b].hard<0)continue;const seen=new Set();for(let k=0;k<50;k++)for(const d of drops(b)||[])seen.add(d[0]);for(const id of seen)if(id===b)add(id,'直接挖','挖下來就能拿到');else if(iname(id)!==BL[b].name)add(id,'挖方塊',BL[b].name)}}finally{Math.random=rs;achieve=ac0}
+  const rs=Math.random,ac0=achieve;let q=1;achieve=()=>{};/* 試挖紫水晶簇會解成就，先關掉 */Math.random=()=>(q=q*16807%2147483647)/2147483647;try{for(let b=1;b<NB;b++){if(!BL[b]||BL[b].hard<0)continue;const seen=new Set();for(let k=0;k<50;k++)for(const d of drops(b)||[])seen.add(d[0]);for(const id of seen)if(id===b)add(id,'直接挖','挖下來就能拿到');else if(iname(id)!==BL[b].name)add(id,'挖方塊',BL[b].name)}}finally{Math.random=rs;achieve=ac0}
   for(const k in WKX){const id=+k;g(id).how.push(WKX[k])}return M}
 const wkAll=()=>{const s=new Set(),L=[];for(const id of PAL)if(!s.has(id)){s.add(id);L.push(id)}return L};
 /* 釣得到的魚直接用圖鑑的提示；挖不到原樣的方塊，如果絲綢之觸挖得到就說一聲 */
