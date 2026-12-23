@@ -24,7 +24,12 @@ const ADV=[['bread','做一條麵包','割草撿種子，用鋤頭翻土種小�
   ['boss','擊敗熔岩巨像','在異界找堡壘，牠守在大廳裡',[[DIAMOND,4]]],
   ['eye','丟出暗影之眼','傳送珍珠（暗影人掉落）加螢石粉，它會飛向地底要塞',[[PEARL,4]]],
   ['void','穿過虛空傳送門','在要塞的門框放滿十二顆暗影之眼',[[PO_HEAL,3],[ARROW,32]]],
-  ['dragon','擊敗虛空龍','先打掉柱頂的水晶，牠才不會一直回血',[[DIAMOND,10],[EMERALD,20]]]];
+  ['dragon','擊敗虛空龍','先打掉柱頂的水晶，牠才不會一直回血',[[DIAMOND,10],[EMERALD,20]]],
+  ['tower5','打倒無盡之塔第 5 層的守層者','用塔之鑰進塔；弓箭手會賣，也可以自己合成',[[TKEY,2]]],
+  ['elite10','打倒十隻菁英怪物','夜裡和異界最常見，頭上有名字的就是',[[PO_HEAL,4],[EMERALD,10]]],
+  ['xp8','用探險羅盤找到八種地點','指南針加四顆綠寶石做羅盤，按使用鍵選目的地',[[ROCKET,16],[EMERALD,10]]],
+  ['rep3','成為村莊的貴賓','交易、做委託、守住村莊都會提高聲望',[[DIAMOND,6]]],
+  ['tower10','登上無盡之塔第 10 層','記得挑適合自己的祝福',[[TCORE,2],[DIAMOND,8]]]];
 function tickAdv(){if(ST.adv==null){ST.adv=0;while(ST.adv<ADV.length&&achieved.has(ADV[ST.adv][0]))ST.adv++}
   while(ST.adv<ADV.length&&achieved.has(ADV[ST.adv][0])){const q=ADV[ST.adv++];dirtySave=true;for(const[id,n]of q[3]){const r=addItem(id,n);if(r>0)spawnItem(id,r,P.p.x,P.p.y+1,P.p.z)}
     toast('🧭 冒險之路完成：'+q[1]+'！獲得 '+q[3].map(([id,n])=>iname(id)+'×'+n).join('、'),true);snd('levelup');if(ST.adv>=ADV.length)achieve('advall')}return ST.adv}

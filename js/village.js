@@ -98,4 +98,4 @@ function doTrade(i){
   if(!canTrade(t)&&survival()){toast('材料不夠：需要 '+iname(t[0][0])+' ×'+tradeCost(t));return}
   if(survival())takeItem(t[0][0],tradeCost(t));
   const s=mkStack(t[1][0],t[1][1]),l=addItem(s.id,s.n,s.d);if(l>0)spawnItem(s.id,l,P.p.x,P.p.y+1.4,P.p.z,undefined,undefined,undefined,s.d);
-  snd('craft');achieve('trade');addXP(2);if(PROFS.includes(curTrade.prof))addRep(1);renderInv()}
+  ST.tradeN=(ST.tradeN||0)+1;snd('craft');achieve('trade');addXP(2);if(PROFS.includes(curTrade.prof))addRep(1);renderInv()}

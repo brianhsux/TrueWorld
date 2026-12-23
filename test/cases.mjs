@@ -333,10 +333,10 @@ export const cases=[
       P.hp=20;let hi=0;T.step(75,()=>hi=Math.max(hi,P.p.y-y));if(hi<3)bad.push("彈得不夠高 "+hi);if(P.p.y>y+.1||P.hp<19)bad.push('風彈落地會摔傷 '+P.hp+' '+P.p.y);return bad}),'試煉');
     await pg.sleep(1800);const got=await pg.eval(()=>ents.map(e=>e.id).concat(inv.filter(Boolean).map(s=>s.id)).includes(TCORE));if(!got)throw new Error('第一次通過沒有試煉核心')}},
   {name:'冒險之路：起步後接著提示，完成有獎勵，舊世界跳過做過的步驟',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
-    await pg.eval(()=>{T.calm();T.pad();inv.fill(null);achieved.clear();ST.adv=0;for(const s of STARTER)achieved.add(s[0])});await pg.until("(document.querySelector('#starter')||{textContent:''}).textContent.includes('冒險之路')&&$('#starter').textContent.includes('1/15')",'起步後換成冒險之路');
-    await pg.eval(()=>{achieved.add('bread')});await pg.until("$('#starter').textContent.includes('2/15')",'完成後換下一步');
+    await pg.eval(()=>{T.calm();T.pad();inv.fill(null);achieved.clear();ST.adv=0;for(const s of STARTER)achieved.add(s[0])});await pg.until("(document.querySelector('#starter')||{textContent:''}).textContent.includes('冒險之路')&&$('#starter').textContent.includes('1/'+ADV.length)",'起步後換成冒險之路');
+    await pg.eval(()=>{achieved.add('bread')});await pg.until("$('#starter').textContent.includes('2/'+ADV.length)",'完成後換下一步');
     none(await pg.eval(()=>{const bad=[];if(countItem(CARROT)!==4)bad.push('沒有給獎勵');const ids=new Set(ACHV.map(a=>a[0]));for(const a of ADV){if(!ids.has(a[0]))bad.push('沒有成就 '+a[0]);for(const[id]of a[3])if(!iname(id)||iname(id)==='未知物品')bad.push('獎勵不存在 '+id)}
-      inv.fill(null);delete ST.adv;for(const a of ADV.slice(0,6))achieved.add(a[0]);tickAdv();if(ST.adv!==6||inv.some(Boolean))bad.push('舊世界沒有正確跳過 '+ST.adv);for(const a of ADV)achieved.add(a[0]);tickAdv();if(ST.adv!==15||!achieved.has('advall'))bad.push('沒有完成整條');const n=new Set(),d=[];for(const a of ACHV){if(n.has(a[0]))d.push(a[0]);n.add(a[0])}if(d.length)bad.push('成就代號重複 '+d);return bad}),'冒險之路')}},
+      inv.fill(null);delete ST.adv;for(const a of ADV.slice(0,6))achieved.add(a[0]);tickAdv();if(ST.adv!==6||inv.some(Boolean))bad.push('舊世界沒有正確跳過 '+ST.adv);for(const a of ADV)achieved.add(a[0]);tickAdv();if(ADV.length!==20||ST.adv!==20||!achieved.has('advall'))bad.push('沒有完成整條');const n=new Set(),d=[];for(const a of ACHV){if(n.has(a[0]))d.push(a[0]);n.add(a[0])}if(d.length)bad.push('成就代號重複 '+d);return bad}),'冒險之路')}},
   {name:'馬具：鞍袋、馬鎧、馬哨，存讀檔保留，倒下時東西掉在原地',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
     none(await pg.eval(()=>{const bad=[];T.calm();const[x,y,z]=T.pad();clearMobs();clearEnts();trySpawn=()=>{};inv.fill(null);const m=spawnMob('horse',x+2.5,y,z+.5);inv[0]={id:SBAG,n:1};inv[1]={id:BARD,n:1};slot=0;
       useTack(m,inv[0]);if(m.bagD||!inv[0])bad.push('野馬也能裝');m.owned=true;useTack(m,inv[0]);slot=1;useTack(m,inv[1]);if(!m.bagD||!m.bard||inv[0]||inv[1])bad.push('馬具沒有裝上');
@@ -443,6 +443,12 @@ export const cases=[
         if(k==='blast'){if(elBlasts.length!==1)bad.push('沒有引爆');P.p.set(m.p.x+1.5,y,m.p.z);P.hurtT=0;const h=P.hp;for(let i=0;i<50;i++)tickElite(.033);if(elBlasts.length||!(P.hp<h))bad.push('爆炸沒有傷害');P.p.set(x+.5,y,z+.5);P.v.set(0,0,0)}}
       if(ST.elite!==8||!achieved.has('eliteall'))bad.push('擊倒數不對 '+ST.elite);if(JSON.stringify(MOBDEF.zombie)!==D0)bad.push('改到了普通殭屍的數值');
       clearMobs();clearEnts();ST.days=3;for(let i=0;i<200;i++)mobs.length<80&&(()=>{const n=mobs.length;spawnMob('zombie',x+.5,y+30,z+.5);eliteRoll(n)})();const e=elites().length;if(e<1||e>2)bad.push('同時的菁英數量 '+e);clearMobs();ST.days=0;const n=mobs.length;for(let i=0;i<60;i++)spawnMob('zombie',x+.5,y+30,z+.5);eliteRoll(n);if(elites().length)bad.push('第一天不該有菁英');clearMobs();return bad}),'菁英')}},
+  {name:'每日委託：一天三件、不出做不到的、完成給獎勵、連續天數、舊存檔轉換',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();T.pad();const bad=[];clearMobs();clearEnts();inv.fill(null);ST.days=0;achieved.clear();const lock=new Set(DAILY.filter(q=>q[4]).map(q=>q[0]));
+      for(let i=0;i<200;i++){const D=dailyNew(0);if(D.L.length!==3||new Set(D.L.map(l=>l[0])).size!==3)bad.push('不是三件不同的委託');for(const l of D.L)if(lock.has(l[0]))bad.push('出了還做不到的：'+l[0])}
+      ST.daily={day:0,k:5,base:0,done:0};let D=dailyCheck();if(!D.L||D.L.length!==3)bad.push('舊存檔沒有轉換');
+      ST.dailyN=0;ST.dstreak=0;ST.dlast=undefined;for(let d=0;d<7;d++){ST.days=d;D=dailyCheck();if(D.day!==d)bad.push('換日沒有換委託');const l=D.L[0];ST[l[0]]=(ST[l[0]]||0)+dailyOf(l[0])[1];dailyCheck();if(!l[2]||D.all)bad.push('第一件沒有完成 '+l[0]);for(const q of D.L.slice(1))ST[q[0]]=(ST[q[0]]||0)+dailyOf(q[0])[1];dailyCheck();if(!D.all||ST.dstreak!==d+1)bad.push('連續天數不對 '+ST.dstreak+' / '+(d+1))}
+      if(ST.dailyN!==21||!achieved.has('streak7')||countItem(TKEY)!==1)bad.push('七天大獎沒給 '+ST.dailyN);ST.days=9;if(dailyStreak()!==0)bad.push('斷了一天還算連續');setUI('menu');if(document.querySelectorAll('#dailybox .dtask').length!==3)bad.push('選單沒有列出三件');return[...new Set(bad)]}),'每日委託')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

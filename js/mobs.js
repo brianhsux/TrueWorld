@@ -506,7 +506,7 @@ function tickMobs(dt){
       const mate=mobs.find(o=>o!==mb&&o.type===mb.type&&o.love>0&&!o.dead&&!o.baby&&o.p.distanceTo(p)<8);
       if(mate){custom=true;const mx=mate.p.x-p.x,mz=mate.p.z-p.z,md=Math.hypot(mx,mz);face=Math.atan2(mx,mz);want=md>.9?D.speed*.8:0;
         if(md<1.3){mb.love=mate.love=0;mb.loveCD=mate.loveCD=300;if(!(mb.type==='turtle'&&layEggs((p.x+mate.p.x)/2,p.y,(p.z+mate.p.z)/2))){const b=spawnMob(mb.type,(p.x+mate.p.x)/2,p.y+.2,(p.z+mate.p.z)/2);b.baby=300;if(b.type==='fox'){b.trust=1;b.owned=1;achieve('fox')}}
-          burst(p.x-.5,p.y+.8,p.z-.5,FLOWER_R,8,1);spawnXP(p.x,p.y+.5,p.z,1+Math.random()*6);achieve('breed')}}}
+          burst(p.x-.5,p.y+.8,p.z-.5,FLOWER_R,8,1);spawnXP(p.x,p.y+.5,p.z,1+Math.random()*6);ST.breedN=(ST.breedN||0)+1;achieve('breed')}}}
     if(mb.baby>0){mb.baby-=dt;mb.R.root.scale.setScalar(mb.baby>0?.5+.5*(1-mb.baby/300):1)}
     const chasing=!custom&&D.hostile&&canTarget&&dist<18&&Math.abs(dy)<8&&(daylight<.5||mb.type!=='spider'||mb.angry);
     if(custom){}

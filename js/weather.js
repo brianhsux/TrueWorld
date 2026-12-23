@@ -69,7 +69,7 @@ function reelIn(){
     const lk=enchOf(inv[slot],'luck');if(lk&&Math.random()<lk*.07)id=[EMERALD,DIAMOND,IINGOT,GINGOT][Math.random()*4|0];spawnXP(bob.p.x,bob.p.y+.5,bob.p.z,1+Math.random()*3);
     const d=new THREE.Vector3(P.p.x-bob.p.x,P.p.y+1.2-bob.p.y,P.p.z-bob.p.z);
     spawnItem(id,1,bob.p.x,bob.p.y+.3,bob.p.z,d.x*1.1,d.y*1.1+4,d.z*1.1,id===BOW?IT[BOW].dur:undefined);
-    if(FISHY.has(id))achieve('fish');fishCaught(id);snd('pop');if(survival())wearTool()}
+    if(FISHY.has(id)){achieve('fish');ST.fishN=(ST.fishN||0)+1}fishCaught(id);snd('pop');if(survival())wearTool()}
   removeBob();swing()}
 function tickFishing(dt){
   if(!bob)return;const s=inv[slot];

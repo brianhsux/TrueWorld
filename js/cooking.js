@@ -27,7 +27,7 @@ function cookDone(id){const d=DISH[id];if(!canCook(id))return false;
   const C=ST.cooked||(ST.cooked={}),first=!C[id];C[id]=(C[id]||0)+1;snd('pop');buzz(12);dirtySave=true;
   if(cookPos)for(let k=0;k<6;k++)glowBurst(cookPos[0]+.5,cookPos[1]+1,cookPos[2]+.5,0xffffff,1,.5);
   if(first&&survival()){addXP(8);toast('🍳 學會新料理：'+iname(id),true)}
-  achieve('cook');const n=DISHES.filter(i=>C[i]).length;if(n>=5)achieve('cook5');if(n>=DISHES.length)achieve('cookall');return true}
+  ST.cookN=(ST.cookN||0)+1;achieve('cook');const n=DISHES.filter(i=>C[i]).length;if(n>=5)achieve('cook5');if(n>=DISHES.length)achieve('cookall');return true}
 function openCook(h){cookPos=h?[h.x,h.y,h.z]:null;cooking=0;cookOrder=[...DISHES].sort((a,b)=>canCook(b)-canCook(a)); // 能煮的排前面；煮的過程中不重排，免得按鈕跑掉
   setUI('cook');renderCook();$('#cooklist').scrollTop=0}
 function renderCook(){const C=ST.cooked||{};$('#cookn').textContent='煮過 '+DISHES.filter(i=>C[i]).length+'/'+DISHES.length;
