@@ -24,6 +24,7 @@ export const SCREENS={
   trade:()=>{const m=spawnMob('villager',P.p.x+2,P.p.y,P.p.z);m.prof=Object.keys(PROF)[0];openTrade(m)},
   raid:()=>{$('#bossname').textContent='村莊保衛戰・第 1/3 波 6 秒後來襲';$('#bossbar').hidden=false},
   tower:()=>{tower={f:7,b:{luck:1},list:[],st:'pick',max:1,got:7,from:[0,80,0],opts:['bolt','guard','revive']};renderTower();setUI('tower');setTimeout(()=>tower=null,0)},
+  town:()=>{ST.town={x:0,y:70,z:0,l:3,f:42,r:[['farmer',1],['smith',2],['scholar',3]],s:{[WHEATI]:18,[IINGOT]:9,[COALI]:15,[BOOKI]:3,[PAPER]:12},d:0,n:4};vlBeds=[1,2,3,4,5,6];inv[0]={id:EMERALD,n:9};setUI('town')},
   xp:()=>{ST.xk={village:2};ST.xt=[9,9,'igloo','q'];setUI('xp')},
   bp:()=>{inv[2]={id:PLANKS,n:64};setUI('bp')},
   piano:()=>setUI('piano'),

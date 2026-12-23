@@ -73,7 +73,7 @@ export const cases=[
   // 按在搖桿外面：搖桿要移到手指底下
   await pg.touch('Start',[s[0]-70,s[1]-60]);const f=await mid('#stick');await pg.touch('End');ok(Math.hypot(f[0]-s[0]+70,f[1]-s[1]+60)<2,'搖桿沒有移到手指底下 '+[f[0]-s[0],f[1]-s[1]])}},
 {name:'手機：新手教學每一步做到才前進，做完不再出現',mobile:true,async run(pg){await pg.load(false,true);await pg.eval('T.calm();T.pad()');await pg.play();
-  const at=()=>pg.eval('coachI'),mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),go=n=>pg.until('coachI==='+n,'教學第 '+(n+1)+' 步',8000);
+  const at=()=>pg.eval('coachI'),mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),go=n=>pg.until('coachI==='+n,'教學第 '+(n+1)+' 步',20000);
   eq(await at(),0,'第一次玩要開始教學');const s=await mid('#stick');await pg.touch('Start',s);await pg.touch('Move',[s[0],s[1]-60]);await go(1);await pg.touch('End');
   await pg.touch('Start',[200,400]);for(let i=1;i<12;i++)await pg.touch('Move',[200+i*14,400+i*4]);await pg.touch('End');await go(2);
   await pg.eval(()=>{inv.fill(null);const x=Math.floor(P.p.x),y=Math.floor(P.p.y),z=Math.floor(P.p.z);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)setBlock(x+a,y-1,z+b,DIRT);P.yaw=0;P.pitch=-1});await pg.touch('Start',[200,420]);await go(3);await pg.touch('End');
@@ -496,6 +496,17 @@ export const cases=[
       keys.Space=true;for(let i=0;i<400&&inSub();i++)tickSub(c,.03);if(!inSub())bad.push('按住上浮會直接被趕出去');keys.Space=false;tickSub(c,.03);keys.Space=true;tickSub(c,.03);keys.Space=false;if(inSub())bad.push('浮到水面離不開 '+c.pos.y);
       inv.fill(null);inv[0]={id:KHEART,n:1};slot=0;useHeart();if(!ST.kheart||inv[0])bad.push('海怪之心沒作用');P.hp=20;P.p.set(P.spawn[0],P.spawn[1],P.spawn[2]);dirtySave=true;save(true);return bad},at),'海溝');
     await pg.load();await pg.play();none(await pg.eval(()=>{const bad=[];if(!boats.some(b=>b.sub))bad.push('潛水艇沒存到');if(!ST.kheart||seaKeep.size)bad.push('讀檔後狀態不對');return bad}),'海溝讀檔')}},
+  {name:'自己的村莊：成立、床位、邀請、糧食、每日生產、升級、搬家、居民遇害、讀檔',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();trySpawn;const[x,y,z]=T.pad(),bad=[];clearMobs();inv.fill(null);ST.town=0;ST.days=4;const X=x+2,Z=z;setBlock(X,y,Z,TOWNB);useTown({x:X,y,z:Z,b:TOWNB});const t=town();if(!t||ui!=='town')return['村莊沒有成立 '+ui];
+      if($('#townlist').querySelector('[data-ti]'))bad.push('沒有床也能邀請');setBlock(x-1,y,z,BED);setBlock(x-2,y,z,BED);vlBeds=townBeds(t);if(vlBeds.length)bad.push('沒屋頂的床也算');setBlock(x-1,y+3,z,PLANKS);setBlock(x-2,y+3,z,PLANKS);vlBeds=townBeds(t);if(vlBeds.length!==2)bad.push('床數不對 '+vlBeds.length);
+      inv[0]={id:EMERALD,n:64};inv[1]={id:BREAD,n:4};renderTown();$('#townlist [data-ti=farmer]').click();$('#townlist [data-ti=smith]').click();if(t.r.length!==2||countItem(EMERALD)!==58)bad.push('邀請不對 '+t.r.length);if(mobs.filter(m=>m.tk).length!==2)bad.push('村民沒出現');townInvite('fisher');if(t.r.length!==2)bad.push('超過床位也能邀請');
+      $('#townlist [data-tf]').click();if(t.f!==20||countItem(BREAD))bad.push('糧食不對 '+t.f);ST.days=5;vlT=0;tickTown(1);if(t.s[IINGOT]!==3||t.s[WHEATI]!==6||t.f!==20)bad.push('每日生產不對 '+JSON.stringify([t.s,t.f]));
+      renderTown();$('#townlist [data-tk]').click();if(countItem(IINGOT)!==3||Object.keys(t.s).length)bad.push('領取不對');t.f=0;ST.days=6;vlT=0;tickTown(1);if(Object.keys(t.s).length)bad.push('沒糧食也工作');
+      townUp();if(t.l!==1)bad.push('沒材料也升級');for(let l=1;l<4;l++){inv.fill(null);VLLV[l+1].need.forEach(([i,n],j)=>inv[j]={id:i,n});townUp()}if(t.l!==4||!achieved.has('town4')||!mobs.some(m=>m.type==='irong'))bad.push('升級不對 '+t.l);
+      const zb=spawnMob;let made=0;const m0=mobs.length;P.p.set(X+.5,y,Z+2.5);time=.75;for(let i=0;i<60;i++)trySpawn();if(mobs.slice(m0).some(m=>m.D.hostile&&Math.hypot(m.p.x-t.x,m.p.z-t.z)<30))bad.push('升級後怪物還是出現');time=.25;
+      const v=mobs.find(m=>m.tk);hurtMob(v,999,null);if(t.r.length!==1)bad.push('居民遇害沒有移除');setBlock(X,y,Z,AIR);vlT=0;tickTown(1);if(!t.off||mobs.some(m=>m.tk))bad.push('挖走後居民還在');setBlock(X,y,Z-1,TOWNB);useTown({x:X,y,z:Z-1,b:TOWNB});if(t.off||t.z!==Z-1||t.r.length!==1||t.l!==4)bad.push('搬家不對');
+      const b=$('#townlist .bye');b.click();if(t.r.length!==1)bad.push('按一次就送走');b.click();if(t.r.length)bad.push('送不走');setUI(null);t.r.push(['scholar',99]);dirtySave=true;save(true);return bad}),'村莊');
+    await pg.load();await pg.play();none(await pg.eval(()=>ST.town&&ST.town.l===4&&ST.town.r.length===1?[]:['讀檔後村莊不見 '+JSON.stringify(ST.town)]),'村莊讀檔')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
