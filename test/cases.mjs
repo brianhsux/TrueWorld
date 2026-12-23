@@ -990,6 +990,20 @@ export const cases=[
     ST.td.sl[2]=[3,2];ST.td.en=77;P.fly=false;dirtySave=true;save(true);return bad});
   none(r,'防衛核心');await pg.load();await pg.play();await pg.until("ST.td&&ST.td.en===77&&twMob(2)&&twMob(2).type==='twbolt'",'重新載入後塔還在');
   none(await pg.eval(()=>{const bad=[];twSel=null;setUI('td');twAct({a:'pack'});if(!ST.td)bad.push('要再按一次才收');twAct({a:'pack'});if(ST.td||!countItem(TDCORE)||mobs.some(m=>m.tw))bad.push('收起核心');return bad}),'收起核心')}},
+{name:'備份點：自動留、挑選保留、回到以前、反悔、刪世界一起刪',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(async()=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};T.calm();trySpawn=()=>{};tickDiary=()=>{};inv.fill(null);
+    // 保留規則：最近 4 份＋前 3 天各一份＋自己留的 3 份
+    const n=Date.now(),L=[];for(let i=0;i<8;i++)L.push({t:n-i*6e5,w:'a'});for(let d=1;d<6;d++)for(let i=0;i<3;i++)L.push({t:n-d*864e5-i*6e5,w:'a'});for(let i=0;i<5;i++)L.push({t:n-i*1e6-7,w:'m'});const k=snsKeep(L);ck(k.filter(q=>q.w==='m').length===3,'自己留的 3 份');ck(k.filter(q=>q.w==='a').length===7,'自動的 7 份 '+k.filter(q=>q.w==='a').length);ck(k.every((q,i)=>!i||q.t<=k[i-1].t),'新的在前面');
+    addItem(DIAMOND,5);const x=Math.floor(P.p.x),z=Math.floor(P.p.z);globalThis.X=[x,75,z];setBlock(x,75,z,BRICK);snsBusy=false;await snsLoad();const c=snsL.length;ck(await snsTake('m'),'留一份');ck(snsL.length===c+1&&/^data:image/.test(snsL[0].img),'有縮圖');
+    // 弄丟東西、弄壞方塊
+    inv.fill(null);addItem(DIRT,3);setBlock(x,75,z,AIR);ST.hc=1;ck(!await snsTake('m'),'一命模式不留');ST.hc=0;return bad}),'備份點');
+  // 從畫面上回到以前（要按兩次）
+  await pg.eval(()=>{setUI('menu');return openSnaps()});await pg.eval(()=>{const t=snsL.find(q=>q.w==='m').t;globalThis.OLD=1;$('#snsgrid').querySelector('[data-t="'+t+'"]').click()});if(await pg.eval('saveFrozen'))throw new Error('按一次就回去了');
+  const p=await pg.eval('X');await pg.eval(()=>{$('#snsgrid .warn').click()});await pg.until("typeof OLD==='undefined'&&typeof BOOT==='object'&&BOOT.released&&ready&&pending===0",'重新載入',30000);
+  none(await pg.eval(async p=>{const bad=[];if(getBlock(...p)!==BRICK)bad.push('方塊沒有回來');if(countItem(DIAMOND)!==5)bad.push('鑽石沒有回來');await wlLoad();await snsLoad();const b=snsL.find(q=>q.w==='b');if(!b)bad.push('沒有留下回去之前的樣子');else{globalThis.OLD=1;snsBack(b.t)}return bad},p),'回到以前');
+  await pg.until("typeof OLD==='undefined'&&typeof BOOT==='object'&&BOOT.released&&ready&&pending===0",'反悔後重新載入',30000);
+  none(await pg.eval(async p=>{const bad=[];if(getBlock(...p)===BRICK||countItem(DIRT)!==3)bad.push('反悔沒有回到後來的樣子');await wlLoad();const id=wlId();await wlCreate(5,0);if(snsL.length&&snsW===snsKey())bad.push('新世界不該有別人的備份點');if(!await wlDelete(id))bad.push('刪不掉');await new Promise(r=>setTimeout(r,400));
+    const keys=await new Promise(r=>{const q=idbDB.transaction('save').objectStore('save').getAllKeys();q.onsuccess=()=>r(q.result)});if(keys.some(k=>k.startsWith('s:'+id)))bad.push('刪掉的世界還留著備份點');return bad},p),'反悔和刪除')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
