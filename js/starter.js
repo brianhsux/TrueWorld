@@ -8,14 +8,34 @@ const STARTER=[['log','砍一棵樹','對著樹幹按住挖掘，取得原木'],
   ['torch','做幾支火把','煤炭或木炭加木棍；火把照亮的地方不會生怪'],
   ['iron','煉出鐵錠','往下挖找到鐵礦，放進熔爐加燃料'],
   ['sleep','在床上睡到天亮','三塊羊毛加三塊木板做床，晚上對著床右鍵']];
+/* 冒險之路：起步完成後接著走的主線，從第一套盔甲一路到虛空龍。每一步完成都有獎勵，進度記在 ST.adv。
+   舊世界第一次載入時，已經做過的步驟直接跳過，不補發獎勵 */
+const ADV=[['bread','做一條麵包','割草撿種子，用鋤頭翻土種小麥；三個小麥做一條麵包',[[CARROT,4],[POTATO,4]]],
+  ['armor','穿滿一整套盔甲','皮革或鐵錠都行，頭、身、腿、腳各一件',[[BREAD,6]]],
+  ['village','找到一座村莊','平原和沙漠比較常見，打開大地圖（M）找找看',[[EMERALD,4]]],
+  ['trade','和村民交易','對村民按右鍵，拿他要的東西換綠寶石',[[EMERALD,4]]],
+  ['cook','用料理鍋煮一道菜','三個鐵錠、營火和鵝卵石做料理鍋；料理有加成效果',[[TOMATO,4],[CORN,4]]],
+  ['dungeon','打開遺跡的寶箱','地底長滿青苔的石室和廢棄礦坑裡都有',[[TORCH,16],[ARROW,16]]],
+  ['diamond','挖到鑽石','用鐵鎬往最深處挖，靠近基岩的地方比較多',[[IINGOT,8]]],
+  ['trial','通過試煉密室','地上有兩根燈籠柱和梯井的地方，往下爬',[[WINDB,8]]],
+  ['enchant','附魔一件裝備','用黑曜石、鑽石和綠寶石做附魔台',[[EMERALD,6]]],
+  ['raid','守住一次村莊保衛戰','弓箭手有賣強盜戰書，在村莊裡使用',[[DIAMOND,2]]],
+  ['nether','踏進異界','用黑曜石圍成 4×5 的框，再用打火器點燃',[[PO_FIRE,2]]],
+  ['boss','擊敗熔岩巨像','在異界找堡壘，牠守在大廳裡',[[DIAMOND,4]]],
+  ['eye','丟出暗影之眼','傳送珍珠（暗影人掉落）加螢石粉，它會飛向地底要塞',[[PEARL,4]]],
+  ['void','穿過虛空傳送門','在要塞的門框放滿十二顆暗影之眼',[[PO_HEAL,3],[ARROW,32]]],
+  ['dragon','擊敗虛空龍','先打掉柱頂的水晶，牠才不會一直回血',[[DIAMOND,10],[EMERALD,20]]]];
+function tickAdv(){if(ST.adv==null){ST.adv=0;while(ST.adv<ADV.length&&achieved.has(ADV[ST.adv][0]))ST.adv++}
+  while(ST.adv<ADV.length&&achieved.has(ADV[ST.adv][0])){const q=ADV[ST.adv++];dirtySave=true;for(const[id,n]of q[3]){const r=addItem(id,n);if(r>0)spawnItem(id,r,P.p.x,P.p.y+1,P.p.z)}
+    toast('🧭 冒險之路完成：'+q[1]+'！獲得 '+q[3].map(([id,n])=>iname(id)+'×'+n).join('、'),true);snd('levelup');if(ST.adv>=ADV.length)achieve('advall')}return ST.adv}
 let stEl=null,stShown=-2;
 function starterStep(){let last=-1;for(let i=0;i<STARTER.length;i++)if(achieved.has(STARTER[i][0]))last=i;return last+1}
 addEventListener('load',()=>{setInterval(()=>{if(typeof started==='undefined'||!started)return;
-  const i=starterStep(),q=document.getElementById('quest'),busy=q&&!q.hidden;
-  const vis=survival()&&i<STARTER.length&&ui===null&&!busy&&!inNether(P.p.x)&&!inVoid(P.p.x);
+  let i=starterStep(),L=STARTER,name='🌱 起步';if(i>=STARTER.length&&survival()&&ready){i=tickAdv();L=ADV;name='🧭 冒險之路'}const key=(L===ADV?100:0)+i,q=document.getElementById('quest'),busy=q&&!q.hidden;
+  const vis=survival()&&i<L.length&&ui===null&&!busy&&!inNether(P.p.x)&&!inVoid(P.p.x);
   if(!stEl){if(!vis)return;stEl=document.createElement('div');stEl.id='starter';stEl.innerHTML='<b>🌱 起步</b><span></span><small></small>';
     if(localStorage.getItem('startermin')==='1')stEl.classList.add('min');
     stEl.onclick=()=>{localStorage.setItem('startermin',stEl.classList.toggle('min')?1:0)};hudCards().appendChild(stEl)}
-  stEl.hidden=!vis;if(!vis||stShown===i)return;
-  if(stShown>=0&&i>stShown){stEl.classList.remove('pop');void stEl.offsetWidth;stEl.classList.add('pop')}
-  stShown=i;const s=STARTER[i];stEl.children[1].textContent=(i+1)+'/'+STARTER.length+'　'+s[1];stEl.children[2].textContent=s[2]},1000)});
+  stEl.hidden=!vis;if(!vis||stShown===key)return;
+  if(stShown>=0&&key>stShown){stEl.classList.remove('pop');void stEl.offsetWidth;stEl.classList.add('pop')}
+  stShown=key;const s=L[i];stEl.firstChild.textContent=name;stEl.children[1].textContent=(i+1)+'/'+L.length+'　'+s[1];stEl.children[2].textContent=s[2]},1000)});

@@ -79,15 +79,16 @@ const UI_ICON=(()=>{const O=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r}
   plane:'M3 11.500L21 4l-5.500 16-4-6.500zM11.500 13.500L21 4',
   lamp:'M8 5h8l1.500 7-1.500 6H8l-1.500-6zM10 2.500h4M12 18v3.500M10 21.500h4M6.500 12h11',
   wand:'M4 20L14 10M17 3l1.200 2.800L21 7l-2.800 1.200L17 11l-1.200-2.800L13 7l2.800-1.200zM8 4v3M6.500 5.500h3M20 15v3M18.500 16.500h3',
+  compass:O(12,12,8.500)+'M15.800 8.200l-2.300 5.300-5.300 2.300 2.300-5.300z',fish:'M3 12c3.500-5.500 10-6 14 0-4 6-10.500 5.500-14 0zM17 12l4-3.800v7.600zM7.500 11.200v.600',
   mask:O(12,12,8.500)+O(9,10,1)+O(15,10,1)+O(12,16,1.800),
   up:'M3.500 17l5.500-5.500 4 4L20.500 8M15.500 8h5v5'}})();
 const UI_EMO={};
 for(const[n,s]of Object.entries({flame:'🔥',snow:'❄',spark:'✨',heart:'💚 ❤ 💖',comet:'🌠 ☄',orb:'🔮 💠 🫧',spirit:'💫',shield:'🛡',bolt:'⚡ 💥',rock:'🪨',swirl:'🌀 🌌 🌪',bird:'🐔 🐦',glass:'⏳',leaf:'🌿 🍂 🍃 🍀',
-  wind:'🌬 💨',drop:'🩸 💦 🍯',skull:'☠ 💀',book:'📖 📚 📘',trophy:'🏆',pin:'📍',chart:'📊',up:'📈',gear:'⚙',sun:'☀',moon:'🌙',moonnew:'🌑',moonthin:'🌒 🌘',moonhalf:'🌓 🌗',moonfat:'🌔 🌖',moonfull:'🌕',cloud:'☁',rain:'🌧',storm:'⛈',
+  wind:'🌬 💨',drop:'🩸 💦 🍯',skull:'☠ 💀',book:'📖 📚 📘',trophy:'🏆 🏅',compass:'🧭',fish:'🎣',pin:'📍',chart:'📊',up:'📈',gear:'⚙',sun:'☀',moon:'🌙',moonnew:'🌑',moonthin:'🌒 🌘',moonhalf:'🌓 🌗',moonfat:'🌔 🌖',moonfull:'🌕',cloud:'☁',rain:'🌧',storm:'⛈',
   rainbow:'🌈',wave:'🌊',mount:'🌋',paw:'🦀 🐬 🪰 🐉 🐍 🦎 🐒 🦦 🦝 🦭 🐿 🐢 🦄 🐇',shroom:'🍄',cup:'☕',cookie:'🍪',pot:'🏺 ⚗',gem:'💎',star:'⭐ 🎆',clock:'🕐',bed:'🛏',broom:'🧹',scroll:'📋 📜',check:'✅',cam:'📷',film:'🎞',link:'🔗',
   expand:'⛶',down:'⬇',joy:'🕹',tap:'👆',pick:'⛏',brick:'🧱',slots:'🔢',bag:'🎒',box:'📦',map:'🗺',phone:'📱',home:'🏠',gift:'🎁 🎅',bell:'🔔',horn:'📯',flower:'🌸',sprout:'🌱',tree:'🌳 🎄',target:'🎯',ghost:'👻',feather:'🪶 🪽',
   hat:'🧙 🧝 🧚',swords:'⚔',plane:'✈',lamp:'🏮',wand:'🪄',mask:'😱'}))for(const e of s.split(' '))UI_EMO[e]=n;
-const UI_TINT={'🔥':'#ffa04d','❄':'#9fe2ff','✨':'#ffe08a','💚':'#7be495','❤':'#ff7a7a','💖':'#ff9ec4','🌠':'#ffe08a','☄':'#ffa04d','🔮':'#d7a6ff','💫':'#bfe6ff','🛡':'#a9cfff','⚡':'#ffe14d','💥':'#ffe14d','🪨':'#d9b98c','🌀':'#c0a5ff','🌌':'#c0a5ff',
+const UI_TINT={'🔥':'#ffa04d','🏅':'#ffd85a','🧭':'#ffd9a0','🎣':'#9fe2ff','❄':'#9fe2ff','✨':'#ffe08a','💚':'#7be495','❤':'#ff7a7a','💖':'#ff9ec4','🌠':'#ffe08a','☄':'#ffa04d','🔮':'#d7a6ff','💫':'#bfe6ff','🛡':'#a9cfff','⚡':'#ffe14d','💥':'#ffe14d','🪨':'#d9b98c','🌀':'#c0a5ff','🌌':'#c0a5ff',
   '🐔':'#fff0c2','⏳':'#ffd9a0','🌿':'#8fdc78','🌬':'#d5f1f5','🩸':'#ff7a7a','☠':'#b7e07a','🌱':'#8fdc78','☀':'#ffd85a','🌙':'#cfe0ff','🏆':'#ffd85a','⭐':'#ffd85a','💎':'#8fe9ff'};
 const UI_RE=new RegExp('('+Object.keys(UI_EMO).join('|')+')\\ufe0f?','gu');
 const uiSvg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${UI_ICON[n]}"/></svg>`;

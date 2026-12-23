@@ -332,6 +332,11 @@ export const cases=[
       clearMobs();inv[1]={id:WINDB,n:2};slot=1;P.p.set(x+.5,y,z+.5);P.v.set(0,0,0);P.ground=true;P.pitch=-1.5;camera.position.set(P.p.x,P.p.y+1.62,P.p.z);camera.rotation.set(-1.5,0,0,'YXZ');camera.updateMatrixWorld(true);useWind();if(P.v.y<13||countItem(WINDB)!==1)bad.push('風彈沒有彈起來 '+P.v.y);
       P.hp=20;let hi=0;T.step(75,()=>hi=Math.max(hi,P.p.y-y));if(hi<3)bad.push("彈得不夠高 "+hi);if(P.p.y>y+.1||P.hp<19)bad.push('風彈落地會摔傷 '+P.hp+' '+P.p.y);return bad}),'試煉');
     await pg.sleep(1800);const got=await pg.eval(()=>ents.map(e=>e.id).concat(inv.filter(Boolean).map(s=>s.id)).includes(TCORE));if(!got)throw new Error('第一次通過沒有試煉核心')}},
+  {name:'冒險之路：起步後接著提示，完成有獎勵，舊世界跳過做過的步驟',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    await pg.eval(()=>{T.calm();T.pad();inv.fill(null);achieved.clear();ST.adv=0;for(const s of STARTER)achieved.add(s[0])});await pg.until("(document.querySelector('#starter')||{textContent:''}).textContent.includes('冒險之路')&&$('#starter').textContent.includes('1/15')",'起步後換成冒險之路');
+    await pg.eval(()=>{achieved.add('bread')});await pg.until("$('#starter').textContent.includes('2/15')",'完成後換下一步');
+    none(await pg.eval(()=>{const bad=[];if(countItem(CARROT)!==4)bad.push('沒有給獎勵');const ids=new Set(ACHV.map(a=>a[0]));for(const a of ADV){if(!ids.has(a[0]))bad.push('沒有成就 '+a[0]);for(const[id]of a[3])if(!iname(id)||iname(id)==='未知物品')bad.push('獎勵不存在 '+id)}
+      inv.fill(null);delete ST.adv;for(const a of ADV.slice(0,6))achieved.add(a[0]);tickAdv();if(ST.adv!==6||inv.some(Boolean))bad.push('舊世界沒有正確跳過 '+ST.adv);for(const a of ADV)achieved.add(a[0]);tickAdv();if(ST.adv!==15||!achieved.has('advall'))bad.push('沒有完成整條');const n=new Set(),d=[];for(const a of ACHV){if(n.has(a[0]))d.push(a[0]);n.add(a[0])}if(d.length)bad.push('成就代號重複 '+d);return bad}),'冒險之路')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
