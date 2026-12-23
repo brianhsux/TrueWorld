@@ -417,6 +417,12 @@ export const cases=[
       doTrade(i);if(countItem(TKEY)!==1)bad.push('解鎖後買不到塔之鑰');addRep(100);if(tradeCost(T0[i])!==10)bad.push('貴賓沒有折扣 '+tradeCost(T0[i]));setUI(null);if(tradeCost(T0[i])!==12&&!curTrade)bad.push('沒在交易時不該打折');
       ST.repGift=0;const n0=inv.filter(Boolean).reduce((a,s)=>a+s.n,0);openTrade(m);const n1=inv.filter(Boolean).reduce((a,s)=>a+s.n,0);if(n1<=n0)bad.push('沒有禮物');setUI(null);openTrade(m);if(inv.filter(Boolean).reduce((a,s)=>a+s.n,0)!==n1)bad.push('同一天送了兩次');setUI(null);
       const r=ST.rep;hurtMob(m,1,P.p);if(ST.rep!==r-6)bad.push('打村民沒有扣');return bad}),'聲望')}},
+  {name:'天賦：經驗換點數、加點、上限、效果、重新分配，存讀檔保留',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();const[x,y,z]=T.pad(),bad=[];clearMobs();inv.fill(null);ST.txp=0;ST.tal={};P.lvl=0;P.xp=0;if(talAdd('dig'))bad.push('沒有點數也能加');addXP(30);if(talPoints()!==1)bad.push('30 經驗應該有 1 點：'+talPoints());
+      const t0=breakTime(STONE),m0=maxMana();setUI('menu');const btn=document.querySelector('[data-tal=dig]');if(!btn.classList.contains('can'))bad.push('按鈕沒有亮');btn.click();if(tal('dig')!==1||!(breakTime(STONE)<t0))bad.push('快手沒有作用');if(talAdd('might'))bad.push('點數可以透支');
+      addXP(5000);for(let i=0;i<5;i++)talAdd('dig');if(tal('dig')!==3)bad.push('超過上限 '+tal('dig'));for(const k of['might','mana','aim','ore','crop'])for(let i=0;i<3;i++)talAdd(k);if(maxMana()!==m0+6)bad.push('法力上限 '+maxMana());
+      const m=spawnMob('zombie',x+2,y,z+2);m.hp=100;hurtMob(m,10,P.p);if(Math.abs(m.hp-87.9)>.01)bad.push('力道沒有加傷 '+m.hp);mode='creative';if(tal('might'))bad.push('創造模式不該有作用');mode='survival';setUI(null);dirtySave=true;save(true);return bad}),'天賦');
+    await pg.load();await pg.play();none(await pg.eval(()=>{const bad=[];if(tal('dig')!==3||talSpent()!==18)bad.push('讀檔後天賦不見 '+talSpent());setUI('menu');document.querySelector('#talreset').click();if(talSpent()!==0||talPoints()<18)bad.push('重新分配不對');return bad}),'天賦存檔')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

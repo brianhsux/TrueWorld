@@ -89,7 +89,7 @@ function breakBlock(h){
   if(isPlant(up)){const k2=MK(h.x,h.y+1,h.z);plants.delete(k2);setBlock(h.x,h.y+1,h.z,AIR);if(survival())for(const[id,n]of(up===TORCH?[[TORCH,1]]:drops(up)))spawnItem(id,n,h.x+.5,h.y+1.3,h.z+.5)}});
   if(survival()){
     if(canHarvest(h.b)){const sk=silky(h.b),fo=!sk&&FORTUNE.has(h.b)?enchOf(inv[slot],'luck'):0;
-      if(sk)achieve('silk');for(const[id,n]of sk?[[h.b,1]]:drops(h.b))spawnItem(id,n+(fo?Math.floor(Math.random()*(fo+1)):0),h.x+.5,h.y+.4,h.z+.5);
+      if(sk)achieve('silk');for(const[id,n]of sk?[[h.b,1]]:drops(h.b))spawnItem(id,n+(fo?Math.floor(Math.random()*(fo+1)):0)+(!sk&&(FORTUNE.has(h.b)&&Math.random()<tal('ore')*.08||cropRipe(h.b)&&Math.random()<tal('crop')*.15)?1:0),h.x+.5,h.y+.4,h.z+.5);
       if(XPORE[h.b]&&!sk)spawnXP(h.x+.5,h.y+.5,h.z+.5,XPORE[h.b]+Math.random()*2)}
     if(BL[h.b].hard>0&&toolOf(inv[slot]))wearTool();
     P.exh+=.005}}

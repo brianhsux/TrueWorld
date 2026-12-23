@@ -36,7 +36,7 @@ function physics(dt){
   const sh=keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>.96;
   const fw=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y,st=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   P.sprint=sh&&fw>.3&&(!survival()||P.food>6);
-  const sp=P.broom?(sh?20:13):P.fly?(sh?26:11):(P.sprint?6.4:4.4)*(P.water?(P.lava?.35:hasTide()?1.1:dolT>0?1.25:.6):1)*(fxOn('speed')?1.35:1)*(P.water?1:1+.08*wornEnch(3,'swift'))*(tower?1+.1*tb('swift'):1)*(blocking()?.45:1)*(P.web?.18:1)*(P.qs?.22:1)*(P.ground&&getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===SOULS?.6:1)*(P.bush?.45:1)*(P.silkT>0?.45:1);
+  const sp=P.broom?(sh?20:13):P.fly?(sh?26:11):(P.sprint?6.4:4.4)*(P.water?(P.lava?.35:hasTide()?1.1:dolT>0?1.25:.6):1)*(fxOn('speed')?1.35:1)*(P.water?1:1+.08*wornEnch(3,'swift'))*(tower?1+.1*tb('swift'):1)*(P.fly||P.broom?1:1+.04*tal('step'))*(blocking()?.45:1)*(P.web?.18:1)*(P.qs?.22:1)*(P.ground&&getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===SOULS?.6:1)*(P.bush?.45:1)*(P.silkT>0?.45:1);
   let wx=-sy*fw+cy*st,wz=-cy*fw-sy*st;const l=Math.hypot(wx,wz);if(l){const m=Math.min(1,l)*sp/l;wx*=m;wz*=m}
   const onIce=P.ground&&[ICE,PICE].includes(getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z)));
   const k=Math.min(1,dt*(P.fly?8:onIce?1.6:P.ground?16:5));P.v.x+=(wx-P.v.x)*k;P.v.z+=(wz-P.v.z)*k;
@@ -86,12 +86,12 @@ function survivalTick(dt){
   P.hurtT=Math.max(0,P.hurtT-dt);
   if(!survival()){P.air=10;return}
   // 飢餓
-  while(P.exh>=4){P.exh-=4;if(P.sat>0)P.sat=Math.max(0,P.sat-1);else if(P.food>0){P.food--;statsDirty=true}}
+  while(P.exh>=4*(1+.12*tal('belly'))){P.exh-=4*(1+.12*tal('belly'));if(P.sat>0)P.sat=Math.max(0,P.sat-1);else if(P.food>0){P.food--;statsDirty=true}}
   if(P.food>=18&&P.hp<20){P.regenT+=dt;if(P.regenT>=4){P.regenT=0;P.hp=Math.min(20,P.hp+1);P.exh+=3;statsDirty=true}}else P.regenT=0;
   if(P.food<=0){P.starveT+=dt;if(P.starveT>=4){P.starveT=0;if(P.hp>1)damage(1,'餓死了')}}else P.starveT=0;
   P.exh+=dt*.012;
   // 氧氣
-  if(P.eyeWater&&!fxOn('breath')&&!hasTide()){const old=Math.ceil(P.air);P.air-=dt*(armor[0]&&armor[0].id===TSHELL?.3:1)/(1+wornEnch(0,'breath'));if(Math.ceil(P.air)!==old)statsDirty=true;
+  if(P.eyeWater&&!fxOn('breath')&&!hasTide()){const old=Math.ceil(P.air);P.air-=dt*(armor[0]&&armor[0].id===TSHELL?.3:1)/(1+wornEnch(0,'breath')+.25*tal('lung'));if(Math.ceil(P.air)!==old)statsDirty=true;
     if(P.air<=0){P.air=0;P.drownT+=dt;if(P.drownT>=1){P.drownT=0;damage(2,'溺水了')}}}
   else if(P.air<10){P.air=Math.min(10,P.air+dt*4);statsDirty=true;P.drownT=0}
   // 岩漿與著火：碰到岩漿會燒 8 秒，跳進水裡才會熄
