@@ -896,6 +896,25 @@ export const cases=[
       // 用準心掃描
       inv.fill(null);slot=0;inv[0]={id:BPRINT,n:1};$('[data-m=scan]').click();if(ui!==null||!mbpScan)bad.push('沒進入掃描');P.pitch=-.5;T.step(3);if(!edBox.visible)bad.push('掃描沒有框');edLast=0;useAction();edLast=0;P.yaw+=.3;T.step(2);useAction();if(ui!=='bp'||mbpForm!=='name')bad.push('選完兩角沒有取名 '+ui);$('#bpclose').click();if(mbpScan||mbpForm)bad.push('關掉後還在掃描');return bad}),'自製藍圖');
     await pg.load();none(await pg.eval(()=>{const n=mbpAll.length;localStorage.removeItem('mybp');return n===1?[]:['重開後剩 '+n+' 份']}),'自製藍圖')}},
+  {name:'冒險夥伴：村莊出現、僱用、跟隨、打怪升級、裝備、背袋、倒下、存檔、道別',async run(pg){
+    await pg.load();await pg.play();
+    none(await pg.eval(()=>{const bad=[];T.calm();const[px,py,pz]=T.pad();batch(()=>{for(let x=px-12;x<=px+12;x++)for(let z=pz-12;z<=pz+12;z++)for(let y=py-1;y<py+4;y++)setBlock(x,y,z,y<py?STONE:AIR)});clearMobs();clearEnts();trySpawn=()=>{};mode='survival';P.p.set(px+.5,py,pz+.5);inv.fill(null);slot=0;P.hp=20;
+      villages.clear();let k=null;for(let a=0;a<60&&!k;a++)if(hash(a,941,0)<=.75)k=a+',0';villages.set(k,[px+.5,py,pz+.5]);cpnVT=0;T.step(3);const c=mobs.filter(m=>m.type==='mate');if(c.length!==1)bad.push('村莊出現 '+c.length+' 位');const m=c[0],d=m.md;cpnVT=0;T.step(3);if(mobs.filter(m=>m.type==='mate').length!==1)bad.push('重複出現');
+      useMate(m,null);if(ui!=='mate')bad.push('沒打開面板');$('#matebox [data-a=hire]').click();if(ST.mates)bad.push('沒有綠寶石也能僱用');addItem(EMERALD,20);$('#matebox [data-a=hire]').click();if(cpnAll().length!==1||countItem(EMERALD)!==20-cpnPay(d)||!achieved.has('mate'))bad.push('僱用不對');setUI(null);
+      // 跟著走、太遠會跟上來、叫他等就不動
+      m.p.set(px+9.5,py,pz+.5);T.step(120);if(m.p.distanceTo(P.p)>4.5)bad.push('沒跟上 '+m.p.distanceTo(P.p).toFixed(1));m.p.set(px+.5,py,pz+60);T.step(40);if(m.p.distanceTo(P.p)>6)bad.push('太遠沒有回到身邊');d.st=1;const w=m.p.clone();P.p.x=px-9.5;T.step(90);if(m.p.distanceTo(w)>2.5)bad.push('叫他等還是走了');d.st=0;P.p.x=px+.5;
+      // 三種職業都打得倒怪物，會拿到經驗；弓箭不傷村民
+      for(const cl of[0,1,2]){d.c=cl;d.x=0;m.tgt=null;m.p.set(px+2.5,py,pz+.5);time=.6;const z=spawnMob('zombie',px+6.5,py,pz+.5);z.post=1;z.hp=10;z.burnT=99;const v=spawnMob('villager',px+4.5,py,pz+.5),vh=v.hp;let n=0;while(!z.dead&&n++<40){P.hp=20;P.hurtT=1;T.step(20)}if(!z.dead)bad.push(CPN_C[cl].n+'打不倒殭屍');if(d.x<2)bad.push(CPN_C[cl].n+'沒有經驗');if(v.hp<vh)bad.push(CPN_C[cl].n+'打到村民');removeMob(v);T.step(40)}
+      // 裝備：武器變強、盔甲減傷、弓手只拿弓
+      d.c=0;const a0=cpnDmg(d);inv.fill(null);inv[0]=mkStack(ISWORD,1);inv[1]=mkStack(DARMOR+1,1);inv[2]=mkStack(BOW,1);inv[3]={id:DIRT,n:5};useMate(m,null);$('#matebox [data-k=w]').click();if(document.querySelectorAll('#matebox .pick .mtc').length!==1)bad.push('武器清單不對');$('#matebox .pick .mtc').click();if(cpnDmg(d)<=a0||!d.w||inv[0])bad.push('武器沒裝上');$('#matebox [data-k="1"]').click();$('#matebox .pick .mtc').click();if(cpnPts(d)!==8||!m.R.A[1][0].visible)bad.push('胸甲沒裝上');if(cpnFits({c:1},'w',mkStack(ISWORD,1))||!cpnFits({c:1},'w',mkStack(BOW,1)))bad.push('弓手的武器不對');$('#matebox [data-k=w]').click();$('#matebox [data-a=off]').click();if(d.w||countItem(ISWORD)!==1)bad.push('武器拿不回來');setUI(null);
+      // 撿東西：離玩家遠的才撿
+      m.p.set(px+8.5,py,pz+.5);d.st=1;m.stay=null;const e=spawnItem(COBBLE,70,px+8.5,py+.5,pz+1.5,0,0,0);T.step(110,()=>{});e.age=9;T.step(30);if(d.bg.reduce((a,s)=>a+(s&&s.id===COBBLE?s.n:0),0)!==70)bad.push('沒撿到 '+JSON.stringify(d.bg));
+      // 玩家打不到、怪打到會倒下、餵食站起來
+      const h0=m.hp;hurtMob(m,5,P.p);if(m.hp!==h0)bad.push('玩家可以打夥伴');hurtMob(m,999,{x:0,z:0});if(m.dead||!(d.dn>0)||!mobs.includes(m))bad.push('倒下不對');inv[0]={id:BREAD,n:2};useMate(m,inv[0]);if(d.dn>0||m.hp<5||inv[0].n!==1)bad.push('餵食沒站起來');hurtMob(m,999,{x:0,z:0});d.dn=.05;T.step(10);if(d.dn>0||m.hp<10)bad.push('休息完沒起來');
+      P.hp=9;d.c=2;d.st=0;m.p.set(px+2.5,py,pz+.5);m.heT=0;P.food=0;T.step(60);if(P.hp<=9)bad.push('療癒師沒補血');d.c=0;d.x=cpnNeed(4);dirtySave=true;save();window.__k=d.n;return bad}),'夥伴');
+    await pg.eval(()=>{dirtySave=true;save(true)});await pg.load();await pg.play();
+    none(await pg.eval(()=>{const bad=[];T.calm();T.pad();trySpawn=()=>{};T.step(60);const L=cpnAll(),d=L[0],m=d&&cpnOf(d);if(L.length!==1||!m)return['重開後不見了 '+L.length];if(cpnLv(d)!==4||!d.ar[1]||d.ar[1].id!==DARMOR+1||!d.bg.some(s=>s&&s.id===COBBLE)||!m.R.A[1][0].visible)bad.push('重開後資料不對');
+      inv.fill(null);useMate(m,null);const b=()=>$('#matebox [data-a=bye]');b().click();if(!cpnAll().length)bad.push('按一次就道別');b().click();if(cpnAll().length||mobs.includes(m)||countItem(COBBLE)!==70||countItem(DARMOR+1)!==1||ui!==null)bad.push('道別不對 '+countItem(COBBLE));if((ST.mtMem||{})[d.id]!==d.x)bad.push('等級沒記住');newWorld(9);if(cpnAll().length)bad.push('新世界還有夥伴');return bad}),'夥伴')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

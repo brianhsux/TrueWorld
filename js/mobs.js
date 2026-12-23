@@ -487,6 +487,7 @@ function tickMobs(dt){
     if(mb.type==='cat'){const r=catSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}if(mb.R.tail)mb.R.tail.rotation.x=mb.sit?.9:-.5+Math.sin(performance.now()/300)*.15}
     if((mb.type==='skeleton'||mb.type==='shade')&&!mb.D.boss){const r=catFear(mb);if(r){custom=true;[face,want]=r}}
     if(mb.raid){const r=raidSteer(mb,dist);if(r){custom=true;[face,want]=r}}
+    if(mb.type==='mate'){const r=mateSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}}
     if(mb.type==='snowg'){const r=snowSteer(mb,dt);if(r){custom=true;[face,want]=r}}
     if(mb.type==='lich'){const r=lichSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}}
     if(mb.type==='irong'||mb.type==='cgolem'){const r=golemSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}}
