@@ -749,6 +749,35 @@ export const cases=[
       wtNext=3;newWorld(777);const l3=land();if(l3>l0*.75||l3<.05)bad.push('群島的陸地比例不對 '+l0+' → '+l3);
       wtNext=4;newWorld(777);const t4=top();for(let i=0;i<900;i++)hi=Math.max(hi,column((i%30)*70-1000,(i/30|0)*70-1000).h);if(t4<t0*1.3||hi>=H-5)bad.push('高山高度不對 '+t0+' → '+t4);
       wtNext=0;newWorld(777);if(land()!==l0||ST.wt)bad.push('換回一般世界不一樣');return bad}),'其他世界')}},
+  {name:'多個世界：建立時收好舊的、切換、改名、刪除、寫入失敗、匯入',async run(pg){
+    await pg.load();await pg.play();
+    none(await pg.eval(async()=>{const bad=[];T.calm();trySpawn=()=>{};inv.fill(null);inv[0]={id:DIAMOND,n:7};const[x,y,z]=T.pad();setBlock(x+2,y,z,BRICK);globalThis.mk=[x+2,y,z];localStorage.setItem('tmk',JSON.stringify(mk));achieve('log');ST.play=500;
+      setUI('menu');await openWorlds();if(ui!=='wl'||$('#wlbox').hidden)bad.push('面板沒有打開');if(document.querySelectorAll('.wlc').length!==1)bad.push('一開始應該只有一個世界');
+      if(!$('#wlbox').contains($('#newworld')))bad.push('建立新世界不在面板裡');const a=ST.wid;localStorage.setItem('ta',a);
+      if(!await wlRename(a,'  老家  ')||wlList[0].name!=='老家')bad.push('改名失敗');if(await wlRename(a,'   '))bad.push('空白名字也收');
+      $('#wtrow [data-wt="1"]').click();$('#seed').value='4242';$('#newworld').click();for(let i=0;i<80&&ui!=='menu';i++)await new Promise(r=>setTimeout(r,50));
+      if(seed!==4242||ST.wt!==1||ST.wid===a)bad.push('新世界不對 '+seed+' '+ST.wt);if(inv.some(Boolean)||achieved.has('log'))bad.push('新世界帶著舊東西');
+      if(wlList.length!==2)bad.push('清單不是兩個 '+wlList.length);const[r]=await wlGet(['w:'+a]);if(!r||!idbDecode(r).txt.includes('"seed":'))bad.push('舊世界沒有收好');
+      if(!$('#wlbtn').textContent.includes('平坦世界 1'))bad.push('選單按鈕沒有更新 '+$('#wlbtn').textContent);
+      inv[0]={id:APPLE,n:3};localStorage.setItem('tb',ST.wid);
+      return bad}),'建立');
+    none(await pg.eval(async()=>{const bad=[],a=localStorage.getItem('ta'),tx=IDBObjectStore.prototype.put;let went=0;
+      IDBObjectStore.prototype.put=function(){throw new Error('滿了')};const ok=await wlSwitch(a,()=>went++);IDBObjectStore.prototype.put=tx;
+      if(ok||went||saveFrozen)bad.push('寫入失敗還是換了世界');if(seed!==4242)bad.push('失敗後世界變了');const[r]=await wlGet(['w:'+a]);if(!r)bad.push('失敗後舊世界不見');
+      if(!await wlSwitch(a,()=>went++)||went!==1)bad.push('換世界失敗');dirtySave=true;save(true);if(localStorage.getItem(SAVERAW))bad.push('換完還寫了舊的保險檔');return bad}),'切換');
+    await pg.load();
+    none(await pg.eval(async()=>{const bad=[],a=localStorage.getItem('ta'),b=localStorage.getItem('tb'),k=JSON.parse(localStorage.getItem('tmk'));await wlLoad();
+      if(ST.wid!==a||seed===4242)bad.push('回來的不是老家');if(!inv[0]||inv[0].id!==DIAMOND||inv[0].n!==7)bad.push('老家的背包不對 '+JSON.stringify(inv[0]));if(getBlock(...k)!==BRICK)bad.push('老家的建築不見');if(!achieved.has('log'))bad.push('老家的成就不見');
+      if(wlList.length!==2||wlList.find(w=>w.id===a).name!=='老家')bad.push('清單不對 '+JSON.stringify(wlList.map(w=>w.name)));if(!wlList.find(w=>w.id===b))bad.push('平坦世界沒有收好');if(!/^data:image/.test(wlList.find(w=>w.id===b).img))bad.push('沒有小圖');
+      const[kept]=await wlGet(['w:'+a]);if(kept)bad.push('正在玩的世界還留著一份舊的');
+      if(await wlDelete(a))bad.push('可以刪掉正在玩的世界');
+      // 清單不見時從資料補回來
+      await wlRun([['worlds',undefined]]);await wlLoad();if(!wlList.find(w=>w.id===b))bad.push('清單沒有補回來');
+      await openWorlds();const del=()=>document.querySelector('.wlc[data-id="'+b+'"] [data-a=del]');del().click();await new Promise(r=>setTimeout(r,100));if(!wlList.find(w=>w.id===b))bad.push('按一次就刪掉了');del().click();for(let i=0;i<40&&wlList.find(w=>w.id===b);i++)await new Promise(r=>setTimeout(r,50));
+      const[g]=await wlGet(['w:'+b]);if(g||wlList.find(w=>w.id===b))bad.push('刪除沒有生效');
+      // 匯入：目前的世界收好，匯入的變成另一個
+      everPlayed=true;dirtySave=true;save();const s=JSON.parse(lastSaveTxt);s.seed=99;const f=new File([JSON.stringify(s)],'a.json'),dt=new DataTransfer();dt.items.add(f);$('#bkfile').files=dt.files;$('#bkfile').dispatchEvent(new Event('change'));for(let i=0;i<40&&!/再按/.test($('#bkimp').textContent);i++)await new Promise(r=>setTimeout(r,50));
+      const st=storeSaveNow;let got=null;storeSaveNow=async t=>{got=JSON.parse(t);return false};$('#bkimp').click();for(let i=0;i<60&&!got;i++)await new Promise(r=>setTimeout(r,50));if(!got||got.seed!==99||got.st.wid)bad.push('匯入的世界沒有換編號');const[h]=await wlGet(['w:'+a]);if(!h)bad.push('匯入前沒有收好目前的世界');return bad}),'回到老家')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

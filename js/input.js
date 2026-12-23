@@ -9,7 +9,7 @@ function setUI(next){
   const prev=ui;
   if(prev==='inv'&&next!=='inv')closeInv();
   ui=next;
-  $('#menu').hidden=next!=='menu';$('#inv').hidden=next!=='inv';$('#death').hidden=next!=='death';$('#signbox').hidden=next!=='sign';$('#wmap').hidden=next!=='wmap';$('#win').hidden=next!=='win';$('#namebox').hidden=next!=='name';$('#letterbox').hidden=next!=='letter';$('#cookbox').hidden=next!=='cook';$('#pianobox').hidden=next!=='piano';$('#towerbox').hidden=next!=='tower';$('#bpbox').hidden=next!=='bp';$('#xpbox').hidden=next!=='xp';$('#townbox').hidden=next!=='town';$('#lookbox').hidden=next!=='look';$('#musbox').hidden=next!=='mus';$('#pntbox').hidden=next!=='paint';$('#acbox').hidden=next!=='ac';$('#drgbox').hidden=next!=='drg';$('#arnbox').hidden=next!=='arn';$('#stlbox').hidden=next!=='stl';$('#diabox').hidden=next!=='dia';$('#depbox').hidden=next!=='dep';$('#bntbox').hidden=next!=='bnt';
+  $('#menu').hidden=next!=='menu';$('#inv').hidden=next!=='inv';$('#death').hidden=next!=='death';$('#signbox').hidden=next!=='sign';$('#wmap').hidden=next!=='wmap';$('#win').hidden=next!=='win';$('#namebox').hidden=next!=='name';$('#letterbox').hidden=next!=='letter';$('#cookbox').hidden=next!=='cook';$('#pianobox').hidden=next!=='piano';$('#towerbox').hidden=next!=='tower';$('#bpbox').hidden=next!=='bp';$('#xpbox').hidden=next!=='xp';$('#townbox').hidden=next!=='town';$('#lookbox').hidden=next!=='look';$('#musbox').hidden=next!=='mus';$('#pntbox').hidden=next!=='paint';$('#acbox').hidden=next!=='ac';$('#drgbox').hidden=next!=='drg';$('#arnbox').hidden=next!=='arn';$('#stlbox').hidden=next!=='stl';$('#diabox').hidden=next!=='dia';$('#depbox').hidden=next!=='dep';$('#bntbox').hidden=next!=='bnt';$('#wlbox').hidden=next!=='wl';
   document.body.classList.toggle('playing',next===null);
   if(next!==null){
     for(const k in keys)keys[k]=false;breaking=false;mouseHeld=-1;drag=null;looks.clear();digId=null;joyReset();stopMining();
@@ -47,7 +47,7 @@ addEventListener('keydown',e=>{
   if(ui==='menu'){if(e.code==='Escape'&&started&&(dragMode||touchMode))setUI(null);return}
   if(ui==='tower'){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0&&tower&&tower.opts[i])towerPick(tower.opts[i]);if(['Escape','KeyE'].includes(e.code))e.preventDefault();return}
   if(ui==='piano'){e.preventDefault();if(e.code==='Escape'){stopSong();setUI(null)}else{const i=PKEYS.indexOf(e.code);if(i>=0&&!e.repeat)pianoNote(i)}return}
-  if(ui==='cook'||ui==='bp'||ui==='xp'||ui==='town'||ui==='mus'||ui==='paint'||ui==='ac'||ui==='drg'||ui==='arn'||ui==='stl'||ui==='dia'||ui==='dep'||ui==='bnt'||ui==='look'){if(['Escape','KeyE'].includes(e.code)){e.preventDefault();setUI(ui==='look'&&!started?'menu':null)}return}
+  if(ui==='cook'||ui==='bp'||ui==='xp'||ui==='town'||ui==='mus'||ui==='paint'||ui==='ac'||ui==='drg'||ui==='arn'||ui==='stl'||ui==='dia'||ui==='dep'||ui==='bnt'||ui==='wl'||ui==='look'){if(['Escape','KeyE'].includes(e.code)){e.preventDefault();setUI(ui==='wl'||ui==='look'&&!started?'menu':null)}return}
   if(ui==='letter'){if(['Escape','Enter','Space','KeyE'].includes(e.code)){e.preventDefault();setUI(null)}return}
   if(ui)return;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F3','Tab'].includes(e.code))e.preventDefault();
@@ -152,9 +152,10 @@ function touchTick(){const now=performance.now(),step=Math.min(60,now-tickAt);ti
 $('#rd').addEventListener('input',e=>{R=+e.target.value;$('#rdv').textContent=R;dirtySave=true});
 $('#sens').addEventListener('input',e=>{sens=e.target.value*.0004;dirtySave=true});
 let confirmNW=0;
-$('#newworld').addEventListener('click',e=>{
-  if(Date.now()-confirmNW>3000){confirmNW=Date.now();e.target.textContent='再按一次確認';setTimeout(()=>e.target.textContent='建立新世界',3000);
+$('#newworld').addEventListener('click',async e=>{
+  if(!wlOK()&&Date.now()-confirmNW>3000){confirmNW=Date.now();e.target.textContent='再按一次確認';setTimeout(()=>e.target.textContent='建立新世界',3000);
     msg('建立新世界會清除目前世界的所有建造與背包。');return}
   confirmNW=0;e.target.textContent='建立新世界';
   const v=$('#seed').value.trim();let s=/^\d+$/.test(v)?+v:0;if(!s){for(const ch of v)s=Math.imul(s^ch.charCodeAt(0),16777619);if(!v)s=Math.random()*4294967295}
-  newWorld(s>>>0);msg('新世界已建立。')});
+  // 原本的世界會收進「我的世界」；不能用資料庫的瀏覽器才會直接取代（見 worlds.js）
+  if(!wlOK())newWorld(s>>>0);else if(!await wlCreate(s,wtNext))return;setUI('menu');msg('新世界已建立。');const sc=document.querySelector('#menu .board');if(sc)sc.scrollTop=0});

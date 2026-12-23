@@ -14,4 +14,4 @@ addEventListener('load',()=>{
   setInterval(()=>{b.hidden=typeof started==='undefined'||!started},1000);
   if(shUrlSeed!==null&&shUrlSeed!==seed){
     if(!everPlayed){newWorld(shUrlSeed);$('#seed').value=seed;msg('🔗 已進入朋友分享的世界（種子 '+seed+'）')}
-    else{$('#seed').value=shUrlSeed;msg('🔗 這是朋友分享的世界（種子 '+shUrlSeed+'）：到設定按「建立新世界」就能前往（會取代目前的世界）')}}});
+    else{$('#seed').value=shUrlSeed;msg('🔗 這是朋友分享的世界（種子 '+shUrlSeed+'）：打開「我的世界」按「建立新世界」就能前往')}}});
