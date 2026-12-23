@@ -302,6 +302,20 @@ export const cases=[
       clearMobs();V();useRaidScroll();const x=P.p.x;P.p.x+=80;tickRaid(.02);P.p.x=x;if(raid)bad.push('離開後沒有結束');
       const n=countItem(RAIDS);clearMobs();V();useRaidScroll();clearRaid();tickRaid(.02);if(countItem(RAIDS)!==n)bad.push('中斷後戰書沒有退回');
       const vv=spawnMob('villager',c[0]+1,c[1]+.1,c[2]);raid={c,wave:0,wait:0,list:[],max:1,t:0};const b=spawnMob('bandit',c[0]+2,c[1]+.1,c[2]);b.raid=1;const h=vv.hp;raidSteer(b,20);if(!(vv.hp<h))bad.push('強盜不會攻擊村民');clearRaid();ST.raidOn=0;clearMobs();return bad}),'保衛戰')}},
+  {name:'背包袋：內容跟著袋子走，不能巢狀，背包滿了自動收，存讀檔不遺失',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(()=>{const bad=[];T.calm();T.pad();clearEnts();inv.fill(null);ST.bags=0;ST.bagN=0;held=null;single=false;
+      inv[0]={id:POUCH,n:1};inv[1]={id:POUCH,n:1};inv[10]={id:DIRT,n:40};inv[11]={id:ISWORD,n:1,d:77,e:{sharp:2}};
+      openBag(inv[0]);if($('#invtitle').textContent!=='背包袋'||$('#chestbox').hidden)bad.push('袋子沒有打開');
+      slotClick('inv',10,0,true);slotClick('inv',11,0,true);const b=ST.bags[inv[0].d];if(!b||b[0]?.n!==40||b[1]?.d!==77||b[1]?.e?.sharp!==2)bad.push('東西沒有放進去或屬性不見');
+      slotClick('inv',1,0,true);if(b.some(s=>s&&s.id===POUCH)||countItem(POUCH)!==2)bad.push('快速放入可以巢狀');
+      slotClick('inv',0,0,false);slotClick('ch',5,0,false);if(b.some(s=>s&&s.id===POUCH)||countItem(POUCH)+(held?1:0)!==2)bad.push('拖放可以巢狀或袋子不見');
+      inv[20]={id:STICK,n:3};chestMove('all');if(b.some(s=>s&&s.id===POUCH)||countItem(POUCH)!==2)bad.push('全部放入會放進袋子');chestMove('take');if(b.some(Boolean)||countItem(DIRT)!==40||countItem(STICK)!==3)bad.push('全部拿出不對');
+      setUI(null);const A=inv.find(s=>s&&s.id===POUCH&&s.d===1),B=inv.find(s=>s&&s.id===POUCH&&s!==A);openBag(B);if(B.d===1||curChest.s.some(Boolean))bad.push('兩個袋子共用內容');setUI(null);
+      inv.fill(null);inv[0]=A;for(let i=1;i<36;i++)inv[i]={id:COBBLE,n:64};if(addItem(DIRT,70)!==0||ST.bags[1].reduce((n,s)=>n+(s?s.n:0),0)!==70)bad.push('背包滿了沒有自動放進袋子');
+      const n0=ents.length;spawnItem(A.id,1,P.p.x+5,P.p.y+1,P.p.z,0,0,0,A.d,A.e);const e=ents[ents.length-1];if(ents.length!==n0+1||e.d!==1)bad.push('掉在地上會忘記是哪個袋子');
+      inv.fill(null);inv[4]={id:POUCH,n:1,d:1};dirtySave=true;return bad}),'背包袋');
+    await pg.eval(()=>{dirtySave=true;save(true)});await pg.load();await pg.play();
+    none(await pg.eval(()=>{const s=inv[4];return s&&s.id===POUCH&&ST.bags&&ST.bags[s.d]&&ST.bags[s.d][0].n===64?[]:['讀檔後內容不見 '+JSON.stringify([s,ST.bags])]}),'背包袋存檔')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
