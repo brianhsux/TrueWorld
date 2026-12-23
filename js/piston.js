@@ -1,6 +1,6 @@
 'use strict';
 /* 活塞：通電時把正前方一整排方塊（最多 12 個）往前推一格，斷電時縮回。推不動的方塊（基岩、黑曜石、箱子等）會擋住它 */
-const UNPUSH=new Set([BEDROCK,OBSIDIAN,CHEST,FURNACE,FURNACE_LIT,SPAWNER,PORTAL,PHEAD,PISTON,ENCHANT,BEACON,VCHEST,DOOR,DOOR_TOP,EFRAME,EFRAME_F,VPORTAL,BED,LAVA,ANVIL,JUKEBOX,BREW,HOPPER,AUTOC,STALL]);
+const UNPUSH=new Set([BEDROCK,OBSIDIAN,CHEST,FURNACE,FURNACE_LIT,SPAWNER,PORTAL,PHEAD,PISTON,ENCHANT,BEACON,VCHEST,DOOR,DOOR_TOP,EFRAME,EFRAME_F,VPORTAL,BED,LAVA,ANVIL,JUKEBOX,BREW,HOPPER,AUTOC,STALL,DEPOT]);
 function pistonDir(x,y,z){const m=meta.get(MK(x,y,z));return FD[m==null?5:m].n}
 function pistonUpdate(x,y,z){const[dx,dy,dz]=pistonDir(x,y,z),fx=x+dx,fy=y+dy,fz=z+dz,out=getBlock(fx,fy,fz)===PHEAD,on=powered(x,y,z);
   if(on&&!out){const line=[];let cx=fx,cy=fy,cz=fz;

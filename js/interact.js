@@ -187,6 +187,7 @@ function useAction(){
   if(s&&s.id===CART){if(h&&isRail(h.b)){spawnCart(h.x,h.y,h.z);useSelected(1);swing();snd('place')}return}
   if(h&&h.b===COOKPOT&&!sneaking()){openCook(h);swing();return}
   if(h&&h.b===TOWNB&&!sneaking()){useTown(h);swing();return}
+  if(h&&h.b===DEPOT&&!sneaking()){useDepot(h);swing();return}
   if(h&&h.b===STALL&&!sneaking()){useStall(h);swing();return}
   if(h&&h.b===AUTOC&&!sneaking()){useAutoc(h);swing();return}
   if(h&&h.b===MUSEB&&!sneaking()){useMuseum();swing();return}

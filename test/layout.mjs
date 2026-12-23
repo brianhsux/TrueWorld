@@ -30,6 +30,7 @@ export const SCREENS={
   ac:()=>{inv[0]={id:LOG,n:9};inv[1]={id:IINGOT,n:20};const k=MK(3,80,3);acSet(k,RECIPES.find(r=>r.out===AUTOC));getChest(k).s[0]={id:IINGOT,n:9};useAutoc({x:3,y:80,z:3})},
   drg:()=>{ST.drake={lv:1,xp:50,out:0,n:'小火焰'};inv[0]={id:PORK,n:5};inv[1]={id:DYE,n:2};setUI('drg')},
   dia:()=>{ST.dia={n:9,seen:9};diaOpen(8)},
+  dep:()=>{const[x,y,z]=T.pad();for(let j=0;j<3;j++){setBlock(x+j,y,z+2,CHEST);const c=getChest(MK(x+j,y,z+2));for(let i=0;i<27;i++){const id=PAL[(j*27+i)*3%PAL.length];c.s[i]=mkStack(id,Math.min(maxStack(id),64))}}setBlock(x,y,z,DEPOT);useDepot({x,y,z});dpSel='1';const L=dpList(dpK);dpSel=(L.find(e=>e.n>=64)||L[0]).key;renderDep()},
   stl:()=>{ST.stallN=70;const k='0,90,0';getChest(k).s.splice(0,5,{id:PEACH,n:40},{id:D_FEAST,n:3},{id:F_TUNA,n:2},{id:BREAD,n:64},{id:COBBLE,n:4});stlK=k;stl(k).m=1234;setUI('stl')},
   arn:()=>{for(const k of['boss','lich','yeti','pharaoh'])achieved.add(k);ST.arn={golem:{s:2,t:{1:62.5,2:128},d:0},lich:{s:3,t:{1:80,2:150,3:240},d:0}};setUI('arn')},
   mus:()=>{ST.mus={n:9};for(const i of[COALI,IINGOT,CINGOT,GINGOT,DIAMOND,EMERALD,SHARD,FISH,INK])ST.mus[i]=1;inv[0]={id:BONE,n:2};inv[1]={id:STRING,n:3};setUI('mus')},
