@@ -17,7 +17,7 @@ function tickTown(dt){vlT-=dt;if(vlT>0)return;vlT=2;const t=town();if(!t||!survi
   if(t.d<D){t.d=Math.max(t.d,D-7);let fed=0,n=0;while(t.d<D){t.d++;n++;fed+=townDay(t)}dirtySave=true;if(t.r.length)toast(fed<t.r.length*n?'村莊的糧食不夠，有人沒辦法工作':'村莊的居民完成了工作，記得去領')}
   if(vlDist(t)>60||inVoid(P.p.x)!==inVoid(t.x)||!loadedAt(t.x,t.z))return;if(getBlock(t.x,t.y,t.z)!==TOWNB){t.off=1;for(const m of[...mobs])if(m.tk)removeMob(m);dirtySave=true;toast('村莊之心被移走了。放到新的地方打開，居民就會搬過去');return}
   vlBedT-=2;if(vlBedT<=0){vlBedT=20;vlBeds=townBeds(t)}
-  if(vlDist(t)<48)for(const[p,id]of t.r)if(!mobs.some(m=>m.tk===id&&!m.dead))townSpawn(t,p,id)}
+  if(vlDist(t)<48&&!(raid&&raid.c.own))for(const[p,id]of t.r)if(!mobs.some(m=>m.tk===id&&!m.dead))townSpawn(t,p,id)}
 /* 打開村莊之心：第一次成立，搬走過就在這裡重新開始 */
 function useTown(h){if(!survival()){toast('村莊要在生存模式才能經營');return}let t=ST.town;if(!t){t=ST.town={x:h.x,y:h.y,z:h.z,l:1,f:0,r:[],s:{},d:ST.days||0,n:1};achieve('town');snd('levelup');toast('你的村莊成立了！',true)}
   else if(t.off||getBlock(t.x,t.y,t.z)!==TOWNB&&loadedAt(t.x,t.z)){t.off=0;t.x=h.x;t.y=h.y;t.z=h.z;for(const m of[...mobs])if(m.tk)removeMob(m);toast('村莊搬到這裡了',true)}
@@ -42,6 +42,6 @@ function renderTown(){const t=town();if(!t)return;const L=VLLV[t.l],N=VLLV[t.l+1
 {const box=document.createElement('div');box.id='townbox';box.className='ov';box.hidden=true;box.innerHTML='<div class="board"><div class="ckhead"><h2 id="towntitle">我的村莊</h2><button id="townclose" type="button" aria-label="關閉">✕</button></div><div id="townlist"></div></div>';$('#letterbox').after(box);$('#townclose').addEventListener('click',()=>setUI(null,true));
   // 送走居民要按兩次，避免誤觸
   box.addEventListener('click',e=>{if(e.target===box){setUI(null);return}const b=e.target.closest('button'),d=b&&b.dataset;if(!b||b.disabled||!town())return;if(d.tf)townFeed();else if(d.tk)townTake();else if(d.tu)townUp();else if(d.ti)townInvite(d.ti);else if(d.tl){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='確定？';return}townLeave(+d.tl)}else return;renderTown();refreshHUD()});
-  const hm=hurtMob;hurtMob=function(mb,...a){const was=mb&&mb.dead,v=hm(mb,...a);if(mb&&mb.tk&&mb.dead&&!was){const t=town(),i=t?t.r.findIndex(r=>r[1]===mb.tk):-1;if(i>=0){toast('你的'+PROF[t.r[i][0]].name+'遇害了');t.r.splice(i,1);dirtySave=true}}return v};
+  const hm=hurtMob;hurtMob=function(mb,...a){const was=mb&&mb.dead,v=hm(mb,...a);if(mb&&mb.tk&&mb.dead&&!was){const t=town(),i=t?t.r.findIndex(r=>r[1]===mb.tk):-1;if(i>=0&&raid&&raid.c.own)toast(PROF[t.r[i][0]].name+'受傷退下了');else if(i>=0){toast('你的'+PROF[t.r[i][0]].name+'遇害了');t.r.splice(i,1);dirtySave=true}}return v};
   const ts=trySpawn;trySpawn=function(){const n=mobs.length;ts();const t=town();if(!t||t.l<2)return;for(const m of mobs.slice(n))if(m.D.hostile&&Math.hypot(m.p.x-t.x,m.p.z-t.z)<30)removeMob(m)};
   addEventListener('load',()=>{const su=setUI;setUI=function(u,...r){if(u==='town')renderTown();return su(u,...r)}})}
