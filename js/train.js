@@ -7,12 +7,12 @@ const TRNMAX=5,TRNGAP=1.22,TRNV=[0,3.2,7],TRNST=['裝貨','卸貨','只停一下
 const trnAll=()=>ST.trains||[],trnGfx=new Map();let trnCur=null,trnMsg='',trnAsk=false;
 /* 沿著鐵軌移動一個位置標記；走不過去回傳 false */
 function trnMove(c,dist){let g=0;c.t+=dist;
-  while(c.t>1&&g++<40){const ex=exitOf(c),nx=c.x+SIDES[ex][0],nz=c.z+SIDES[ex][1];if(!isRail(getBlock(nx,c.y,nz)))return false;c.x=nx;c.z=nz;c.from=OPP[ex];if(!ENDS[railShape(nx,c.y,nz)].includes(c.from))return false;c.t-=1}
-  while(c.t<0&&g++<40){const fr=c.from,nx=c.x+SIDES[fr][0],nz=c.z+SIDES[fr][1];if(!isRail(getBlock(nx,c.y,nz)))return false;const e=ENDS[railShape(nx,c.y,nz)],en=OPP[fr];if(!e.includes(en))return false;c.x=nx;c.z=nz;c.from=e[0]===en?e[1]:e[0];c.t+=1}
+  while(c.t>1&&g++<40){const ex=exitOf(c),nx=c.x+SIDES[ex][0],nz=c.z+SIDES[ex][1],ny=railNext(c.x,c.y,c.z,ex);if(ny==null)return false;c.x=nx;c.y=ny;c.z=nz;c.from=OPP[ex];if(!ENDS[railShape(nx,c.y,nz)].includes(c.from))return false;c.t-=1}
+  while(c.t<0&&g++<40){const fr=c.from,nx=c.x+SIDES[fr][0],nz=c.z+SIDES[fr][1],ny=railNext(c.x,c.y,c.z,fr);if(ny==null)return false;const e=ENDS[railShape(nx,ny,nz)],en=OPP[fr];if(!e.includes(en))return false;c.x=nx;c.y=ny;c.z=nz;c.from=e[0]===en?e[1]:e[0];c.t+=1}
   return true}
 const trnCur0=T=>({x:T.x,y:T.y,z:T.z,from:T.from,t:T.t});
 /* 每一節的位置：[火車頭, 車廂…]；有一節放不下就回傳 null */
-function trnCars(T,cur=trnCur0(T)){const out=[],put=c=>{const ex=exitOf(c),a=SIDES[c.from],b=SIDES[ex];let px=c.x+.5,pz=c.z+.5,dx,dz;if(c.t<.5){const k=1-c.t*2;px+=a[0]*.5*k;pz+=a[1]*.5*k;dx=-a[0];dz=-a[1]}else{const k=c.t*2-1;px+=b[0]*.5*k;pz+=b[1]*.5*k;dx=b[0];dz=b[1]}if(ex!==OPP[c.from]){const k=c.t;dx=-a[0]*(1-k)+b[0]*k;dz=-a[1]*(1-k)+b[1]*k}out.push([px,c.y+.06,pz,Math.atan2(dx,dz)])};put(cur);for(let i=0;i<T.w.length;i++){if(!trnMove(cur,-TRNGAP))return null;put(cur)}return out}
+function trnCars(T,cur=trnCur0(T)){const out=[],put=c=>{const ex=exitOf(c),a=SIDES[c.from],b=SIDES[ex];let px=c.x+.5,pz=c.z+.5,dx,dz;if(c.t<.5){const k=1-c.t*2;px+=a[0]*.5*k;pz+=a[1]*.5*k;dx=-a[0];dz=-a[1]}else{const k=c.t*2-1;px+=b[0]*.5*k;pz+=b[1]*.5*k;dx=b[0];dz=b[1]}if(ex!==OPP[c.from]){const k=c.t;dx=-a[0]*(1-k)+b[0]*k;dz=-a[1]*(1-k)+b[1]*k}const sl=railTilt(c);out.push([px,c.y+.06+railH(c,sl),pz,Math.atan2(dx,dz),-sl*Math.PI/4])};put(cur);for(let i=0;i<T.w.length;i++){if(!trnMove(cur,-TRNGAP))return null;put(cur)}return out}
 const trnReady=T=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(!loadedAt(T.x+a*8,T.z+b*8))return false;return true};
 /* ---- 模型 ---- */
 const trnM=c=>new THREE.MeshLambertMaterial({color:c}),trnMats={};
@@ -20,13 +20,13 @@ function trnMesh(loco){const m=k=>trnMats[k]||(trnMats[k]=trnM({body:0x9c2f28,da
   b(.86,.12,1.08,0,.18,0,'dark');for(const x of[-.4,.4])for(const z of[-.32,0,.32])b(.06,.24,.24,x,.12,z,z?'dark':loco?'gold':'dark');
   if(loco){b(.6,.52,.72,0,.5,.16,'body');b(.64,.08,.08,0,.62,.3,'gold');b(.64,.08,.08,0,.62,0,'gold');b(.78,.78,.4,0,.63,-.34,'body');b(.88,.08,.5,0,1.05,-.34,'dark');b(.5,.24,.02,0,.84,-.13,'lamp');b(.2,.36,.2,0,.92,.34,'dark');b(.28,.08,.28,0,1.1,.34,'gold');b(.18,.18,.06,0,.56,.55,'lamp');b(.7,.12,.12,0,.14,.58,'gold')}
   else{b(.8,.5,1,0,.48,0,'wood');b(.7,.06,.9,0,.74,0,'wood2');for(const z of[-.42,.42])b(.84,.54,.08,0,.49,z,'wood2');g.lid=[]; for(let i=0;i<3;i++){const q=b(.3,.24,.26,(i-1)*.02,.84,(i-1)*.29,i%2?'wood':'gold');g.lid.push(q)}}
-  scene.add(g);return g}
+  g.rotation.order='YXZ';scene.add(g);return g}
 function trnPost(k){const g=new THREE.Group(),b=(w,h,d,y,c)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));q.position.y=y;g.add(q)};b(.08,1.5,.08,.75,0x5a5f6a);b(.44,.44,.06,1.6,0xf4efe0);b(.34,.34,.08,1.6,[0x4a9630,0xd98a2a,0x4a80c0][k]);scene.add(g);return g}
 const trnKill=g=>{scene.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose()})};
 function trnDraw(T){let G=trnGfx.get(T);const L=trnCars(T);if(!L)return null;if(!G){G={cars:[],posts:[],key:''};trnGfx.set(T,G)}
   while(G.cars.length>L.length)trnKill(G.cars.pop().m);while(G.cars.length<L.length)G.cars.push({trn:T,i:G.cars.length,m:trnMesh(!G.cars.length)});
-  L.forEach(([x,y,z,r],i)=>{const c=G.cars[i];c.px=x;c.py=y;c.pz=z;c.m.position.set(x,y,z);c.m.rotation.y=r;if(i){const n=T.w[i-1].filter(Boolean).length;c.m.lid.forEach((q,k)=>q.visible=n>k*9)}});
-  const key=JSON.stringify(T.s);if(key!==G.key){G.key=key;for(const p of G.posts)trnKill(p);G.posts=T.s.map(([x,y,z,k])=>{const p=trnPost(k),sh=railShape(x,y,z);p.position.set(x+.5+(sh==='ew'?0:.75),y,z+.5+(sh==='ew'?.75:0));return p})}return G}
+  L.forEach(([x,y,z,r,pt],i)=>{const c=G.cars[i];c.px=x;c.py=y;c.pz=z;c.m.position.set(x,y,z);c.m.rotation.y=r;c.m.rotation.x+=(pt-c.m.rotation.x)*.3;if(i){const n=T.w[i-1].filter(Boolean).length;c.m.lid.forEach((q,k)=>q.visible=n>k*9)}});
+  const key=JSON.stringify(T.s);if(key!==G.key){G.key=key;for(const p of G.posts)trnKill(p);G.posts=T.s.map(([x,y,z,k])=>{const p=trnPost(k),ew=/^(ew|ue|uw)$/.test(railShape(x,y,z));p.position.set(x+.5+(ew?0:.75),y,z+.5+(ew?.75:0));return p})}return G}
 function trnHide(T){const G=trnGfx.get(T);if(!G)return;for(const c of G.cars)trnKill(c.m);for(const p of G.posts)trnKill(p);if(P.riding&&P.riding.trn===T)P.riding=null;trnGfx.delete(T)}
 /* ---- 放置和拆除 ---- */
 function trnPlace(h,id){if(!h||!isRail(h.b)){toast('要放在鐵軌上');return}const near=trnAll().find(T=>{const G=trnGfx.get(T);return G&&G.cars.some(c=>Math.hypot(c.px-h.x-.5,c.pz-h.z-.5)<(id===LOCO?1.3:3)&&Math.abs(c.py-h.y)<1)});
@@ -34,7 +34,7 @@ function trnPlace(h,id){if(!h||!isRail(h.b)){toast('要放在鐵軌上');return}
   else{if(!near){toast('要放在火車旁邊的鐵軌上');return}if(near.w.length>=TRNMAX){toast('最多接 '+TRNMAX+' 節車廂');return}if(near.v){toast('等火車停下來再接');return}if(!trnHook(near)){toast('鐵軌不夠長，再接幾格');return}}
   useSelected(1);swing();snd('place');dirtySave=true;refreshHUD()}
 /* 接一節車廂：後面不夠長就讓火車頭往前讓一點 */
-function trnHook(T){T.w.push(new Array(27).fill(null));for(let k=0;k<8;k++){if(trnCars(T)){trnDraw(T);if(T.w.length===TRNMAX)achieve('train5');return true}const c=trnCur0(T);if(!trnMove(c,.3))break;Object.assign(T,{x:c.x,z:c.z,from:c.from,t:c.t})}T.w.pop();return false}
+function trnHook(T){T.w.push(new Array(27).fill(null));for(let k=0;k<8;k++){if(trnCars(T)){trnDraw(T);if(T.w.length===TRNMAX)achieve('train5');return true}const c=trnCur0(T);if(!trnMove(c,.3))break;Object.assign(T,{x:c.x,y:c.y,z:c.z,from:c.from,t:c.t})}T.w.pop();return false}
 function trnTake(c){const T=c.trn,give=(id,n,d,e)=>{const l=addItem(id,n,d,e);if(l>0)spawnItem(id,l,c.px,c.py+.8,c.pz,undefined,undefined,undefined,d,e)};if(T.v){toast('火車還在動');return}
   if(c.i){if(T.w[c.i-1].some(Boolean)){toast('車廂裡還有東西，先拿出來');return}T.w.splice(c.i-1,1);if(survival())give(WAGON,1);trnDraw(T)}
   else{if(T.w.length){toast('先把車廂拆下來');return}trnHide(T);ST.trains=trnAll().filter(q=>q!==T);if(trnCur===T)trnCur=null;if(survival())give(LOCO,1)}snd('dig');dirtySave=true;refreshHUD()}
@@ -49,11 +49,11 @@ function trnStep(T,dt){const L=trnCars(T);if(!isRail(getBlock(T.x,T.y,T.z))){trn
   if(!L){T.v=0;if(!T.wn){T.wn=1;toast('火車後面的鐵軌不見了，停下來了')}return}T.wn=0;
   if(T.dw>0){// 停在車站
     T.v=0;T.dw-=dt;T.at=(T.at||0)+dt;if((T.wt=(T.wt||0)-dt)<=0){T.wt=.3;const s=T.s[T.si];if(s&&s[3]<2&&trnWork(T,s[3],L)&&T.at<25)T.dw=Math.max(T.dw,1.2)}if(T.dw<=0&&T.g){const c=L[0];if(P.p.distanceTo(new THREE.Vector3(...c))<30)trnWhistle()}return}
-  if(T.pa>0){T.pa-=dt;return}const go=T.g&&T.f>0,want=go?TRNV[T.g]:0;T.v=(T.v||0)+Math.max(-6*dt,Math.min(2.6*dt,want-(T.v||0)));if(T.v<.02&&!want){T.v=0;return}
+  if(T.pa>0){T.pa-=dt;return}const go=T.g&&T.f>0,want=go?TRNV[T.g]*(railTilt(T)*T.d>0?.7:1):0;T.v=(T.v||0)+Math.max(-6*dt,Math.min(2.6*dt,want-(T.v||0)));if(T.v<.02&&!want){T.v=0;return}
   if(go){T.f=Math.max(0,T.f-dt*(T.g===2?1.5:1));if(T.f<=0)toast('火車沒有燃料了，補一點煤吧')}
   // 快到車站先慢下來
   let left=T.v*dt;while(left>1e-4){const c=trnCur0(T),st=Math.min(left,.2);left-=st;if(!trnMove(c,st*T.d)||!trnCars(T,{...c})){T.v=0;T.d*=-1;T.pa=1.2;T.si=-1;return}
-    const was=[T.x,T.z,T.t],i=T.s.findIndex(s=>s[0]===c.x&&s[1]===c.y&&s[2]===c.z);Object.assign(T,{x:c.x,z:c.z,from:c.from,t:c.t});if(i<0)T.si=-1;else if(i!==T.si&&(was[0]!==c.x||was[1]!==c.z?(T.d>0?c.t>=.5:c.t<=.5):(was[2]-.5)*(c.t-.5)<=0)){T.si=i;T.t=.5;T.v=0;T.dw=3;T.at=0;T.wt=.4;if(P.riding&&P.riding.trn===T||ui==='trn'&&trnCur===T)toast('第 '+(i+1)+' 站・'+TRNST[T.s[i][3]]);snd('place');if(ui==='trn'&&trnCur===T)renderTrain();return}}
+    const was=[T.x,T.z,T.t],i=T.s.findIndex(s=>s[0]===c.x&&s[1]===c.y&&s[2]===c.z);Object.assign(T,{x:c.x,y:c.y,z:c.z,from:c.from,t:c.t});if(i<0)T.si=-1;else if(i!==T.si&&(was[0]!==c.x||was[1]!==c.z?(T.d>0?c.t>=.5:c.t<=.5):(was[2]-.5)*(c.t-.5)<=0)){T.si=i;T.t=.5;T.v=0;T.dw=3;T.at=0;T.wt=.4;if(P.riding&&P.riding.trn===T||ui==='trn'&&trnCur===T)toast('第 '+(i+1)+' 站・'+TRNST[T.s[i][3]]);snd('place');if(ui==='trn'&&trnCur===T)renderTrain();return}}
   dirtySave=true}
 function trnWhistle(){if(ac)try{tone(620,600,.35,'triangle',.05);tone(780,760,.35,'triangle',.04)}catch(e){}}
 function tickTrains(dt){for(const T of[...trnAll()]){if(!trnReady(T)||Math.hypot(T.x-P.p.x,T.z-P.p.z)>110){if(trnGfx.has(T))trnHide(T);continue}trnStep(T,dt);if(!trnAll().includes(T))continue;const G=trnDraw(T);if(!G)continue;const L=G.cars[0],near=Math.hypot(L.px-P.p.x,L.pz-P.p.z)<26;

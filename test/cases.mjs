@@ -1024,6 +1024,22 @@ export const cases=[
     t.w[0][3]=mkStack(DIAMOND,3);t.f=123;dirtySave=true;save(true);return bad}),'火車');
   await pg.load();await pg.play();await pg.until("trnAll().length===1&&trnGfx.size===1&&trnAll()[0].w[0][3].id===DIAMOND",'重新載入後火車還在');
   none(await pg.eval(()=>{const bad=[];clearEnts();const t=trnAll()[0];setBlock(t.x,t.y,t.z,AIR);T.step(3);if(trnAll().length||trnGfx.size)bad.push('鐵軌拆掉火車要散開');if(!ents.some(e=>e.id===DIAMOND)&&!countItem(DIAMOND))bad.push('貨物要掉出來');return bad}),'拆鐵軌')}},
+{name:'鐵軌坡道：形狀、四個方向上下坡、下坡加速、爬不上會滑回、加速鐵軌、火車過山',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(async()=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};T.calm();trySpawn=()=>{};tickDiary=()=>{};const[x,y,z]=T.pad();const wipe=()=>{clearCarts();for(const t of[...trnAll()])trnHide(t);ST.trains=[];batch(()=>{for(let a=-14;a<=14;a++)for(let b=-14;b<=14;b++){setBlock(x+a,y-1,z+b,STONE);for(let c=0;c<7;c++)setBlock(x+a,y+c,z+b,AIR)}})};
+    // 一座山：平 3、上 4、頂 3、下 4、平 3
+    const H=[0,0,0,0,1,2,3,4,4,4,4,3,2,1,0,0,0,0];P.fly=true;P.p.set(x+.5,y+6,z+9.5);
+    const hill=(k,b=RAIL)=>{wipe();const[dx,dz]=SIDES[k];batch(()=>H.forEach((h,i)=>{const X=x+dx*(i-8),Z=z+dz*(i-8);for(let c=0;c<h;c++)setBlock(X,y+c,Z,STONE);setBlock(X,y+h,Z,b)}));return i=>[x+dx*(i-8),y+H[i],z+dz*(i-8)]};
+    for(const k in SIDES){const at=hill(k),sh=H.map((_,i)=>railShape(...at(i)));ck(sh[3]==='u'+k&&sh[6]==='u'+k,k+' 上坡 '+sh);ck(sh[11]==='u'+OPP[k]&&sh[14]==='u'+OPP[k],k+' 下坡 '+sh);ck(sh[0][0]!=='u'&&sh[8][0]!=='u'&&sh[17][0]!=='u',k+' 平的 '+sh);
+      // 頂端推一下：往下加速、到底停在盡頭
+      const c=spawnCart(...at(10),OPP[k]);c.v=.8;let mx=0,jump=0,py=c.py;for(let i=0;i<30;i++)T.step(10,()=>{mx=Math.max(mx,Math.abs(c.v));jump=Math.max(jump,Math.abs(c.py-py));py=c.py});ck(c.y===y&&mx>4,k+' 滑下來 '+[c.y-y,mx.toFixed(1)]);ck(jump<.4,k+' 高度連續 '+jump.toFixed(2));clearCarts();
+      // 沒有動力爬不上去，會滑回來
+      const d=spawnCart(...at(1),OPP[k]);d.v=3;let top=0;for(let i=0;i<40;i++)T.step(10,()=>{top=Math.max(top,d.py-y)});ck(top>.3&&top<3&&d.py-y<.2,k+' 滑回來 '+[top.toFixed(1),(d.py-y).toFixed(1)]);clearCarts();
+      const at2=hill(k,PRAIL),e=spawnCart(...at2(0),OPP[k]);e.v=1;let hi=0;for(let i=0;i<30;i++)T.step(10,()=>{hi=Math.max(hi,e.py-y)});ck(hi>3.9&&Math.abs(e.x-x)+Math.abs(e.z-z)>=8,k+' 加速鐵軌過山 '+hi.toFixed(1))}
+    // 火車接兩節過山再回來
+    const at=hill('e'),t={x:at(4)[0],y:at(4)[1],z,from:'w',t:.5,d:1,g:2,f:600,w:[],s:[]};t.x=at(3)[0];t.y=y;ST.trains=[t];ck(trnHook(t)&&trnHook(t),'接車廂');let hi=0,turn=0,ld=1,sep=0;for(let i=0;i<150;i++){T.step(10);const G=trnGfx.get(t);if(!G){bad.push('火車不見了');break}hi=Math.max(hi,t.y-y);for(let j=1;j<3;j++)sep=Math.max(sep,Math.abs(Math.hypot(G.cars[j].px-G.cars[j-1].px,G.cars[j].pz-G.cars[j-1].pz)-1.22));if(t.d!==ld){turn++;ld=t.d}}
+    ck(hi===4&&turn>=2&&sep<.05,'火車過山 '+[hi,turn,sep.toFixed(2),t.x-x,t.y-y]);
+    // 平的十字路口旁邊有高一格的鐵軌，直線不變
+    wipe();batch(()=>{for(let a=-2;a<=2;a++)setBlock(x+a,y,z,RAIL);setBlock(x,y,z+1,STONE);setBlock(x,y+1,z+1,RAIL)});ck(railShape(x,y,z)==='ew','直線優先 '+railShape(x,y,z));wipe();return bad}),'坡道')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
