@@ -18,10 +18,10 @@ function avBuild(){if(av)scene.remove(av.root);const root=new THREE.Group(),body
 function avHold(){const s=inv[slot],id=s?s.id:0;if(id===av.hid)return;av.hid=id;if(av.obj){av.hold.remove(av.obj);if(av.obj.userData.own)av.obj.geometry.dispose();av.obj.material.dispose()}av.obj=null;if(!id)return;
   let o;if(isBlock(id)&&!isPlant(id)){o=new THREE.Mesh(blockGeo(id),new THREE.MeshBasicMaterial({map:tex,alphaTest:.5}));o.scale.setScalar(1.1);o.rotation.y=.6}
   else{o=new THREE.Mesh(new THREE.PlaneGeometry(.62,.62),new THREE.MeshBasicMaterial({map:isBlock(id)?tileTex(FACES[id][0]):itemTex(id),alphaTest:.5,side:THREE.DoubleSide}));o.userData.own=1;o.rotation.set(0,-Math.PI/2-.9,0);o.position.set(-.18,.2,.14)}av.obj=o;av.hold.add(o)}
-function avPose(dt){if(!av)avBuild();avHold();const B=av.body,sp=Math.hypot(P.p.x-avX,P.p.z-avZ)/Math.max(dt,.001);avX=P.p.x;avZ=P.p.z;const ride=!!P.riding,gl=P.gliding,sw=P.water&&!P.ground&&!ride,flat=gl||sw,mv=clamp(sp/4.4,0,1.5);avPh+=dt*(sw?6:9)*Math.min(1.5,mv+(sw?.3:0));
-  const want=P.yaw+Math.PI,df=((want-avY+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;avY+=df*Math.min(1,dt*14);av.root.rotation.y=avY;const seat=ride?(ridingHorse()?-.4:-.36):0;av.root.position.set(P.p.x,P.p.y+seat,P.p.z);
+function avPose(dt){if(!av)avBuild();avHold();const B=av.body,sp=Math.hypot(P.p.x-avX,P.p.z-avZ)/Math.max(dt,.001);avX=P.p.x;avZ=P.p.z;const hr=ridingHorse()||P.drg,ride=!!P.riding||P.drg,gl=P.gliding,sw=P.water&&!P.ground&&!ride,flat=gl||sw,mv=clamp(sp/4.4,0,1.5);avPh+=dt*(sw?6:9)*Math.min(1.5,mv+(sw?.3:0));
+  const want=P.yaw+Math.PI,df=((want-avY+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;avY+=df*Math.min(1,dt*14);av.root.rotation.y=avY;const seat=P.drg?drgOff-.25:ride?(hr?-.4:-.36):0;av.root.position.set(P.p.x,P.p.y+seat,P.p.z);
   const S=Math.sin(avPh)*.75*Math.min(1,mv),lie=flat?Math.PI/2-(gl?P.pitch:P.pitch*.5)-.12:0;B.rotation.x+=(lie-B.rotation.x)*Math.min(1,dt*9);B.position.y=flat?.55:0;B.position.z=flat?-.6:0;
-  if(ride){const lz=ridingHorse()?.62:.2,lx=ridingHorse()?-.75:-1.4;av.legs[0].rotation.set(lx,0,-lz);av.legs[1].rotation.set(lx,0,lz);av.arms[0].rotation.set(-.7,0,0);av.arms[1].rotation.set(-.7,0,0)}
+  if(ride){const lz=hr?.62:.2,lx=hr?-.75:-1.4;av.legs[0].rotation.set(lx,0,-lz);av.legs[1].rotation.set(lx,0,lz);av.arms[0].rotation.set(-.7,0,0);av.arms[1].rotation.set(-.7,0,0)}
   else if(gl){av.legs.forEach((l,i)=>l.rotation.set(.05,0,(i?1:-1)*.06));av.arms.forEach((a,i)=>a.rotation.set(0,0,(i?1:-1)*1.25))}
   else{av.legs[0].rotation.set(S,0,0);av.legs[1].rotation.set(-S,0,0);av.arms[0].rotation.set((sw?-1.6:0)-S*.8-(av.obj?.35:0),0,-.05);av.arms[1].rotation.set((sw?-1.6:0)+S*.8,0,.05)}
   if(blocking())av.arms[0].rotation.set(-1.2,.5,0);else if(swingT>0)av.arms[0].rotation.x=-.4-Math.sin((1-swingT/.28)*Math.PI)*1.5;av.head.rotation.x=flat?-lie*.6:-P.pitch*.7;
@@ -29,7 +29,7 @@ function avPose(dt){if(!av)avBuild();avHold();const B=av.body,sp=Math.hypot(P.p.
   const w=armor[1],wo=w&&(w.id===GLIDER||w.id===VWING);av.wing.forEach((g,i)=>{g.visible=!!wo;const s=i?1:-1;g.rotation.set(0,gl?0:-s*1.25,gl?s*.08:-s*.5);if(wo)g.children[0].material.color.setHex(w.id===VWING?0xb9a4ff:0xd8c8a0)});
   const red=P.hurtT>0,br=Math.max(.35,nightDay()+(1-nightDay())*daylight);for(const m of av.mats)m.emissive.setRGB(red?.55:0,0,0);if(av.obj)av.obj.material.color.setScalar(br)}
 /* 把鏡頭移開，執行 fn，再移回來。被牆擋住就靠近一點，太近就維持第一人稱 */
-function withCam(fn){if(!camOn())return fn(false);const c=camera,tall=c.aspect<1,R=(P.riding?4.6:3.7)*(tall?1.3:1),up=camV===2?.1:tall?.34:.16; // 直拿手機畫面窄，角色會擋住前面，拉遠也拉高
+function withCam(fn){if(!camOn())return fn(false);const c=camera,tall=c.aspect<1,R=(P.drg?6.4:P.riding?4.6:3.7)*(tall?1.3:1),up=camV===2?.1:tall?.34:.16; // 直拿手機畫面窄，角色會擋住前面，拉遠也拉高
   avP.copy(c.position);avQ.copy(c.quaternion);c.getWorldDirection(avD);const f=camV===2?1:-1;avE.set(P.p.x,P.p.y+1.62,P.p.z);let d=0;
   for(let t=.15;t<=R;t+=.15){avT.copy(avE).addScaledVector(avD,f*t);avT.y+=t*up;if(SOLID[getBlock(Math.floor(avT.x),Math.floor(avT.y),Math.floor(avT.z))]||SOLID[getBlock(Math.floor(avT.x),Math.floor(avT.y-.2),Math.floor(avT.z))])break;d=t}
   d-=.2;if(d<.9)return fn(false);c.position.copy(avE).addScaledVector(avD,f*d);c.position.y+=d*up;

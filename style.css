@@ -1259,13 +1259,13 @@ html.bootfail #menu #bootfail{display:block}
 #tinfo b{font-weight:inherit}
 #pets>div{padding:10px 12px!important}#pets>div::before,#pets>div::after{display:none!important}
 /* ===== 建築藍圖 ===== */
-:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox){box-sizing:border-box;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox) .board{width:min(640px,100%);max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));display:flex;flex-direction:column;overflow:hidden;padding:16px 16px 14px;box-sizing:border-box}
+:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox){box-sizing:border-box;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox) .board{width:min(640px,100%);max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));display:flex;flex-direction:column;overflow:hidden;padding:16px 16px 14px;box-sizing:border-box}
 :is(#bplist,#xplist,#townlist,#muslist){overflow-y:auto;min-height:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));overscroll-behavior:contain;padding:2px}
-:is(#bpclose,#xpclose,#townclose,#lookclose,#musclose,#pntclose,#acclose){font-size:0;width:42px;height:42px;padding:0;flex:none;border-radius:50%;display:grid;place-content:center;cursor:pointer;background:radial-gradient(circle at 50% 30%,#c0604a,#7e3324 75%);border:2px solid #2c1d0f;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #2c1d0f}
-:is(#bpclose,#xpclose,#townclose,#lookclose,#musclose,#pntclose,#acclose)::before{content:"";width:18px;height:18px;background:linear-gradient(#fff3d6,#fff3d6) center/3px 100% no-repeat,linear-gradient(#fff3d6,#fff3d6) center/100% 3px no-repeat;transform:rotate(45deg)}
-@media(max-height:440px){:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox) .board{width:min(860px,100%);padding:8px 12px}:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox) .ckhead{margin-bottom:6px}:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox) h2{font-size:19px}}
-@media(max-width:340px){:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox) .board{padding:12px 8px}}
+:is(#bpclose,#xpclose,#townclose,#lookclose,#musclose,#pntclose,#acclose,#drgclose){font-size:0;width:42px;height:42px;padding:0;flex:none;border-radius:50%;display:grid;place-content:center;cursor:pointer;background:radial-gradient(circle at 50% 30%,#c0604a,#7e3324 75%);border:2px solid #2c1d0f;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #2c1d0f}
+:is(#bpclose,#xpclose,#townclose,#lookclose,#musclose,#pntclose,#acclose,#drgclose)::before{content:"";width:18px;height:18px;background:linear-gradient(#fff3d6,#fff3d6) center/3px 100% no-repeat,linear-gradient(#fff3d6,#fff3d6) center/100% 3px no-repeat;transform:rotate(45deg)}
+@media(max-height:440px){:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox) .board{width:min(860px,100%);padding:8px 12px}:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox) .ckhead{margin-bottom:6px}:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox) h2{font-size:19px}}
+@media(max-width:340px){:is(#bpbox,#xpbox,#townbox,#musbox,#pntbox,#acbox,#drgbox) .board{padding:12px 8px}}
 /* ===== 村莊聲望 ===== */
 .repbar{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline;padding:7px 10px;margin:3px 0;border-radius:6px;background:rgba(40,70,40,.5);border:2px solid #3c6a34}
 .repbar b{font-size:14px;color:#d5f5b0}.repbar small{text-align:right;font-size:12px;color:#e8dcc0}.repbar i{grid-column:1/3;height:6px;border-radius:3px;background:rgba(0,0,0,.45);overflow:hidden}.repbar u{display:block;height:100%;background:linear-gradient(#b8e87a,#6cb03a)}
@@ -1344,3 +1344,14 @@ body.camfront #cross{visibility:hidden}
 #aclist img{width:36px;height:36px;image-rendering:pixelated}#aclist span{font-size:12px;line-height:1.2;overflow-wrap:anywhere}
 #aclist button.dim{background:rgba(40,25,12,.55)}#aclist button.dim img{opacity:.6}#aclist button[aria-pressed=true]{border-color:#ffd45a;background:linear-gradient(#a07030,#7a5020)}
 @media(max-height:440px){#acbox .board{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:12px}#acbox .ckhead{grid-column:1/-1}#achead{grid-row:2/4;overflow-y:auto}#acq{margin-bottom:6px}}
+
+/* 龍 */
+.drgwrap{overflow-y:auto;min-height:0;display:grid;gap:10px;overscroll-behavior:contain;padding:2px}#drglist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr))}
+#drgname{width:100%;box-sizing:border-box;min-height:42px;padding:6px 12px;border-radius:8px;border:2px solid #2c1d0f;background:#f4e8d0;color:#2a1a0c;font-size:16px}
+.drgm{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:12px;color:#ffe6b0}.drgm i,#drgbar i{flex:1;height:8px;border-radius:5px;background:rgba(0,0,0,.45);overflow:hidden}.drgm u,#drgbar u{display:block;height:100%;background:linear-gradient(#ffb648,#e0742a)}.drgm.xp u{background:linear-gradient(#a6e06a,#5fae38)}
+#drgcol{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+#drgcol button{display:grid;justify-items:center;gap:3px;min-height:74px;padding:7px 4px;border-radius:9px;border:2px solid #3b2714;background:rgba(92,66,28,.75);color:#ffe9b8;font-size:14px;font-weight:700;cursor:pointer;touch-action:manipulation}
+#drgcol i{width:34px;height:22px;border-radius:6px;background:linear-gradient(115deg,var(--a) 62%,var(--b) 62%);box-shadow:0 0 0 2px rgba(0,0,0,.45)}#drgcol small{font-size:11.5px;font-weight:400;color:#f0dcb8}
+#drgcol button.no{background:rgba(40,25,12,.55)}#drgcol button.no i{opacity:.5}#drgcol button[aria-pressed=true]{border-color:#ffd45a;background:linear-gradient(#a07030,#7a5020)}
+#drgbar{min-width:150px;padding:6px 10px;border-radius:12px;border-left:4px solid #ffa040;background:linear-gradient(rgba(60,34,16,.78),rgba(34,18,8,.8));color:#ffe6b0;font-size:13px}#drgbar[hidden]{display:none}#drgbar i{display:block;margin-top:4px}#drgbar.low u{background:#ff5040}
+body:not(.touch) #drgbar{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:6;width:190px;box-sizing:border-box}

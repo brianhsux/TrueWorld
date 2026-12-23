@@ -1,6 +1,6 @@
 'use strict';
 /* 觸控用語：遊戲文字原本是寫給鍵盤滑鼠的，觸控裝置上換成對應的手勢和按鈕名稱 */
-const TOUCH_WORDS=[[/按住右鍵（手機長按）/g,'長按畫面'],[/按住右鍵/g,'長按畫面'],[/再按一次右鍵/g,'再點一下'],[/按右鍵/g,'點一下'],[/右鍵或開啟/g,'開啟'],[/右鍵/g,'點一下'],
+const TOUCH_WORDS=[[/按住左鍵噴火/g,'按住攻擊鈕噴火'],[/再按 G 下來/g,'點蹲下鈕下來'],[/按 G 打開龍/g,'長按蹲下鈕打開龍'],[/按住右鍵（手機長按）/g,'長按畫面'],[/按住右鍵/g,'長按畫面'],[/再按一次右鍵/g,'再點一下'],[/按右鍵/g,'點一下'],[/右鍵或開啟/g,'開啟'],[/右鍵/g,'點一下'],
   [/蹲下（Shift[^）]*）/g,'按蹲下鈕'],[/按 Shift（蹲下）/g,'按蹲下鈕'],[/按住 Shift 蹲下/g,'蹲下'],[/按 Shift /g,'按蹲下鈕'],[/按 R 或蹲下/g,'蹲下'],[/蹲下並按 G /g,'長按蹲下鈕'],
   [/（按 Q 丟出手上的物品）/g,'（用右上角的丟東西按鈕）'],[/（或按 J）/g,''],[/，電腦按 B 也能切換/g,''],[/按 N（手機點小地圖旁的路標鈕）/g,'點小地圖旁的路標鈕'],[/輸入名字按 Enter/g,'輸入名字'],[/跳躍鍵和 C 鍵/g,'跳躍鈕和下降鈕'],[/空白鍵|跳躍鍵/g,'跳躍鈕'],[/移動滑鼠/g,'滑動']];
 function touchText(s){if(!touchMode||typeof s!=='string')return s;for(const[a,b]of TOUCH_WORDS)s=s.replace(a,b);return s}
@@ -10,8 +10,8 @@ function touchText(s){if(!touchMode||typeof s!=='string')return s;for(const[a,b]
   addEventListener('load',()=>{const e=enableTouch;enableTouch=function(){e();sweep()};sweep();
     const t=toast;toast=function(s,...a){return t(touchText(s),...a)}})}
 
-/* 幼龍休息／召回：鍵盤是蹲下按 G，手機長按蹲下鈕 */
-{const b=$('#bsneak');let t=0;b.addEventListener('pointerdown',()=>{clearTimeout(t);t=setTimeout(()=>{if(ui!==null||!drk())return;keys.ShiftLeft=false;b.classList.remove('on');drkToggle();buzz(20)},550)});
+/* 龍的面板：鍵盤是 G，手機長按蹲下鈕 */
+{const b=$('#bsneak');let t=0;b.addEventListener('pointerdown',()=>{clearTimeout(t);t=setTimeout(()=>{if(ui!==null||!drk())return;keys.ShiftLeft=false;b.classList.remove('on');if(!P.drg)drgOpen();buzz(20)},550)});
   for(const k of['pointerup','pointercancel'])b.addEventListener(k,()=>clearTimeout(t))}
 
 /* 第一次玩的觸控教學：做到了才進下一步，隨時可以略過。教學時先收起用不到的按鈕和提示卡 */

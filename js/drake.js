@@ -30,4 +30,4 @@ function tickDrake(dt){const D=drk();if(!D||!D.out||dead){if(drake)despawnDrake(
   const hp=new THREE.Vector3(0,.45,1.4).multiplyScalar(L.sc).applyEuler(d.g.rotation).add(p);const v=look.clone().sub(hp).normalize().multiplyScalar(16);
   const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.16),new THREE.MeshBasicMaterial({color:0xffffa0})),new THREE.Mesh(new THREE.BoxGeometry(.3*L.sc+.1,.3*L.sc+.1,.3*L.sc+.1),new THREE.MeshBasicMaterial({color:0xff7020,transparent:true,opacity:.55})));
   g.position.copy(hp);scene.add(g);bolts.push({g,kind:WSPIRIT,v,life:2.5,S:Object.assign({},SPELLS[WSPIRIT],{col:0xff7020,dmg:L.dmg,speed:16})});snd('fire');
-  if(L.need&&++D.xp>=L.need){D.lv++;D.xp=0;dirtySave=true;d.g.scale.setScalar(DRK[D.lv].sc);for(let i=0;i<3;i++)glowBurst(p.x,p.y+i*.3,p.z,0xfff060,10,1.5);snd('levelup');toast('🐉 你的龍長大了，成為'+DRK[D.lv].name+'！',true);if(D.lv===2)achieve('drake2')}}
+  drgGrow(1)}
