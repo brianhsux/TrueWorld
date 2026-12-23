@@ -60,6 +60,7 @@ export const SCREENS={
   csj:()=>{const[x,y,z]=T.pad();setBlock(x,y,z-2,STARPJ);ST.cst=0b111100011111;csjUse({x,y,z:z-2,b:STARPJ})},
   kyp:()=>{const[x,y,z]=T.pad();setBlock(x,y+1,z-2,KEYPAD);kypUse({x,y:y+1,z:z-2,b:KEYPAD});for(const v of'1234')kypKey(v)},
   kyc:()=>{const[x,y,z]=T.pad();setBlock(x,y,z-2,COUNTR);meta.set(MK(x,y,z-2),42<<5);kycSt()[MK(x,y,z-2)]=60;kypUse({x,y,z:z-2,b:COUNTR})},
+  jig:()=>{inv.fill(null);jigUse()},
   din:()=>{ST.din={o:1,u:[BREAD,STEAK,PIZA+5],r:30,n:22,m:1240,l:1};setUI('din')},
   pza:()=>{pzaT=[0,2,4,7];pzaB=-1;pzaR=null;setUI('pza')},
   pzabake:()=>{pzaT=[0,6,4,7];pzaR=null;setUI('pza');pzaB=4.4;pzaV=0;renderPza()},
