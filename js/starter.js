@@ -30,7 +30,13 @@ const ADV=[['bread','做一條麵包','割草撿種子，用鋤頭翻土種小�
   ['elite10','打倒十隻菁英怪物','夜裡和異界最常見，頭上有名字的就是',[[PO_HEAL,4],[EMERALD,10]]],
   ['xp8','用探險羅盤找到八種地點','指南針加四顆綠寶石做羅盤，按使用鍵選目的地',[[ROCKET,16],[EMERALD,10]]],
   ['rep3','成為村莊的貴賓','交易、做委託、守住村莊都會提高聲望',[[DIAMOND,6]]],
-  ['tower10','登上無盡之塔第 10 層','記得挑適合自己的祝福',[[TCORE,2],[DIAMOND,8]]]];
+  ['tower10','登上無盡之塔第 10 層','記得挑適合自己的祝福',[[TCORE,2],[DIAMOND,8]]],
+  ['town1','邀請村民住進自己的村莊','四塊木板、四顆綠寶石圍著一張床做村莊之心；蓋房子放床就能邀請',[[EMERALD,12],[BREAD,16]]],
+  ['edark','打開回響深淵的寶箱','用探險羅盤找深淵，進去之後蹲著走才不會吵醒怪物',[[PO_NIGHT,3],[DIAMOND,3]]],
+  ['sub','放下一艘潛水艇','三個鐵錠、三個玻璃、紅石線和兩個銅塊；放在水面上',[[SEALAN,4],[PO_BREATH,2]]],
+  ['kraken','打倒海怪','潛水艇的聲納會報出巢穴方向；觸手變紅時快退開',[[DIAMOND,8],[GINGOT,16]]],
+  ['starset','穿齊星界套裝','鑽石盔甲加三個星界碎片升級，附魔會保留',[[VFRI,8],[DIAMOND,4]]],
+  ['town4','把村莊升級成城鎮','先住滿居民，再湊齊每一級的材料',[[EMERALD,30],[STAMU,1]]]];
 function tickAdv(){if(ST.adv==null){ST.adv=0;while(ST.adv<ADV.length&&achieved.has(ADV[ST.adv][0]))ST.adv++}
   while(ST.adv<ADV.length&&achieved.has(ADV[ST.adv][0])){const q=ADV[ST.adv++];dirtySave=true;for(const[id,n]of q[3]){const r=addItem(id,n);if(r>0)spawnItem(id,r,P.p.x,P.p.y+1,P.p.z)}
     toast('🧭 冒險之路完成：'+q[1]+'！獲得 '+q[3].map(([id,n])=>iname(id)+'×'+n).join('、'),true);snd('levelup');if(ST.adv>=ADV.length)achieve('advall')}return ST.adv}

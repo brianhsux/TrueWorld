@@ -336,7 +336,7 @@ export const cases=[
     await pg.eval(()=>{T.calm();T.pad();inv.fill(null);achieved.clear();ST.adv=0;for(const s of STARTER)achieved.add(s[0])});await pg.until("(document.querySelector('#starter')||{textContent:''}).textContent.includes('冒險之路')&&$('#starter').textContent.includes('1/'+ADV.length)",'起步後換成冒險之路');
     await pg.eval(()=>{achieved.add('bread')});await pg.until("$('#starter').textContent.includes('2/'+ADV.length)",'完成後換下一步');
     none(await pg.eval(()=>{const bad=[];if(countItem(CARROT)!==4)bad.push('沒有給獎勵');const ids=new Set(ACHV.map(a=>a[0]));for(const a of ADV){if(!ids.has(a[0]))bad.push('沒有成就 '+a[0]);for(const[id]of a[3])if(!iname(id)||iname(id)==='未知物品')bad.push('獎勵不存在 '+id)}
-      inv.fill(null);delete ST.adv;for(const a of ADV.slice(0,6))achieved.add(a[0]);tickAdv();if(ST.adv!==6||inv.some(Boolean))bad.push('舊世界沒有正確跳過 '+ST.adv);for(const a of ADV)achieved.add(a[0]);tickAdv();if(ADV.length!==21||ST.adv!==21||!achieved.has('advall'))bad.push('沒有完成整條');const n=new Set(),d=[];for(const a of ACHV){if(n.has(a[0]))d.push(a[0]);n.add(a[0])}if(d.length)bad.push('成就代號重複 '+d);return bad}),'冒險之路')}},
+      inv.fill(null);delete ST.adv;for(const a of ADV.slice(0,6))achieved.add(a[0]);tickAdv();if(ST.adv!==6||inv.some(Boolean))bad.push('舊世界沒有正確跳過 '+ST.adv);for(const a of ADV)achieved.add(a[0]);tickAdv();if(ADV.length!==27||ST.adv!==27||!achieved.has('advall'))bad.push('沒有完成整條');const n=new Set(),d=[];for(const a of ACHV){if(n.has(a[0]))d.push(a[0]);n.add(a[0])}if(d.length)bad.push('成就代號重複 '+d);return bad}),'冒險之路')}},
   {name:'馬具：鞍袋、馬鎧、馬哨，存讀檔保留，倒下時東西掉在原地',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
     none(await pg.eval(()=>{const bad=[];T.calm();const[x,y,z]=T.pad();clearMobs();clearEnts();trySpawn=()=>{};inv.fill(null);const m=spawnMob('horse',x+2.5,y,z+.5);inv[0]={id:SBAG,n:1};inv[1]={id:BARD,n:1};slot=0;
       useTack(m,inv[0]);if(m.bagD||!inv[0])bad.push('野馬也能裝');m.owned=true;useTack(m,inv[0]);slot=1;useTack(m,inv[1]);if(!m.bagD||!m.bard||inv[0]||inv[1])bad.push('馬具沒有裝上');
@@ -507,6 +507,10 @@ export const cases=[
       const v=mobs.find(m=>m.tk);hurtMob(v,999,null);if(t.r.length!==1)bad.push('居民遇害沒有移除');setBlock(X,y,Z,AIR);vlT=0;tickTown(1);if(!t.off||mobs.some(m=>m.tk))bad.push('挖走後居民還在');setBlock(X,y,Z-1,TOWNB);useTown({x:X,y,z:Z-1,b:TOWNB});if(t.off||t.z!==Z-1||t.r.length!==1||t.l!==4)bad.push('搬家不對');
       const b=$('#townlist .bye');b.click();if(t.r.length!==1)bad.push('按一次就送走');b.click();if(t.r.length)bad.push('送不走');setUI(null);t.r.push(['scholar',99]);dirtySave=true;save(true);return bad}),'村莊');
     await pg.load();await pg.play();none(await pg.eval(()=>ST.town&&ST.town.l===4&&ST.town.r.length===1?[]:['讀檔後村莊不見 '+JSON.stringify(ST.town)]),'村莊讀檔')}},
+  {name:'新版提醒：有新版才出現，只出現一次，沒有版本號的頁面不檢查',mobile:true,async run(pg){await pg.size(390,664);await pg.load();
+    none(await pg.eval(async()=>{const bad=[],f=fetch;document.querySelectorAll('meta[name=ver]').forEach(m=>m.remove());let n=0,v=700;fetch=async()=>{n++;return{ok:true,json:async()=>({v})}};if(await checkVer()||n)bad.push('沒有版本號也去檢查');
+      const m=document.createElement('meta');m.name='ver';m.content='700';document.head.appendChild(m);if(await checkVer()||$('#updbar'))bad.push('版本一樣卻提醒');v=701;if(!await checkVer()||!$('#updbar'))bad.push('有新版沒提醒');await checkVer();if(document.querySelectorAll('#updbar').length!==1)bad.push('重複出現');
+      fetch=async()=>{throw new Error('離線')};if(await checkVer())bad.push('離線時誤判');fetch=f;return bad}),'新版提醒')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
