@@ -85,7 +85,7 @@ function gen(cx,cz){
   const put=(wx,y,wz,b,force)=>{const lx=wx-X0,lz=wz-Z0;if(lx<0||lz<0||lx>=CS||lz>=CS||y<1||y>=H)return;const i=lx+lz*CS+y*CSCS;if(force?TRANSP[d[i]]:d[i]===AIR)d[i]=b};
   for(let tz=-3;tz<CS+3;tz++)for(let tx=-3;tx<CS+3;tx++){
     const wx=X0+tx,wz=Z0+tz,r=hash(wx,7,wz);if(r>.075)continue;
-    const c=column(wx,wz),h=c.h;if(h<=SEA+1||cave(wx,h,wz,h))continue;
+    const c=column(wx,wz),h=c.h;if(h<=SEA+1||cave(wx,h,wz,h)||vstThin(wx,wz))continue;
     const fr=Math.max(0,N.e.n2(wx/160,wz/160)),hv=hash(wx,3,wz),tlog=treeLog(c.bio,wx,wz);
     if((c.bio==='swamp'||c.bio==='taiga')&&r<.0035){shroomShape(put,wx,h+1,wz,hv<.5,hv<.5?4+(hv*4|0):5+((hv-.5)*6|0));continue}
     const md=c.bio==='plains'&&r<.075?meadow(wx,wz):'';

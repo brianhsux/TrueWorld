@@ -1,19 +1,22 @@
 'use strict';
 /* 村莊：世界切成 8×8 區塊的大區，每區最多一座村莊（3×3 區塊：中央水井，周圍房子與農田） */
 const vCache=new Map(),villages=new Map(),vState=new Map();
+let vCacheOf='';
 function villageAt(cx,cz){
+  const vw=seed+'|'+(ST.wt|0)+'|'+(ST.vlg|0);if(vCacheOf!==vw){vCache.clear();vCacheOf=vw} // 換世界就重算
   const rx=Math.floor(cx/8),rz=Math.floor(cz/8),rk=K(rx,rz);let v=vCache.get(rk);
   if(v===undefined){v=null;
     if(hash(rx,55,rz)<.6){const vx=rx*8+2+(hash(rx,56,rz)*4|0),vz=rz*8+2+(hash(rx,57,rz)*4|0),c=column(vx*16+8,vz*16+8);
-      if(c.bio==='plains'||c.bio==='desert'){let lo=99,hi=0,ok=true;
+      if(c.bio==='plains'||c.bio==='desert'||(c.bio==='taiga'||c.bio==='cherry')&&!vstOld(rx,rz)){let lo=99,hi=0,ok=true;
         // 3×3 區塊都要夠平坦，不能有山地或水邊
         for(let a=-1;a<=1&&ok;a++)for(let b=-1;b<=1;b++)for(const[ox,oz]of[[8,8],[3,3],[13,13],[3,13],[13,3]]){const q=column((vx+a)*16+ox,(vz+b)*16+oz);
           if(q.bio==='mount'||q.h<=SEA+1){ok=false;break}lo=Math.min(lo,q.h);hi=Math.max(hi,q.h)}
-        if(ok&&hi-lo<=5&&hi<H-14)v=[vx,vz]}}
+        if(ok&&hi-lo<=5&&hi<H-14&&(vstOld(rx,rz)||!vstTaken(vx,vz)))v=[vx,vz]}}
     vCache.set(rk,v)}
   return v&&Math.abs(cx-v[0])<=1&&Math.abs(cz-v[1])<=1?v:null}
 function village(ch){
   const v=villageAt(ch.cx,ch.cz);if(!v)return;
+  if(!vstOld(Math.floor(ch.cx/8),Math.floor(ch.cz/8))){vstBuild(ch,v);return}
   const d=ch.data,X0=ch.cx*CS,Z0=ch.cz*CS,dx=v[0]-ch.cx,dz=v[1]-ch.cz,c=column(X0+8,Z0+8),y0=c.h;
   if(y0<=SEA+1||y0>H-14)return;
   const top=c.bio==='desert'?SAND:GRASS;
@@ -71,7 +74,7 @@ let villT=0;
 function tickVillages(dt){
   villT-=dt;if(villT>0)return;villT=2;
   for(const[key,c]of villages){const dist=Math.hypot(c[0]-P.p.x,c[2]-P.p.z);if(dist>56)continue;
-    if(dist<20)achieve('village');
+    if(dist<20){achieve('village');vstVisit(c)}
     const[cx,cz]=key.split(',').map(Number);if(!loadedAt(Math.floor(c[0]),Math.floor(c[2])))continue;
     let st=vState.get(key);if(!st){st={n:0,t:0};vState.set(key,st)}
     const here=mobs.filter(m=>m.type==='villager'&&!m.dead&&Math.hypot(m.p.x-c[0],m.p.z-c[2])<40).length;
@@ -79,7 +82,7 @@ function tickVillages(dt){
     // 在村莊範圍內找一塊空地
     for(let tries=0;tries<10;tries++){const x=Math.floor(c[0]+(Math.random()-.5)*30),z=Math.floor(c[2]+(Math.random()-.5)*30);
       for(let y=Math.floor(c[1])+6;y>c[1]-8;y--){if(SOLID[getBlock(x,y-1,z)]&&getBlock(x,y,z)===AIR&&getBlock(x,y+1,z)===AIR){
-        if(![LEAVES,PLANKS,BRICK].includes(getBlock(x,y-1,z))){spawnVillager(x+.5,y+.05,z+.5,c);st.n++;st.t=90;tries=99}break}}}}}
+        if(!VSTROOF.has(getBlock(x,y-1,z))){spawnVillager(x+.5,y+.05,z+.5,c);st.n++;st.t=90;tries=99}break}}}}}
 
 /* ---------- 交易介面 ---------- */
 let curTrade=null;

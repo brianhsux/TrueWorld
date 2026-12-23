@@ -20,7 +20,7 @@ const vllSpots=new Map(),VLLWORK={smith:new Set([FURNACE,FURNACE_LIT,ANVIL,GRIND
 function vllLook(home){const hx=Math.floor(home[0]),hy=Math.floor(home[1]),hz=Math.floor(home[2]),k=seed+'|'+hx+','+hz,now=performance.now();let S=vllSpots.get(k);if(S&&now-S.t<45000)return S;S={t:now,bed:[],smith:[],fletcher:[],scholar:[],farmer:[],fisher:[]};if(vllSpots.size>12)vllSpots.clear();vllSpots.set(k,S);const R=22;
   for(let x=hx-R;x<=hx+R;x++)for(let z=hz-R;z<=hz+R;z++){const c=chunks.get(K(x>>4,z>>4));if(!c||c.dirty){S.t=now-42000;continue}const i=(x&15)+(z&15)*CS;for(let y=Math.max(2,hy-6);y<=Math.min(H-3,hy+8);y++){const b=c.data[i+y*CSCS];if(b===AIR||b===GRASS||b===DIRT||b===STONE)continue;
     if(b===BED){let r=false;for(let q=1;q<=6&&!r;q++)r=!!SOLID[c.data[i+(y+q)*CSCS]];if(r)S.bed.push([x,y,z])}else if(isCrop(b))S.farmer.push([x,y,z]);else if(b===WATER){if(S.fisher.length<60&&c.data[i+(y+1)*CSCS]===AIR)for(const[a,d]of[[1,0],[-1,0],[0,1],[0,-1]])if(vllStand(x+a,y+1,z+d)){S.fisher.push([x+a,y+1,z+d,x,z]);break}}
-    else for(const p in VLLWORK)if(VLLWORK[p].has(b))S[p].push([x,y,z])}}return S}
+    else if(c.data[i+(y-1)*CSCS]!==b)for(const p in VLLWORK)if(VLLWORK[p].has(b))S[p].push([x,y,z])}}return S}
 /* ---- 作息 ---- */
 const vllDay=()=>rainAmt>.5||bloodMoon?(time>.53&&time<.98?'sleep':'home'):time<.01||time>=.98?'home':time<.19?'work':time<.29?'chat':time<.46?'work':time<.53?'home':'sleep';
 let vllBud=0;

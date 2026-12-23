@@ -1216,6 +1216,16 @@ export const cases=[
     rainAmt=1;ck(run(.1,()=>[s,f,w].some(m=>m.vl.a==='home'&&m.vl.s==='do'&&m.p.x>x+5.5),2600),'下雨沒躲進去');rainAmt=0;
     const g=mk('smith',2,2);g.shop={k:'0,0,0',s:0,t:0};ck(vllSteer(g,.1,1,1,2)===null,'攤位客人也有作息');const e=spawnMob('villager',x,y,z);e.prof='elf';e.home=home;ck(vllSteer(e,.1,1,1,2)===null,'精靈也有作息');
     clearMobs();ck(vllB.length===0&&vllDoors.size===0,'沒清乾淨');return bad}),'村民的一天')}},
+{name:'各地的村莊：六種風格、建築齊全、村民走得到、舊世界不變、換世界不沿用位置',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(async()=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};T.calm();trySpawn=()=>{};tickVillages=()=>{};clearMobs();mode='survival';newWorld(1234);const find=()=>{const F={};for(let i=0;i<160000&&Object.keys(F).length<6;i++){const rx=(i%400)-200,rz=(i/400|0)-200;for(const[a,b]of[[3,3],[4,4],[2,5]]){const v=villageAt(rx*8+a,rz*8+b);if(!v)continue;const s=vstBio(v[0]*16+8,v[1]*16+8);if(!F[s])F[s]=v;break}}return F},F=find();
+    const load1=async v=>{const x=v[0]*16+8,z=v[1]*16+8;P.p.set(x+4.5,column(x,z).h+20,z+4.5);P.v.set(0,0,0);P.fallY=null;P.fly=true;ready=false;tkey='';for(let k=0;k<500&&!(ready&&pending===0);k++)await new Promise(r=>setTimeout(r,30));return villages.get(K(...v))};
+    for(const s in VST){const v=F[s];if(!v){bad.push('沒有 '+s);continue}const c=await load1(v);if(!c){bad.push('沒蓋 '+s);continue}const S=vllLook(c),pl=vstPlan(v);ck(pl.length===8&&pl.filter(k=>k==='farm').length===2&&pl.includes('smith'),'清單 '+pl);ck(S.bed.length>=4&&S.smith.length>=3&&S.farmer.length>30&&S.fisher.length>4,s+' 缺東西 '+S.bed.length+S.smith.length);
+      const st=[4,-5].flatMap(a=>[4,-5].flatMap(b=>[0,1,-1].map(y=>[Math.floor(c[0])+a,Math.floor(c[1])+y,Math.floor(c[2])+b]))).find(q=>vllStand(...q));for(const q of[...S.bed,...S.smith,...S.scholar])ck(st&&vllPath(...st,q,1),s+' 走不到 '+q);
+      let w=0;for(const q of S.bed)for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++)if(getBlock(q[0]+a,q[1]+1,q[2]+b)===VST[s].wall)w++;ck(w>10,s+' 牆不對');vstVisit(c)}
+    ck(achieved.has('vst6')&&Object.keys(ST.vst).length===6,'走訪');
+    // 舊存檔：動過的大區維持舊的樣子
+    const v=F.plains,sd=seed;edits.set(K(v[0]+1,v[1]),new Map([[9000,PLANKS]]));dirtySave=true;save(true);const o=JSON.parse(lastSaveTxt);delete o.st.vlg;delete o.st.vlo;newWorld(sd);villageAt(0,0);load(JSON.stringify(o));ck(vstOld(Math.floor(v[0]/8),Math.floor(v[1]/8))&&!vstNew(...v),'舊大區變了');let nw=0;for(let i=-6;i<6;i++)for(let j=-6;j<6;j++)if(!vstOld(i*5,j*5))nw++;ck(nw>130,'新的地方也不變');await load1(v);let b=0;for(let y=20;y<H;y++)for(let a=0;a<16;a++)for(let c=0;c<16;c++)if(getBlock(v[0]*16+a,y,v[1]*16+c)===BELL)b++;ck(b===1,'舊村莊不見了');
+    const at=n=>{const L=[];for(let i=0;i<20;i++)for(let j=0;j<20;j++){const q=villageAt(i*8+3,j*8+3);if(q)L.push(q.join())}return L.join('|')};newWorld(777);const A=at();newWorld(778);ck(at()!==A,'換世界還是同樣的村莊');newWorld(777);ck(at()===A,'同一個世界不一樣');return bad}),'各地的村莊')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
