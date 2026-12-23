@@ -728,7 +728,7 @@ export const cases=[
       for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(!skwIsle(a,b))bad.push('隔壁沒有島 '+a+','+b);
       const ids=new Set(ACHV.map(a=>a[0]));for(const q of SKYQ){if(!ids.has(q[0]))bad.push('空島之路沒有對應成就 '+q[0]);for(const[id]of q[3])if(!(IT[id]||BL[id]))bad.push('獎勵不存在 '+q[1])}
       // 走過出生島，再掉下去
-      wtT=0;T.step(5);if(!wtSafe)bad.push('沒有記住站過的地方');P.hp=20;P.hurtT=0;P.p.set(s.x+20,13,s.z+20);tickSky(.01);
+      wtT=0;T.step(5);if(!wtSafe)bad.push('沒有記住站過的地方');P.hp=20;P.hurtT=0;P.p.set(s.x+20,9,s.z+20);tickSky(.01);
       if(Math.abs(P.p.y-s.y-1)>.5)bad.push('掉下去沒有吹回島上 '+P.p.y);if(P.hp>=20||P.hp<8)bad.push('墜落傷害不對 '+P.hp);
       const o=skwIsle(1,0);P.p.set(o.x+.5,o.y+12,o.z+.5);await wait();P.p.set(o.x+.5,topAt(o.x,o.z)[1]+1.02,o.z+.5);P.v.set(0,0,0);P.fallY=null;T.step(20);wtT=0;tickSky(.5);
       if(!ST.skyV['1,0'])bad.push('走到第二座島沒有記錄 '+JSON.stringify(ST.skyV)+P.ground+P.p.y);if(!achieved.has('sky2'))bad.push('沒有解開第二座島');
@@ -740,7 +740,7 @@ export const cases=[
       if(xpFind('fort')===undefined)bad.push('探險羅盤出錯');dirtySave=true;save(true);return bad}),'空島');
     await pg.load();await pg.play();
     none(await pg.eval(async()=>{const bad=[],wait=async()=>{ready=false;tkey='';for(let i=0;i<250&&!(ready&&pending===0);i++)await new Promise(r=>setTimeout(r,60))};
-      if(ST.wt!==2||!ST.skyV['1,0'])bad.push('讀檔後不是空島');const s=skwIsle(0,0);if(column(s.x+28,s.z+28).h>0&&!skwAt(s.x+28,s.z+28))bad.push('雲海有地面');
+      if(ST.wt!==2||!ST.skyV['1,0'])bad.push('讀檔後不是空島');const s=skwIsle(0,0);if(column(s.x+28,s.z).h!==SEA)bad.push('雲海的高度不對');
       if(!/[?&]w=2/.test(shareLink()))bad.push('分享連結沒有世界類型');
       T.calm();wtNext=1;newWorld(777);await wait();if(column(500,-900).h!==SEA+4||column(-3000,40).h!==SEA+4)bad.push('平坦世界不平');if(column(60000,0)==null)bad.push('異界出錯');
       const land=()=>{let n=0;for(let i=0;i<900;i++)if(column((i%30)*70-1000,(i/30|0)*70-1000).h>SEA)n++;return n/900};
@@ -823,6 +823,19 @@ export const cases=[
       press(9);if(ui!=='menu')bad.push('Start 沒有開選單');const t0=document.querySelector('#mtabs .on').dataset.t;press(5);if(document.querySelector('#mtabs .on').dataset.t===t0)bad.push('RB 沒有換分頁');press(9);if(ui!==null)bad.push('Start 沒有回遊戲');
       // 斷線：先暫停
       set(7,1);poll();navigator.getGamepads=()=>[];dispatchEvent(new Event('gamepaddisconnected'));if(ui!=='menu'||breaking||padOn)bad.push('斷線沒有暫停');return bad}),'手把')}},
+  {name:'空島後期：旅人島有村民、要塞走得進去、異界來回、半空沒有海怪',async run(pg){
+    await pg.load();await pg.play();
+    none(await pg.eval(async()=>{const bad=[],go=async(x,y,z)=>{P.p.set(x,y,z);P.v.set(0,0,0);P.fallY=null;ready=false;tkey='';for(let i=0;i<250&&!(ready&&pending===0);i++)await new Promise(r=>setTimeout(r,60));if(!ready)bad.push('地形沒有載入')};
+      T.calm();wtNext=2;newWorld(4321);if(!ST.skh)bad.push('新空島沒有旅人島');const h=skwIsle(1,1);if(h.t[0]!=='hamlet')bad.push('東南邊不是旅人島');
+      await go(h.x+.5,h.y+1.02,h.z+2.5);T.step(10);if(!P.ground)bad.push('旅人島站不住 '+P.p.y);if(getBlock(h.x,h.y+1,h.z-1)!==DOOR)bad.push('小屋沒有門');if(!villages.size)bad.push('沒有登記村莊');
+      for(let i=0;i<14;i++){villT=0;tickVillages(.1)}if(!mobs.some(m=>m.type==='villager'))bad.push('沒有村民');if(!nearVillage())bad.push('村莊系統找不到旅人島');
+      // 夜裡讓怪物和動物生一陣子，不能有東西浮在半空或海平面
+      time=.7;diff=2;P.fly=true;mode='creative';for(let i=0;i<120;i++)trySpawn();T.step(60);const odd=mobs.filter(m=>['whale','shark','octopus','kraken','squid'].includes(m.type)||m.p.y<8);if(odd.length)bad.push('半空有海怪 '+odd.map(m=>m.type+Math.round(m.p.y)));if(kraken)bad.push('海怪醒了');mode='survival';P.fly=false;clearMobs();
+      const[a,b]=strongholds()[0];await go(a*16+11.5,SEA+1.02,b*16+5.5);T.step(10);if(!P.ground||Math.abs(P.p.y-SEA-1)>.2)bad.push('要塞入口站不住 '+P.p.y);for(let y=SY+1;y<=SEA;y++)if(getBlock(a*16+11,y,b*16+3)!==LADDER){bad.push('要塞梯子斷了 '+y);break}
+      P.p.set(a*16+4.5,SY+1.02,b*16+4.5);P.v.set(0,0,0);P.hp=20;T.step(30);if(P.p.y>SY+3||P.hp<20)bad.push('在要塞裡被吹走 '+P.p.y);if(FRAMEPOS.some(([x,z])=>![EFRAME,EFRAME_F].includes(getBlock(a*16+7+x,SY+1,b*16+7+z))))bad.push('傳送門框不完整');
+      // 異界來回
+      const s=skwIsle(0,0);await go(s.x+.5,s.y+1.02,s.z+1.5);diff=0;travel();for(let i=0;i<250&&(pendingPortal||!ready);i++){tickPortal(.05);await new Promise(r=>setTimeout(r,60))}if(!inNether(P.p.x))bad.push('進不了異界');P.p.x+=30;travel();for(let i=0;i<250&&(pendingPortal||!ready);i++){tickPortal(.05);await new Promise(r=>setTimeout(r,60))}
+      T.step(15);if(inNether(P.p.x)||P.p.y<20||!P.ground)bad.push('回來時掉下去了 '+P.p.toArray().map(Math.round));return bad}),'後期')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
