@@ -1,4 +1,6 @@
 'use strict';
+/* 每種動物愛吃的東西 */
+const BREED={duck:SEEDS,penguin:FISH,moosh:WHEATI,hedgehog:BERRY,goat:WHEATI,deer:APPLE,axolotl:FISH,camel:CACTUS,fox:BERRY,frog:SLIMEBALL,turtle:FISH,panda:BAMBOO,cow:WHEATI,pig:CARROT,sheep:WHEATI,chicken:SEEDS};
 /* 與方塊互動：射線、挖掘進度、掉落、放置、使用 */
 const rdir=new THREE.Vector3();
 function ray(max,hitWater){
@@ -62,7 +64,7 @@ function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHAR
 const XPORE={[COAL]:1,[DIAORE]:5,[EMORE]:5,[SPAWNER]:18,[QORE]:3},FORTUNE=new Set([COAL,DIAORE,EMORE,QORE,GLOW]);
 function breakBlock(h){
   const key=MK(h.x,h.y,h.z);ST.mined++;if(cropRipe(h.b))ST.harvN=(ST.harvN||0)+1;if(h.b===WAYST)wayBroken(h.x,h.y,h.z);if(h.b===BEENEST)angerBees(h.x+.5,h.y,h.z+.5,16);if(h.b===CAMPFIRE)campBroken(key,h.x,h.y,h.z);if(h.b===JUKEBOX)jukeBroken(key,h.x,h.y,h.z);
-  if(h.b===CHEST||h.b===BARREL||h.b===DISP){const c=chests.get(key);if(c){for(const s of c.s)if(s)spawnItem(s.id,s.n,h.x+.5,h.y+.5,h.z+.5,undefined,undefined,undefined,s.d,s.e);chests.delete(key);if(curChest===c)setUI(null)}}
+  if(h.b===CHEST||h.b===BARREL||h.b===DISP||h.b===TROUGH){const c=chests.get(key);if(c){for(const s of c.s)if(s)spawnItem(s.id,s.n,h.x+.5,h.y+.5,h.z+.5,undefined,undefined,undefined,s.d,s.e);chests.delete(key);if(curChest===c)setUI(null)}}
   plants.delete(key);
   // 門是上下兩格，一起拆
   if(h.b===DOOR||h.b===DOOR_TOP){const oy=h.b===DOOR?h.y+1:h.y-1,ob=getBlock(h.x,oy,h.z);if(ob===DOOR||ob===DOOR_TOP)setBlock(h.x,oy,h.z,AIR);meta.delete(MK(h.x,Math.min(h.y,oy),h.z))}
@@ -134,7 +136,6 @@ function useAction(){
     if(mb.tame){if(!petUse(mb,s)){mb.sit=!mb.sit;mb.target=null;toast(petName(mb)+(mb.sit?'坐下了':'會跟著你走'))}swing();return}
     if(mb.type==='cow'&&milkCow(mb,s))return;
     if(mb.type==='moosh'&&s&&s.id===BOTTLE&&!(mb.baby>0)){useSelected(1);if(addItem(STEW,1)>0)spawnItem(STEW,1,P.p.x,P.p.y+1,P.p.z);refreshHUD();swing();snd('splash');achieve('moosh');return}
-    const BREED={duck:SEEDS,penguin:FISH,moosh:WHEATI,hedgehog:BERRY,goat:WHEATI,deer:APPLE,axolotl:FISH,camel:CACTUS,fox:BERRY,frog:SLIMEBALL,turtle:FISH,panda:BAMBOO,cow:WHEATI,pig:CARROT,sheep:WHEATI,chicken:SEEDS};
     if(s&&(BREED[mb.type]===s.id||BREED[mb.type]===FISH&&FISHY.has(s.id))){if(!mb.baby&&!(mb.loveCD>0)&&!(mb.love>0)){mb.love=30;useSelected(1);swing();burst(mb.p.x-.5,mb.p.y+mb.D.h,mb.p.z-.5,FLOWER_R,6,.8)}return}}
   const cr=cartRay(4);if(cr&&(!h||cr.t<h.t)){mountCart(cr.cart);return}
   if(s&&s.id===SHIELD){raiseShield();return}
@@ -163,6 +164,7 @@ function useAction(){
   if(s&&s.id===WHISTLE){useWhistle();return}
   if(s&&s.id===WINDB){useWind();return}
   if(s&&s.id===POUCH){openBag(s);return}
+  if(s&&s.id===SCYTHE&&h){useScythe(h);return}
   if(s&&s.id===XCOMP){useExplorer();return}
   if(s&&s.id===BPRINT&&!inTower()){useBlueprint();return}
   if(s&&s.id===TKEY&&!inTower()){useTowerKey();swing();return}
@@ -186,7 +188,7 @@ function useAction(){
   if(h&&h.b===ENCHANT){curEnch=true;enchPos=[h.x,h.y,h.z];openInv(2);$('#invtitle').textContent='附魔台';return}
   if(h&&(h.b===FURNACE||h.b===FURNACE_LIT)){openInv(2,MK(h.x,h.y,h.z));return}
   if(h&&h.b===CHEST&&tryMimic(h))return;
-  if(h&&(h.b===CHEST||h.b===BARREL||h.b===DISP)){openInv(2,null,MK(h.x,h.y,h.z));if(h.b===BARREL)achieve('barrel');return}
+  if(h&&(h.b===CHEST||h.b===BARREL||h.b===DISP||h.b===TROUGH)){openInv(2,null,MK(h.x,h.y,h.z));if(h.b===BARREL)achieve('barrel');return}
   if(h&&h.b===VCHEST){openInv(2,null,'void');$('#invtitle').textContent='虛空箱（所有虛空箱共用）';snd('portal');glowBurst(h.x+.5,h.y+1,h.z+.5,0x60f0d0,6,.6);achieve('vchest');return}
   if(h&&h.b===TRAPD&&!(keys.ShiftLeft||keys.ShiftRight)){const k=MK(h.x,h.y,h.z),m=(meta.get(k)|0)^4;meta.set(k,m);setBlock(h.x,h.y,h.z,TRAPD);snd(m&4?'place':'dig');swing();return}
   if(h&&(h.b===DOOR||h.b===DOOR_TOP)){/* 開關門 */
