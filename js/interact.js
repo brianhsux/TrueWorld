@@ -122,7 +122,7 @@ function useAction(){
     if(s&&s.id===PWING){useWings(mb);return}
     if(s&&s.id===NAMETAG&&!mb.D.free){openNameTag(mb);return}
     if(mb.type==='villager'){openTrade(mb);return}
-    if(RIDE.has(mb.type)&&mb!==P.riding&&!mb.baby){if(s&&feedHorse(mb,s))return;mountHorse(mb);swing();return}
+    if(RIDE.has(mb.type)&&mb!==P.riding&&!mb.baby){if(s&&(useTack(mb,s)||feedHorse(mb,s)))return;mountHorse(mb);swing();return}
     if(mb.type==='cat'&&!mb.tame&&feedCat(mb,s))return;
     if(mb.type==='parrot'&&!mb.tame&&feedParrot(mb,s))return;
     if(mb.type==='squirrel'&&feedSquirrel(mb,s))return;
@@ -158,6 +158,7 @@ function useAction(){
   if(s&&s.id===MTOME){useManaTome();return}
   if(s&&s.id===SUMCRYST){summonColossus();return}
   if(s&&s.id===PEARL){usePearl();return}
+  if(s&&s.id===WHISTLE){useWhistle();return}
   if(s&&s.id===WINDB){useWind();return}
   if(s&&s.id===POUCH){openBag(s);return}
   if(s&&s.id===RAIDS){useRaidScroll();return}
