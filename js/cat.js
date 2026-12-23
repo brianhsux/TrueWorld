@@ -9,5 +9,5 @@ function catSteer(mb,dt,dx,dz,dist){
   if(!mb.tame){if(dist<3.5&&!(inv[slot]&&FISHY.has(inv[slot].id))){const f=Math.atan2(-dx,-dz);return[f,mb.D.speed*1.2]}return null}
   if(mb.sit)return[mb.yaw,0];if(dist>3){return[Math.atan2(dx,dz),mb.D.speed*(dist>8?1.3:.75)]}return[mb.yaw,0]}
 // 骷髏和暗影行者遇到 6 格內的貓會逃開
-function catFear(mb){let best=null,bd=36;for(const c of mobs){if(c.type!=='cat'||c.dead)continue;const d=(c.p.x-mb.p.x)**2+(c.p.z-mb.p.z)**2;if(d<bd){bd=d;best=c}}
+function catFear(mb){let best=null,bd=36;for(const c of mobs){if(c.type!=='cat'||c.dead)continue;const d=((c.p.x-mb.p.x)**2+(c.p.z-mb.p.z)**2)/(petLv(c)>=6?4:1);if(d<bd){bd=d;best=c}}
   if(!best)return null;return[Math.atan2(mb.p.x-best.p.x,mb.p.z-best.p.z),mb.D.speed*1.1]}

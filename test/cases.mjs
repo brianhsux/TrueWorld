@@ -386,6 +386,18 @@ export const cases=[
     await pg.until(()=>ready&&!towerPend&&inTower()&&tower.st==='wait',20000);
     await pg.eval(()=>{P.hurtT=0;damage(999,'測試')});await pg.until(()=>ready&&!towerPend&&!inTower(),20000);
     none(await pg.eval(()=>{const bad=[];if(dead)bad.push('在塔裡死了');if(countItem(DIAMOND)<5)bad.push('倒下掉了東西');return bad}),'倒下')}},
+  {name:'寵物養成：餵食、升級、項圈、技能、清單，存讀檔保留',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();const[x,y,z]=T.pad(),bad=[];clearMobs();clearEnts();diff=2;inv.fill(null);slot=0;const w=spawnMob('wolf',x+1.5,y,z+.5),c=spawnMob('cat',x-1.5,y,z+.5),b=spawnMob('parrot',x+.5,y+2,z-1.5);tameWolf(w,true);tameCat(c,true);tameParrot(b,true);
+      inv[0]={id:DYE+2,n:1};if(!petUse(w,inv[0])||w.pet.c!==2||w.collarM.color.getHex()!==FCOL[2]||inv[0])bad.push('項圈沒有換色');
+      inv[0]={id:STEAK,n:3};w.hp=10;petUse(w,inv[0]);if(w.hp!==15||w.pet.x!==4||inv[0].n!==2)bad.push('餵食不對 '+[w.hp,w.pet.x]);inv[0]=null;if(petUse(w,null))bad.push('空手應該是坐下');
+      const z1=spawnMob('zombie',x+3,y,z+3);const x0=w.pet.x;hurtMob(z1,99,P.p);if(w.pet.x!==x0+4||c.pet.x!==2)bad.push('打倒敵人沒有經驗');removeMob(z1);
+      petXP(w,2000);petXP(c,2000);petXP(b,2000);if(petLv(w)!==10||petHp(w)!==47||petBite(w)<10)bad.push('滿級數值 '+[petLv(w),petHp(w),petBite(w)]);if(!achieved.has('pet10'))bad.push('沒有成就');
+      hurtMob(w,500,null);if(w.dead||w.hp!==8)bad.push('不屈沒有作用');
+      c.pet.t=ST.play-1;c.p.set(P.p.x+1,P.p.y,P.p.z);petT=0;const n0=ents.length;tickPets(.6);if(ents.length<=n0)bad.push('貓沒有帶禮物');
+      const z2=spawnMob('zombie',x+4,y,z+4);b.p.set(P.p.x,P.p.y+2,P.p.z);petT=0;petCry=0;tickPets(.6);if(!marked.has(z2))bad.push('鸚鵡沒有警戒');z2.bleed=3;const h0=z2.hp;tickPets(.6);if(z2.hp>=h0)bad.push('撕裂沒有流血');removeMob(z2);
+      b.p.set(P.p.x,P.p.y+2,P.p.z);P.v.y=-20;petT=0;tickPets(.6);if(!fxOn('slowfall'))bad.push('鸚鵡沒有緩降');P.v.y=0;setMobName(w,'<i>小黑</i>');setUI('menu');const q=document.querySelectorAll('#pets>div');if(q.length!==3||q[0].querySelector('b').textContent!=='<i>小黑</i>')bad.push('寵物清單不對');setUI(null);dirtySave=true;save(true);return bad}),'寵物養成');
+    await pg.load();await pg.play();
+    none(await pg.eval(()=>{const L=mobs.filter(m=>m.tame),w=L.find(m=>m.type==='wolf');if(L.length!==3)return['讀檔後剩 '+L.length];const bad=[];if(petLv(w)!==10||w.pet.c!==2||w.collarM.color.getHex()!==FCOL[2])bad.push('狼的等級或項圈不見');if(L.some(m=>petLv(m)!==10))bad.push('等級不見');petCall(0);return bad}),'寵物存檔')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

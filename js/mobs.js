@@ -493,11 +493,11 @@ function tickMobs(dt){
       mb.R.root.scale.y=(D.scale||1)*(mb.ground?.85+.15*Math.min(1,Math.max(0,mb.hopT)):1.15)}
     if(mb.type==='wolf'&&(mb.tame||mb.angry)){custom=true;
       let tgt=null;
-      if(mb.tame){if(mb.target&&(mb.target.dead||!mobs.includes(mb.target)||mb.target.p.distanceTo(p)>20))mb.target=null;tgt=mb.target;if(mb.hp<20)mb.hp=Math.min(20,mb.hp+dt*.1)}
+      if(mb.tame){if(mb.target&&(mb.target.dead||!mobs.includes(mb.target)||mb.target.p.distanceTo(p)>20))mb.target=null;tgt=mb.target;if(mb.hp<petHp(mb))mb.hp=Math.min(petHp(mb),mb.hp+dt*.1)}
       else if(canTarget&&dist<20)tgt='player';else mb.angry=0;
       if(mb.sit)want=0;
       else if(tgt){const tp=tgt==='player'?pp:tgt.p,tx=tp.x-p.x,tz=tp.z-p.z,td=Math.hypot(tx,tz);face=Math.atan2(tx,tz);want=td>.9?D.speed*1.15:0;
-        if(td<1.4&&Math.abs(tp.y-p.y)<1.6&&mb.atkT<=0){mb.atkT=.9;if(tgt==='player'){if(!shieldBlock(p.x,p.z))damage(survival()?armorHit(D.dmg):D.dmg,D.why)}else hurtMob(tgt,4,p)}}
+        if(td<1.4&&Math.abs(tp.y-p.y)<1.6&&mb.atkT<=0){mb.atkT=.9;if(tgt==='player'){if(!shieldBlock(p.x,p.z))damage(survival()?armorHit(D.dmg):D.dmg,D.why)}else{hurtMob(tgt,mb.tame?petBite(mb):4,p);if(mb.tame&&petLv(mb)>=6)tgt.bleed=4}}}
       else if(mb.tame&&dist>3){face=Math.atan2(dx,dz);want=D.speed*(dist>8?1.2:.7)}
       if(mb.R.tail)mb.R.tail.rotation.x=mb.tame?-.2:.7}
     // 繁殖：餵過食物的同種動物會互相靠近，生出小動物
