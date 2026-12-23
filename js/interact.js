@@ -241,7 +241,7 @@ function useAction(){
   if(h&&isPark(h.b)){pkBoard(MK(h.x,h.y,h.z),-1);swing();return}
   if(s&&s.id===GCLUB){glfUse(h);return}if(h&&h.b===GTEE&&!(s&&isBlock(s.id))){toast('拿高爾夫球桿對發球台使用，就能開始');return}
   if(h&&h.b===BGTAB){bgmOpen();swing();return}
-  if(h&&h.b===CANNON&&!copGuest()&&!(sneaking()&&s&&isBlock(s.id)&&s.id!==TNT)){cnUse(h,s);swing();return}
+  if(h&&h.b===CANNON&&!(sneaking()&&s&&isBlock(s.id)&&s.id!==TNT)){if(copGuest()){toast('大砲只有開房間的人能操作');return}cnUse(h,s);swing();return}
   if(s&&s.id===RCTL){rdUse();return}if(h&&(h.b===RDTX||h.b===RDRX)&&!sneaking()){rdTurn(h);return}
   if(h&&h.b===GTR){turnGate(h);return}
   if(h&&h.b===LEVER){const on=!((meta.get(MK(h.x,h.y,h.z))|0)&1);setSrc(h.x,h.y,h.z,on);snd('click');swing();return}

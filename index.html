@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <!-- built: inline scripts -->
-<meta name="ver" content="662">
+<meta name="ver" content="663">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>方塊荒原</title>
@@ -11664,7 +11664,7 @@ function useAction(){
   if(h&&isPark(h.b)){pkBoard(MK(h.x,h.y,h.z),-1);swing();return}
   if(s&&s.id===GCLUB){glfUse(h);return}if(h&&h.b===GTEE&&!(s&&isBlock(s.id))){toast('拿高爾夫球桿對發球台使用，就能開始');return}
   if(h&&h.b===BGTAB){bgmOpen();swing();return}
-  if(h&&h.b===CANNON&&!copGuest()&&!(sneaking()&&s&&isBlock(s.id)&&s.id!==TNT)){cnUse(h,s);swing();return}
+  if(h&&h.b===CANNON&&!(sneaking()&&s&&isBlock(s.id)&&s.id!==TNT)){if(copGuest()){toast('大砲只有開房間的人能操作');return}cnUse(h,s);swing();return}
   if(s&&s.id===RCTL){rdUse();return}if(h&&(h.b===RDTX||h.b===RDRX)&&!sneaking()){rdTurn(h);return}
   if(h&&h.b===GTR){turnGate(h);return}
   if(h&&h.b===LEVER){const on=!((meta.get(MK(h.x,h.y,h.z))|0)&1);setSrc(h.x,h.y,h.z,on);snd('click');swing();return}
@@ -14651,10 +14651,13 @@ const cnMuz=(x,y,z,m)=>new THREE.Vector3(x+.5,y+.55,z+.5).addScaledVector(cnDir(
 function cnParts(m){const d=cnDir(m),r=[[.14,0,.1,.3,.34,.9,9],[.7,0,.1,.86,.34,.9,9],[.1,0,.38,.9,.18,.62,9]],q=v=>Math.min(.995,Math.max(.005,v));for(let i=0;i<6;i++){const t=-.26+i*.13,s=i?i===5?.2:.17:.21,x=.5+d.x*t,y=.5+d.y*t,z=.5+d.z*t;r.push([q(x-s),q(y-s),q(z-s),q(x+s),q(y+s),q(z+s),i===5?382:381])}return r}
 function cnLoad(x,y,z,id,all){const S=cnSt(),k=MK(x,y,z),q=S[k];if(q&&q.i!==id){if(survival())for(let l=addItem(q.i,q.n);l>0;l=0)spawnItem(q.i,l,x+.5,y+1.1,z+.5);delete S[k]}const c=S[k]||(S[k]={i:id,n:0}),w=Math.min(CNMAX-c.n,all?64:1,survival()?countItem(id):64);if(w<=0){if(!c.n)delete S[k];return 0}if(survival())takeItem(id,w);c.n+=w;dirtySave=true;refreshHUD();snd('place');return w}
 function cnSmoke(p,d){for(let i=0;i<3;i++)burst(p.x-.5+d.x*i*.4,p.y-.5+d.y*i*.4,p.z-.5+d.z*i*.4,i?SNOW:ASH,7,1.6);glowBurst(p.x,p.y,p.z,0xffb050,14,3);if(P.p.distanceTo(p)<48){snd('boom');camShake=Math.max(camShake,.16)}}
-function cnFire(x,y,z){const k=MK(x,y,z),S=cnSt(),q=S[k];if((cnCD.get(k)||0)>0)return false;if(!q||q.n<1){snd('click');if(P.p.distanceTo(new THREE.Vector3(x,y,z))<8)toast('大砲裡沒有彈藥');return false}cnCD.set(k,.8);if(--q.n<=0)delete S[k];dirtySave=true;const m=cnM(x,y,z),d=cnDir(m),p=cnMuz(x,y,z,m);cnSmoke(p,d);achieve('cannon');
-  if(q.i===ROCKET){const M=new THREE.Mesh(new THREE.BoxGeometry(.12,.4,.12),new THREE.MeshBasicMaterial({color:0xd04030}));M.position.copy(p);scene.add(M);rockets.push({p:p.clone(),v:d.clone().multiplyScalar(20),t:1.3,m:M,c:[FWCOL[Math.random()*8|0],FWCOL[Math.random()*8|0]]});return true}
-  const M=q.i===TNT?new THREE.Mesh(blockGeo(TNT),entMat):new THREE.Mesh(new THREE.SphereGeometry(q.i===CBALL?.2:.14,8,6),new THREE.MeshLambertMaterial({color:q.i===CBALL?0x2c2e36:0xffffff}));if(q.i===TNT)M.scale.setScalar(2);scene.add(M);M.position.copy(p);cnS.push({p,v:d.multiplyScalar(CNV),m:M,i:q.i,t:0});return true}
-function cnHit(s,mb){const{x,y,z}=s.p;if(s.i===TNT){explode(x,y,z,3.6);return}if(s.i===SNOWBALL){burst(x-.5,y-.5,z-.5,SNOW,12,1.6);if(mb)hurtMob(mb,2,s.p);return}burst(x-.5,y-.5,z-.5,STONE,16,2.2);glowBurst(x,y,z,0xffa040,12,2.4);snd('boom');for(const m of[...mobs]){if(m.dead||m.D.free||m.type==='villager'||m.tame)continue;const d=Math.hypot(m.p.x-x,m.p.y+m.D.h/2-y,m.p.z-z);if(d<3.2)hurtMob(m,Math.round(18*(1-d/4.5)),s.p)}}
+function cnFire(x,y,z){const k=MK(x,y,z),S=cnSt(),q=S[k];if((cnCD.get(k)||0)>0)return false;if(!q||q.n<1){snd('click');if(P.p.distanceTo(new THREE.Vector3(x,y,z))<8)toast('大砲裡沒有彈藥');return false}cnCD.set(k,.8);if(--q.n<=0)delete S[k];dirtySave=true;const m=cnM(x,y,z),d=cnDir(m),p=cnMuz(x,y,z,m);cnSmoke(p,d);achieve('cannon');cnShoot(q.i,p,d.multiplyScalar(q.i===ROCKET?20:CNV));return true}
+/* 射出去的東西；fx 是同玩的客人看到的樣子，不會造成傷害 */
+function cnShoot(i,p,v,fx){if(copLive&&!fx)copSend({k:'cn',i,p:p.toArray(),v:v.toArray()});
+  if(i===ROCKET){const M=new THREE.Mesh(new THREE.BoxGeometry(.12,.4,.12),new THREE.MeshBasicMaterial({color:0xd04030}));M.position.copy(p);scene.add(M);rockets.push({p:p.clone(),v:v.clone(),t:1.3,m:M,c:[FWCOL[Math.random()*8|0],FWCOL[Math.random()*8|0]]});return}
+  const M=i===TNT?new THREE.Mesh(blockGeo(TNT),entMat):new THREE.Mesh(new THREE.SphereGeometry(i===CBALL?.2:.14,8,6),new THREE.MeshLambertMaterial({color:i===CBALL?0x2c2e36:0xffffff}));if(i===TNT)M.scale.setScalar(2);scene.add(M);M.position.copy(p);cnS.push({p,v,m:M,i,t:0,fx})}
+function cnFx(m){const p=new THREE.Vector3(...m.p),v=new THREE.Vector3(...m.v);cnSmoke(p,v.clone().normalize());cnShoot(m.i,p,v,true)}
+function cnHit(s,mb){const{x,y,z}=s.p;if(s.fx){burst(x-.5,y-.5,z-.5,s.i===SNOWBALL?SNOW:STONE,14,2);if(s.i!==SNOWBALL)snd('boom');return}if(s.i===TNT){explode(x,y,z,3.6);return}if(s.i===SNOWBALL){burst(x-.5,y-.5,z-.5,SNOW,12,1.6);if(mb)hurtMob(mb,2,s.p);return}burst(x-.5,y-.5,z-.5,STONE,16,2.2);glowBurst(x,y,z,0xffa040,12,2.4);snd('boom');for(const m of[...mobs]){if(m.dead||m.D.free||m.type==='villager'||m.tame)continue;const d=Math.hypot(m.p.x-x,m.p.y+m.D.h/2-y,m.p.z-z);if(d<3.2)hurtMob(m,Math.round(18*(1-d/4.5)),s.p)}}
 function tickCannon(dt){for(const[k,t]of cnCD)t-dt>0?cnCD.set(k,t-dt):cnCD.delete(k);if(cnQ&&(cnQ.t-=dt)<=0){const q=cnQ;cnQ=null;if(getBlock(...q.a)===CANNON)q.me?cnRide(...q.a):cnFire(...q.a)}
   for(let i=cnS.length-1;i>=0;i--){const s=cnS[i];s.t+=dt;let hit=s.t>12||s.p.y<-10,mb=null;const n=Math.ceil(s.v.length()*dt/.3)||1,q=dt/n;for(let j=0;j<n&&!hit;j++){s.v.y-=CNG*q;s.p.addScaledVector(s.v,q);const b=getBlock(Math.floor(s.p.x),Math.floor(s.p.y),Math.floor(s.p.z));if(SOLID[b]||b===LAVA||b===WATER)hit=true;else mb=mobs.find(m=>!m.dead&&m!==P.riding&&s.p.y>m.p.y-.1&&s.p.y<m.p.y+m.D.h+.1&&Math.hypot(m.p.x-s.p.x,m.p.z-s.p.z)<m.D.w/2+.25)||null,hit=!!mb}
     if(hit){s.p.addScaledVector(s.v,-.01);scene.remove(s.m);if(s.i!==TNT)s.m.geometry.dispose();cnS.splice(i,1);if(s.t<=12)cnHit(s,mb)}else{s.m.position.copy(s.p);s.m.rotation.x+=dt*5;if(s.i!==SNOWBALL&&Math.random()<.5)glowBurst(s.p.x,s.p.y,s.p.z,0x888888,1,.4)}}
@@ -14725,6 +14728,7 @@ function copGotMsg(m){copAge=performance.now();const H=copRole==='host';
   if(m.k==='it'){const s=copStk(m.s);if(s&&copXYZ(m.p))copSpawnIt(s,m.p);return}
   if(m.k==='xp'){if(copNum(m.n,0,500))addXP(m.n);return}
   if(m.k==='ar'){if(copXYZ(m.p)&&copXYZ(m.v))copArrowFx(m.p,m.v);return}
+  if(m.k==='cn'&&!H){if(copXYZ(m.p)&&copXYZ(m.v)&&CNAMMO.includes(m.i))cnFx(m);return}
   if(m.k==='say'){toast(copP.n+'：'+String(m.t).slice(0,40));snd('pop');copLog(copP.n,String(m.t).slice(0,40));return}
   if(m.k==='op'){copAskBox(m);return}if(m.k==='bx'){copBox(m);return}if(m.k==='cl'){if(copLock===m.q)copLock='';return}
   if(H){if(m.k==='hit')copHit(m);return}
@@ -14737,7 +14741,7 @@ function copBlocks(L){const after=[];copIn=true;try{batch(()=>{for(const q of L.
     if(!setBlock(x,y,z,b)){const c=K(x>>4,z>>4);let e=edits.get(c);if(!e)edits.set(c,e=new Map());e.set((x&15)+(z&15)*CS+y*CSCS,b);continue}
     if(b===AIR&&o&&Math.hypot(x-P.p.x,z-P.p.z)<24&&L.length<30)burst(x,y,z,isLiq(o)?GLASS:o,6);if(copRole==='host')after.push([x,y,z,b,o,k])}})}finally{copIn=false}dirtySave=true;
   // 連帶的變化（水流、掉落的沙子、電路）只由主人算，算出來的方塊會照常送給客人
-  for(const[x,y,z,b,o,k]of after){if(b===AIR||isLiq(b))waterCheck(x,y,z);checkFall(x,b===SAND?y:y+1,z);if(CIRC.has(b)||CIRC.has(o))recompute(x,y,z);if(b===BUTTON&&meta.get(k)&1)btnT.set(k,1.2);if(b===DAYSEN)addDaySensor(x,y,z);if(o!==b&&(o===CHEST||o===BARREL))chests.delete(k);if((o===FURNACE||o===FURNACE_LIT)&&b!==FURNACE&&b!==FURNACE_LIT)furnaces.delete(k)}}
+  for(const[x,y,z,b,o,k]of after){if(b===AIR||isLiq(b))waterCheck(x,y,z);checkFall(x,b===SAND?y:y+1,z);if(CIRC.has(b)||CIRC.has(o))recompute(x,y,z);if(b===BUTTON&&meta.get(k)&1)btnT.set(k,1.2);if(b===DAYSEN)addDaySensor(x,y,z);if(b===RDRX){rdRx.add(k);rdDirty=true}if(o!==b&&(o===CHEST||o===BARREL))chests.delete(k);if((o===FURNACE||o===FURNACE_LIT)&&b!==FURNACE&&b!==FURNACE_LIT)furnaces.delete(k)}}
 function copFlush(){if(!copEd.size)return;const L=[];for(const[k,[x,y,z]]of copEd){const m=meta.get(k);L.push([x,y,z,getBlock(x,y,z),m??null,plants.has(k)?1:0]);copEd.delete(k);if(L.length>=1500)break}copSend({k:'b',l:L})}
 /* ---- 箱子和熔爐：一次一個人用，內容以主人的為準 ---- */
 const copStore=q=>q[0]==='f'?getFurnace(q.slice(2)):getChest(q.slice(2)),copKeyOK=q=>typeof q==='string'&&/^[cf]:-?\d+,\d+,-?\d+$/.test(q);
@@ -14853,7 +14857,7 @@ const cpqAll=()=>new Map(decor.map(d=>[cpqDK(d),JSON.stringify(cpqDV(d))]));
 function cpqDecor(){const now=cpqAll();if(!cpqSnap){cpqSnap=now;return}const a=[],r=[];for(const[k,v]of now)if(cpqSnap.get(k)!==v)a.push(JSON.parse(v));for(const k of cpqSnap.keys())if(!now.has(k))r.push(k);cpqSnap=now;for(let i=0;i<a.length;i+=20)copSend({k:'dc',a:a.slice(i,i+20),r:[]});if(r.length)copSend({k:'dc',a:[],r:r.slice(0,300)})}
 function cpqGotDecor(m){const cut=k=>{const d=decor.find(d=>cpqDK(d)===k);if(d)removeDecor(d,false,true)},int=v=>Number.isInteger(v)&&Math.abs(v)<1e6;
   for(const k of(Array.isArray(m.r)?m.r:[]).slice(0,300))cut(String(k));
-  for(const q of(Array.isArray(m.a)?m.a:[]).slice(0,20)){if(!Array.isArray(q)||!cpqTypes.has(q[0])||!q.slice(1,10).every(int)||![q[11],q[12],q[13]].every(v=>v==null||int(v))||typeof q[10]!=='string'||q[10].length>8000||decor.length>4000)continue;const[type,x,y,z,nx,nz,floor,rot,w,seed,text,ax,ay,az]=q;if(type==='frame'&&seed&&!(isBlock(seed)&&BL[seed]||IT[seed]))continue;if(type==='furn'&&(seed<0||seed>40)||w>4)continue;
+  for(const q of(Array.isArray(m.a)?m.a:[]).slice(0,20)){if(!Array.isArray(q)||!cpqTypes.has(q[0])||!q.slice(1,10).every(int)||![q[11],q[12],q[13]].every(v=>v==null||int(v))||typeof q[10]!=='string'||q[10].length>14000||decor.length>4000)continue;const[type,x,y,z,nx,nz,floor,rot,w,seed,text,ax,ay,az]=q;if(type==='frame'&&seed&&!(isBlock(seed)&&BL[seed]||IT[seed]))continue;if(type==='furn'&&(seed<0||seed>40)||w>4)continue;
     const d={type,x,y,z,nx,nz,floor,rot,w:w||1,seed,text,ax,ay,az};cut(cpqDK(d));const n=decor.length;try{addDecor(d)}catch(e){decor.length=n}}
   cpqSnap=cpqAll()}
 /* ---- 睡覺 ---- */

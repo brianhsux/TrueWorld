@@ -44,6 +44,7 @@ function copGotMsg(m){copAge=performance.now();const H=copRole==='host';
   if(m.k==='it'){const s=copStk(m.s);if(s&&copXYZ(m.p))copSpawnIt(s,m.p);return}
   if(m.k==='xp'){if(copNum(m.n,0,500))addXP(m.n);return}
   if(m.k==='ar'){if(copXYZ(m.p)&&copXYZ(m.v))copArrowFx(m.p,m.v);return}
+  if(m.k==='cn'&&!H){if(copXYZ(m.p)&&copXYZ(m.v)&&CNAMMO.includes(m.i))cnFx(m);return}
   if(m.k==='say'){toast(copP.n+'：'+String(m.t).slice(0,40));snd('pop');copLog(copP.n,String(m.t).slice(0,40));return}
   if(m.k==='op'){copAskBox(m);return}if(m.k==='bx'){copBox(m);return}if(m.k==='cl'){if(copLock===m.q)copLock='';return}
   if(H){if(m.k==='hit')copHit(m);return}
@@ -56,7 +57,7 @@ function copBlocks(L){const after=[];copIn=true;try{batch(()=>{for(const q of L.
     if(!setBlock(x,y,z,b)){const c=K(x>>4,z>>4);let e=edits.get(c);if(!e)edits.set(c,e=new Map());e.set((x&15)+(z&15)*CS+y*CSCS,b);continue}
     if(b===AIR&&o&&Math.hypot(x-P.p.x,z-P.p.z)<24&&L.length<30)burst(x,y,z,isLiq(o)?GLASS:o,6);if(copRole==='host')after.push([x,y,z,b,o,k])}})}finally{copIn=false}dirtySave=true;
   // 連帶的變化（水流、掉落的沙子、電路）只由主人算，算出來的方塊會照常送給客人
-  for(const[x,y,z,b,o,k]of after){if(b===AIR||isLiq(b))waterCheck(x,y,z);checkFall(x,b===SAND?y:y+1,z);if(CIRC.has(b)||CIRC.has(o))recompute(x,y,z);if(b===BUTTON&&meta.get(k)&1)btnT.set(k,1.2);if(b===DAYSEN)addDaySensor(x,y,z);if(o!==b&&(o===CHEST||o===BARREL))chests.delete(k);if((o===FURNACE||o===FURNACE_LIT)&&b!==FURNACE&&b!==FURNACE_LIT)furnaces.delete(k)}}
+  for(const[x,y,z,b,o,k]of after){if(b===AIR||isLiq(b))waterCheck(x,y,z);checkFall(x,b===SAND?y:y+1,z);if(CIRC.has(b)||CIRC.has(o))recompute(x,y,z);if(b===BUTTON&&meta.get(k)&1)btnT.set(k,1.2);if(b===DAYSEN)addDaySensor(x,y,z);if(b===RDRX){rdRx.add(k);rdDirty=true}if(o!==b&&(o===CHEST||o===BARREL))chests.delete(k);if((o===FURNACE||o===FURNACE_LIT)&&b!==FURNACE&&b!==FURNACE_LIT)furnaces.delete(k)}}
 function copFlush(){if(!copEd.size)return;const L=[];for(const[k,[x,y,z]]of copEd){const m=meta.get(k);L.push([x,y,z,getBlock(x,y,z),m??null,plants.has(k)?1:0]);copEd.delete(k);if(L.length>=1500)break}copSend({k:'b',l:L})}
 /* ---- 箱子和熔爐：一次一個人用，內容以主人的為準 ---- */
 const copStore=q=>q[0]==='f'?getFurnace(q.slice(2)):getChest(q.slice(2)),copKeyOK=q=>typeof q==='string'&&/^[cf]:-?\d+,\d+,-?\d+$/.test(q);

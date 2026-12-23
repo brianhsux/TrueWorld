@@ -21,7 +21,7 @@ const cpqAll=()=>new Map(decor.map(d=>[cpqDK(d),JSON.stringify(cpqDV(d))]));
 function cpqDecor(){const now=cpqAll();if(!cpqSnap){cpqSnap=now;return}const a=[],r=[];for(const[k,v]of now)if(cpqSnap.get(k)!==v)a.push(JSON.parse(v));for(const k of cpqSnap.keys())if(!now.has(k))r.push(k);cpqSnap=now;for(let i=0;i<a.length;i+=20)copSend({k:'dc',a:a.slice(i,i+20),r:[]});if(r.length)copSend({k:'dc',a:[],r:r.slice(0,300)})}
 function cpqGotDecor(m){const cut=k=>{const d=decor.find(d=>cpqDK(d)===k);if(d)removeDecor(d,false,true)},int=v=>Number.isInteger(v)&&Math.abs(v)<1e6;
   for(const k of(Array.isArray(m.r)?m.r:[]).slice(0,300))cut(String(k));
-  for(const q of(Array.isArray(m.a)?m.a:[]).slice(0,20)){if(!Array.isArray(q)||!cpqTypes.has(q[0])||!q.slice(1,10).every(int)||![q[11],q[12],q[13]].every(v=>v==null||int(v))||typeof q[10]!=='string'||q[10].length>8000||decor.length>4000)continue;const[type,x,y,z,nx,nz,floor,rot,w,seed,text,ax,ay,az]=q;if(type==='frame'&&seed&&!(isBlock(seed)&&BL[seed]||IT[seed]))continue;if(type==='furn'&&(seed<0||seed>40)||w>4)continue;
+  for(const q of(Array.isArray(m.a)?m.a:[]).slice(0,20)){if(!Array.isArray(q)||!cpqTypes.has(q[0])||!q.slice(1,10).every(int)||![q[11],q[12],q[13]].every(v=>v==null||int(v))||typeof q[10]!=='string'||q[10].length>14000||decor.length>4000)continue;const[type,x,y,z,nx,nz,floor,rot,w,seed,text,ax,ay,az]=q;if(type==='frame'&&seed&&!(isBlock(seed)&&BL[seed]||IT[seed]))continue;if(type==='furn'&&(seed<0||seed>40)||w>4)continue;
     const d={type,x,y,z,nx,nz,floor,rot,w:w||1,seed,text,ax,ay,az};cut(cpqDK(d));const n=decor.length;try{addDecor(d)}catch(e){decor.length=n}}
   cpqSnap=cpqAll()}
 /* ---- 睡覺 ---- */
