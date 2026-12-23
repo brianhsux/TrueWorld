@@ -7,7 +7,7 @@ const RWAVES=[{bandit:3},{bandit:4,cspider:2},{bandit:4,chief:1}],RAID_R=60;
 let raid=null;
 const heroOn=()=>(ST.heroT||0)>ST.play;
 /* 這筆交易實際要付的數量 */
-const tradeCost=t=>t[0][0]===EMERALD&&heroOn()?Math.ceil(t[0][1]/2):t[0][1];
+const tradeCost=t=>t[0][0]===EMERALD&&heroOn()?Math.ceil(t[0][1]/2):t[0][0]===EMERALD&&curTrade&&PROFS.includes(curTrade.prof)&&repRank()>=3?Math.ceil(t[0][1]*.8):t[0][1];
 const raidVillagers=c=>mobs.filter(m=>m.type==='villager'&&!m.dead&&Math.hypot(m.p.x-c[0],m.p.z-c[2])<45);
 function nearVillage(){let b=null,bd=40;for(const c of villages.values()){const d=Math.hypot(c[0]-P.p.x,c[2]-P.p.z);if(d<bd){bd=d;b=c}}return b}
 function useRaidScroll(){if(raid){toast('保衛戰已經在進行了');return false}
@@ -34,7 +34,7 @@ function raidSteer(mb,dist){if(!raid)return null;const p=mb.p;let v=null,vd=9;
   return null}
 function raidEnd(win,why){const c=raid.c,L=raid.list;raid=null;ST.raidOn=0;dirtySave=true;$('#bossbar').hidden=true;
   if(!win){for(const m of L)m.raid=0;toast('保衛戰失敗：'+why);return}
-  const v=raidVillagers(c);ST.raids=(ST.raids||0)+1;ST.heroT=ST.play+600;
+  const v=raidVillagers(c);ST.raids=(ST.raids||0)+1;addRep(30);ST.heroT=ST.play+600;
   toast('🏅 守住村莊了！你是村莊英雄，10 分鐘內買東西綠寶石減半',true);snd('levelup');achieve('raid');if(v.length>=4)achieve('raidall');addXP(60);
   const give=(id,n,p)=>spawnItem(id,n,p.x,p.y+1.2,p.z,(P.p.x-p.x)*.5,4,(P.p.z-p.z)*.5);give(EMERALD,8+v.length*2,P.p);
   const G=[[BREAD,4],[D_STEW,2],[IINGOT,6],[D_FEAST,1],[ARROW,16],[DIAMOND,1]];v.slice(0,6).forEach((m,i)=>{give(...G[(i+ST.raids)%G.length],m.p);m.hp=m.D.hp;for(let k=0;k<4;k++)glowBurst(m.p.x,m.p.y+2+k*.2,m.p.z,0x60ff80,3,.8)})}

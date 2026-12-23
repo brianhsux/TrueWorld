@@ -408,6 +408,15 @@ export const cases=[
         for(const[id]of D.need)if(countItem(id))bad.push(D.n+'：'+iname(id)+'沒扣完');if(countItem(BPRINT)!==1)bad.push('藍圖被用掉')});
       see();bpSel=0;const o={x,y,z:z-3,f:[0,-1],r:[1,0]};ground();setBlock(x,y,z-5,CHEST);if(!bpWhy(o,BPD[0]).includes('別的建築'))bad.push('沒有保護箱子');setBlock(x,y,z-5,AIR);if(bpWhy(o,BPD[0]))bad.push('空地不能蓋：'+bpWhy(o,BPD[0]));o.z=z;if(!bpWhy(o,BPD[0]).includes('退後'))bad.push('會把人蓋進牆裡');
       inv.fill(null);inv[0]={id:BPRINT,n:1};see();bpSel=1;useBlueprint();if(bpQ.length||ui!=='bp')bad.push('沒材料也能蓋');setUI(null);return bad}),'藍圖')}},
+  {name:'村莊聲望：交易、委託、升級解鎖、折扣、禮物、打村民會扣',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();const[x,y,z]=T.pad(),bad=[];clearMobs();clearEnts();inv.fill(null);ST.rep=0;ST.heroT=0;
+      for(const[k,p]of Object.entries(PROF))for(const t of p.trades)for(const q of[t[0],t[1]])if(iname(q[0])==='未知物品'||!(q[1]>0))bad.push(k+' 交易不對 '+t);
+      const m=spawnMob('villager',x+1.5,y,z+.5);m.prof='fletcher';openTrade(m);const T0=PROF.fletcher.trades,i=T0.findIndex(t=>t[1][0]===TKEY),lock=()=>document.querySelectorAll('#trows .lock').length;if(lock()!==4)bad.push('一開始應該鎖四個：'+lock());
+      inv[0]={id:EMERALD,n:64};doTrade(i);if(countItem(TKEY))bad.push('沒解鎖也買得到');const j=T0.findIndex(t=>t[1][0]===ARROW);doTrade(j);if(ST.rep!==1)bad.push('交易沒加聲望 '+ST.rep);
+      m.quest={id:STICK,n:1,r:1};inv[5]={id:STICK,n:1};doQuest();if(ST.rep!==6)bad.push('委託沒加聲望 '+ST.rep);addRep(60);if(repRank()!==2||!achieved.has('rep1'))bad.push('沒有升級 '+ST.rep);renderInv();if(lock()!==1)bad.push('好友應該只鎖一個 '+lock());
+      doTrade(i);if(countItem(TKEY)!==1)bad.push('解鎖後買不到塔之鑰');addRep(100);if(tradeCost(T0[i])!==10)bad.push('貴賓沒有折扣 '+tradeCost(T0[i]));setUI(null);if(tradeCost(T0[i])!==12&&!curTrade)bad.push('沒在交易時不該打折');
+      ST.repGift=0;const n0=inv.filter(Boolean).reduce((a,s)=>a+s.n,0);openTrade(m);const n1=inv.filter(Boolean).reduce((a,s)=>a+s.n,0);if(n1<=n0)bad.push('沒有禮物');setUI(null);openTrade(m);if(inv.filter(Boolean).reduce((a,s)=>a+s.n,0)!==n1)bad.push('同一天送了兩次');setUI(null);
+      const r=ST.rep;hurtMob(m,1,P.p);if(ST.rep!==r-6)bad.push('打村民沒有扣');return bad}),'聲望')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

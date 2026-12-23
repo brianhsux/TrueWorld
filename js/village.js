@@ -91,11 +91,11 @@ function openTrade(mb){curTrade=mb;openInv(2);$('#invtitle').textContent=mb.prof
 function renderTrade(){
   const box=$('#tradebox');box.hidden=!curTrade;if(!curTrade)return;
   const ic=s=>`<span class="ti">${stackHTML(mkStack(s[0],s[1]),40).replace(/<img/,'<img title="'+iname(s[0])+'"')}${s[1]>1?'':''}</span>`;
-  const h=questRow()+PROF[curTrade.prof].trades.map((t,i)=>`<div class="trow${canTrade(t)?'':' no'}" data-i="${i}">${ic([t[0][0],tradeCost(t)])}<b>→</b>${ic(t[1])}<small><strong>${iname(t[1][0])}${t[1][1]>1?' ×'+t[1][1]:''}</strong><em>要 ${iname(t[0][0])} ×${tradeCost(t)}（有 ${countItem(t[0][0])}）</em></small></div>`).join('');
+  const h=(PROFS.includes(curTrade.prof)&&survival()?repBar():'')+questRow()+PROF[curTrade.prof].trades.map((t,i)=>repLocked(t)?`<div class="trow no lock">${ic([t[0][0],tradeCost(t)])}<b>→</b>${ic(t[1])}<small><strong>${iname(t[1][0])}</strong><em>聲望到「${REPRANK[t[2]][1]}」才賣</em></small></div>`:`<div class="trow${canTrade(t)?'':' no'}" data-i="${i}">${ic([t[0][0],tradeCost(t)])}<b>→</b>${ic(t[1])}<small><strong>${iname(t[1][0])}${t[1][1]>1?' ×'+t[1][1]:''}</strong><em>要 ${iname(t[0][0])} ×${tradeCost(t)}（有 ${countItem(t[0][0])}）</em></small></div>`).join('');
   if(box._h!==h)$('#trows').innerHTML=box._h=h}
 function doTrade(i){
-  if(!curTrade)return;const t=PROF[curTrade.prof].trades[i];
+  if(!curTrade)return;const t=PROF[curTrade.prof].trades[i];if(repLocked(t))return;
   if(!canTrade(t)&&survival()){toast('材料不夠：需要 '+iname(t[0][0])+' ×'+tradeCost(t));return}
   if(survival())takeItem(t[0][0],tradeCost(t));
   const s=mkStack(t[1][0],t[1][1]),l=addItem(s.id,s.n,s.d);if(l>0)spawnItem(s.id,l,P.p.x,P.p.y+1.4,P.p.z,undefined,undefined,undefined,s.d);
-  snd('craft');achieve('trade');addXP(2);renderInv()}
+  snd('craft');achieve('trade');addXP(2);if(PROFS.includes(curTrade.prof))addRep(1);renderInv()}
