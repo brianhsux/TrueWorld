@@ -211,6 +211,7 @@ const FWBOX=1222;defB(FWBOX,'煙火筒',[392,392,392],{transp:1,hard:.6,tool:'ax
 const WWHEEL=1223;defB(WWHEEL,'水車',[393,393,393],{transp:1,hard:1,tool:'axe',shape:'wheel'});const WMILL=1224;defB(WMILL,'風力機',[394,394,394],{transp:1,hard:1,tool:'axe',shape:'wmill'});const MILLB=1225;defB(MILLB,'電動石磨',[395,395,395],{transp:1,hard:1.5,tool:'pick',shape:'mill'});
 const ROAD=1226,ROADL=1227,ROADX=1229;defB(ROAD,'柏油路',[396,396,396],{hard:1.2,tool:'pick',need:1});defB(ROADL,'分隔線',[397,396,396],{hard:1.2,tool:'pick',need:1});defB(ROADL+1,'分隔線（橫）',[398,396,396],{hard:1.2,tool:'pick',need:1,hidden:1});defB(ROADX,'斑馬線',[399,396,396],{hard:1.2,tool:'pick',need:1});defB(ROADX+1,'斑馬線（橫）',[400,396,396],{hard:1.2,tool:'pick',need:1,hidden:1});
 const ARCAB=1231;defB(ARCAB,'遊戲機台',[401,401,401],{transp:1,hard:1,tool:'axe',light:7,shape:'arcab'});
+const GASHA=1232;defB(GASHA,'扭蛋機',[403,403,403],{transp:1,hard:1,tool:'pick',shape:'gasha'});const DOLL=1233;defB(DOLL,'玩偶',[405,405,405],{transp:1,hard:.3,shape:'doll'});
 const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
 for(let b=0;b<NB;b++){const d=BL[b];if(!d){if(b<256)SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
 AOQ[SPAWNER]=0;AOQ[ICE]=0;
