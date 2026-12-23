@@ -1485,3 +1485,6 @@ body.touch #inv .invtools #wkopen{flex:0 0 46px;min-width:46px;padding:0;font-si
 
 /* 水族箱 */
 #aqubody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}#aqubody h3{margin:12px 0 0}#aqubody p{margin:8px 0;padding:8px 10px;border-radius:9px;background:rgba(20,12,6,.35);line-height:1.5}.aqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px;margin-top:8px}
+
+/* 接下來可以試試 */
+#ideas[hidden],#ideash[hidden]{display:none}.idg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}.idg button{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 12px 8px 8px;text-align:left;font:inherit;color:#f7e3bd;border:2px solid #2c1d0f;border-radius:9px;background:linear-gradient(#5c3f22,#442d16);cursor:pointer;touch-action:manipulation}.idg img{width:40px;height:40px;flex:none;image-rendering:pixelated}.idg span{min-width:0}.idg b{display:block;font-size:16px;color:#ffe6b0}.idg small{display:block;margin-top:2px;font-size:13px;line-height:1.4}.idg .idm{justify-content:center;padding:8px;background:rgba(20,12,6,.3);border-style:dashed;min-height:48px}@media(hover:hover){.idg button:hover{filter:brightness(1.15)}}@keyframes idf{0%,60%{box-shadow:0 0 0 3px #f0c060}100%{box-shadow:0 0 0 3px transparent}}.guide details.idf{animation:idf 1.8s}

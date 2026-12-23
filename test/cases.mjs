@@ -1051,6 +1051,13 @@ export const cases=[
     // 中間拆掉：魚掉出來，兩邊分開
     const m=aquGet(A[1]).f.length;clearEnts();P.p.set(x+.5,y,z+4.5);removeDecor(A[1],true);ck(ents.filter(e=>FISHY.has(e.id)).reduce((s,e)=>s+(e.n||1),0)===m,'魚掉出來');T.step(40);ck(aquL.length===3,'拆開變成各自的 '+aquL.length);clearEnts();dirtySave=true;save(true);return bad}),'水族箱');
   await pg.load();await pg.play();none(await pg.eval(()=>{const L=decor.filter(aquIs),bad=[];if(L.length!==3)bad.push('剩 '+L.length+' 格');if(!L.some(d=>aquGet(d).f.includes(F_KOI)&&aquGet(d).s===1&&aquGet(d).off))bad.push('魚、底砂、燈要留著 '+L.map(d=>d.text));return bad}),'讀檔')}},
+{name:'接下來可以試試：每一項都對得上成就和指南、依狀況推薦、換一批、翻到指南',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(()=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};T.calm();clearMobs();trySpawn=()=>{};inv.fill(null);const G=new Set([...document.querySelectorAll('.guide summary')].map(s=>s.textContent.trim())),keys=new Set();
+    for(const q of IDEAS){ck(ACHV.some(a=>a[0]===q[0]),'沒有成就 '+q[0]);ck(G.has(q[1]),'指南沒有 '+q[1]);ck(isBlock(q[2])&&BL[q[2]]||IT[q[2]],'圖示 '+q[0]);ck(!keys.has(q[0]),'重複 '+q[0]);keys.add(q[0]);try{q[5]()}catch(e){bad.push(q[0]+' '+e.message)}ck(!/右鍵|左鍵|按 [A-Z]/.test(q[3]+q[4]),'字眼 '+q[0])}
+    achieved.clear();ST.days=0;time=.2;const has=k=>idaPool().some(q=>q[0]===k);ck(!has('rail'),'沒材料不推薦');addItem(IINGOT,12);ck(has('rail'),'有鐵錠推薦礦車');achieved.add('rail');ck(!has('rail')&&has('train')&&has('coaster'),'做過就換下一步');
+    addItem(F_KOI,2);addItem(PLANKS,20);addItem(STRING,4);addItem(PAPER,8);addItem(EMERALD,9);achieved.add('sleep');achieved.add('trade');const m=spawnMob('villager',P.p.x+3,P.p.y,P.p.z);ck(has('quest'),'村民在旁邊');idaPick();ck(idaNow.length===3&&idaNow[0][6]===2,'三件，把握當下的在前 '+idaNow.map(q=>q[0]));const a=idaNow.map(q=>q[0]);idaPick(true);ck(!idaNow.some(q=>a.includes(q[0])),'換一批不重複');
+    setUI('menu');document.querySelector('#mtabs [data-t="guide"]').click();ck(!$('#ideas').hidden&&document.querySelectorAll('.idg [data-g]').length===3,'選單上三張');const b=document.querySelector('.idg button');b.click();const d=[...document.querySelectorAll('.guide details')].find(d=>d.classList.contains('idf'));ck(d&&d.open&&d.querySelector('summary').textContent===b.dataset.g,'翻到指南');const r=d.getBoundingClientRect();ck(r.top<innerHeight&&r.bottom>0,'捲到看得見');
+    mode='creative';renderIdeas();ck($('#ideas').hidden,'創造模式不出現');mode='survival';return bad}),'推薦')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
