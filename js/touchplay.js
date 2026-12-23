@@ -6,7 +6,7 @@ document.body.classList.toggle('smart',smartTouch);
 /* 按住時應該連續使用、而不是挖方塊的道具 */
 function holdUses(){const s=inv[slot];return!!s&&(!!wandSpell(s.id)||[BOW,XBOW,TRIDENT,SNOWBALL,WGUN,SHIELD,BWAND].includes(s.id))}
 /* 拿著這些東西時，點怪物或動物仍然是「使用」 */
-function tapUses(s){const I=IT[s.id];return holdUses()||!!POTIONS[s.id]||!!(I&&I.food)||[LSTR,STLAMP,BOWL,FOOTB,PAVER,GRAP,RCTL,ECAM,GCLUB,BUCKET,BOTTLE,PEARL,EGG,MILK,FROD,SEEDS,WHEATI,SLIMEBALL,BONE,NAMETAG,PWING,SPYGLASS,ROCKET,FIRE,EDWAND,TDCORE].includes(s.id)}
+function tapUses(s){const I=IT[s.id];return holdUses()||!!POTIONS[s.id]||!!(I&&I.food)||[LSTR,STLAMP,BOWL,FOOTB,BBALL,PAVER,GRAP,RCTL,ECAM,GCLUB,BUCKET,BOTTLE,PEARL,EGG,MILK,FROD,SEEDS,WHEATI,SLIMEBALL,BONE,NAMETAG,PWING,SPYGLASS,ROCKET,FIRE,EDWAND,TDCORE].includes(s.id)}
 /* 準星對準、而且比方塊近的生物 */
 function aimMob(){aimAsk=true;let m;try{m=mobRay(hitReach())}finally{aimAsk=false}if(!m)return null;const h=ray(reach());return!h||m.t<h.t?m.mob:null}
 /* 點一下會攻擊的生物；村民、坐騎、寵物和可以餵食交朋友的動物不打 */
