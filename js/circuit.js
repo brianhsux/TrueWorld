@@ -59,7 +59,8 @@ let drScan=0;
 /* 按鈕過一秒彈回；壓力板偵測上面的玩家與生物 */
 const btnT=new Map(),plateOn=new Set();let plateT=0;
 function pressButton(x,y,z){setSrc(x,y,z,true);btnT.set(MK(x,y,z),1.2);snd('click')}
-function tickCircuit(dt){tickGates(dt);tickDrail(dt);
+function tickCircuit(dt){batchLate(()=>{tickGates(dt);tickDrail(dt);tickPlates(dt)});flushLate()}
+function tickPlates(dt){
   for(const[k,t]of btnT){const r=t-dt;if(r>0){btnT.set(k,r);continue}btnT.delete(k);const[x,y,z]=k.split(',').map(Number);if(getBlock(x,y,z)===BUTTON){setSrc(x,y,z,false);snd('click')}}
   plateT-=dt;if(plateT>0)return;plateT=.1;
   const now=new Set(),ents=[P.p,...(copHost()&&copP?[copP.p]:[]),...mobs.filter(m=>!m.dead).map(m=>m.p)];

@@ -165,15 +165,18 @@ function setBlock(x,y,z,b){
   let e=edits.get(K(cx,cz));if(!e)edits.set(K(cx,cz),e=new Map());e.set(i,b);
   if(LIGHT[b])ch.srcs.add(i);else ch.srcs.delete(i);
   let hh=0;for(let yy=H-1;yy>=0;yy--)if(!TRANSP[ch.data[lx+lz*CS+yy*CSCS]]){hh=yy+1;break}ch.hmap[lx+lz*CS]=hh;
-  // 光源變動或附近有光源時，整圈 3×3 區塊都要重建
-  let wide=LIGHT[b]||LIGHT[old];
-  if(!wide)outer:for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const c=chunks.get(K(cx+dx,cz+dz));if(!c||!c.srcs.size)continue;
-    for(const j of c.srcs){const sx=c.cx*CS+j%CS,sz=c.cz*CS+(j/CS|0)%CS,sy=j/CSCS|0;if(Math.abs(sx-x)<=15&&Math.abs(sz-z)<=15&&Math.abs(sy-y)<=15){wide=1;break outer}}}
+  // 光每走一格少一級：算出這一格最多有多亮（wide），鄰近區塊在這個距離內才需要重建
+  let wide=Math.max(LIGHT[b],LIGHT[old]);
+  if(!!TRANSP[b]!==!!TRANSP[old]||wide)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const c=chunks.get(K(cx+dx,cz+dz));if(!c||!c.srcs.size)continue;
+    for(const j of c.srcs){const sx=c.cx*CS+j%CS,sz=c.cz*CS+(j/CS|0)%CS,sy=j/CSCS|0;const v=LIGHT[c.data[j]]-Math.abs(sx-x)-Math.abs(sz-z)-Math.abs(sy-y);if(v>wide)wide=v}}
   const re=[ch];for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dz)continue;
-    if(!wide&&((dx===-1&&lx!==0)||(dx===1&&lx!==15)||(dz===-1&&lz!==0)||(dz===1&&lz!==15)))continue;const c=chunks.get(K(cx+dx,cz+dz));if(c&&!c.dirty)re.push(c)}
+    if(((dx===-1&&lx!==0)||(dx===1&&lx!==15)||(dz===-1&&lz!==0)||(dz===1&&lz!==15))&&(dx<0?lx+1:dx>0?CS-lx:0)+(dz<0?lz+1:dz>0?CS-lz:0)>wide)continue;const c=chunks.get(K(cx+dx,cz+dz));if(c&&!c.dirty)re.push(c)}
   if(batchSet)for(const c of re)batchSet.add(c);else for(const c of re)build(c);dirtySave=true;return true}
 /* 一次改很多方塊時只重建一次 */
 let batchSet=null;function batch(fn){if(batchSet){fn();return}batchSet=new Set();try{fn()}finally{const s=batchSet;batchSet=null;for(const c of s)build(c)}}
+/* 自己一直在動的東西（電路）：資料馬上改，畫面排隊重建，每一格最多花幾毫秒，才不會拖慢整個遊戲 */
+const lateQ=new Set();function batchLate(fn){if(batchSet){fn();return}batchSet=lateQ;try{fn()}finally{batchSet=null}}
+function flushLate(ms=4){if(!lateQ.size)return;const t=performance.now();for(const c of lateQ){lateQ.delete(c);if(chunks.get(K(c.cx,c.cz))===c&&!c.dirty)build(c);if(performance.now()-t>=ms)break}}
 
 /* ---------- 網格建構（面剔除、環境光遮蔽、天空光與方塊光） ---------- */
 const FD=[
