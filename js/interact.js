@@ -244,6 +244,7 @@ function useAction(){
   if(s&&s.id===KHEART){useHeart();return}
   if(s&&s.id===SUB){if(h&&placeSubAt(h)){useSelected(1);swing();snd('splash')}return}
   if(s&&s.id===EHORN){useEchoHorn();return}
+  if(s&&s.id===RFLAG){useRaceFlag();return}
   if(s&&s.id===GHORN){useHorn();return}
   if(s&&s.id===BOTTLEMSG){readBottle();return}
   if(s&&s.id===CLAW){useClaw();return}

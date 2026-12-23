@@ -35,7 +35,7 @@ let xpT=0;
 function tickExplorer(dt){xpT-=dt;if(xpT>0)return;xpT=.5;const t=ST.xt;if(!t||dead||!xpHere(t[2])||Math.hypot(t[0]-P.p.x,t[1]-P.p.z)>14)return;
   const S=XPS.find(s=>s[0]===t[2]);ST.xt=0;(ST.xf||(ST.xf={}))[t[3]]=1;const N=ST.xk||(ST.xk={}),first=!N[t[2]];N[t[2]]=(N[t[2]]||0)+1;dirtySave=true;
   addXP(first?15:4);snd('levelup');toast('抵達'+(S?S[1]:'目的地')+'！'+(S?S[2]:''),true);achieve('xp1');const c=Object.keys(N).length;if(c>=8)achieve('xp8');if(c>=XPS.length)achieve('xpall')}
-{const tc=tickCompass;tickCompass=function(){const s=inv[slot];if(!s||s.id!==XCOMP)return tc();const el=$('#compass');if(ui!==null){el.hidden=true;return}el.hidden=false;const t=ST.xt,S=t&&XPS.find(q=>q[0]===t[2]);
+{const tc=tickCompass;tickCompass=function(){if(raceCompass())return;const s=inv[slot];if(!s||s.id!==XCOMP)return tc();const el=$('#compass');if(ui!==null){el.hidden=true;return}el.hidden=false;const t=ST.xt,S=t&&XPS.find(q=>q[0]===t[2]);
     if(!S){el.innerHTML='<i>✦</i> 按使用鍵選目的地';return}if(!xpHere(t[2])){el.innerHTML='<i>✦</i> '+S[1]+'不在這個世界';return}
     const dx=t[0]-P.p.x,dz=t[1]-P.p.z;el.innerHTML=`<i style="transform:rotate(${((Math.atan2(dx,-dz)+P.yaw)*180/Math.PI-90).toFixed(0)}deg)">➤</i> ${S[1]} ${Math.round(Math.hypot(dx,dz))} 格`};
   // 方向提示和任務卡重疊時，移到卡片下面（每半秒量一次就夠）
