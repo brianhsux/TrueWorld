@@ -433,6 +433,16 @@ export const cases=[
       for(const q of['#starter','#daily','#quest']){const e=$(q);if(!e||e.hidden)continue;const A=e.getBoundingClientRect(),B=$('#compass').getBoundingClientRect();if(A.width&&A.left<B.right&&A.right>B.left&&A.top<B.bottom&&A.bottom>B.top)bad.push('方向提示被'+q+'蓋住')}
       const a=[...ST.xt];P.p.x=a[0]+3;P.p.z=a[1];P.p.y=90;P.fly=true;xpT=0;tickExplorer(1);if(ST.xt||ST.xk[k]!==1||!achieved.has('xp1'))bad.push('抵達沒有記錄');const n=xpFind(k);if(!n||n.x===a[0]&&n.z===a[1])bad.push('下一座還是同一座');xpPick(k);dirtySave=true;save(true);return bad}),'羅盤');
     await pg.load();await pg.play();none(await pg.eval(()=>ST.xt&&ST.xt[2]==='strong'&&ST.xk.strong===1?[]:['讀檔後目標不見']),'羅盤存檔')}},
+  {name:'菁英怪物：八種能力、掉寶、爆炸、召喚、不影響同類、數量上限',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();const[x,y,z]=T.pad(),bad=[];clearMobs();clearEnts();inv.fill(null);slot=0;ST.elite=0;ST.elk={};ST.tal={};const D0=JSON.stringify(MOBDEF.zombie);
+      for(const k in ELITE){P.hp=20;clearMobs();clearEnts();const m=spawnMob('zombie',x+3.5,y,z+.5);if(!makeElite(m,k))bad.push(k+' 沒變成菁英');if(!(m.hp>30)||!m.D.name.startsWith(ELITE[k][0]))bad.push(k+' 數值不對');
+        T.step(3);if(k==='thorns'){P.hurtT=0;const h=P.hp;hurtMob(m,1,P.p);if(!(P.hp<h))bad.push('荊棘沒有刺回來')}
+        if(k==='summon'){m.hp=m.D.hp/2-1;T.step(2);if(mobs.length<2)bad.push('沒有召喚同伴')}
+        if(k==='regen'){m.hp=10;m.hurtT=0;m.p.set(x+4.5,y,z+4.5);for(let i=0;i<150;i++)tickElite(.033);if(!(m.hp>12))bad.push('沒有回血 '+m.hp)}
+        hurtMob(m,999,P.p);if(!ents.some(e=>e.id===EMERALD))bad.push(k+' 沒掉綠寶石');
+        if(k==='blast'){if(elBlasts.length!==1)bad.push('沒有引爆');P.p.set(m.p.x+1.5,y,m.p.z);P.hurtT=0;const h=P.hp;for(let i=0;i<50;i++)tickElite(.033);if(elBlasts.length||!(P.hp<h))bad.push('爆炸沒有傷害');P.p.set(x+.5,y,z+.5);P.v.set(0,0,0)}}
+      if(ST.elite!==8||!achieved.has('eliteall'))bad.push('擊倒數不對 '+ST.elite);if(JSON.stringify(MOBDEF.zombie)!==D0)bad.push('改到了普通殭屍的數值');
+      clearMobs();clearEnts();ST.days=3;for(let i=0;i<200;i++)mobs.length<80&&(()=>{const n=mobs.length;spawnMob('zombie',x+.5,y+30,z+.5);eliteRoll(n)})();const e=elites().length;if(e<1||e>2)bad.push('同時的菁英數量 '+e);clearMobs();ST.days=0;const n=mobs.length;for(let i=0;i<60;i++)spawnMob('zombie',x+.5,y+30,z+.5);eliteRoll(n);if(elites().length)bad.push('第一天不該有菁英');clearMobs();return bad}),'菁英')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
