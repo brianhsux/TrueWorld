@@ -169,7 +169,7 @@ function useAction(){
   if(s&&s.id===SCYTHE&&h){useScythe(h);return}
   if(s&&s.id===XCOMP){useExplorer();return}
   if(s&&s.id===BPRINT&&!inTower()){useBlueprint();return}
-  if(s&&s.id===TKEY&&!inTower()){useTowerKey();swing();return}
+  if(s&&s.id===TKEY&&!inTower()){arnOpen();swing();return}
   if(towerSolid(s)){toast('塔裡不能放東西');return}
   if(s&&s.id===RAIDS){useRaidScroll();return}
   if(s&&s.id===SEYE){useEye(h);return}

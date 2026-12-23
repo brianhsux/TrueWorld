@@ -29,6 +29,7 @@ export const SCREENS={
   paintW:()=>{ST.art=[pntStr(Array.from({length:512},(_,i)=>i%32))];openPaint(addDecor({type:'painting',x:0,y:80,z:0,nx:0,nz:1,w:2,seed:5,ax:0,ay:80,az:-1}))},
   ac:()=>{inv[0]={id:LOG,n:9};inv[1]={id:IINGOT,n:20};const k=MK(3,80,3);acSet(k,RECIPES.find(r=>r.out===AUTOC));getChest(k).s[0]={id:IINGOT,n:9};useAutoc({x:3,y:80,z:3})},
   drg:()=>{ST.drake={lv:1,xp:50,out:0,n:'小火焰'};inv[0]={id:PORK,n:5};inv[1]={id:DYE,n:2};setUI('drg')},
+  arn:()=>{for(const k of['boss','lich','yeti','pharaoh'])achieved.add(k);ST.arn={golem:{s:2,t:{1:62.5,2:128},d:0},lich:{s:3,t:{1:80,2:150,3:240},d:0}};setUI('arn')},
   mus:()=>{ST.mus={n:9};for(const i of[COALI,IINGOT,CINGOT,GINGOT,DIAMOND,EMERALD,SHARD,FISH,INK])ST.mus[i]=1;inv[0]={id:BONE,n:2};inv[1]={id:STRING,n:3};setUI('mus')},
   look:()=>{setUI('look')},
   town:()=>{ST.town={x:0,y:70,z:0,l:3,f:42,r:[['farmer',1],['smith',2],['scholar',3]],s:{[WHEATI]:18,[IINGOT]:9,[COALI]:15,[BOOKI]:3,[PAPER]:12},d:0,n:4};ST.town.e={k:'mkt',d:0,o:[[DIAMOND,1,9],[OBSIDIAN,4,5,1],[PO_HEAL,2,6]]};vlBeds=[1,2,3,4,5,6];inv[0]={id:EMERALD,n:9};setUI('town')},

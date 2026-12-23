@@ -41,7 +41,10 @@ const ADV=[['bread','做一條麵包','割草撿種子，用鋤頭翻土種小�
   ['mus1','在展示台捐出第一件展品','三片玻璃、一個金錠、五塊木板做展示台',[[EMERALD,8]]],
   ['mazein','走進沙漠地宮','沙漠裡的小石亭有梯子；探險羅盤可以帶路',[[TORCH,32],[PO_HEAL,3]]],
   ['pharaoh','打倒法老王','腳下的沙子發光就馬上離開；墓室的門在入口對面',[[DIAMOND,8],[GINGOT,16]]],
-  ['musset','湊滿一個展區','每一區湊滿都會永久得到一個小能力',[[DIAMOND,6],[EMERALD,20]]]];
+  ['musset','湊滿一個展區','每一區湊滿都會永久得到一個小能力',[[DIAMOND,6],[EMERALD,20]]],
+  ['arn1','在競技場再打贏一次首領','拿著塔之鑰使用，選打倒過的首領；不會用掉鑰匙',[[TKEY,2],[DIAMOND,4]]],
+  ['drgride','騎上自己的龍','天空守衛者會掉龍蛋；多餵肉長得快，成年就能騎',[[DIAMOND,8],[STEAK,16]]],
+  ['arn3','用三顆星難度打贏首領','一顆星一顆星往上挑戰，地上冒光就快離開',[[TCORE,2],[EMERALD,30]]]];
 function tickAdv(){if(ST.adv==null){ST.adv=0;while(ST.adv<ADV.length&&achieved.has(ADV[ST.adv][0]))ST.adv++}
   while(ST.adv<ADV.length&&achieved.has(ADV[ST.adv][0])){const q=ADV[ST.adv++];dirtySave=true;for(const[id,n]of q[3]){const r=addItem(id,n);if(r>0)spawnItem(id,r,P.p.x,P.p.y+1,P.p.z)}
     toast('🧭 冒險之路完成：'+q[1]+'！獲得 '+q[3].map(([id,n])=>iname(id)+'×'+n).join('、'),true);snd('levelup');if(ST.adv>=ADV.length)achieve('advall')}return ST.adv}
