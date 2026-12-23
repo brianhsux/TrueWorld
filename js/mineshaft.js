@@ -3,7 +3,10 @@
 function mineCenter(rx,rz){if(hash(rx,161,rz)>=.5)return null;return{cx:rx*6+1+Math.floor(hash(rx,162,rz)*4),cz:rz*6+1+Math.floor(hash(rx,163,rz)*4),y:14+Math.floor(hash(rx,164,rz)*14)}}
 function mineshaft(ch){const rx=Math.floor(ch.cx/6),rz=Math.floor(ch.cz/6),m=mineCenter(rx,rz);if(!m)return;
   const ax=ch.cz===m.cz&&Math.abs(ch.cx-m.cx)<=3,az=ch.cx===m.cx&&Math.abs(ch.cz-m.cz)<=3;if(!ax&&!az)return;
-  const d=ch.data,X0=ch.cx*CS,Z0=ch.cz*CS,y0=m.y,G=(x,y,z)=>d[x+z*CS+y*CSCS],S=(x,y,z,b)=>{if(G(x,y,z)!==BEDROCK)d[x+z*CS+y*CSCS]=b};
+  const d=ch.data,X0=ch.cx*CS,Z0=ch.cz*CS,y0=m.y,G=(x,y,z)=>d[x+z*CS+y*CSCS],
+    // 頂上是海、而且海床不夠厚的地方不挖（海溝），不然坑道會懸在水裡
+    wm=new Int8Array(CSCS),wet=(x,z)=>{const i=x+z*CS;if(!wm[i]){const h=column(X0+x,Z0+z).h;wm[i]=h<=SEA&&h<y0+5?1:-1}return wm[i]>0},
+    S=(x,y,z,b)=>{if(G(x,y,z)!==BEDROCK&&!wet(x,z))d[x+z*CS+y*CSCS]=b};
   const tunnel=(along)=>{for(let a=0;a<CS;a++)for(let w=7;w<=9;w++){const[x,z]=along?[a,w]:[w,a];
       for(let y=y0;y<=y0+2;y++)S(x,y,z,hash(X0+x,y+31,Z0+z)<.05?COBWEB:AIR);const f=G(x,y0-1,z);if(!SOLID[f]||f===LAVA||f===WATER)S(x,y0-1,z,PLANKS)}
     for(let a=0;a<CS;a++){const[x,z]=along?[a,8]:[8,a];if(hash(X0+x,y0,Z0+z)<.75)S(x,y0,z,RAIL)}

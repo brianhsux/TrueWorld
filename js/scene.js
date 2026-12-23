@@ -119,7 +119,7 @@ function sky(dt,eyeWater,eyeLava){
     hemi.intensity=.5;matO.uniforms.day.value=1.7;matO.uniforms.tint.value.setRGB(nbTint[0],nbTint[1],nbTint[2]);sun.visible=moon.visible=stars.visible=clouds.visible=false;return}
   sun.visible=moon.visible=stars.visible=clouds.visible=true;
   if(eyeLava){scene.background.copy(LAVAC);scene.fog.color.copy(LAVAC);scene.fog.near=.2;scene.fog.far=2.5}
-  else if(eyeWater){scene.background.copy(WATERC).multiplyScalar(.4+.6*day);scene.fog.color.copy(scene.background);scene.fog.near=1;scene.fog.far=20}
+  else if(eyeWater){scene.background.copy(WATERC).multiplyScalar(.4+.6*day);scene.fog.color.copy(scene.background);const sb=inSub(),kh=ST.kheart;scene.fog.near=sb?4:1;scene.fog.far=sb?38:kh?32:20;if(sb||kh)scene.background.multiplyScalar(1.15),scene.fog.color.copy(scene.background)}
   else{scene.background.copy(skyCol);scene.fog.color.copy(skyCol);scene.fog.near=far*.45;scene.fog.far=far;if(typeof sandFog==='function')sandFog(day)}
   hemi.intensity=nightHemi()+(.82-nightHemi())*day;if(typeof nvK!=='undefined'&&nvK>0)hemi.intensity=Math.max(hemi.intensity,.8*nvK);hemi.color.copy(skyCol).lerp(WHITE,.5);
   matO.uniforms.day.value=(nightDay()+(1.05-nightDay())*day)*(1-ra*.32)+fl*.6;if(P.fx&&P.fx.night>0)matO.uniforms.day.value=Math.max(matO.uniforms.day.value,.95);matO.uniforms.tint.value.setRGB(1,1,1).lerp(DUSK,ss*.35).lerp(NIGHTTINT,1-day);if(bloodMoon)matO.uniforms.tint.value.lerp(BLOODTINT,(1-day)*.55);

@@ -11,6 +11,7 @@ const dlCand=[],dlTmp=new THREE.Color();
 function dlAdd(x,y,z,col,r,k){dlTmp.setHex(col);dlCand.push([x,y,z,r,dlTmp.r*k,dlTmp.g*k,dlTmp.b*k])}
 function tickDynLights(){dlCand.length=0;const P4=matO.uniforms.dlP.value,C3=matO.uniforms.dlC.value;
   if(typeof gfxQ==='undefined'||gfxQ>0){
+    if(inSub()&&P.eyeWater){const d=new THREE.Vector3();camera.getWorldDirection(d);const c=camera.position;dlAdd(c.x+d.x*5,c.y+d.y*5,c.z+d.z*5,0xfff0c8,13,1.1)}
     const s=inv[slot];if(s&&s.id<NB&&LIGHT[s.id]>0&&!dead)dlAdd(P.p.x,P.p.y+1.3,P.p.z,s.id===MCRYST?0x90d8ff:s.id===ARCANE?0xc090ff:0xffd090,LIGHT[s.id]*.75,.9);
     for(const b of bolts)if(b.g)dlAdd(b.g.position.x,b.g.position.y,b.g.position.z,b.S&&b.S.col||0xffffff,7,1.1);
     for(const o of wispOrbs)if(o.m)dlAdd(o.m.position.x,o.m.position.y,o.m.position.z,0x80c8ff,4.5,.8);

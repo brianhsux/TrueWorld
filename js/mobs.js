@@ -83,6 +83,7 @@ const MOBDEF={
     face:faceTex(x=>{px8(x,'#9a5044',[[0,0,8,8]]);px8(x,'#ffd860',[[1,2],[6,2]]);px8(x,'#5a2420',[[2,4,4,3]]);px8(x,'#f0e8d8',[[1,5],[6,5],[1,6],[6,6]]);px8(x,'#2a0e0c',[[3,5],[4,5]])}),
     drops:[[PORK,1,3],[LEATHER,0,2]],sound:[130,80],why:'被緋紅野豬撞飛了'},
   mslime:{name:'熔岩史萊姆',hp:18,w:1,h:1,speed:3.4,hostile:1,dmg:4,body:0x5a1a0c,slime:1,fire:1,drops:[[GLOWDUST,0,2],[SLIMEBALL,0,1],[POWDER,0,1]],sound:[220,120],why:'被熔岩史萊姆壓扁了'},
+  kraken:{name:'海怪',hp:240,w:2.2,h:2.6,speed:2.5,hostile:1,boss:1,swim:1,dmg:10,body:0x7a3a5e,drops:[],sound:[60,38],why:'被海怪擊倒了'},
   ebeast:{name:'回聲獸',hp:150,w:1.1,h:2.75,speed:4.3,hostile:1,dmg:13,body:0x2a6a7c,skin:0x3a8494,pants:0x1c4a58,face:faceTex(x=>{px8(x,'#2f7080',[[0,0,8,8]]);px8(x,'#1c4a58',[[0,0,8,2],[1,3,2,1],[5,3,2,1]]);px8(x,'#07181e',[[1,5,6,2]]);px8(x,'#4ff0e0',[[1,5,1,1],[3,5,1,1],[5,5,1,1],[2,6,1,1],[4,6,1,1],[6,6,1,1]])}),scale:1.4,drops:[[ESHARD,3,5],[DIAMOND,1,2]],sound:[70,40],why:'被回聲獸擊倒了'},
   vslime:{name:'虛空泡泡',hp:24,w:1,h:1,speed:3.6,hostile:1,dmg:5,body:0x7a5cd8,slime:1,drops:[[VSHD,0,1],[SLIMEBALL,0,1]],sound:[420,240],why:'被虛空泡泡壓扁了'},
   ashkin:{name:'灰燼住民',hp:24,w:.6,h:1.9,speed:1.6,fire:1,body:0x6a5040,skin:0xc89a80,pants:0x3a2a24,
@@ -276,6 +277,10 @@ function buildMob(type){
     const cl=new THREE.Group(),cr=new THREE.Group();cl.position.set(-.34,.26,.2);cr.position.set(.34,.26,.2);b.add(cl,cr);B(.16,.12,.2,dk,0,0,.1,cl);B(.16,.12,.2,dk,0,0,.1,cr);P2.claws=[cl,cr];
     for(let i=0;i<3;i++)for(const s of[-1,1]){const p=pivot(0,.14,0);p.rotation.y=Math.PI/2;b.add(p);p.position.set(s*.3,.14,-.12+i*.12);B(.2,.04,.04,dk,s*.08,-.04,0,p);legs.push(p)}
     const hp=pivot(0,.3,.1);P2.head=hp;headM(.01,.01,.01,D,m,0,0,0,hp)}
+  else if(type==='kraken'){const dk=mat(0x54223e),ey=new THREE.MeshBasicMaterial({color:0xffe060}),pu=new THREE.MeshBasicMaterial({color:0x101010}),sk=mat(0xe0a0b8);mats.push(dk,sk);boxM(1.7,1.5,1.7,m,0,1.5,0,root);boxM(1.4,.7,1.4,m,0,2.5,-.15,root);boxM(.9,.4,.9,dk,0,3,-.25,root);boxM(1.9,.4,1.9,dk,0,.75,0,root);
+    for(const s of[-1,1]){boxM(.44,.44,.1,ey,.45*s,1.6,.86,root);boxM(.14,.36,.06,pu,.45*s,1.6,.92,root);boxM(.5,.14,.12,dk,.45*s,1.88,.88,root)}boxM(.36,.3,.3,dk,0,1.05,.9,root);
+    for(let i=0;i<8;i++){const a=i/8*6.28+.4,h=new THREE.Group();h.position.set(Math.sin(a)*.8,.7,Math.cos(a)*.8);h.rotation.y=a;root.add(h);const p=new THREE.Group();h.add(p);boxM(.38,.38,1.1,m,0,0,.5,p);boxM(.28,.06,.9,sk,0,-.2,.5,p);const q=new THREE.Group();q.position.z=1;q.rotation.x=.5;p.add(q);boxM(.26,.26,1.1,m,0,0,.5,q);boxM(.18,.05,.9,sk,0,-.14,.5,q);boxM(.16,.16,.7,dk,0,.08,1.3,q);legs.push(p)}
+    const hp=pivot(0,1.5,0);P2.head=hp}
   else if(type==='octopus'){const ey=mat(0x101010);mats.push(ey);boxM(.5,.5,.5,m,0,.55,-.05,root);boxM(.44,.16,.44,m,0,.28,0,root);boxM(.08,.1,.06,ey,-.14,.48,.22,root);boxM(.08,.1,.06,ey,.14,.48,.22,root);
     for(let i=0;i<8;i++){const a=i/8*6.28,p=pivot(Math.cos(a)*.18,.22,Math.sin(a)*.18);p.rotation.y=-a;boxM(.08,.08,.4,m,0,-.05,.2,p);legs.push(p)}P2.legs=legs;
     const hp=pivot(0,.5,.2);P2.head=hp;headM(.01,.01,.01,D,m,0,0,0,hp)}
@@ -485,7 +490,7 @@ function tickMobs(dt){
       if(D.swim&&!inWat){want=0;face=mb.yaw;mb.dryT=(mb.dryT||0)+dt;if(mb.ground&&Math.random()<dt*2){mb.v.y=4;mb.v.x=(Math.random()-.5)*3;mb.v.z=(Math.random()-.5)*3}if(mb.dryT>6){mb.dryT=4;hurtMob(mb,1,null)}}
       else{if(mb.turnT<=0){mb.turnT=1+Math.random()*2.5;mb.dir=Math.random()*6.28;mb.ty=(Math.random()-.5)*(D.fly?2.4:1.2)}
         // 蝙蝠被玩家嚇到會飛開；碰到水面以上的魚會往下游
-        if(mb.type==='bat'&&dist<3)mb.dir=Math.atan2(-dx,-dz);if(mb.type==='bee')beeSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='parrot')parrotSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='owl')owlSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='ghost')ghostSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='wisp')wispSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='warden')wardenSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='mspider')mspiderSteer(mb,dt,dist);if(mb.type==='jelly')jellySteer(mb,dt,dist,dx,dy,dz);if(mb.type==='dolphin')dolphinSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='octopus')octSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='shark'){sharkSteer(mb,dt,dist,dx,dy,dz);if(mb.R.tail)mb.R.tail.rotation.y=Math.sin(performance.now()/250)*.35}if(D.swim&&getBlock(Math.floor(p.x),Math.floor(p.y+.6),Math.floor(p.z))!==WATER)mb.ty=-1;
+        if(mb.type==='bat'&&dist<3)mb.dir=Math.atan2(-dx,-dz);if(mb.type==='bee')beeSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='parrot')parrotSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='owl')owlSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='ghost')ghostSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='wisp')wispSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='warden')wardenSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='mspider')mspiderSteer(mb,dt,dist);if(mb.type==='jelly')jellySteer(mb,dt,dist,dx,dy,dz);if(mb.type==='dolphin')dolphinSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='octopus')octSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='kraken')krakenSteer(mb,dt,dist,dx,dy,dz);if(mb.type==='shark'){sharkSteer(mb,dt,dist,dx,dy,dz);if(mb.R.tail)mb.R.tail.rotation.y=Math.sin(performance.now()/250)*.35}if(D.swim&&getBlock(Math.floor(p.x),Math.floor(p.y+.6),Math.floor(p.z))!==WATER)mb.ty=-1;
         face=mb.dir;want=D.speed*(mb.spd==null?1:mb.spd);mb.flyY=mb.ty}
       if(mb.R.wings){const f=Math.sin(performance.now()/40)*.9;mb.R.wings[0].rotation.z=f;mb.R.wings[1].rotation.z=-f}}
     if(D.slime){custom=true;mb.hopT=(mb.hopT||0)-dt;const ch=canTarget&&dist<16;

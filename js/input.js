@@ -119,7 +119,7 @@ $('#bsneak').addEventListener('pointerdown',e=>{e.preventDefault();keys.ShiftLef
   b.addEventListener('pointerdown',e=>{e.preventDefault();if(id!==null)return;id=e.pointerId;b.classList.add('on');t=setTimeout(()=>{stop();if(ui===null){dropSelected(true);buzz(20)}},450)});
   b.addEventListener('pointerup',e=>{if(e.pointerId!==id)return;stop();if(ui===null)dropSelected(false)});b.addEventListener('pointercancel',e=>{if(e.pointerId===id)stop()})}
 function touchUI(){const bm=$('#bmode');if(smartTouch){mineMode=0;bm.title='按住挖掘、攻擊';bm.setAttribute('aria-label',bm.title);bm.classList.remove('on')}else{bm.textContent=mineMode?'放':'挖';bm.setAttribute('aria-label',mineMode?'放置模式':'挖掘模式');bm.title=bm.getAttribute('aria-label');bm.classList.toggle('on',!!mineMode)}
-  $('#bfly').hidden=survival();$('#bfly').classList.toggle('on',P.fly);$('#bdown').hidden=!(P.fly||P.riding&&P.riding.balloon)}
+  $('#bfly').hidden=survival();$('#bfly').classList.toggle('on',P.fly);$('#bdown').hidden=!(P.fly||P.riding&&(P.riding.balloon||P.riding.sub))}
 $('#bfly').addEventListener('pointerdown',e=>{e.preventDefault();if(survival())return;P.fly=!P.fly;P.v.y=0;toast(P.fly?'飛行模式：開':'飛行模式：關');touchUI()});
 $('#bmode').addEventListener('pointerdown',e=>{e.preventDefault();if(smartTouch){digDown(e);return}mineMode^=1;touchUI();toast(mineMode?'點一下：放置、使用、吃東西':'按住畫面：挖掘')});
 $('#bmenu').addEventListener('pointerdown',e=>{e.preventDefault();setUI('menu')});

@@ -14,6 +14,7 @@ function column(x,z){
   if(bio==='desert'&&hum<-.2){bio='badlands';const mz=fbm(N.b,x/70+40,z/70-90,3);if(mz>0&&h>SEA+1){const t=clamp((mz)*3,0,1);h=Math.min(63,Math.max(h,Math.round(h+t*26)>>2<<2))}}
   if(bio==='taiga'&&temp<-.55&&hum>.12)bio='icespike';
   if(bio==='plains'){if(sw>=.5)bio='swamp';else if(hum>.1&&temp>-.02)bio='jungle';else if(hum<-.3&&temp<-.05)bio='cherry'}
+  if(h<=SEA-4)h-=trenchDrop(x,z,h);
   return{h,bio,temp,hills,hum}}
 function cave(x,y,z,h){
   if(y<2||(h>SEA+3?y>h:y>h-6))return false;
@@ -106,7 +107,7 @@ function gen(cx,cz){
       for(let dy=th-1;dy<=th+1;dy++){const rad=dy===th+1?2:3;for(let dz=-rad;dz<=rad;dz++)for(let dx=-rad;dx<=rad;dx++){if(dx*dx+dz*dz>rad*rad+(dy===th?2:0))continue;if(dy===th-1&&dx*dx+dz*dz<3)continue;put(wx+dx,h+dy,wz+dz,PINKLEAF,0)}}}
     else if((c.bio==='desert'||c.bio==='badlands'&&h<=SEA+9)&&r<.006){const th=1+(hv*3|0);for(let y=1;y<=th;y++)put(wx,h+y,wz,CACTUS,1)}
   }
-  geode(ch);dungeon(ch);village(ch);treasure(ch);temple(ch);stronghold(ch);shipwreck(ch);mineshaft(ch);skyIsland(ch);oceanRuin(ch);hotSpring(ch);treehouse(ch);igloo(ch);outpost(ch);sussand(ch);lushCave(ch);caveDress(ch);volcano(ch);shroomIsle(ch);lighthouse(ch);witchHut(ch);windmill(ch);statue(ch);quicksand(ch);geyserGen(ch);arcRuin(ch);trialRoom(ch)}
+  geode(ch);dungeon(ch);village(ch);treasure(ch);temple(ch);stronghold(ch);shipwreck(ch);mineshaft(ch);skyIsland(ch);oceanRuin(ch);hotSpring(ch);treehouse(ch);igloo(ch);outpost(ch);sussand(ch);lushCave(ch);caveDress(ch);krakenGen(ch);volcano(ch);shroomIsle(ch);lighthouse(ch);witchHut(ch);windmill(ch);statue(ch);quicksand(ch);geyserGen(ch);arcRuin(ch);trialRoom(ch)}
   const e=edits.get(K(cx,cz));if(e)for(const[i,b]of e)d[i]=b;
   for(let i=0;i<VOL;i++)if(LIGHT[d[i]])ch.srcs.add(i);
   for(let i=0;i<CSCS;i++){let hh=0;for(let y=H-1;y>=0;y--)if(!TRANSP[d[i+y*CSCS]]){hh=y+1;break}ch.hmap[i]=hh}
