@@ -63,7 +63,7 @@ function village(ch){
 const PROF={
   farmer:{name:'農夫',col:0x8a5a2b,trades:[[[WHEATI,20],[EMERALD,1]],[[EMERALD,1],[BREAD,4]],[[EMERALD,1],[APPLE,4]],[[EMERALD,1],[PORK_C,3]],[[EMERALD,3],[HOE+2,1]],[[EMERALD,1],[SEEDS,8]],[[CARROT,15],[EMERALD,1]],[[EMERALD,1],[BPOTATO,5]],[[EMERALD,1],[TOMATO,4]],[[EMERALD,1],[CORN,4]]]},
   smith:{name:'鐵匠',col:0x3a3a40,trades:[[[COALI,15],[EMERALD,1]],[[IINGOT,4],[EMERALD,1]],[[EMERALD,3],[IPICK,1]],[[EMERALD,4],[ISWORD,1]],[[EMERALD,6],[ARMOR+1,1]],[[EMERALD,8],[DIAMOND,1]],[[EMERALD,6],[PEARL,1]]]},
-  fletcher:{name:'弓箭手',col:0xd6ccb0,trades:[[[STICK,24],[EMERALD,1]],[[STRING,10],[EMERALD,1]],[[EMERALD,1],[ARROW,12]],[[EMERALD,2],[BOW,1]],[[EMERALD,1],[TORCH,10]],[[ROTTEN,24],[EMERALD,1]],[[EMERALD,5],[MAP,1]],[[EMERALD,3],[COMPASS,1]],[[EMERALD,8],[DISC0,1]]]},
+  fletcher:{name:'弓箭手',col:0xd6ccb0,trades:[[[STICK,24],[EMERALD,1]],[[STRING,10],[EMERALD,1]],[[EMERALD,1],[ARROW,12]],[[EMERALD,2],[BOW,1]],[[EMERALD,1],[TORCH,10]],[[ROTTEN,24],[EMERALD,1]],[[EMERALD,5],[MAP,1]],[[EMERALD,3],[COMPASS,1]],[[EMERALD,8],[DISC0,1]],[[EMERALD,5],[RAIDS,1]]]},
   fisher:{name:'漁夫',col:0x3a6a8a,trades:[[[FISH,8],[EMERALD,1]],[[EMERALD,2],[FROD,1]],[[F_CARP,6],[EMERALD,1]],[[F_SALMON,3],[EMERALD,2]],[[F_CLOWN,3],[EMERALD,3]],[[F_TUNA,1],[EMERALD,3]],[[F_EEL,1],[EMERALD,5]],[[F_GOLD,1],[EMERALD,16]],[[EMERALD,1],[KELP,6]]]}};
 const PROFS=Object.keys(PROF);
 function spawnVillager(x,y,z,home){const mb=spawnMob('villager',x,y,z);mb.prof=PROFS[Math.random()*PROFS.length|0];mb.home=home;mb.R.mats[0].color.setHex(PROF[mb.prof].col);return mb}
@@ -86,16 +86,16 @@ let curTrade=null;
 function countItem(id){let n=0;for(const s of inv)if(s&&s.id===id)n+=s.n;return n}
 function takeItem(id,n){for(let i=35;i>=0&&n>0;i--){const s=inv[i];if(s&&s.id===id){const t=Math.min(s.n,n);s.n-=t;n-=t;if(s.n<=0)inv[i]=null}}}
 /* 每筆交易：[[付出的物品, 數量], [得到的物品, 數量]] */
-function canTrade(t){return countItem(t[0][0])>=t[0][1]}
+function canTrade(t){return countItem(t[0][0])>=tradeCost(t)}
 function openTrade(mb){curTrade=mb;openInv(2);$('#invtitle').textContent=mb.prof==='trader'?'流浪商人':mb.prof==='wizard'?'秘境法師':mb.prof==='elf'?'精靈':'村民（'+PROF[mb.prof].name+'）';mobSound(mb,1)}
 function renderTrade(){
   const box=$('#tradebox');box.hidden=!curTrade;if(!curTrade)return;
   const ic=s=>`<span class="ti">${stackHTML(mkStack(s[0],s[1]),40).replace(/<img/,'<img title="'+iname(s[0])+'"')}${s[1]>1?'':''}</span>`;
-  const h=questRow()+PROF[curTrade.prof].trades.map((t,i)=>`<div class="trow${canTrade(t)?'':' no'}" data-i="${i}">${ic(t[0])}<b>→</b>${ic(t[1])}<small><strong>${iname(t[1][0])}${t[1][1]>1?' ×'+t[1][1]:''}</strong><em>要 ${iname(t[0][0])} ×${t[0][1]}（有 ${countItem(t[0][0])}）</em></small></div>`).join('');
+  const h=questRow()+PROF[curTrade.prof].trades.map((t,i)=>`<div class="trow${canTrade(t)?'':' no'}" data-i="${i}">${ic([t[0][0],tradeCost(t)])}<b>→</b>${ic(t[1])}<small><strong>${iname(t[1][0])}${t[1][1]>1?' ×'+t[1][1]:''}</strong><em>要 ${iname(t[0][0])} ×${tradeCost(t)}（有 ${countItem(t[0][0])}）</em></small></div>`).join('');
   if(box._h!==h)$('#trows').innerHTML=box._h=h}
 function doTrade(i){
   if(!curTrade)return;const t=PROF[curTrade.prof].trades[i];
-  if(!canTrade(t)&&survival()){toast('材料不夠：需要 '+iname(t[0][0])+' ×'+t[0][1]);return}
-  if(survival())takeItem(t[0][0],t[0][1]);
+  if(!canTrade(t)&&survival()){toast('材料不夠：需要 '+iname(t[0][0])+' ×'+tradeCost(t));return}
+  if(survival())takeItem(t[0][0],tradeCost(t));
   const s=mkStack(t[1][0],t[1][1]),l=addItem(s.id,s.n,s.d);if(l>0)spawnItem(s.id,l,P.p.x,P.p.y+1.4,P.p.z,undefined,undefined,undefined,s.d);
   snd('craft');achieve('trade');addXP(2);renderInv()}

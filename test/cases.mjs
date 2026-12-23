@@ -287,6 +287,21 @@ export const cases=[
       setUI('menu');$('#mtabs [data-t=codex]').click();if(!$('#fishes').offsetHeight)bad.push('圖鑑分頁看不到魚');setUI(null);
       inv.fill(null);inv[0]={id:F_GOLD,n:1};inv[1]={id:F_CARP,n:2};inv[2]={id:KELP,n:1};inv[3]={id:TOMATO,n:1};if(!canCook(D_SEA))bad.push('別種魚不能煮海鮮鍋');cookDone(D_SEA);if(countItem(F_GOLD)!==1||countItem(F_CARP))bad.push('扣魚的順序不對');
       if(!SMELT[F_KOI]||PROF.fisher.trades.some(t=>iname(t[0][0])==='未知物品'||iname(t[1][0])==='未知物品'))bad.push('烤魚或漁夫交易不對');return bad}),'釣魚')}},
+  {name:'村莊保衛戰：三波都打退會有謝禮和折扣，離開或中斷不會卡住',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(()=>{const bad=[];T.calm();T.pad();diff=1;clearMobs();trySpawn=()=>{};tickVillages=()=>{};ready=true;inv.fill(null);inv[0]={id:RAIDS,n:4};slot=0;
+      villages.clear();if(useRaidScroll())bad.push('不在村莊也能用');
+      const gx=Math.floor(P.p.x),gy=Math.floor(P.p.y),gz=Math.floor(P.p.z);batch(()=>{for(let i=-17;i<18;i++)for(let j=-17;j<18;j++){setBlock(gx+i,gy-1,gz+j,GRASS);for(let k=0;k<4;k++)setBlock(gx+i,gy+k,gz+j,AIR)}});
+      const c=[P.p.x,P.p.y,P.p.z];villages.set('t',c);if(useRaidScroll())bad.push('沒有村民也能開始');
+      const V=()=>{for(let i=0;i<4;i++){const m=spawnMob('villager',c[0]+i-2,c[1]+.1,c[2]+2);m.prof='fletcher'}};V();
+      const kill=()=>{for(const m of raid.list.slice())hurtMob(m,999,P.p)};
+      if(!useRaidScroll()||!raid||countItem(RAIDS)!==3||!ST.raidOn)bad.push('保衛戰沒有開始');
+      const before=ents.length;let types=[];for(let w=0;w<3;w++){if(!raid){bad.push('第 '+(w+1)+' 波前就結束了');break}raid.wait=.01;tickRaid(.02);if(!raid.list.length){bad.push('第 '+(w+1)+' 波沒有敵人');break}types.push(...raid.list.map(m=>m.type));
+        const m=raid.list[0];for(let i=0;i<40;i++)tickMobs(.05);if(!$('#bossname').textContent.includes('保衛戰'))bad.push('沒有顯示進度');if($('#bossbar').hidden)bad.push('進度條沒有出現');kill();tickRaid(.02)}
+      if(raid)bad.push('打完三波沒有結束');if(!types.includes('chief'))bad.push('沒有頭目');if(!heroOn()||!achieved.has('raid'))bad.push('沒有成為英雄');if(ents.length<=before)bad.push('沒有謝禮');if(ST.raidOn)bad.push('結束後還記著進行中');
+      const t=PROF.fletcher.trades.find(t=>t[1][0]===RAIDS);if(tradeCost(t)!==3)bad.push('沒有折扣 '+tradeCost(t));ST.heroT=0;if(tradeCost(t)!==5)bad.push('折扣沒有結束');
+      clearMobs();V();useRaidScroll();const x=P.p.x;P.p.x+=80;tickRaid(.02);P.p.x=x;if(raid)bad.push('離開後沒有結束');
+      const n=countItem(RAIDS);clearMobs();V();useRaidScroll();clearRaid();tickRaid(.02);if(countItem(RAIDS)!==n)bad.push('中斷後戰書沒有退回');
+      const vv=spawnMob('villager',c[0]+1,c[1]+.1,c[2]);raid={c,wave:0,wait:0,list:[],max:1,t:0};const b=spawnMob('bandit',c[0]+2,c[1]+.1,c[2]);b.raid=1;const h=vv.hp;raidSteer(b,20);if(!(vv.hp<h))bad.push('強盜不會攻擊村民');clearRaid();ST.raidOn=0;clearMobs();return bad}),'保衛戰')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

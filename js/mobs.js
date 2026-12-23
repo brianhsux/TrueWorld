@@ -155,6 +155,9 @@ const MOBDEF={
   bandit:{name:'強盜',hp:24,w:.6,h:1.9,speed:2.6,hostile:1,dmg:4,body:0x4a4f5e,ranged:1,
     face:faceTex(x=>{px8(x,'#9a9a8e',[[0,0,8,8]]);px8(x,'#2a2a30',[[0,0,8,2],[1,3,2,1],[5,3,2,1]]);px8(x,'#fff',[[1,4],[6,4]]);px8(x,'#222',[[2,4],[5,4]]);px8(x,'#6a6a60',[[3,5,2,2]]);px8(x,'#3a3a3a',[[2,7,4,1]])}),
     drops:[[ARROW,0,3],[EMERALD,0,1]],sound:[260,200],why:'被強盜射倒了'},
+  chief:{name:'強盜頭目',hp:90,w:.8,h:2.35,speed:3,hostile:1,dmg:7,body:0x5e2a2e,scale:1.25,
+    face:faceTex(x=>{px8(x,'#a08a78',[[0,0,8,8]]);px8(x,'#8a1a1a',[[0,0,8,2]]);px8(x,'#fff',[[1,3],[6,3]]);px8(x,'#a01010',[[2,3],[5,3]]);px8(x,'#3a2a20',[[1,5,6,3]]);px8(x,'#d8c8b0',[[3,6,2,1]])}),
+    drops:[[EMERALD,4,8],[DIAMOND,1,2],[RAIDS,0,1]],sound:[150,110],why:'被強盜頭目擊倒了'},
   skeleton:{name:'骷髏',hp:20,w:.6,h:1.9,speed:2.4,hostile:1,dmg:3,body:0xd8d8d0,ranged:1,
     face:faceTex(x=>{px8(x,'#d8d8d0',[[0,0,8,8]]);px8(x,'#222',[[1,3,2,2],[5,3,2,2]]);px8(x,'#555',[[3,5,2,1]]);px8(x,'#333',[[2,6,4,1]]);px8(x,'#bbb',[[2,7],[4,7]])}),
     drops:[[ARROW,0,2],[BONE,0,2],[BOW,0,0]],sound:[700,500],why:'被骷髏射倒了'},
@@ -183,11 +186,11 @@ function buildMob(type){
     for(const[x,z]of[[-.18,.3],[.18,.3],[-.18,-.3],[.18,-.3]]){const p=pivot(x,.4,z);boxM(.2,.4,.2,legM,0,-.2,0,p);legs.push(p)}
     const hp=pivot(0,.72,.5);P2.head=hp;headM(.46,.42,.4,D,type==='sheep'?legM:m,0,0,.15,hp);
     if(type==='pig'){const sn=mat(0xd77f86);mats.push(sn)}}
-  else if(type==='skeleton'||type==='bandit'){
+  else if(type==='skeleton'||type==='bandit'||type==='chief'){
     for(const x of[-.1,.1]){const p=pivot(x,.75,0);boxM(.12,.75,.12,m,0,-.375,0,p);legs.push(p)}
     boxM(.46,.7,.22,m,0,1.1,0,root);const bowM=mat(0x7a5530);mats.push(bowM);
     const arms=[];for(const x of[-.3,.3]){const p=pivot(x,1.38,0);boxM(.12,.12,.65,m,0,-.05,.28,p);arms.push(p)}P2.arms=arms;
-    boxM(.06,.6,.06,bowM,0,0,.62,arms[0]);
+    if(type==='chief'){const st=mat(0xb8bcc8),gd=mat(0xe0b040);mats.push(st,gd);boxM(.07,.07,.9,bowM,0,0,.75,arms[1]);boxM(.08,.46,.3,st,0,.08,1.1,arms[1]);boxM(.6,.16,.34,gd,0,1.4,0,root)}else boxM(.06,.6,.06,bowM,0,0,.62,arms[0]);
     const hp=pivot(0,1.45,0);P2.head=hp;headM(.46,.46,.46,D,m,0,.23,0,hp)}
   else if(type==='dolphin'){const bel=mat(0xc8d4de),eye=mat(0x111111);mats.push(bel,eye);
     boxM(.5,.46,1.1,m,0,.3,0,root);boxM(.4,.12,1,bel,0,.1,0,root);boxM(.22,.18,.32,m,0,.24,.7,root);boxM(.08,.26,.26,m,0,.62,-.05,root);boxM(.5,.06,.2,m,0,.3,-.62,root);boxM(.2,.16,.3,m,0,.3,-.48,root);boxM(.52,.06,.06,eye,0,.38,.42,root)}
@@ -461,6 +464,7 @@ function tickMobs(dt){
     if(mb.type==='pbear'){const r=bearSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}}
     if(mb.type==='cat'){const r=catSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}if(mb.R.tail)mb.R.tail.rotation.x=mb.sit?.9:-.5+Math.sin(performance.now()/300)*.15}
     if((mb.type==='skeleton'||mb.type==='shade')&&!mb.D.boss){const r=catFear(mb);if(r){custom=true;[face,want]=r}}
+    if(mb.raid){const r=raidSteer(mb,dist);if(r){custom=true;[face,want]=r}}
     if(mb.type==='snowg'){const r=snowSteer(mb,dt);if(r){custom=true;[face,want]=r}}
     if(mb.type==='lich'){const r=lichSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}}
     if(mb.type==='irong'||mb.type==='cgolem'){const r=golemSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}}
@@ -504,7 +508,7 @@ function tickMobs(dt){
     else{mb.wanderT-=dt;if(mb.wanderT<=0){mb.wanderT=2+Math.random()*5;mb.move=Math.random()<.55;mb.dir=Math.random()*6.28}
       if(mb.home&&Math.hypot(mb.home[0]-p.x,mb.home[2]-p.z)>16){mb.dir=Math.atan2(mb.home[0]-p.x,mb.home[2]-p.z);mb.move=true}
       face=mb.dir;want=mb.move?D.speed*.55:0;
-      if(D.hostile&&!mb.label&&!mb.post&&daylight>.5&&dist>40&&Math.random()<dt*.05){removeMob(mb);continue}}
+      if(D.hostile&&!mb.label&&!mb.post&&!mb.raid&&daylight>.5&&dist>40&&Math.random()<dt*.05){removeMob(mb);continue}}
     // 轉向
     let dyaw=((face-mb.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;mb.yaw+=dyaw*Math.min(1,dt*6);
     const fx=Math.sin(mb.yaw),fz=Math.cos(mb.yaw);
@@ -559,6 +563,7 @@ function hurtMob(mb,n,from){if(mb.type==='squid'&&!mb.dead)squidInk(mb);if(mb.ty
   if(!mb.D.hostile&&mb.type!=='wolf'&&mb.type!=='pbear')mb.panic=5;if(mb.type==='pbear'){mb.angry=1;mb.calmT=20;for(const o of mobs)if(o.type==='pbear'&&o!==mb&&o.p.distanceTo(mb.p)<12&&!o.baby){o.angry=1;o.calmT=20}}
   if(mb.hp<=0){mb.dead=.6;if(mb.type==='mimic')mimicLoot(mb);if(mb.type==='raccoon')raccoonLoot(mb);if(mb.type==='treant'&&from)achieve('treant');if(mb.type==='ginger'&&from)achieve('ginger');if(from&&mb.D.hostile)ST.kills++;if(mb.type==='slime'){const n=2+(Math.random()*2|0);for(let i=0;i<n;i++)spawnMob('slimelet',mb.p.x+(Math.random()-.5),mb.p.y+.3,mb.p.z+(Math.random()-.5))}if(mb.D.hostile&&from)achieve(from.arrow?'archer':'firstkill');
     if(from&&mb.type!=='villager')spawnXP(mb.p.x,mb.p.y+.5,mb.p.z,mb.D.hostile?(bloodMoon?12:5):1+Math.random()*2);
+    if(mb.type==='bandit'&&!mb.raid&&from&&survival()&&Math.random()<.2)spawnItem(RAIDS,1,mb.p.x,mb.p.y+.5,mb.p.z);
     if(survival()&&!mb.baby)for(const[id,a,b]of mb.D.drops){const c=id===BOW?(Math.random()<.08?1:0):a+Math.floor(Math.random()*(b-a+1));if(c>0)spawnItem(id,c,mb.p.x,mb.p.y+.5,mb.p.z)}}}
 function attackMob(mb){
   const s=inv[slot],it=s&&IT[s.id];let dmg=(it&&it.dmg?it.dmg:1)+enchOf(s,'sharp')*1.25;
