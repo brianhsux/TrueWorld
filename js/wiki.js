@@ -10,7 +10,7 @@ const wkBoxes=()=>[['地下遺跡和礦坑的箱子',LOOT],['異界堡壘的箱�
 function wkBuild(){if(wkM)return wkM;const M=wkM=new Map(),g=id=>{let e=M.get(id);if(!e)M.set(id,e={rc:[],use:new Set(),get:new Map(),how:[]});return e},add=(id,kind,txt)=>{const G=g(id).get;let s=G.get(kind);if(!s)G.set(kind,s=new Set());s.add(txt)};
   RECIPES.forEach((r,i)=>{g(r.out).rc.push(i);for(const id of needOf(r).keys())g(id).use.add(r.out)});
   for(const k in SMELT){const a=+k,b=SMELT[k];add(b,'熔爐',iname(a));g(a).use.add(b)}
-  for(const k in DISH){const a=+k;for(const[id]of DISH[k].need)g(id).use.add(a);g(a).how.push('用料理鍋煮：'+DISH[k].need.map(([id,n])=>iname(id)+'×'+n).join('、'))}
+  for(const k in DISH){const a=+k;if(DISH[k].oven){g(a).how.push('在石窯裡烤，放的配料決定是哪一種披薩');continue}for(const[id]of DISH[k].need)g(id).use.add(a);g(a).how.push('用料理鍋煮：'+DISH[k].need.map(([id,n])=>iname(id)+'×'+n).join('、'))}
   for(const[a,n,b,m,c]of ALCH_R){add(b,'煉金台',iname(a)+'×'+n+'（法力 '+c+'）');g(a).use.add(b)}
   for(const k in POTIONS){const a=POTIONS[k].ing;add(+k,'釀造台','水瓶＋'+iname(a));g(a).use.add(+k)}
   for(const t in MOBDEF){const D=MOBDEF[t];for(const[id]of D.drops||[])if(id!=null)add(id,D.hostile?'打倒怪物':'生物',D.name)}

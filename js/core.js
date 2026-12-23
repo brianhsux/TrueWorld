@@ -213,6 +213,7 @@ const ROAD=1226,ROADL=1227,ROADX=1229;defB(ROAD,'柏油路',[396,396,396],{hard:
 const ARCAB=1231;defB(ARCAB,'遊戲機台',[401,401,401],{transp:1,hard:1,tool:'axe',light:7,shape:'arcab'});
 const GASHA=1232;defB(GASHA,'扭蛋機',[403,403,403],{transp:1,hard:1,tool:'pick',shape:'gasha'});const DOLL=1233;defB(DOLL,'玩偶',[405,405,405],{transp:1,hard:.3,shape:'doll'});
 const SOCG=1234;defB(SOCG,'足球門',[406,406,406],{transp:1,solid:0,hard:.6,tool:'axe',shape:'socg'});
+const PZOVEN=1235;defB(PZOVEN,'石窯',[409,407,407],{transp:1,hard:1.6,tool:'pick',light:8,shape:'pzoven'});
 const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
 for(let b=0;b<NB;b++){const d=BL[b];if(!d){if(b<256)SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
 AOQ[SPAWNER]=0;AOQ[ICE]=0;
@@ -312,7 +313,7 @@ defI(SNOWBALL,'雪球',{art:'snowball',stack:16});
 defI(FRAME,'物品展示框',{art:'frame'});
 defI(SHARD,'紫水晶碎片',{art:'shard'});
 defI(SPYGLASS,'望遠鏡',{art:'spyglass',stack:1});
-const FOOTB=581;defI(FOOTB,'足球',{art:'sball',stack:1});const PAVER=580;defI(PAVER,'鋪路滾筒',{art:'paver',stack:1});const SNBD=579;defI(SNBD,'滑雪板',{art:'snbd',stack:1,col:[70,84,110],armor:{slot:3,pts:1},dur:260});const FLOUR=578;defI(FLOUR,'麵粉',{art:'flour'});const WGUN=577;defI(WGUN,'水槍',{art:'wgun',stack:1,dur:240});const BUGGY=576;defI(BUGGY,'越野車',{art:'buggy',stack:1});const BOWL=575;defI(BOWL,'保齡球',{art:'bwball',stack:1});const SKATE=574;defI(SKATE,'冰刀鞋',{art:'skate',stack:1,col:[236,238,244],armor:{slot:3,pts:1},dur:260});const CBALL=573;defI(CBALL,'砲彈',{art:'cball'});const GRAP=572;defI(GRAP,'鉤爪',{art:'grap',stack:1});const RCTL=571;defI(RCTL,'遙控器',{art:'rctl',stack:1});const ECAM=570;defI(ECAM,'生態相機',{art:'ecam',stack:1});const GCLUB=569;defI(GCLUB,'高爾夫球桿',{art:'golf',stack:1});const SYRUP=567,PANCAKE=568;defI(SYRUP,'楓糖漿',{art:'syrup',food:4,sat:1,stack:16});defI(PANCAKE,'楓糖鬆餅',{art:'pancake',food:11,sat:1.3});
+const CHEESE=582;defI(CHEESE,'起司',{art:'cheese',food:3,sat:2});const PIZA=583;[['瑪格麗特披薩',7,8],['田園披薩',7,9],['海鮮披薩',8,9],['烤肉披薩',9,10],['海陸披薩',9,11],['豪華披薩',11,13]].forEach(([n,f,s],i)=>defI(PIZA+i,n,{art:'pizza',food:f,sat:s,pz:i}));const FOOTB=581;defI(FOOTB,'足球',{art:'sball',stack:1});const PAVER=580;defI(PAVER,'鋪路滾筒',{art:'paver',stack:1});const SNBD=579;defI(SNBD,'滑雪板',{art:'snbd',stack:1,col:[70,84,110],armor:{slot:3,pts:1},dur:260});const FLOUR=578;defI(FLOUR,'麵粉',{art:'flour'});const WGUN=577;defI(WGUN,'水槍',{art:'wgun',stack:1,dur:240});const BUGGY=576;defI(BUGGY,'越野車',{art:'buggy',stack:1});const BOWL=575;defI(BOWL,'保齡球',{art:'bwball',stack:1});const SKATE=574;defI(SKATE,'冰刀鞋',{art:'skate',stack:1,col:[236,238,244],armor:{slot:3,pts:1},dur:260});const CBALL=573;defI(CBALL,'砲彈',{art:'cball'});const GRAP=572;defI(GRAP,'鉤爪',{art:'grap',stack:1});const RCTL=571;defI(RCTL,'遙控器',{art:'rctl',stack:1});const ECAM=570;defI(ECAM,'生態相機',{art:'ecam',stack:1});const GCLUB=569;defI(GCLUB,'高爾夫球桿',{art:'golf',stack:1});const SYRUP=567,PANCAKE=568;defI(SYRUP,'楓糖漿',{art:'syrup',food:4,sat:1,stack:16});defI(PANCAKE,'楓糖鬆餅',{art:'pancake',food:11,sat:1.3});
 defI(HONEY,'蜂蜜瓶',{art:'honey',food:6,sat:1.2,stack:16});
 defI(SHIELD,'盾牌',{art:'shield',stack:1,dur:200});
 defI(COMPASS,'指南針',{art:'compass',stack:1});
@@ -340,7 +341,7 @@ const isPlant=b=>{const s=BL[b]&&BL[b].shape;return s==='cross'||s==='torch'||s=
 const FUEL={[COALI]:40,[CHARCOAL]:40,[LOG]:7.5,[PLANKS]:7.5,...Object.fromEntries(Object.keys(WOODOF).map(i=>[i,7.5])),[CRAFT]:7.5,[CHEST]:7.5,[STICK]:2.5,[SAPLING]:2.5,[LBUCKET]:100};
 /* 燒完會留下容器的燃料 */
 const FUEL_LEFT={[LBUCKET]:BUCKET};
-const SMELT={[IRON]:IINGOT,[GOLD]:GINGOT,[SAND]:GLASS,[COBBLE]:STONE,[LOG]:CHARCOAL,...Object.fromEntries(Object.keys(WOODOF).filter(i=>WOODOF[i]===LOG).map(i=>[i,CHARCOAL])),[PORK]:PORK_C,[MUTTON]:MUTTON_C,[FISH]:FISH_C,[CACTUS]:DYE+3,[CHICKEN]:CHICKEN_C,[BEEF]:STEAK,[POTATO]:BPOTATO};
+const SMELT={[IRON]:IINGOT,[GOLD]:GINGOT,[SAND]:GLASS,[COBBLE]:STONE,[LOG]:CHARCOAL,...Object.fromEntries(Object.keys(WOODOF).filter(i=>WOODOF[i]===LOG).map(i=>[i,CHARCOAL])),[PORK]:PORK_C,[MUTTON]:MUTTON_C,[FISH]:FISH_C,[CACTUS]:DYE+3,[CHICKEN]:CHICKEN_C,[BEEF]:STEAK,[POTATO]:BPOTATO,[MILK]:CHEESE};
 const SMELT_T=5;
 const isBlock=id=>(id>0&&id<256||id>=1024)&&!!BL[id];
 const iname=id=>isBlock(id)?BL[id].name:IT[id]?IT[id].name:'未知物品';
