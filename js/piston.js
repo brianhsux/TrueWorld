@@ -12,6 +12,6 @@ function pistonUpdate(x,y,z){const[dx,dy,dz]=pistonDir(x,y,z),fx=x+dx,fy=y+dy,fz
       meta.set(MK(fx,fy,fz),meta.get(MK(x,y,z))??5);setBlock(fx,fy,fz,PHEAD)});snd('dig');if(line.length)achieve('piston')}
   else if(!on&&out){setBlock(fx,fy,fz,AIR);meta.delete(MK(fx,fy,fz));snd('place')}}
 /* 活塞頭的形狀：朝外那面是一片木板，中間一根桿子連回活塞 */
-function pheadParts(m){const n=FD[m==null?5:m].n,t=BL[PHEAD].faces[0],r=BL[LOG].faces[1],P=[],R=[];
+function pheadParts(m){const n=(FD[m]||FD[5]).n,t=BL[PHEAD].faces[0],r=BL[LOG].faces[1],P=[],R=[];
   for(let i=0;i<3;i++){const v=n[i];if(v>0){P.push(.75,1);R.push(0,.75)}else if(v<0){P.push(0,.25);R.push(.25,1)}else{P.push(0,1);R.push(.375,.625)}}
   return[[P[0],P[2],P[4],P[1],P[3],P[5],t],[R[0],R[2],R[4],R[1],R[3],R[5],r]]}

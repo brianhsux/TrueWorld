@@ -323,6 +323,8 @@ tile(409,(x,y,r)=>{const a=x-7.5,b=y-14.5;if(y<2||(y<6&&Math.abs(a)>1.8)&&Math.h
 tile(410,(x,y,r)=>J(x%8===0?[78,88,98]:x%8===7?[34,40,48]:[52,60,70],r,.06));
 tile(411,(x,y,r)=>x===0||x===15||y===0||y===15?[60,66,74]:J([255,238,178],r,.04));
 tile(412,(x,y,r)=>x===0||x===15||y===0||y===15?[60,66,74]:J([188,196,194],r,.05));
+tile(413,(x,y,r)=>{if(x<1||x>14||y<1||y>14)return J([150,104,58],r,.1);const fork=x>=3&&x<=5&&y>=3&&y<=11&&(y>5&&x===4||y<=5&&(x!==4||y===5)),spoon=(x===11&&y>6&&y<=11)||(Math.abs(x-11)<=1&&y>=3&&y<=6&&!(Math.abs(x-11)===1&&(y===3||y===6)));if(fork||spoon)return[250,246,230];if(x===7||x===8)return y===4||y===7||y===10?[255,214,90]:[44,58,50];if(y===13&&x>3&&x<12)return[240,140,120];return J([40,54,46],r,.08)});
+tile(414,(x,y,r)=>((x>>1)+(y>>1))&1?J([244,240,230],r,.03):J([206,66,58],r,.05));
 tile(408,(x,y,r)=>{const h=Math.abs(x-7.5)*.9+(15-y)*.75+Math.sin(x*1.9)*2;return h<4?[255,240,150]:h<7?[255,176,50]:h<10?[232,92,30]:h<12?[120,40,20]:[30,18,16]});
 tile(401,(x,y,r)=>{if(x<1||x>14||y<1||y>14)return[24,26,40];const I=[[4,3],[11,3],[5,4],[10,4],[4,5],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],[3,6],[4,6],[6,6],[7,6],[8,6],[9,6],[11,6],[12,6],[3,7],[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],[11,7],[12,7],[3,8],[5,8],[10,8],[12,8],[6,9],[9,9]];if(I.some(q=>q[0]===x&&q[1]===y))return[120,250,140];if(y===12&&x>5&&x<10||y===11&&(x===7||x===8))return[90,190,255];return y%2?[14,18,42]:[20,26,56]});
 tile(402,(x,y,r)=>{const k=(x+y)>>2&3;return J([[232,72,60],[244,196,60],[72,168,240],[160,96,232]][k],r,.05)});
@@ -589,7 +591,7 @@ function iconURL(id,s=48){
   const key=id+'@'+s;if(iconCache.has(key))return iconCache.get(key);
   const cv=document.createElement('canvas');cv.width=cv.height=s;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
   if(isBlock(id)&&BL[id].shape==='torch'){const t=FACES[id][0];c.drawImage(atlas,(t%AW)*16+4,(t/AW|0)*16+4,8,12,s*.25,s*.1,s*.5,s*.8)}
-  else if(isBlock(id)&&(BL[id].shape==='cross'||BL[id].shape==='wire'||BL[id].shape==='lever'||BL[id].shape==='park'||BL[id].shape==='logic'||BL[id].shape==='radio'||BL[id].shape==='cannon'||BL[id].shape==='gift'||BL[id].shape==='keypad'||BL[id].shape==='count'||BL[id].shape==='pinset'||['fwbox','wheel','wmill','mill','arcab','gasha','doll','socg','pzoven','lpost','lhead'].includes(BL[id].shape)||BL[id].shape==='door'||BL[id].shape==='ladder'||BL[id].shape==='vine'||BL[id].shape==='rail'||BL[id].shape==='pane')){const t=FACES[id][0];c.drawImage(atlas,(t%AW)*16,(t/AW|0)*16,16,16,s*.08,s*.08,s*.84,s*.84)}
+  else if(isBlock(id)&&(BL[id].shape==='cross'||BL[id].shape==='wire'||BL[id].shape==='lever'||BL[id].shape==='park'||BL[id].shape==='logic'||BL[id].shape==='radio'||BL[id].shape==='cannon'||BL[id].shape==='gift'||BL[id].shape==='keypad'||BL[id].shape==='count'||BL[id].shape==='pinset'||['fwbox','wheel','wmill','mill','arcab','gasha','doll','socg','pzoven','lpost','lhead','dsign','dtab'].includes(BL[id].shape)||BL[id].shape==='door'||BL[id].shape==='ladder'||BL[id].shape==='vine'||BL[id].shape==='rail'||BL[id].shape==='pane')){const t=FACES[id][0];c.drawImage(atlas,(t%AW)*16,(t/AW|0)*16,16,16,s*.08,s*.08,s*.84,s*.84)}
   else if(isBlock(id)&&(BL[id].shape==='fence'||BL[id].shape==='gate'||BL[id].shape==='stair'||BL[id].shape==='wall')){const t=FACES[id][1],sx=(t%AW)*16,sy=(t/AW|0)*16,k=s/16,R=(x,y,w,h)=>c.drawImage(atlas,sx+x,sy+y,w,h,x*k,y*k,w*k,h*k);
     if(BL[id].shape==='stair'){R(1,1,7,7);R(1,8,14,7)}
     else if(BL[id].shape==='wall'){R(5,1,6,14);R(0,4,5,11);R(11,4,5,11)}
