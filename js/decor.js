@@ -35,7 +35,7 @@ function decorMesh(d){const g=new THREE.Group();
   else if(d.type==='banner')bannerMesh(d,g);
   else if(d.type==='scare')scareMesh(d,g);
   else if(d.type==='furn')furnMesh(d,g);
-  else{d.tex=paintTex(d.seed,d.w);const m=new THREE.Mesh(new THREE.PlaneGeometry(d.w,1),new THREE.MeshLambertMaterial({map:d.tex}));g.add(m);
+  else{d.tex=paintTex(d.seed,d.w,d.text);const m=new THREE.Mesh(new THREE.PlaneGeometry(d.w,1),new THREE.MeshLambertMaterial({map:d.tex}));g.add(m);
     const back=new THREE.Mesh(new THREE.BoxGeometry(d.w,1,.04),postMat);back.position.z=-.025;g.add(back)}
   // 位置：牆上的貼在方塊面前；地上的立在格子中央
   if(d.floor){g.position.set(d.x+.5,d.y+.55,d.z+.5);g.rotation.y=d.rot*Math.PI/2}
