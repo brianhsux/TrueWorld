@@ -121,7 +121,7 @@ function tickMining(dt){
 
 /* 右鍵：使用工作台、吃東西、放置方塊 */
 function useAction(){
-  if(dead)return;
+  if(dead||ftbTap())return;
   const h=ray(reach()),s=inv[slot];if(s&&s.id===EDWAND){useEditor();return}if(s&&s.id===ECAM){ecoUse();return}if(s&&s.id===GRAP){grpUse();return}if(s&&s.id===WGUN){wguTrig();return}if(s&&s.id===PAVER){rodUse();return}
   const mh=mobRay(4);
   if(mh&&(!h||mh.t<h.t)&&!(copGuest()&&mh.mob.type!=='villager')){const mb=mh.mob;
@@ -240,7 +240,7 @@ function useAction(){
   if(h&&h.b===NOTE&&!(keys.ShiftLeft||keys.ShiftRight)&&useNote(h))return;
   if(h&&h.b===DAYSEN){toggleDaySensor(h.x,h.y,h.z);return}
   if(h&&isPark(h.b)){pkBoard(MK(h.x,h.y,h.z),-1);swing();return}
-  if(s&&s.id===BOWL){bwlThrow();return}if(h&&h.b===PINSET&&!sneaking()){bwlUse(h);return}if(h&&h.b===FWBOX&&!sneaking()){fwkUse(h);swing();return}if(h&&pwgIs(h.b)&&!sneaking()){pwgUse(h);swing();return}if(h&&h.b===MILLB&&!sneaking()){milUse(h);return}if(h&&h.b===ARCAB&&!sneaking()){arcUse();swing();return}if(h&&h.b===GASHA&&!sneaking()){gshUse(h);swing();return}if(h&&h.b===DOLL&&!(sneaking()&&s&&isBlock(s.id))){dolUse(h);swing();return}
+  if(h&&h.b===SOCG&&!sneaking()){ftbUse(h);swing();return}if(s&&s.id===FOOTB){ftbThrow();return}if(s&&s.id===BOWL){bwlThrow();return}if(h&&h.b===PINSET&&!sneaking()){bwlUse(h);return}if(h&&h.b===FWBOX&&!sneaking()){fwkUse(h);swing();return}if(h&&pwgIs(h.b)&&!sneaking()){pwgUse(h);swing();return}if(h&&h.b===MILLB&&!sneaking()){milUse(h);return}if(h&&h.b===ARCAB&&!sneaking()){arcUse();swing();return}if(h&&h.b===GASHA&&!sneaking()){gshUse(h);swing();return}if(h&&h.b===DOLL&&!(sneaking()&&s&&isBlock(s.id))){dolUse(h);swing();return}
   if(s&&s.id===GCLUB){glfUse(h);return}if(h&&h.b===GTEE&&!(s&&isBlock(s.id))){toast('拿高爾夫球桿對發球台使用，就能開始');return}
   if(h&&h.b===BGTAB){bgmOpen();swing();return}
   if(h&&(h.b===KEYPAD||h.b===COUNTR)&&!sneaking()){kypUse(h);swing();return}if(h&&h.b===STARPJ&&!sneaking()){csjUse(h);swing();return}if(h&&h.b===GIFTB&&!sneaking()){gftUse(h,s);swing();return}if(h&&(h.b===STOCK||h.b===STOCKF)){sckUse(h);swing();return}
