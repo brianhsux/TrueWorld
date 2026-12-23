@@ -32,8 +32,8 @@ function edPut(n){if(!edQ.length)return;const touched=[];batch(()=>{for(let i=0;
   edTell(J.name+'好了，改了 '+J.n+' 格'+(J.kept?'；有 '+J.kept+' 格不能動，留著沒改':''))}
 /* 轉向 90 度（從上面看順時針）：每種方塊記朝向的方式不一樣 */
 const EDFACE={0:4,4:1,1:5,5:0,2:2,3:3},EDSTAIR={0:2,2:1,1:3,3:0};
-function edTurnMeta(b,m){const B=BL[b],s=B&&B.shape;if(m==null){if(s==='gate')return 1;if(b===ANVIL||b===GRIND)return 1;return m}
-  if(b===DOOR)return m&~3|(m+1&3);if(s==='ladder'||s==='vine'||s==='logic')return m&~3|(m+1&3);if(s==='trap')return m&~3|(m+3&3);if(s==='stair')return m&~3|EDSTAIR[m&3];if(s==='gate'||b===ANVIL||b===GRIND)return m^1;
+function edTurnMeta(b,m){const B=BL[b],s=B&&B.shape;if(m==null){if(s==='gate'||s==='park')return 1;if(b===ANVIL||b===GRIND)return 1;return m}
+  if(b===DOOR)return m&~3|(m+1&3);if(s==='ladder'||s==='vine'||s==='logic')return m&~3|(m+1&3);if(s==='trap')return m&~3|(m+3&3);if(s==='stair')return m&~3|EDSTAIR[m&3];if(s==='gate'||s==='park'||b===ANVIL||b===GRIND)return m^1;
   if(B&&(B.front!=null||b===PISTON||b===OBSV||b===DISP)||EDBOX.has(b)&&b!==HOPPER)return EDFACE[m]??m;return m}
 function edTurn(){const c=edClip;if(!c)return;edClip={w:c.d,d:c.w,h:c.h,L:c.L.map(([x,y,z,b,m])=>[c.d-1-z,y,x,b,edTurnMeta(b,m)])};edTag=''}
 function edCopy(r){const L=[];let n=0;edEach(r,(x,y,z)=>{let b=getBlock(x,y,z);if(EDNEVER.has(b)||b===DOOR&&(y===r.y1||getBlock(x,y+1,z)!==DOOR_TOP)||b===DOOR_TOP&&(y===r.y0||getBlock(x,y-1,z)!==DOOR))b=AIR;if(b)n++;L.push([x-r.x0,y-r.y0,z-r.z0,b,b?meta.get(MK(x,y,z)):undefined])});

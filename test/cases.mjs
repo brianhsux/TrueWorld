@@ -1108,6 +1108,23 @@ export const cases=[
     // 偵測鐵軌
     for(let a=-4;a<=4;a++)for(let b=5;b<=7;b++)put(a,b,AIR);for(let a=-4;a<=4;a++)setBlock(x+a,y,z+6,a===1?DRAIL:RAIL);put(1,7,LAMP);P.p.set(x+.5,y,z+9.5);const c=spawnCart(x-3,y,z+6);c.v=8*(c.dx>0?1:-1);let on=0;for(let i=0;i<90;i++){tickCarts(1/30);tickCircuit(1/30);if(lit(1,7))on++}ck(on>=10&&on<80&&!lit(1,7),'偵測鐵軌 '+on);ck(achieved.has('drail'),'成就 drail');clearCarts();
     meta.set(MK(x+1,y,z+6),1);setBlock(x+1,y,z+6,DRAIL);recompute(x+1,y,z+6);rcScanNow();run(3);ck(!lit(1,7),'車不在了要關掉');return bad}),'電路元件')}},
+{name:'遊樂園：要有空地、坐摩天輪到頂端、木馬帶著轉、鞦韆盪高跳遠、存檔位置、拆掉',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(async()=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};T.calm();trySpawn=()=>{};clearMobs();inv.fill(null);slot=0;let now=1000;pkClock=()=>now;tickCarts=()=>{};
+    const step=(n,d=.05)=>{for(let i=0;i<n;i++){now+=d;tickPark(d)}},[x,y,z]=T.pad();batch(()=>{for(let a=-9;a<=9;a++)for(let b=-9;b<=9;b++){setBlock(x+a,y-1,z+b,STONE);for(let c=0;c<16;c++)setBlock(x+a,y+c,z+b,AIR)}});
+    const lay=(b,m=0)=>{for(const k of[...pkR.keys()]){const r=pkR.get(k);setBlock(r.x,r.y,r.z,AIR);pkDrop(k)}meta.set(MK(x,y,z),m);setBlock(x,y,z,b);rcScanNow();pkScan();return pkR.get(MK(x,y,z))};
+    // 放置
+    setBlock(x+3,y+6,z-4,STONE);inv[0]=mkStack(PKW,1);P.p.set(x+.5,y,z-1.5);P.yaw=0;P.pitch=-.75;T.step(1);const h=ray(reach());if(!h||h.n[1]!==1)bad.push('沒對準地面');else{const tz=h.z;setBlock(x+3,y+6,z-4,AIR);setBlock(x+3,y+6,tz,STONE);useAction();ck(getBlock(h.x,h.y+1,tz)!==PKW,'擋到還能放');setBlock(x+3,y+6,tz,AIR);useAction();ck(getBlock(h.x,h.y+1,tz)===PKW&&!inv[0],'空地放不下去');ck(((meta.get(MK(h.x,h.y+1,tz))|0)&1)===0,'方向');setBlock(h.x,h.y+1,tz,AIR)}
+    for(const m of[0,1]){const r=lay(PKW,m);if(!r){bad.push('沒有摩天輪');continue}P.p.set(x+2.5,y,z+2.5);ck(pkBoard(r.k,-1),'坐不上去');ck(P.p.y<y+1.8,'要從最低的車廂上 '+P.p.y);let top=0;for(let i=0;i<230;i++){step(1,.1);top=Math.max(top,P.p.y);const s=pkSeat(r,P.riding.i),w=new THREE.Vector3(0,-1.15,0);r.g.updateMatrixWorld(true);r.seats[P.riding.i].rotation.z=0;r.seats[P.riding.i].updateMatrixWorld(true);r.seats[P.riding.i].localToWorld(w);if(w.distanceTo(new THREE.Vector3(...s))>.05){bad.push('座位和模型對不上 '+m);break}}
+      ck(top>y+PKHUB+PKFR-2.3,'沒到頂 '+top);ck(achieved.has('wheeltop'),'成就 wheeltop');dirtySave=true;save(true);const sv=JSON.parse(lastSaveTxt).p;ck(Math.abs(sv[1]-y)<.2,'高處存檔 '+(sv[1]-y));dismount();ck(!P.riding&&P.p.y<y+1&&P.p.y>=y-.01,'下來的位置 '+(P.p.y-y))}
+    for(const m of[0,1]){const r=lay(PKC,m);pkBoard(r.k,2);step(2);const y0=P.yaw,p0=P.p.clone();step(1,.1);const mv=P.p.clone().sub(p0),f=new THREE.Vector3(-Math.sin(P.yaw),0,-Math.cos(P.yaw));mv.y=0;ck(mv.length()>.05&&mv.normalize().dot(f)>.97,'木馬沒有往前看 '+m+' '+mv.dot(f));step(30,.1);let d=P.yaw-y0;ck(Math.abs(Math.abs(d)-3.1/13*Math.PI*2)<.1,'視角沒跟著轉 '+d);
+      const s=pkSeat(r,2),w=new THREE.Vector3(0,.3,0);r.g.updateMatrixWorld(true);r.seats[2].localToWorld(w);ck(w.distanceTo(new THREE.Vector3(...s))<.08,'木馬對不上 '+m+' '+w.distanceTo(new THREE.Vector3(...s)));dismount()}
+    let far=0;for(const m of[0,1]){const r=lay(PKS,m);pkBoard(r.k,0);step(60,.02);ck(Math.abs(r.th[0])<.5,'沒推不該盪高');keys.KeyW=true;let mx=0;for(let i=0;i<900;i++){step(1,.02);mx=Math.max(mx,Math.abs(r.th[0]))}ck(mx>1&&mx<1.45,'盪的高度 '+mx);
+      const s=pkSeat(r,0),w=new THREE.Vector3(0,-PKL,0);r.g.updateMatrixWorld(true);r.seats[0].localToWorld(w);ck(w.distanceTo(new THREE.Vector3(...s))<.05,'鞦韆對不上 '+m);
+      for(let i=0;i<300&&!(r.om[0]>2&&r.th[0]>.35);i++)step(1,.02);keys.KeyW=false;P.hp=20;dismount();const a=P.p.clone();for(let i=0;i<150&&pkJump;i++){physics(1/60);tickPark(1/60)}far=Math.max(far,Math.hypot(P.p.x-a.x,P.p.z-a.z));ck(P.hp===20,'摔傷了')}
+    ck(far>=7&&far<16,'跳遠 '+far);ck(achieved.has('swingjump')&&achieved.has('park')&&ST.park.j>=7,'成就 '+JSON.stringify(ST.park));
+    // 準星對著座位也能坐；拆掉底座會下來、模型也不見
+    const r=lay(PKC);const s=pkSeat(r,0);P.p.set(s[0]+2.4*(s[0]>x+.5?1:-1),y,s[2]);const dx=s[0]-P.p.x,dy=s[1]+.25-P.p.y-1.62,dz=s[2]-P.p.z;P.yaw=Math.atan2(-dx,-dz);P.pitch=Math.atan2(dy,Math.hypot(dx,dz));camera.position.set(P.p.x,P.p.y+1.62,P.p.z);camera.rotation.set(P.pitch,P.yaw,0,'YXZ');camera.updateMatrixWorld();useAction();ck(P.riding&&P.riding.park,'看著木馬坐不上去');
+    setBlock(x,y,z,AIR);step(1);ck(!P.riding,'拆掉還坐著');rcScanNow();pkScan();ck(!pkR.size,'模型還在');return bad}),'遊樂園')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

@@ -275,6 +275,10 @@ for(const[t,on]of[[319,0],[322,1]])tile(t,(x,y,r)=>x>=5&&x<=10&&y>=4&&y<=11?(x==
 for(const t of[320,321])tile(t,(x,y,r)=>{if(y>=11)return y===11||y===15||x===0||x===15?J([126,126,130],r,.1):J([176,176,180],r,.1);
   if(t===320)return(x>=3&&x<=5&&y>=4)||(x>=10&&x<=12&&y>=4)?y<6?J([120,250,255],r,.1):J([96,62,50],r,.15):y>=8&&y<=9&&x>5&&x<10?J([70,200,230],r,.1):[0,0,0,0];
   return x>=6&&x<=9&&y>=2?y<5?J([120,250,255],r,.1):J([96,62,50],r,.15):Math.abs(x-7.5)>=3&&Math.abs(x-7.5)<=5&&y>=8?J([70,40,44],r,.15):[0,0,0,0]});
+tile(323,(x,y,r)=>{const d=Math.hypot(x-7.5,y-6),c=[[232,80,80],[250,200,70],[90,190,240],[120,210,120]];if(y>7&&Math.abs(Math.abs(x-7.5)-(y-6)*.45)<.8)return J([110,84,60],r,.1);if(d>4.6&&d<6.4){const k=Math.floor((Math.atan2(y-6,x-7.5)+Math.PI)/Math.PI*4);return J(c[k%4],r,.08)}return d<1.3?J([250,220,110],r,.1):d<5&&(Math.abs(x-7.5)<.6||Math.abs(y-6)<.6||Math.abs(Math.abs(x-7.5)-Math.abs(y-6))<.6)?J([220,220,226],r,.08):[0,0,0,0]});
+tile(324,(x,y,r)=>y<=5&&Math.abs(x-7.5)<=1.5+y*1.25?J((x>>1)%2?[240,232,214]:[222,72,84],r,.06):y===6&&x>0&&x<15?J([250,206,90],r,.1):y>=14?J([170,110,70],r,.1):y>6&&(x===7||x===8)?J([250,206,90],r,.08):y>6&&(x===3||x===12)?J([230,200,120],r,.08):y>=9&&y<=11&&(Math.abs(x-3)<=2||Math.abs(x-12)<=2)?J(x<8?[120,190,235]:[245,160,190],r,.08):[0,0,0,0]);
+tile(325,(x,y,r)=>y<=2&&x>0&&x<15?J([150,100,60],r,.12):y>2&&(Math.abs(x-1-(15-y)*-.02)<1||Math.abs(x-14)<1)?J([130,86,50],r,.12):(x===5||x===10)&&y>2&&y<11?J([214,190,140],r,.08):y>=11&&y<=12&&x>=4&&x<=11?J([226,84,72],r,.08):[0,0,0,0]);
+tile(326,(x,y,r)=>J([120,88,58],r,.12).map(v=>v*(y%5===4?.75:1)));
 tile(303,(x,y,r)=>x%4===1||x%4===2?J(x%4===1?[150,156,166]:[104,110,120],r,.1):y===2||y===13?J([120,126,136],r,.1):[0,0,0,0]);
 tile(280,(x,y,r)=>{const e=Math.min(x,y,15-x,15-y);if(e<1)return J([58,62,72],r,.1);if(e<2)return J([150,156,168],r,.08);if(x>3&&x<12&&y>3&&y<12){const a=(x-4)%3,b=(y-4)%3;return a===2||b===2?[44,40,38]:(x>6&&x<10)&&(y>6&&y<10)?[255,206,92]:J([176,128,74],r,.12)}return J([96,102,116],r,.1)});
 tile(281,(x,y,r)=>{const e=Math.min(x,y,15-x,15-y);if(e<1)return J([58,62,72],r,.1);if(e<2)return J([150,156,168],r,.08);if(e>4)return e===5?[44,40,38]:J([28,26,28],r,.2);return(x+y)%5===0?[214,150,72]:J([96,102,116],r,.1)});
@@ -510,7 +514,7 @@ function iconURL(id,s=48){
   const key=id+'@'+s;if(iconCache.has(key))return iconCache.get(key);
   const cv=document.createElement('canvas');cv.width=cv.height=s;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
   if(isBlock(id)&&BL[id].shape==='torch'){const t=FACES[id][0];c.drawImage(atlas,(t%AW)*16+4,(t/AW|0)*16+4,8,12,s*.25,s*.1,s*.5,s*.8)}
-  else if(isBlock(id)&&(BL[id].shape==='cross'||BL[id].shape==='wire'||BL[id].shape==='lever'||BL[id].shape==='logic'||BL[id].shape==='door'||BL[id].shape==='ladder'||BL[id].shape==='vine'||BL[id].shape==='rail'||BL[id].shape==='pane')){const t=FACES[id][0];c.drawImage(atlas,(t%AW)*16,(t/AW|0)*16,16,16,s*.08,s*.08,s*.84,s*.84)}
+  else if(isBlock(id)&&(BL[id].shape==='cross'||BL[id].shape==='wire'||BL[id].shape==='lever'||BL[id].shape==='park'||BL[id].shape==='logic'||BL[id].shape==='door'||BL[id].shape==='ladder'||BL[id].shape==='vine'||BL[id].shape==='rail'||BL[id].shape==='pane')){const t=FACES[id][0];c.drawImage(atlas,(t%AW)*16,(t/AW|0)*16,16,16,s*.08,s*.08,s*.84,s*.84)}
   else if(isBlock(id)&&(BL[id].shape==='fence'||BL[id].shape==='gate'||BL[id].shape==='stair'||BL[id].shape==='wall')){const t=FACES[id][1],sx=(t%AW)*16,sy=(t/AW|0)*16,k=s/16,R=(x,y,w,h)=>c.drawImage(atlas,sx+x,sy+y,w,h,x*k,y*k,w*k,h*k);
     if(BL[id].shape==='stair'){R(1,1,7,7);R(1,8,14,7)}
     else if(BL[id].shape==='wall'){R(5,1,6,14);R(0,4,5,11);R(11,4,5,11)}
