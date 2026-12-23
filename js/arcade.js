@@ -1,0 +1,68 @@
+'use strict';
+/* 遊戲機台：四個小遊戲，畫面都是 96×120。每個遊戲是 {n:名稱, h:怎麼玩, init, step(G,dt), draw(G,c), press(G,方向)}；
+   方向是 l r u d，按住的狀態在 arcI；G.s 是分數，G.over 結束。最高分在 ST.arc={b:[四個遊戲],d:上次領獎那天} */
+const ARW=96,ARH=120,ARCOL=['#e8483c','#f0902c','#f4d03c','#58c850','#48a8f0','#a060e8','#f078b8'],arcI={l:0,r:0,u:0,d:0};
+let arcK=0,arcG=null,arcRun=false,arcC=null,arcBeep=0;const arcRnd=n=>Math.floor(Math.random()*n);
+const arcSt=()=>ST.arc&&typeof ST.arc==='object'&&Array.isArray(ST.arc.b)?ST.arc:(ST.arc={b:[0,0,0,0],d:0});
+const arcSnd=(a,b,t=.06)=>{if(ac)try{tone(a,b,t,'square',.035)}catch(e){}};
+/* 疊方塊的七種形狀，四個轉向用轉的 */
+const ARCT=[[[0,1],[1,1],[2,1],[3,1]],[[0,0],[0,1],[1,1],[2,1]],[[2,0],[0,1],[1,1],[2,1]],[[1,0],[2,0],[1,1],[2,1]],[[1,0],[2,0],[0,1],[1,1]],[[1,0],[0,1],[1,1],[2,1]],[[0,0],[1,0],[1,1],[2,1]]];
+const arcRot=(p,k)=>k===3?p:p.map(([x,y])=>k===0?[1.5-(y-1.5),x]:[2-y,x]);
+const ARG=[
+{n:'貪食蛇',h:'吃到果子會變長，別撞到牆和自己。金色的果子三分。',win:15,
+ init:()=>({a:[[8,10],[7,10],[6,10]],d:[1,0],q:[],f:[12,10,0],t:0}),
+ food(G){let f;do f=[arcRnd(16),arcRnd(20)];while(G.a.some(p=>p[0]===f[0]&&p[1]===f[1]));G.f=[f[0],f[1],Math.random()<.18?1:0]},
+ press(G,k){const v={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]}[k],o=G.q.length?G.q[G.q.length-1]:G.d;if(G.q.length<3&&(v[0]!==-o[0]||v[1]!==-o[1])&&(v[0]!==o[0]||v[1]!==o[1]))G.q.push(v)},
+ step(G,dt){G.t+=dt;const T=Math.max(.075,.17-G.a.length*.0022);if(G.t<T)return;G.t=0;if(G.q.length)G.d=G.q.shift();const h=[G.a[0][0]+G.d[0],G.a[0][1]+G.d[1]],eat=h[0]===G.f[0]&&h[1]===G.f[1];if(h[0]<0||h[0]>15||h[1]<0||h[1]>19||G.a.slice(0,eat?undefined:-1).some(p=>p[0]===h[0]&&p[1]===h[1])){G.over=true;return}G.a.unshift(h);if(eat){G.s+=G.f[2]?3:1;arcSnd(620,980);this.food(G)}else G.a.pop()},
+ draw(G,c){c.fillStyle='#0f1f14';c.fillRect(0,0,ARW,ARH);c.fillStyle='#14291b';for(let y=0;y<20;y++)for(let x=y&1;x<16;x+=2)c.fillRect(x*6,y*6,6,6);c.fillStyle=G.f[2]?'#ffd84a':'#ec4a3e';c.fillRect(G.f[0]*6+1,G.f[1]*6+1,4,4);c.fillStyle='#6fc24a';c.fillRect(G.f[0]*6+3,G.f[1]*6,1,2);G.a.forEach((p,i)=>{c.fillStyle=i?i&1?'#6fd860':'#5cc450':'#b4f49a';c.fillRect(p[0]*6,p[1]*6,6,6)});const h=G.a[0];c.fillStyle='#12200f';const v=G.d[0]!==0;c.fillRect(h[0]*6+(v?(G.d[0]>0?4:1):1),h[1]*6+(v?1:G.d[1]>0?4:1),1,1);c.fillRect(h[0]*6+(v?(G.d[0]>0?4:1):4),h[1]*6+(v?4:G.d[1]>0?4:1),1,1)}},
+{n:'打磚塊',h:'左右移動板子接住球，也可以直接在畫面上滑。打完一關會更快。',win:40,
+ init(){const G={x:48,w:20,lv:1,life:3,b:null,B:[]};this.wall(G);this.serve(G);return G},
+ wall(G){G.B=[];for(let r=0;r<Math.min(8,4+G.lv);r++)for(let k=0;k<8;k++)if(!(G.lv%3===0&&(r+k)%4===3))G.B.push([2+k*11.6,10+r*5.5,r%7])},
+ serve(G){G.b={x:G.x,y:100,vx:(Math.random()<.5?-1:1)*(18+Math.random()*14),vy:-(58+G.lv*7),st:.7}},
+ press(){},point(G,x){G.x=clamp(x,G.w/2,ARW-G.w/2)},
+ step(G,dt){const v=(arcI.r-arcI.l)*105*dt;G.x=clamp(G.x+v,G.w/2,ARW-G.w/2);const b=G.b;if(b.st>0){b.st-=dt;b.x=G.x;return}const n=Math.ceil(Math.hypot(b.vx,b.vy)*dt/1.2)||1,h=dt/n;for(let i=0;i<n;i++){b.x+=b.vx*h;if(b.x<1.5&&b.vx<0||b.x>ARW-1.5&&b.vx>0)b.vx=-b.vx;b.y+=b.vy*h;if(b.y<1.5&&b.vy<0)b.vy=-b.vy;
+   if(b.vy>0&&b.y>=108.5&&b.y<112&&Math.abs(b.x-G.x)<G.w/2+1.5){const s=Math.hypot(b.vx,b.vy),a=clamp((b.x-G.x)/(G.w/2),-1,1)*1.05;b.vx=Math.sin(a)*s;b.vy=-Math.cos(a)*s;arcSnd(300,340,.04)}
+   const j=G.B.findIndex(q=>b.x+1.5>q[0]&&b.x-1.5<q[0]+10.6&&b.y+1.5>q[1]&&b.y-1.5<q[1]+4.5);if(j>=0){const q=G.B[j],dx=Math.min(b.x+1.5-q[0],q[0]+10.6-b.x+1.5),dy=Math.min(b.y+1.5-q[1],q[1]+4.5-b.y+1.5);if(dx<dy)b.vx=Math.abs(b.vx)*(b.x<q[0]+5.3?-1:1);else b.vy=Math.abs(b.vy)*(b.y<q[1]+2.2?-1:1);G.B.splice(j,1);G.s++;arcSnd(520+q[2]*60,700+q[2]*60,.05);if(!G.B.length){G.lv++;G.s+=10;this.wall(G);this.serve(G);arcSnd(500,1200,.25);return}}
+   if(b.y>ARH+3){G.life--;arcSnd(240,110,.25);if(G.life<=0)G.over=true;else this.serve(G);return}}},
+ draw(G,c){c.fillStyle='#10122a';c.fillRect(0,0,ARW,ARH);for(const q of G.B){c.fillStyle=ARCOL[q[2]];c.fillRect(q[0],q[1],10.6,4.5);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(q[0],q[1],10.6,1)}c.fillStyle='#e8ecf4';c.fillRect(G.x-G.w/2,110,G.w,3);c.fillStyle='#48a8f0';c.fillRect(G.x-G.w/2,110,3,3);c.fillRect(G.x+G.w/2-3,110,3,3);c.fillStyle='#fff';c.fillRect(G.b.x-1.5,G.b.y-1.5,3,3);c.fillStyle='#ec4a5a';for(let i=0;i<G.life;i++)c.fillRect(2+i*5,2,3,3)}},
+{n:'小豬快跑',h:'按跳躍或點畫面跳過仙人掌，按久一點跳得高。往下按可以蹲過飛鳥。',win:100,
+ init:()=>({y:0,v:0,h:0,t:0,x:0,o:[],nx:70,sp:52,jp:0}),
+ press(G,k){if(k==='u'&&G.y<=0){G.v=128;G.jp=.18;arcSnd(380,720,.09)}},
+ step(G,dt){G.t+=dt;G.sp=Math.min(150,52+G.t*1.9);const d=G.sp*dt;G.x+=d;G.s=Math.floor(G.x/14);G.v-=(arcI.d&&G.y>0?900:G.jp>0&&arcI.u?150:430)*dt;G.jp-=dt;G.y=Math.max(0,G.y+G.v*dt);if(G.y<=0&&G.v<0)G.v=0;const duck=arcI.d&&G.y<=0;
+   if((G.nx-=d)<=0){const bird=G.t>14&&Math.random()<.28;G.o.push(bird?{x:100,y:12,w:9,h:6,b:1}:{x:100,y:0,w:[5,9,13][arcRnd(G.t>8?3:2)],h:8+arcRnd(G.t>20?8:5)});G.nx=G.sp*(.72+Math.random()*.75)+16}
+   for(const o of G.o)o.x-=d*(o.b?1.12:1);G.o=G.o.filter(o=>o.x>-16);const py=G.y,ph=duck?7:11;if(G.o.some(o=>o.x<22&&o.x+o.w>13&&o.y<py+ph-1&&o.y+o.h>py+1))G.over=true;if(G.s&&G.s%100===0&&G.h!==G.s){G.h=G.s;arcSnd(700,1300,.18)}},
+ draw(G,c){const g=c.createLinearGradient(0,0,0,96);g.addColorStop(0,'#6cb8f0');g.addColorStop(1,'#d4ecf8');c.fillStyle=g;c.fillRect(0,0,ARW,96);c.fillStyle='#fff';for(let i=0;i<3;i++){const x=((i*47-G.x*.15)%130+130)%130-20;c.fillRect(x,18+i*13,16,4);c.fillRect(x+4,15+i*13,8,3)}c.fillStyle='#8ac07a';for(let i=0;i<4;i++){const x=((i*40-G.x*.4)%160+160)%160-36;c.fillRect(x,82,34,14);c.fillRect(x+7,75,20,7)}c.fillStyle='#d8b468';c.fillRect(0,96,ARW,24);c.fillStyle='#6cb040';c.fillRect(0,96,ARW,3);c.fillStyle='#c09a50';for(let i=0;i<9;i++)c.fillRect(((i*17-G.x)%114+114)%114-6,104+i*5%11,5,2);
+   for(const o of G.o)if(o.b){c.fillStyle='#4a4a5c';const f=Math.sin(G.t*14)>0;c.fillRect(o.x,96-o.y-4,9,3);c.fillRect(o.x+3,96-o.y-(f?8:3),3,4);c.fillStyle='#f0b030';c.fillRect(o.x-2,96-o.y-3,2,1)}else{c.fillStyle='#2f8a3c';for(let i=0;i<o.w;i+=4){const h=o.h-(i%8?3:0);c.fillRect(o.x+i,96-h,3,h)}c.fillStyle='#57b860';for(let i=0;i<o.w;i+=4)c.fillRect(o.x+i,96-o.h+(i%8?3:0),1,o.h-(i%8?3:0))}
+   const duck=arcI.d&&G.y<=0,Y=96-G.y,h=duck?6:9;c.fillStyle='#f4a0a8';c.fillRect(12,Y-h-2,12,h);c.fillRect(20,Y-h-3,6,6);c.fillStyle='#d87884';c.fillRect(25,Y-h,2,3);c.fillRect(20,Y-h-4,2,2);c.fillStyle='#2a2024';c.fillRect(23,Y-h-1,1,1);c.fillStyle='#d87884';const f=G.y>0?0:Math.floor(G.t*12)&1;c.fillRect(13+f,Y-2,2,2);c.fillRect(20-f,Y-2,2,2)}},
+{n:'疊方塊',h:'左右移動、按上旋轉、按下加快。填滿一整排就會消掉，一次消越多分越高。',win:30,
+ init(){const G={g:Array.from({length:20},()=>Array(10).fill(0)),nx:arcRnd(7),t:0,l:0,rp:0,bag:[]};this.next(G);return G},
+ next(G){if(!G.bag.length)G.bag=[0,1,2,3,4,5,6].sort(()=>Math.random()-.5);const k=G.nx;G.nx=G.bag.pop();G.p={k,c:ARCT[k].map(q=>[...q]),x:3,y:0};if(this.hit(G,G.p.c,3,0))G.over=true},
+ hit:(G,c,x,y)=>c.some(([a,b])=>{const X=x+a,Y=y+b;return X<0||X>9||Y>19||Y>=0&&G.g[Y][X]>0}),
+ press(G,k){const p=G.p;if(k==='l'||k==='r'){const d=k==='l'?-1:1;if(!this.hit(G,p.c,p.x+d,p.y))p.x+=d;G.rp=-.18}else if(k==='u'){const c=arcRot(p.c,p.k===0?0:p.k===3?3:1);for(const d of[0,-1,1,-2,2])if(!this.hit(G,c,p.x+d,p.y)){p.c=c;p.x+=d;arcSnd(420,520,.03);break}}},
+ step(G,dt){const p=G.p;if(arcI.l||arcI.r){G.rp+=dt;while(G.rp>.05){G.rp-=.05;const d=arcI.l?-1:1;if(!this.hit(G,p.c,p.x+d,p.y))p.x+=d}}G.t+=dt*(arcI.d?14:1);const T=arcI.d?.6:Math.max(.09,.62-G.l*.018);if(G.t<T)return;G.t=0;if(!this.hit(G,p.c,p.x,p.y+1)){p.y++;return}
+   for(const[a,b]of p.c)if(p.y+b>=0)G.g[p.y+b][p.x+a]=p.k+1;const n=G.g.filter(r=>r.every(v=>v)).length;if(n){G.g=G.g.filter(r=>!r.every(v=>v));while(G.g.length<20)G.g.unshift(Array(10).fill(0));G.l+=n;G.s+=[0,5,12,25,50][n];arcSnd(500,900+n*200,.2)}else{G.s++;arcSnd(180,140,.05)}this.next(G)},
+ draw(G,c){c.fillStyle='#181a30';c.fillRect(0,0,ARW,ARH);c.fillStyle='#0c0e1e';c.fillRect(0,0,60,120);const q=(x,y,k)=>{c.fillStyle=ARCOL[k];c.fillRect(x,y,6,6);c.fillStyle='rgba(255,255,255,.3)';c.fillRect(x,y,6,1);c.fillStyle='rgba(0,0,0,.25)';c.fillRect(x,y+5,6,1);c.fillRect(x+5,y,1,6)};G.g.forEach((r,y)=>r.forEach((v,x)=>{if(v)q(x*6,y*6,v-1)}));const p=G.p;let y=p.y;while(!this.hit(G,p.c,p.x,y+1))y++;c.fillStyle='rgba(255,255,255,.14)';for(const[a,b]of p.c)c.fillRect((p.x+a)*6,(y+b)*6,6,6);for(const[a,b]of p.c)q((p.x+a)*6,(p.y+b)*6,p.k);c.fillStyle='#2a2e50';c.fillRect(64,6,28,20);for(const[a,b]of ARCT[G.nx])q(66+a*6,10+b*6,G.nx)}}];
+/* 開始、結束、每一格 */
+function arcNew(){arcG={s:0,over:false,...ARG[arcK].init()};arcG.s=0;arcRun=true;for(const k in arcI)arcI[k]=0;arcMsg('');arcSnd(400,800,.12);arcScore()}
+function arcOver(){arcRun=false;const S=arcSt(),s=arcG.s,o=S.b[arcK]||0,best=s>o;if(best){S.b[arcK]=s;dirtySave=true}arcSnd(300,90,.4);achieve('arc');if(s>=ARG[arcK].win){const n=ARG.filter((g,i)=>(S.b[i]||0)>=g.win).length;if(n===4)achieve('arc4');const d=(ST.days||0)+1;if(S.d!==d&&survival()&&!copGuest()){S.d=d;const l=addItem(EMERALD,2);if(l>0)spawnItem(EMERALD,l,P.p.x,P.p.y+1,P.p.z);refreshHUD();toast('今天第一次過關，得到綠寶石 ×2',true)}}arcMsg(`<b>${s} 分</b><span>${best&&o?'新紀錄！':best?'第一筆紀錄':'最好 '+o+' 分'}</span><button type="button" data-arc="go">再玩一次</button>`);arcScore()}
+function arcStep(dt){if(ui!=='arc'||!arcRun||!arcG)return;ARG[arcK].step(arcG,Math.min(dt,.05));arcDraw();arcScore();if(arcG.over)arcOver()}
+function arcDraw(){const v=$('#arccv');if(!v||!arcG)return;const c=v.getContext('2d');c.setTransform(3,0,0,3,0,0);c.imageSmoothingEnabled=false;ARG[arcK].draw(arcG,c)}
+function arcMsg(h){const m=$('#arcmsg');if(m){m.innerHTML=h;m.hidden=!h}}
+let arcTxt='';function arcScore(){const g=ARG[arcK],t=(arcG?arcG.s:0)+' 分　最好 '+(arcSt().b[arcK]||0);const e=$('#arcsc');if(e&&t!==arcTxt){arcTxt=t;e.textContent=t}}
+const ARCD={l:'M15 5 7 12l8 7z',r:'M9 5l8 7-8 7z',u:'M5 15l7-8 7 8z',d:'M5 9l7 8 7-8z'},ARCN={l:'左',r:'右',u:'上',d:'下'};
+function renderArc(){const g=ARG[arcK],b=$('#arcbody');arcRun=false;arcTxt='';arcG={s:0,over:false,...g.init()};arcG.s=0;b.innerHTML=`<div class="arctab" role="tablist">${ARG.map((q,i)=>`<button type="button" role="tab" data-g="${i}" aria-selected="${i===arcK}">${q.n}</button>`).join('')}</div><div class="arcscr"><canvas id="arccv" width="288" height="360"></canvas><div id="arcmsg"></div></div><div class="arcside"><div id="arcsc" role="status"></div><p class="hint">${g.h}</p><div class="arcpad">${['l','u','d','r'].map(k=>`<button type="button" data-k="${k}" aria-label="${ARCN[k]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ARCD[k]}"/></svg></button>`).join('')}</div></div>`;arcMsg('<button type="button" data-arc="go">開始</button>');arcScore();arcDraw()}
+function arcPress(k,on){if(on&&!arcI[k]&&arcRun&&arcG)ARG[arcK].press(arcG,k);arcI[k]=on?1:0}
+const ARCKEY={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',Space:'u',ArrowDown:'d',KeyS:'d'};
+/* 鍵盤；回傳 true 表示用掉了 */
+function arcDown(e){if(['Escape','KeyE'].includes(e.code)){e.preventDefault();setUI(null);return}const k=ARCKEY[e.code];if(['Enter','Space'].includes(e.code)&&!arcRun){if(e.target&&e.target.closest&&e.target.closest('#arcbox button'))return;e.preventDefault();arcNew();return}if(k){e.preventDefault();if(!e.repeat)arcPress(k,true)}}
+{const box=document.createElement('div');box.id='arcbox';box.className='ov';box.hidden=true;box.innerHTML='<div class="board"><div class="ckhead"><h2>遊戲機台</h2><button id="arcclose" type="button" aria-label="關閉">✕</button></div><div id="arcbody"></div></div>';$('#letterbox').after(box);$('#arcclose').addEventListener('click',()=>setUI(null,true));
+  box.addEventListener('click',e=>{if(e.target===box){setUI(null);return}const g=e.target.closest('[data-g]');if(g){arcK=+g.dataset.g;snd('click');renderArc();const f=$(`#arcbody [data-g="${arcK}"]`);if(f)f.focus({preventScroll:true});return}if(e.target.closest('[data-arc]'))arcNew()});
+  /* 方向鍵：按住有效，手指滑出去就放開；畫面上可以滑動、點一下當作往上 */
+  let sx=0,sy=0,dn=false,mv=false;const pt=e=>{const r=$('#arccv').getBoundingClientRect();return(e.clientX-r.left)/r.width*ARW};
+  box.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]');if(b){e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(q){}arcPress(b.dataset.k,true);b.classList.add('on');buzz(6);return}if(e.target.id==='arccv'&&arcRun){e.preventDefault();dn=true;mv=false;sx=e.clientX;sy=e.clientY;if(ARG[arcK].point)ARG[arcK].point(arcG,pt(e));else if(arcK===2)arcPress('u',true)}});
+  box.addEventListener('pointermove',e=>{if(!arcRun||!arcG)return;if(ARG[arcK].point){if(e.target.id==='arccv'&&(dn||e.pointerType==='mouse'))ARG[arcK].point(arcG,pt(e));return}if(!dn||arcK===2)return;const dx=e.clientX-sx,dy=e.clientY-sy,L=arcK===3?22:18;if(Math.max(Math.abs(dx),Math.abs(dy))<L)return;mv=true;const k=Math.abs(dx)>Math.abs(dy)?dx>0?'r':'l':dy>0?'d':'u';if(arcK===3&&k==='d'){arcI.d=1}else{arcPress(k,true);arcI[k]=0}sx=e.clientX;sy=e.clientY});
+  const up=e=>{const b=e.target.closest&&e.target.closest('[data-k]');if(b){arcPress(b.dataset.k,false);b.classList.remove('on')}if(dn){if(arcK===3&&!mv)arcPress('u',true);arcI.u=arcI.d=0;dn=false}};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up)}
+addEventListener('keyup',e=>{const k=ARCKEY[e.code];if(k)arcI[k]=0});
+const arcParts=m=>kyRot([[.08,0,.08,.92,.5,.8,362],[.08,.5,.08,.92,1,.56,362],[.12,.5,.56,.88,.56,.92,372],[.15,.58,.55,.85,.93,.6,401],[.2,.55,.68,.28,.68,.76,365],[.55,.55,.7,.63,.6,.78,367],[.7,.55,.7,.78,.6,.78,368],[.14,.1,.8,.86,.42,.83,402]],m&3);
+function arcUse(){setUI('arc')}
+addEventListener('load',()=>{const su=setUI;setUI=function(u,...r){if(u==='arc')renderArc();else{arcRun=false;arcG=null}return su(u,...r)};const tf=tickFurn;tickFurn=function(dt){tf(dt);arcStep(dt)}});

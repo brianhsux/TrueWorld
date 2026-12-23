@@ -60,6 +60,8 @@ export const SCREENS={
   csj:()=>{const[x,y,z]=T.pad();setBlock(x,y,z-2,STARPJ);ST.cst=0b111100011111;csjUse({x,y,z:z-2,b:STARPJ})},
   kyp:()=>{const[x,y,z]=T.pad();setBlock(x,y+1,z-2,KEYPAD);kypUse({x,y:y+1,z:z-2,b:KEYPAD});for(const v of'1234')kypKey(v)},
   kyc:()=>{const[x,y,z]=T.pad();setBlock(x,y,z-2,COUNTR);meta.set(MK(x,y,z-2),42<<5);kycSt()[MK(x,y,z-2)]=60;kypUse({x,y,z:z-2,b:COUNTR})},
+  arc:()=>{arcK=3;setUI('arc');arcNew()},
+  arcover:()=>{arcK=1;setUI('arc');arcNew();arcG.s=12;arcOver()},
   fwk:()=>{const x=Math.floor(P.p.x)+2,y=Math.floor(P.p.y),z=Math.floor(P.p.z);setBlock(x,y,z,FWBOX);meta.set(MK(x,y,z),2|6<<3|128);fwkUse({x,y,z,b:FWBOX})},
   bnt:()=>{ST.bntN=9;ST.bntK={bak:2};ST.bnt=['moya',900,900,3,0,-1];ST.bntD=[ST.days||0,2];setUI('bnt')},
   stl:()=>{ST.stallN=70;const k='0,90,0';getChest(k).s.splice(0,5,{id:PEACH,n:40},{id:D_FEAST,n:3},{id:F_TUNA,n:2},{id:BREAD,n:64},{id:COBBLE,n:4});stlK=k;stl(k).m=1234;setUI('stl')},
