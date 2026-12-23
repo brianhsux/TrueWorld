@@ -11,6 +11,7 @@ const XPS=[['village','村莊','有村民可以交易',EMERALD,(cx,cz)=>{const v
   ['treasure','埋藏的寶藏','埋在沙灘下兩三格',MAP,xpC((a,b)=>treasureChunk(a,b)&&!treasureFound.has(K(a,b)))],['trial','試煉密室','在地底深處',TCORE,xpC(trialChunk)],
   ['strong','地底要塞','通往虛空的門在裡面',SEYE,xpC(isStrong)],['volcano','火山','小心岩漿',LBUCKET,xpR(volcanoAt,VREG)],
   ['spring','溫泉','泡一下會回復生命',WBUCKET,xpR(springAt,96/CS)],['sky','浮空島','飄在高空，要想辦法上去',FEATHER,xpR(skyIslandAt,128/CS)],
+  ['echo','回響深淵','在地底深處，別出聲',ESHARD,xpC((a,b)=>echoHall(a,b))],
   ['vtow','虛空遺塔','塔頂有寶箱',VSHD,xpC((a,b)=>vtChunk(a,b)!=null)],
   ['fort','異界堡壘','在異界裡才找得到',QUARTZ,xpC(fortChunk)]];
 const XPFAR=150,xpKey=(k,x,z)=>k+':'+(x>>4)+':'+(z>>4);

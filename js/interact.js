@@ -239,6 +239,7 @@ function useAction(){
   if(s&&s.id===FIRE){if(h){swing();if(lightPortal(h)){achieve('portal');if(survival())wearTool()}else{snd('fire');burst(h.x+h.n[0],h.y+h.n[1],h.z+h.n[2],FURNACE_LIT,6,.6)}}return}
   if(s&&s.id===BOW){fireBow();return}
   if(s&&s.id===TRIDENT){throwTrident();return}
+  if(s&&s.id===EHORN){useEchoHorn();return}
   if(s&&s.id===GHORN){useHorn();return}
   if(s&&s.id===BOTTLEMSG){readBottle();return}
   if(s&&s.id===CLAW){useClaw();return}
