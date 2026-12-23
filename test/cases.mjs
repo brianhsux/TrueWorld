@@ -847,6 +847,30 @@ export const cases=[
       const u=$('#wkdet .wkb');u.click();if(wkSel===DIAMOND)bad.push('點材料沒有翻頁');$('#wkback').click();if(wkSel!==DIAMOND)bad.push('上一頁不對');$('#wkback').click();if(wkSel!=null||$('#wklist').hidden)bad.push('回不到清單');
       $('#wkq').value='法杖';$('#wkq').dispatchEvent(new Event('input'));const c=[...document.querySelectorAll('#wklist .wkb')];if(c.length<5||c.some(b=>!b.textContent.includes('法杖')))bad.push('搜尋不對 '+c.length);
       $('#wikiclose').click();if(ui!==null)bad.push('關不掉 '+ui);setUI('menu');$('#wkmenu').click();if(ui!=='wiki')bad.push('選單入口打不開');$('#wikiclose').click();if(ui!=='menu')bad.push('應該回到選單 '+ui);return bad}),'百科')}},
+  {name:'建造魔杖：選範圍、填滿、空心、換方塊、複製轉向貼上、復原，不動箱子',async run(pg){
+    await pg.load();await pg.play();
+    none(await pg.eval(()=>{const bad=[];T.calm();const[px,py,pz]=T.pad();clearMobs();const X=px+4,Y=py+2,Z=pz+4,all=(r,fn)=>{let n=0;edEach(r,(x,y,z)=>{if(fn(getBlock(x,y,z),x,y,z))n++});return n},go=a=>{edDo(a);T.step(20);if(edQ.length)bad.push(a+' 沒做完')};
+      inv.fill(null);slot=0;inv[0]={id:EDWAND,n:1};mode='survival';useEditor();if(edA)bad.push('生存模式也能用');mode='creative';
+      // 用準心選兩個角
+      P.yaw=0;P.pitch=-.9;T.step(2);edLast=0;useEditor();if(!edA||edB)bad.push('第一個角沒選到');edLast=0;P.pitch=-.4;T.step(2);useEditor();if(ui!=='ed'||!edB)bad.push('選第二個角後沒開選單 '+ui);if(!edBox)bad.push('沒有框');
+      const r={x0:X,y0:Y,z0:Z,x1:X+4,y1:Y+3,z1:Z+5};edA=[X,Y,Z];edB=[X+4,Y+3,Z+5];const V=5*4*6;edEach(r,(x,y,z)=>setBlock(x,y,z,AIR));edBlk=BRICK;renderEd();
+      go('fill');if(all(r,b=>b===BRICK)!==V)bad.push('填滿不對 '+all(r,b=>b===BRICK));go('undo');if(all(r,b=>b===AIR)!==V)bad.push('復原不對');go('redo');if(all(r,b=>b===BRICK)!==V)bad.push('重做不對');
+      edBlk=GLASS;go('shell');if(all(r,b=>b===AIR)!==3*2*4||all(r,b=>b===GLASS)!==V-24)bad.push('空心不對 '+all(r,b=>b===AIR));edFrom=GLASS;edBlk=STONE;go('swap');if(all(r,b=>b===STONE)!==V-24)bad.push('換方塊不對');
+      go('clear');edBlk=PLANKS;go('wall');if(all(r,b=>b===PLANKS)!==4*(2*5+2*6-4))bad.push('圍牆不對 '+all(r,b=>b===PLANKS));
+      // 裝著東西的箱子不能動，空箱子可以；基岩不動
+      go('clear');setBlock(X+1,Y,Z+1,CHEST);getChest(MK(X+1,Y,Z+1)).s[0]={id:DIAMOND,n:3};setBlock(X+2,Y,Z+1,CHEST);edBlk=STONE;go('fill');if(getBlock(X+1,Y,Z+1)!==CHEST||getChest(MK(X+1,Y,Z+1)).s[0].n!==3)bad.push('裝東西的箱子被蓋掉');if(getBlock(X+2,Y,Z+1)!==STONE)bad.push('空箱子應該可以蓋');if(!edMsg.includes('不能動'))bad.push('沒說有東西沒改 '+edMsg);
+      chests.delete(MK(X+1,Y,Z+1));setBlock(X+1,Y,Z+1,AIR);go('clear');
+      // 門、樓梯、梯子轉向：轉四次要回到原樣
+      setBlock(X,Y,Z,DOOR);meta.set(MK(X,Y,Z),1);setBlock(X,Y+1,Z,DOOR_TOP);const st=PAL.find(b=>BL[b]&&BL[b].shape==='stair');setBlock(X+1,Y,Z,st);meta.set(MK(X+1,Y,Z),0);setBlock(X+2,Y,Z,FURNACE);meta.set(MK(X+2,Y,Z),4);setBlock(X+4,Y,Z+5,BRICK);
+      go('copy');const c0=JSON.stringify([...edClip.L].sort());edTurn();if(edClip.w!==6||edClip.d!==5)bad.push('轉向後大小不對');const dr=edClip.L.find(c=>c[3]===DOOR),sr=edClip.L.find(c=>c[3]===st),fr=edClip.L.find(c=>c[3]===FURNACE);if(dr[4]!==2)bad.push('門轉向 '+dr[4]);if(sr[4]!==2)bad.push('樓梯轉向 '+sr[4]);if(fr[4]!==1)bad.push('熔爐轉向 '+fr[4]);
+      for(let i=0;i<3;i++)edTurn();if(JSON.stringify([...edClip.L].sort())!==c0)bad.push('轉四次沒有回到原樣');
+      const q={x0:X,y0:Y+6,z0:Z,x1:X+4,y1:Y+9,z1:Z+5};edRun('貼上',edAt(q,false),q);T.step(20);if(getBlock(X,Y+6,Z)!==DOOR||getBlock(X,Y+7,Z)!==DOOR_TOP||meta.get(MK(X+2,Y+6,Z))!==4||getBlock(X+4,Y+6,Z+5)!==BRICK)bad.push('貼上不對');go('undo');if(all(q,b=>b)!==0)bad.push('貼上復原不對');
+      // 用準心貼上
+      setUI(null);edDo('paste');P.pitch=-.5;T.step(4);if(!edGhost||!edBox.visible)bad.push('沒有貼上預覽');const n0=edUn.length;edLast=0;useEditor();T.step(20);if(edUn.length!==n0+1&&n0<12)bad.push('準心貼上沒作用');go('undo');edDo('stop');
+      // 太大、埋住自己、存檔前做完
+      edA=[X,Y,Z];edB=[X+70,Y,Z];if(!edWhy(edDim()).includes('64'))bad.push('太長沒擋');edB=[X+40,Y+20,Z+40];if(!edWhy(edDim()))bad.push('太大沒擋');
+      const bx=Math.floor(P.p.x),by=Math.floor(P.p.y),bz=Math.floor(P.p.z);edA=[bx-1,by,bz-1];edB=[bx+1,by+3,bz+1];edBlk=STONE;edDo('fill');dirtySave=true;save();if(edQ.length)bad.push('存檔前沒做完');if(SOLID[getBlock(bx,Math.floor(P.p.y),bz)]||P.p.y<by+3)bad.push('把自己埋住了 '+P.p.y);go('undo');
+      newWorld(5);if(edA||edUn.length)bad.push('換世界後還留著');mode='survival';return bad}),'建造魔杖')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

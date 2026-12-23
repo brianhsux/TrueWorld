@@ -121,7 +121,7 @@ function tickMining(dt){
 /* 右鍵：使用工作台、吃東西、放置方塊 */
 function useAction(){
   if(dead)return;
-  const h=ray(reach()),s=inv[slot];
+  const h=ray(reach()),s=inv[slot];if(s&&s.id===EDWAND){useEditor();return}
   const mh=mobRay(4);
   if(mh&&(!h||mh.t<h.t)){const mb=mh.mob;
     if(s&&s.id===PWING){useWings(mb);return}

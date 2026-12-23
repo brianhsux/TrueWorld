@@ -35,6 +35,7 @@ export const SCREENS={
   townVx:()=>{ST.town={x:0,y:70,z:0,l:2,f:42,r:[['farmer',1],['smith',2],['scholar',3]],s:{},d:0,n:4};vlBeds=[1,2,3,4];setUI('town');$('#townlist').scrollTop=9999},
   wl:async()=>{wlList=[wlNow(true),{id:'a',name:'空島世界名字十四個字長度測試',wt:2,days:128,play:9e4,mode:'survival',lvl:30,ach:80,t:Date.now()-9e8,img:''},{id:'b',name:'平坦世界 1',wt:1,days:3,play:900,mode:'creative',lvl:0,ach:0,t:Date.now(),img:''}];wlReady=true;await openWorlds();wlArm='a';wlDraw()},
   wiki:()=>openWiki(),wikiItem:()=>openWiki(IINGOT),wikiDish:()=>openWiki(+Object.keys(DISH)[2]),
+  ed:()=>{mode='creative';const x=Math.floor(P.p.x),y=Math.floor(P.p.y),z=Math.floor(P.p.z);edA=[x-4,y-3,z-4];edB=[x+4,y+3,z+4];edClip={w:1,d:1,h:1,L:[[0,0,0,1]]};edPaste=true;edMore=true;setUI('ed')},
   bnt:()=>{ST.bntN=9;ST.bntK={bak:2};ST.bnt=['moya',900,900,3,0,-1];ST.bntD=[ST.days||0,2];setUI('bnt')},
   stl:()=>{ST.stallN=70;const k='0,90,0';getChest(k).s.splice(0,5,{id:PEACH,n:40},{id:D_FEAST,n:3},{id:F_TUNA,n:2},{id:BREAD,n:64},{id:COBBLE,n:4});stlK=k;stl(k).m=1234;setUI('stl')},
   arn:()=>{for(const k of['boss','lich','yeti','pharaoh'])achieved.add(k);ST.arn={golem:{s:2,t:{1:62.5,2:128},d:0},lich:{s:3,t:{1:80,2:150,3:240},d:0}};setUI('arn')},
