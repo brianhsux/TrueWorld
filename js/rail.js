@@ -68,7 +68,7 @@ function tickCarts(dt){
     if(rider){P.p.set(c.px,c.py-.35,c.pz);P.v.set(0,0,0);P.fallY=null;
       if(Math.abs(c.v)>3){cartSndT-=dt;if(cartSndT<=0){cartSndT=.18;noiseHitSafe()}}}}}
 function noiseHitSafe(){if(ac)try{noiseHit(.08,300+Math.random()*200,.08,2)}catch(e){}}
-function mountCart(c){if(c.decor){if(c.type==='sign')openSign(c);else if(c.type==='frame')useFrame(c);else if(c.type==='stand')useStand(c);else if(c.type==='furn')useFurn(c);else if(c.type==='banner')useBanner(c);else if(c.type==='painting')openPaint(c);return}P.riding=c;P.fly=false;snd('place');if(touchMode)touchUI();if(!c.drill&&!c.sled&&!c.balloon)achieve(c.boat?'boat':'rail')}
+function mountCart(c){if(c.decor){if(c.type==='sign')openSign(c);else if(c.type==='frame')useFrame(c);else if(c.type==='stand')useStand(c);else if(c.type==='furn')useFurn(c);else if(c.type==='banner')useBanner(c);else if(c.type==='painting')openPaint(c);return}P.riding=c;P.fly=false;snd('place');if(touchMode)touchUI();if(!c.drill&&!c.bgy&&!c.sled&&!c.balloon)achieve(c.boat?'boat':'rail')}
 function dismount(){const c=P.riding;if(!c)return;P.riding=null;if(touchMode)setTimeout(touchUI,0);P.p.set(c.px,c.py+(c.boat?.7:1.05),c.pz);P.v.set(0,0,0);P.fallY=null;unstick()}
 function cartRay(max){
   camera.getWorldDirection(rdir);const o=camera.position;let best=null;

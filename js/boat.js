@@ -7,11 +7,11 @@ function boatMesh(){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({c
   scene.add(g);return g}
 function spawnBoat(x,y,z,yaw=0){const c={boat:true,pos:new THREE.Vector3(x,y,z),yaw,vx:0,vz:0,vy:0,m:boatMesh()};c.px=x;c.py=y;c.pz=z;boats.push(c);placeBoat(c);dirtySave=true;return c}
 function placeBoat(c){c.px=c.pos.x;c.py=c.pos.y;c.pz=c.pos.z;c.m.position.copy(c.pos);c.m.rotation.y=c.yaw}
-function removeBoat(c,drop){if(P.riding===c)dismount();scene.remove(c.m);const i=boats.indexOf(c);if(i>=0)boats.splice(i,1);if(drop&&survival())spawnItem(c.drill?DRILL:c.sub?SUB:c.balloon?BALLOON:c.sled?SLED:BOAT,1,c.px,c.py+.5,c.pz);dirtySave=true}
+function removeBoat(c,drop){if(P.riding===c)dismount();scene.remove(c.m);const i=boats.indexOf(c);if(i>=0)boats.splice(i,1);if(drop&&survival())spawnItem(c.drill?DRILL:c.bgy?BUGGY:c.sub?SUB:c.balloon?BALLOON:c.sled?SLED:BOAT,1,c.px,c.py+.5,c.pz);dirtySave=true}
 function clearBoats(){while(boats.length){scene.remove(boats[0].m);boats.shift()}}
 const boatWater=(x,y,z)=>getBlock(Math.floor(x),Math.floor(y),Math.floor(z))===WATER;
 function tickBoats(dt){
-  for(const c of[...boats]){if(!loadedAt(Math.floor(c.pos.x),Math.floor(c.pos.z)))continue;if(c.balloon){tickBalloon(c,dt);continue}if(c.sled){tickSled(c,dt);continue}if(c.sub){tickSub(c,dt);continue}if(c.drill){tickDrill(c,dt);continue}
+  for(const c of[...boats]){if(!loadedAt(Math.floor(c.pos.x),Math.floor(c.pos.z)))continue;if(c.balloon){tickBalloon(c,dt);continue}if(c.sled){tickSled(c,dt);continue}if(c.bgy){tickBgy(c,dt);continue}if(c.sub){tickSub(c,dt);continue}if(c.drill){tickDrill(c,dt);continue}
     const rider=P.riding===c,inW=boatWater(c.pos.x,c.pos.y+.15,c.pos.z),onW=inW||boatWater(c.pos.x,c.pos.y-.05,c.pos.z);
     if(rider){c.yaw+=(((P.yaw-c.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI)*Math.min(1,dt*3);
       const fw=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y;if(fw){const a=(onW?festNow()===1?13:9:1.2)*fw*dt;c.vx-=Math.sin(c.yaw)*a;c.vz-=Math.cos(c.yaw)*a}}
@@ -27,7 +27,7 @@ function tickBoats(dt){
     else if(!onW&&c.pos.y<1)removeBoat(c,false)}}
 function boatRay(max){
   camera.getWorldDirection(rdir);const o=camera.position;let best=null;
-  for(const c of boats){if(P.riding===c)continue;const e=c.drill?.95:.6,lo=[c.px-e,c.py,c.pz-e],hi=[c.px+e,c.py+(c.drill?1.4:.5),c.pz+e];let t0=0,t1=max,ok=true;const O=[o.x,o.y,o.z],D=[rdir.x,rdir.y,rdir.z];
+  for(const c of boats){if(P.riding===c)continue;const e=c.drill?.95:c.bgy?.85:.6,lo=[c.px-e,c.py,c.pz-e],hi=[c.px+e,c.py+(c.drill?1.4:c.bgy?1.2:.5),c.pz+e];let t0=0,t1=max,ok=true;const O=[o.x,o.y,o.z],D=[rdir.x,rdir.y,rdir.z];
     for(let a=0;a<3;a++){if(Math.abs(D[a])<1e-9){if(O[a]<lo[a]||O[a]>hi[a]){ok=false;break}continue}let ta=(lo[a]-O[a])/D[a],tb=(hi[a]-O[a])/D[a];if(ta>tb)[ta,tb]=[tb,ta];t0=Math.max(t0,ta);t1=Math.min(t1,tb);if(t0>t1){ok=false;break}}
     if(ok&&(!best||t0<best.t))best={cart:c,t:t0}}
   return best}
