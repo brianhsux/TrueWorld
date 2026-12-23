@@ -778,6 +778,29 @@ export const cases=[
       // 匯入：目前的世界收好，匯入的變成另一個
       everPlayed=true;dirtySave=true;save();const s=JSON.parse(lastSaveTxt);s.seed=99;const f=new File([JSON.stringify(s)],'a.json'),dt=new DataTransfer();dt.items.add(f);$('#bkfile').files=dt.files;$('#bkfile').dispatchEvent(new Event('change'));for(let i=0;i<40&&!/再按/.test($('#bkimp').textContent);i++)await new Promise(r=>setTimeout(r,50));
       const st=storeSaveNow;let got=null;storeSaveNow=async t=>{got=JSON.parse(t);return false};$('#bkimp').click();for(let i=0;i<60&&!got;i++)await new Promise(r=>setTimeout(r,50));if(!got||got.seed!==99||got.st.wid)bad.push('匯入的世界沒有換編號');const[h]=await wlGet(['w:'+a]);if(!h)bad.push('匯入前沒有收好目前的世界');return bad}),'回到老家')}},
+  {name:'世界規則：不掉東西、爆炸、不餓、沒有黑夜、晴天；一命模式死了就結束',async run(pg){
+    await pg.load();await pg.play();
+    none(await pg.eval(async()=>{const bad=[],kill=()=>{P.hurtT=0;P.hp=1;P.fx={};damage(99,'測試倒下')};T.calm();trySpawn=()=>{};const[x,y,z]=T.pad();
+      if(document.querySelectorAll('#rulebox input').length!==RULES.length)bad.push('規則開關數量不對');
+      const tick=k=>{const i=document.querySelector('[data-rl='+k+']');i.click()};
+      inv.fill(null);inv[0]={id:DIAMOND,n:5};kill();if(!dead||inv[0])bad.push('沒開規則時應該會掉東西');respawn();setUI(null);clearEnts();T.pad();
+      tick('keep');inv[0]={id:DIAMOND,n:5};P.lvl=6;kill();if(!dead||!inv[0]||inv[0].n!==5||P.lvl!==6)bad.push('死亡還是掉東西');if(!/都還在/.test($('#deathwhy').textContent))bad.push('死亡說明不對');respawn();setUI(null);
+      const[a,b,c]=T.pad();const count=()=>{let n=0;for(let i=-3;i<=3;i++)for(let k=-3;k<=3;k++)for(let j=-3;j<0;j++)if(getBlock(a+i,b+j,c+k)===STONE)n++;return n},n0=count();
+      tick('safeb');P.hp=20;P.hurtT=0;explode(a+.5,b,c+3.5,3.6);if(count()!==n0)bad.push('方塊還是被炸壞');if(P.hp>=20)bad.push('爆炸應該還會傷人');tick('safeb');P.hp=20;explode(a+.5,b,c+.5,3.6);if(count()>=n0)bad.push('關掉規則後炸不壞');if(!BLAST_SAFE.has(BEDROCK)||BLAST_SAFE.has(STONE))bad.push('爆炸清單沒有還原');
+      T.pad();P.hp=20;tick('food');P.food=15;P.sat=0;P.exh=50;survivalTick(.1);if(P.food!==15)bad.push('還是會餓');
+      tick('nonight');time=.55;const d0=ST.days;T.step(200);if(time>.5&&time<.98)bad.push('還是有黑夜 '+time);time=.999;T.step(150);if(ST.days!==d0+1)bad.push('天數沒有加一 '+d0+' '+ST.days);
+      tick('dry');setWeather(2);T.step(3);if(weather)bad.push('還是下雨');
+      dirtySave=true;save(true);return bad}),'規則');
+    await pg.load();await pg.play();
+    none(await pg.eval(async()=>{const bad=[],kill=()=>{P.hurtT=0;P.hp=1;P.fx={};damage(99,'測試倒下')};if(!rule('keep')||rule('safeb')||!rule('dry'))bad.push('規則沒有存下來');
+      setUI('menu');await openWorlds();diff=0;$('#hcchk').click();$('#seed').value='5';$('#newworld').click();for(let i=0;i<80&&ui!=='menu';i++)await new Promise(r=>setTimeout(r,50));
+      if(!ST.hc||rule('keep')||diff<2||!survival())bad.push('一命世界設定不對 '+ST.hc+diff);if(hcNext||$('#hcchk').checked)bad.push('勾選沒有還原');
+      $('.mode[data-mode=creative]').click();if(!survival())bad.push('一命模式可以切創造');setDiff(0);if(diff!==2)bad.push('一命模式可以和平');if(setRule('keep',1))bad.push('一命模式可以不掉東西');
+      ready=false;tkey='';for(let i=0;i<200&&!(ready&&pending===0);i++)await new Promise(r=>setTimeout(r,60));setUI(null);T.calm();trySpawn=()=>{};ST.days=11;T.step(80);if(!achieved.has('hc10'))bad.push('沒有活到第十天的成就');
+      kill();if(!ST.hcEnd||ST.hcEnd[0]!==12)bad.push('沒有結束 '+JSON.stringify(ST.hcEnd));if(!/旅程結束/.test($('#death').textContent))bad.push('結束畫面不對');$('#respawn').click();if(survival())bad.push('結束後還是生存');
+      setUI('menu');$('.mode[data-mode=survival]').click();if(survival())bad.push('結束後可以切回生存');
+      await openWorlds();if(!/一命已結束/.test($('#wlgrid').textContent))bad.push('清單沒有標示結束');setUI('menu');
+      await wlCreate(6,0);if(ST.hc||ST.hcEnd||/旅程/.test($('#death h1').textContent))bad.push('新世界還留著一命狀態');return bad}),'一命')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

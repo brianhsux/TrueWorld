@@ -13,7 +13,7 @@ const wlRun=async ops=>{if(await wlTx(ops))return true;const db=await Promise.ra
 const wlPlayed=()=>everPlayed||started;
 function wlName(t,list=wlList){const b=['世界','平坦世界','空島世界','群島世界','高山世界'][t|0];let n=1;while(list.some(w=>w.name===b+' '+n))n++;return b+' '+n}
 /* 目前這個世界的清單資料；pic 為真時順便拍一張小圖 */
-function wlNow(pic){const id=wlId(),o=wlList.find(w=>w.id===id),w={id,name:o?o.name:wlName(ST.wt),wt:ST.wt|0,days:(ST.days||0)+1,play:Math.round(ST.play||0),mode,lvl:P.lvl|0,ach:achieved.size,t:Date.now(),img:o&&o.img||''};
+function wlNow(pic){const id=wlId(),o=wlList.find(w=>w.id===id),w={id,name:o?o.name:wlName(ST.wt),wt:ST.wt|0,hc:ST.hc?ST.hcEnd?2:1:0,days:(ST.days||0)+1,play:Math.round(ST.play||0),mode,lvl:P.lvl|0,ach:achieved.size,t:Date.now(),img:o&&o.img||''};
   if(pic&&ready)try{const v=hand.visible;hand.visible=false;sel.visible=false;renderFrame();hand.visible=v;const c=document.createElement('canvas'),s=renderer.domElement,k=Math.min(s.width/16,s.height/9);c.width=192;c.height=108;c.getContext('2d').drawImage(s,(s.width-k*16)/2,(s.height-k*9)/2,k*16,k*9,0,0,192,108);w.img=c.toDataURL('image/jpeg',.7)}catch(e){}
   return w}
 const wlPut=w=>{const i=wlList.findIndex(q=>q.id===w.id);const l=wlList.slice();i<0?l.push(w):l[i]=w;return l};
@@ -45,7 +45,7 @@ const wlTime=t=>{if(!t)return'';const d=(Date.now()-t)/864e5;return d<.04?'剛�
 function wlDraw(){const g=$('#wlgrid');if(!g)return;const me=ST.wid,L=wlList.slice().sort((a,b)=>(b.id===me)-(a.id===me)||b.t-a.t);g.innerHTML='';
   for(const w of L){const on=w.id===me,q=on?{...wlNow(),img:w.img}:w,d=document.createElement('div');d.className='wlc'+(on?' on':'');d.dataset.id=w.id;const pic=document.createElement('div');pic.className='wlp';if(q.img)pic.style.backgroundImage='url('+q.img+')';else pic.innerHTML=`<img src="${iconURL(WTY[q.wt|0][2],64)}" alt="">`;
     const box=document.createElement('div');box.className='wli';if(wlEdit===w.id){box.innerHTML='<input maxlength="14" aria-label="世界名稱"><div class="wlb"><button class="btn2" data-a="ok">好</button></div>';box.firstChild.value=w.name}
-    else{box.innerHTML='<b></b><small></small><div class="wlb"></div>';box.firstChild.textContent=w.name;box.children[1].textContent=[WTY[q.wt|0][0],q.mode==='creative'?'創造':'生存',q.days?'第 '+q.days+' 天':'',on?'種子 '+seed:wlTime(q.t)].filter(Boolean).join(' · ');
+    else{box.innerHTML='<b></b><small></small><div class="wlb"></div>';box.firstChild.textContent=w.name;box.children[1].textContent=[WTY[q.wt|0][0],q.hc?q.hc>1?'一命已結束':'一命':q.mode==='creative'?'創造':'生存',q.days?'第 '+q.days+' 天':'',on?'種子 '+seed:wlTime(q.t)].filter(Boolean).join(' · ');
       box.lastChild.innerHTML=(on?'<button class="btn2 wlgo" data-a="play">繼續</button>':'<button class="btn2 wlgo" data-a="go">進入</button>')+'<button class="btn2" data-a="name">改名</button>'+(on?'':`<button class="btn2${wlArm===w.id?' warn':''}" data-a="del">${wlArm===w.id?'確定刪除':'刪除'}</button>`)}
     d.append(pic,box);g.appendChild(d)}
   $('#wlcount').textContent=L.length?L.length+' 個世界':'';wlBtn()}
@@ -61,5 +61,5 @@ async function openWorlds(){if(wlOK()&&!wlReady)await wlLoad();if(wlOK()&&wlPlay
   $('#wlgrid').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))$('#wlgrid [data-a=ok]').click()});
   const b=document.createElement('button');b.id='wlbtn';b.type='button';b.innerHTML=`<img src="${iconURL(GRASS,48)}" alt=""><b>我的世界</b><small>換世界</small>`;$('#play').after(b);b.addEventListener('click',()=>{snd('pop');openWorlds()});
   // 換世界的時候會重新載入，回來時說一聲
-  addEventListener('load',()=>{$('#wlnew').append($('#wtrow'),document.querySelector('.seedrow'));const n=sessionStorage.getItem('wlgo');if(n){sessionStorage.removeItem('wlgo');msg('已換到「'+n+'」。')}wlLoad().then(wlBtn);
+  addEventListener('load',()=>{$('#wlnew').append($('#wtrow'),$('#hcrow'),document.querySelector('.seedrow'));const n=sessionStorage.getItem('wlgo');if(n){sessionStorage.removeItem('wlgo');msg('已換到「'+n+'」。')}wlLoad().then(wlBtn);
     const u=setUI;setUI=function(n){const r=u(n);if(n==='menu')wlBtn();return r}})}

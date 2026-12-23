@@ -336,10 +336,10 @@ h1::before{content:"";flex:none;width:.95em;height:.95em;background:url("data:im
 .set label{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);min-height:48px;padding:8px 12px;background:rgba(20,12,6,.26);border:1px solid rgba(255,231,163,.14);border-radius:10px}
 .set label.chk,.set label:has(>input[type=checkbox]){grid-template-columns:minmax(0,1fr) auto;cursor:pointer}
 @media(max-width:600px){.set label{grid-template-columns:1fr;gap:6px}.set label.chk,.set label:has(>input[type=checkbox]){grid-template-columns:minmax(0,1fr) auto}}
-.set input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;width:50px;height:28px;margin:0;flex:none;border-radius:14px;background:#3a2614;border:2px solid #2c1d0f;box-shadow:inset 0 2px 4px rgba(0,0,0,.45);cursor:pointer;transition:background .18s}
-.set input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:linear-gradient(#fff8e6,#d9c39a);box-shadow:0 2px 3px rgba(0,0,0,.45);transition:transform .18s}
-.set input[type=checkbox]:checked{background:linear-gradient(#6cc048,#4d9a33)}
-.set input[type=checkbox]:checked::after{transform:translateX(22px)}
+:is(.set,#hcrow) input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;width:50px;height:28px;margin:0;flex:none;border-radius:14px;background:#3a2614;border:2px solid #2c1d0f;box-shadow:inset 0 2px 4px rgba(0,0,0,.45);cursor:pointer;transition:background .18s}
+:is(.set,#hcrow) input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:linear-gradient(#fff8e6,#d9c39a);box-shadow:0 2px 3px rgba(0,0,0,.45);transition:transform .18s}
+:is(.set,#hcrow) input[type=checkbox]:checked{background:linear-gradient(#6cc048,#4d9a33)}
+:is(.set,#hcrow) input[type=checkbox]:checked::after{transform:translateX(22px)}
 .set input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:transparent;cursor:pointer}
 .set input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:#3a2614;border:1px solid #2c1d0f;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
 .set input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#3a2614;border:1px solid #2c1d0f}
@@ -348,7 +348,7 @@ h1::before{content:"";flex:none;width:.95em;height:.95em;background:url("data:im
 .set select{margin-left:0;width:100%;min-height:38px;padding:6px 10px;border-radius:8px;font-size:15px}
 .seedrow{padding:10px 12px;background:rgba(20,12,6,.26);border:1px solid rgba(255,231,163,.14);border-radius:10px}
 .seedrow input{flex:1;min-height:40px;padding:0 10px;font:inherit;color:#3b2714;background:#f3e2c2;border:2px solid #2c1d0f;border-radius:8px}
-@media(prefers-reduced-motion:reduce){.set input[type=checkbox],.set input[type=checkbox]::after{transition:none}}
+@media(prefers-reduced-motion:reduce){:is(.set,#hcrow) input[type=checkbox],:is(.set,#hcrow) input[type=checkbox]::after{transition:none}}
 /* 物品名稱提示 */
 #invtip{position:fixed;z-index:60;pointer-events:none;padding:4px 10px;font-size:14px;font-weight:700;color:#fff3d6;white-space:nowrap;background:rgba(24,16,8,.92);border:2px solid #ffe7a3;border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,.45)}
 #invtip[hidden]{display:none}
@@ -1421,3 +1421,8 @@ body.touch #hudcards>#drlhud{order:-1;width:auto}body.touch #hudcards>#drlhud>b{
 .wlc{overflow:hidden;border-radius:12px;border:2px solid #3b2714;background:rgba(30,18,8,.5)}.wlc.on{border-color:#e8bc5a}.wlp{height:112px;background:linear-gradient(#7db7e6,#b7d9ef) center/cover;display:grid;place-items:center}.wlp img{width:56px;height:56px;image-rendering:pixelated}.wli{padding:8px 10px 10px}.wli b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wli small{display:block;margin:2px 0 8px;font-size:13px;color:#f0dcb8;opacity:.9}.wli input{width:100%;box-sizing:border-box;min-height:42px;margin-bottom:8px;padding:0 10px;font:inherit;color:#3b2714;background:#f3e2c2;border:2px solid #2c1d0f;border-radius:8px}
 .wlb{display:flex;gap:6px}.wlb button{flex:1;min-width:0;min-height:42px;margin:0;padding:0 6px;font-size:14px;white-space:nowrap}.wlb .wlgo{background:linear-gradient(#6cbf46,#3f8f2a)}.wlb .warn{background:linear-gradient(#d0583e,#9c2f1c)}#wlnew{display:grid;gap:10px}#wlnew #newworld{flex:1 0 140px}
 @media(max-height:440px){.wlp{height:72px}}
+
+/* 世界規則 */
+#rulebox{padding:10px 12px;background:rgba(20,12,6,.26);border:1px solid rgba(255,231,163,.14);border-radius:10px}#rulebox>b{font-size:14px}#rulebox .hint{margin:4px 0 6px}.chk small{display:block;font-size:13px;font-weight:400;opacity:.8}#rulebox label.chk{min-height:44px;margin:0;padding:4px 0;border:0;background:none}#rulebox label:has(:disabled){opacity:.5}
+#hcrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px;padding:8px 12px;background:rgba(20,12,6,.26);border:1px solid rgba(255,231,163,.14);border-radius:10px;cursor:pointer}
+body.hc #hearts{filter:hue-rotate(-25deg) saturate(1.5) brightness(.8)}#deathwhy{white-space:pre-line}

@@ -107,14 +107,15 @@ function eat(s){const it=IT[s.id];if(!it||!it.food||!survival())return false;if(
   P.food=Math.min(20,P.food+it.food+(mus('farm')?1:0));P.sat=Math.min(P.food,P.sat+it.sat);snd('eat');eatSick(s);eatMagicFish(s.id);dishEaten(s.id);if(s.id===GSTEW){P.fx.night=Math.max(P.fx.night||0,90);P.mana=Math.min(maxMana(),(P.mana||0)+5);glowBurst(P.p.x,P.p.y+1.2,P.p.z,0x80e8ff,10,.7);toast('🍄 眼前亮了起來，法力也回復了');achieve('gstew')}if(s.id===COCOA){const b=column(Math.floor(P.p.x),Math.floor(P.p.z)).bio,cold=snowy||b==='taiga'||b==='icespike'||season===3;P.fx.regen=Math.max(P.fx.regen||0,cold?12:5);toast(cold?'☕ 熱可可暖到心裡去了…':'☕ 好喝，但有點熱');if(cold)achieve('cocoa')}if(s.id===ICECREAM){P.fx.fire=Math.max(P.fx.fire||0,40);P.fx.speed=Math.max(P.fx.speed||0,25);toast('好冰！腦袋凍了一下…全身都涼快了');achieve('icecream')}if(s.id===HONEY&&addItem(BOTTLE,1)>0)spawnItem(BOTTLE,1,P.p.x,P.p.y+1,P.p.z);statsDirty=true;return true}
 
 function die(why){if(typeof phoenixRevive==='function'&&phoenixRevive())return;P.lastDeath=[Math.floor(P.p.x),Math.floor(P.p.z),inNether(P.p.x)?1:0];
-  dead=true;ST.deaths++;{const o=wps.findIndex(w=>w.n==='死亡地點');if(o>=0)removeWp(o);addWaypoint('死亡地點',P.p.x,P.p.y,P.p.z,'#a0a0a0')}$('#deathwhy').textContent=(why?`你${why}。\n`:'')+'東西掉在原地，已插上灰色路標。\n5 分鐘內回去撿，不然會消失。';
+  const keep=rule('keep');dead=true;ST.deaths++;{const o=wps.findIndex(w=>w.n==='死亡地點');if(o>=0)removeWp(o);addWaypoint('死亡地點',P.p.x,P.p.y,P.p.z,'#a0a0a0')}$('#deathwhy').textContent=(why?`你${why}。\n`:'')+(keep?'東西都還在身上。':'東西掉在原地，已插上灰色路標。\n5 分鐘內回去撿，不然會消失。');
   const px=P.p.x,py=Math.max(P.p.y,1)+1,pz=P.p.z;
+  if(!keep){
   for(let i=0;i<inv.length;i++){if(inv[i])spawnItem(inv[i].id,inv[i].n,px,py,pz,(Math.random()-.5)*5,3+Math.random()*3,(Math.random()-.5)*5,inv[i].d,inv[i].e);inv[i]=null}
   for(let i=0;i<cgrid.length;i++){if(cgrid[i])spawnItem(cgrid[i].id,cgrid[i].n,px,py,pz,undefined,undefined,undefined,cgrid[i].d,cgrid[i].e);cgrid[i]=null}
   if(held){spawnItem(held.id,held.n,px,py,pz,undefined,undefined,undefined,held.d,held.e);held=null}
   // 經驗值掉一部分在地上
   const lost=Math.min(P.lvl*7,100);P.xp=0;P.lvl=0;drawXP();setTimeout(()=>spawnXP(px,py,pz,lost),50);
-  for(let k=0;k<4;k++)if(armor[k]){spawnItem(armor[k].id,1,px,py,pz,undefined,undefined,undefined,armor[k].d,armor[k].e);armor[k]=null}
+  for(let k=0;k<4;k++)if(armor[k]){spawnItem(armor[k].id,1,px,py,pz,undefined,undefined,undefined,armor[k].d,armor[k].e);armor[k]=null}}
   refreshHUD();setUI('death')}
 function respawn(){
   dead=false;P.fire=0;P.fx={};fxKey="";P.hp=20;P.food=20;P.sat=5;P.air=10;P.exh=0;P.p.set(...P.spawn);P.v.set(0,0,0);P.fallY=null;statsDirty=true;
