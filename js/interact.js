@@ -49,6 +49,8 @@ function drops(b){if(b===PHEAD||b===TEGG)return[];if(b===MCRYST)return[[MANASHAR
     case LAMP_ON:return[[LAMP,1]];
     case SALTORE:return[[SALTP,1+(Math.random()*2|0)]];
     case EMORE:return[[EMERALD,1]];
+    case VORE:return[[VSHD,1]];
+    case VBLOOM:return[[VFRI,1+(Math.random()*2|0)]];
     case WHEAT3:return[[WHEATI,1],[SEEDS,1+(Math.random()*2|0)]];
     case WHEAT0:case WHEAT0+1:case WHEAT0+2:return[[SEEDS,1]];
     case TOMATO0+3:return[[TOMATO,2+(Math.random()*3|0)]];

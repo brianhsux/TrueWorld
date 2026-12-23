@@ -11,22 +11,23 @@ const XPS=[['village','村莊','有村民可以交易',EMERALD,(cx,cz)=>{const v
   ['treasure','埋藏的寶藏','埋在沙灘下兩三格',MAP,xpC((a,b)=>treasureChunk(a,b)&&!treasureFound.has(K(a,b)))],['trial','試煉密室','在地底深處',TCORE,xpC(trialChunk)],
   ['strong','地底要塞','通往虛空的門在裡面',SEYE,xpC(isStrong)],['volcano','火山','小心岩漿',LBUCKET,xpR(volcanoAt,VREG)],
   ['spring','溫泉','泡一下會回復生命',WBUCKET,xpR(springAt,96/CS)],['sky','浮空島','飄在高空，要想辦法上去',FEATHER,xpR(skyIslandAt,128/CS)],
+  ['vtow','虛空遺塔','塔頂有寶箱',VSHD,xpC((a,b)=>vtChunk(a,b)!=null)],
   ['fort','異界堡壘','在異界裡才找得到',QUARTZ,xpC(fortChunk)]];
 const XPFAR=150,xpKey=(k,x,z)=>k+':'+(x>>4)+':'+(z>>4);
-const xpHere=k=>k==='fort'?inNether(P.p.x):!inNether(P.p.x)&&!inVoid(P.p.x)&&!inMagic(P.p.x);
+const xpHere=k=>k==='fort'?inNether(P.p.x):k==='vtow'?inOuter():!inNether(P.p.x)&&!inVoid(P.p.x)&&!inMagic(P.p.x);
 /* 一圈一圈往外找；圈的距離超過目前最近的一座就可以停 */
 function xpFind(k){const S=XPS.find(s=>s[0]===k);if(!S||!xpHere(k))return null;const f=S[4],F=ST.xf||{},pcx=Math.floor(P.p.x)>>4,pcz=Math.floor(P.p.z)>>4;let best=null;
-  const at=(cx,cz)=>{const q=f(cx,cz);if(!q||xpHere(k)&&k!=='fort'&&(inNether(q[0])||inVoid(q[0])||inMagic(q[0]))||k==='fort'&&!inNether(q[0])||F[xpKey(k,q[0],q[1])])return;const d=Math.hypot(q[0]-P.p.x,q[1]-P.p.z);if(!best||d<best.d)best={x:q[0],z:q[1],d}};
+  const at=(cx,cz)=>{const q=f(cx,cz);if(!q||k!=='fort'&&k!=='vtow'&&(inNether(q[0])||inVoid(q[0])||inMagic(q[0]))||k==='fort'&&!inNether(q[0])||F[xpKey(k,q[0],q[1])])return;const d=Math.hypot(q[0]-P.p.x,q[1]-P.p.z);if(!best||d<best.d)best={x:q[0],z:q[1],d}};
   if(k==='strong'){for(const[a,b]of strongholds())at(a,b);return best}
   for(let r=0;r<=XPFAR;r++){if(best&&(r-9)*CS>best.d)break;if(!r){at(pcx,pcz);continue}for(let i=-r;i<r;i++){at(pcx+i,pcz-r);at(pcx+r,pcz+i);at(pcx-i,pcz+r);at(pcx-r,pcz-i)}}
   return best}
-function xpPick(k){const S=XPS.find(s=>s[0]===k);if(!S)return false;if(!xpHere(k)){toast(k==='fort'?'要先到異界才找得到堡壘':'這個世界裡沒有'+S[1]);return false}
+function xpPick(k){const S=XPS.find(s=>s[0]===k);if(!S)return false;if(!xpHere(k)){toast(k==='fort'?'要先到異界才找得到堡壘':k==='vtow'?'要先到虛空外島才找得到遺塔':'這個世界裡沒有'+S[1]);return false}
   const b=xpFind(k);if(!b){toast('附近找不到還沒去過的'+S[1]);return false}
   ST.xt=[b.x,b.z,k,xpKey(k,b.x,b.z)];dirtySave=true;setUI(null,true);snd('pop');toast('找到'+S[1]+'了，大約 '+Math.round(b.d)+' 格遠。拿著羅盤跟著箭頭走');return true}
 function xpStop(){ST.xt=0;dirtySave=true;renderXp();snd('pop')}
 function useExplorer(){setUI('xp')}
 function renderXp(){const t=ST.xt,kn=ST.xk||{};$('#xplist').innerHTML=XPS.map(([k,n,d,ic])=>{const on=t&&t[2]===k,c=kn[k]||0,ok=xpHere(k);
-  return`<div class="dish${on?' ok':''}"><img src="${iconURL(ic,48)}" alt=""><div class="dinfo"><b>${n}</b><small>${ok?d:k==='fort'?'要先到異界':'在主世界才找得到'}</small><small class="xpc">${c?'去過 '+c+' 座':'還沒去過'}</small></div><button type="button" ${on?'data-xs="1"':`data-xp="${k}"`}${ok||on?'':' disabled'}>${on?'停止':'尋找'}</button></div>`}).join('')}
+  return`<div class="dish${on?' ok':''}"><img src="${iconURL(ic,48)}" alt=""><div class="dinfo"><b>${n}</b><small>${ok?d:k==='fort'?'要先到異界':k==='vtow'?'要先到虛空外島':'在主世界才找得到'}</small><small class="xpc">${c?'去過 '+c+' 座':'還沒去過'}</small></div><button type="button" ${on?'data-xs="1"':`data-xp="${k}"`}${ok||on?'':' disabled'}>${on?'停止':'尋找'}</button></div>`}).join('')}
 /* 走到附近就算找到 */
 let xpT=0;
 function tickExplorer(dt){xpT-=dt;if(xpT>0)return;xpT=.5;const t=ST.xt;if(!t||dead||!xpHere(t[2])||Math.hypot(t[0]-P.p.x,t[1]-P.p.z)>14)return;

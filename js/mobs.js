@@ -83,6 +83,7 @@ const MOBDEF={
     face:faceTex(x=>{px8(x,'#9a5044',[[0,0,8,8]]);px8(x,'#ffd860',[[1,2],[6,2]]);px8(x,'#5a2420',[[2,4,4,3]]);px8(x,'#f0e8d8',[[1,5],[6,5],[1,6],[6,6]]);px8(x,'#2a0e0c',[[3,5],[4,5]])}),
     drops:[[PORK,1,3],[LEATHER,0,2]],sound:[130,80],why:'被緋紅野豬撞飛了'},
   mslime:{name:'熔岩史萊姆',hp:18,w:1,h:1,speed:3.4,hostile:1,dmg:4,body:0x5a1a0c,slime:1,fire:1,drops:[[GLOWDUST,0,2],[SLIMEBALL,0,1],[POWDER,0,1]],sound:[220,120],why:'被熔岩史萊姆壓扁了'},
+  vslime:{name:'虛空泡泡',hp:24,w:1,h:1,speed:3.6,hostile:1,dmg:5,body:0x7a5cd8,slime:1,drops:[[VSHD,0,1],[SLIMEBALL,0,1]],sound:[420,240],why:'被虛空泡泡壓扁了'},
   ashkin:{name:'灰燼住民',hp:24,w:.6,h:1.9,speed:1.6,fire:1,body:0x6a5040,skin:0xc89a80,pants:0x3a2a24,
     face:faceTex(x=>{px8(x,'#c89a80',[[0,0,8,8]]);px8(x,'#fff',[[1,3],[6,3]]);px8(x,'#3a1a10',[[2,3],[5,3]]);px8(x,'#a87860',[[2,4,4,2]]);px8(x,'#5a2a1c',[[3,5],[4,5]]);px8(x,'#e8c040',[[0,1,8,1]])}),
     drops:[[GINGOT,0,1]],sound:[240,170]},
@@ -313,8 +314,8 @@ function buildMob(type){
     const wl=pivot(-.36,.5,0),wr=pivot(.36,.5,0);boxM(.4,.08,.3,m,-.2,0,0,wl);boxM(.4,.08,.3,m,.2,0,0,wr);P2.wings=[wl,wr];const hp=pivot(0,.5,.3);P2.head=hp;headM(.01,.01,.01,D,m,0,0,0,hp)}
   else if(type==='bat'){const wing=mat(0x2a201a);mats.push(wing);boxM(.2,.24,.2,m,0,.25,0,root);boxM(.16,.14,.14,m,0,.42,.04,root);
     const wl=pivot(-.1,.3,0),wr=pivot(.1,.3,0);boxM(.32,.02,.22,wing,-.16,0,0,wl);boxM(.32,.02,.22,wing,.16,0,0,wr);P2.wings=[wl,wr]}
-  else if(type==='slime'||type==='slimelet'||type==='mslime'){const hot=type==='mslime';
-    const outer=new THREE.MeshLambertMaterial({color:hot?0x6a2010:0x6ad060,transparent:true,opacity:hot?.78:.62}),core=hot?new THREE.MeshBasicMaterial({color:0xffa030}):mat(0x3a9a34),eye=mat(hot?0xffe070:0x1a2a18);mats.push(outer,eye);if(!hot)mats.push(core);/* 熔岩的核心自己發光，不參與受傷變色 */
+  else if(type==='slime'||type==='slimelet'||type==='mslime'||type==='vslime'){const hot=type==='mslime',vv=type==='vslime';
+    const outer=new THREE.MeshLambertMaterial({color:hot?0x6a2010:vv?0x9a7cf0:0x6ad060,transparent:true,opacity:hot?.78:.62}),core=hot?new THREE.MeshBasicMaterial({color:0xffa030}):mat(vv?0x4a2f96:0x3a9a34),eye=mat(hot?0xffe070:0x1a2a18);mats.push(outer,eye);if(!hot)mats.push(core);/* 熔岩的核心自己發光，不參與受傷變色 */
     boxM(.5,.5,.5,core,0,.5,0,root);boxM(.14,.14,.04,eye,-.2,.62,.51,root);boxM(.14,.14,.04,eye,.2,.62,.51,root);boxM(.1,.06,.04,eye,.12,.36,.51,root);
     const o=boxM(1,1,1,outer,0,.5,0,root);if(o)o.renderOrder=2}
   else if(type==='camel'){const dk=mat(0xa88048);mats.push(dk);
