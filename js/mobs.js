@@ -489,6 +489,7 @@ function tickMobs(dt){
     if((mb.type==='skeleton'||mb.type==='shade')&&!mb.D.boss){const r=catFear(mb);if(r){custom=true;[face,want]=r}}
     if(mb.raid){const r=raidSteer(mb,dist);if(r){custom=true;[face,want]=r}}
     if(mb.twd){const r=twSteer(mb,dt,dist,canTarget&&Math.abs(dy)<2);if(r){custom=true;[face,want]=r}}
+    if(mb.type==='villager'){const r=vllSteer(mb,dt,P.p.x-p.x,P.p.z-p.z,Math.hypot(P.p.x-p.x,P.p.z-p.z));if(r){custom=true;[face,want]=r}}
     if(mb.type==='mate'){const r=mateSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}}
     if(mb.type==='snowg'){const r=snowSteer(mb,dt);if(r){custom=true;[face,want]=r}}
     if(mb.type==='lich'){const r=lichSteer(mb,dt,dx,dz,dist);if(r){custom=true;[face,want]=r}}

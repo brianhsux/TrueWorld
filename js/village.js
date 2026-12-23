@@ -79,7 +79,7 @@ function tickVillages(dt){
     // 在村莊範圍內找一塊空地
     for(let tries=0;tries<10;tries++){const x=Math.floor(c[0]+(Math.random()-.5)*30),z=Math.floor(c[2]+(Math.random()-.5)*30);
       for(let y=Math.floor(c[1])+6;y>c[1]-8;y--){if(SOLID[getBlock(x,y-1,z)]&&getBlock(x,y,z)===AIR&&getBlock(x,y+1,z)===AIR){
-        if(getBlock(x,y-1,z)!==LEAVES){spawnVillager(x+.5,y+.05,z+.5,c);st.n++;st.t=90;tries=99}break}}}}}
+        if(![LEAVES,PLANKS,BRICK].includes(getBlock(x,y-1,z))){spawnVillager(x+.5,y+.05,z+.5,c);st.n++;st.t=90;tries=99}break}}}}}
 
 /* ---------- 交易介面 ---------- */
 let curTrade=null;
@@ -87,7 +87,7 @@ function countItem(id){let n=0;for(const s of inv)if(s&&asId(s.id,id))n+=s.n;ret
 function takeItem(id,n){for(const eq of[false,true])for(let i=35;i>=0&&n>0;i--){const s=inv[i];if(s&&(eq?asId(s.id,id):s.id===id)){const t=Math.min(s.n,n);s.n-=t;n-=t;if(s.n<=0)inv[i]=null}}}
 /* 每筆交易：[[付出的物品, 數量], [得到的物品, 數量]] */
 function canTrade(t){return countItem(t[0][0])>=tradeCost(t)}
-function openTrade(mb){curTrade=mb;openInv(2);$('#invtitle').textContent=mb.prof==='trader'?'流浪商人':mb.prof==='wizard'?'秘境法師':mb.prof==='elf'?'精靈':'村民（'+PROF[mb.prof].name+'）';mobSound(mb,1)}
+function openTrade(mb){curTrade=mb;openInv(2);$('#invtitle').textContent=mb.prof==='trader'?'流浪商人':mb.prof==='wizard'?'秘境法師':mb.prof==='elf'?'精靈':vllName(mb)+'（'+PROF[mb.prof].name+'）';mobSound(mb,1)}
 function renderTrade(){
   const box=$('#tradebox');box.hidden=!curTrade;if(!curTrade)return;
   const ic=s=>`<span class="ti">${stackHTML(mkStack(s[0],s[1]),40).replace(/<img/,'<img title="'+iname(s[0])+'"')}${s[1]>1?'':''}</span>`;

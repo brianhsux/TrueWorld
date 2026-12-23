@@ -1199,6 +1199,23 @@ export const cases=[
     renderPiano();const del=()=>document.querySelector('#pnoctl [data-a=del]');del().click();ck(pnoSt().rec.length===1,'沒確認就刪掉');del().click();ck(pnoSt().rec.length===0&&pno.k==='twinkle','刪不掉');
     pnoStart('listen');vt=pno.t0+100;pno.last=vt;pnoLoop();ck(pno.i===1,'播放');dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape'}));ck(ui==='piano'&&!pno.m,'第一下只停止');dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape'}));ck(ui!=='piano','第二下關閉');
     performance.now=now;window.requestAnimationFrame=raf;return bad}),'鋼琴')}},
+{name:'村民的一天：工作、聊天、開關門、回家、睡覺叫醒、下雨躲屋裡、受驚、聯機旗標',async run(pg){await pg.load();await pg.play();
+  none(await pg.eval(async()=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};T.calm();trySpawn=()=>{};tickVillages=()=>{};clearMobs();clearEnts();const[x,y,z]=T.pad();mode='survival';weather=0;rainAmt=0;
+    // 小屋：7×7、一扇關著的門、裡面有床和熔爐；屋外有田和工作台
+    batch(()=>{for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)for(let c=0;c<4;c++){const e=Math.abs(a)===3||Math.abs(b)===3;setBlock(x+8+a,y+c,z+b,c===3||e?PLANKS:AIR);if(!c)setBlock(x+8+a,y-1,z+b,STONE)}meta.set(MK(x+5,y,z),1);setBlock(x+5,y,z,DOOR);setBlock(x+5,y+1,z,DOOR_TOP);setBlock(x+10,y,z+2,BED);setBlock(x+10,y,z-2,FURNACE);setBlock(x-4,y-1,z-4,FARMLAND);setBlock(x-4,y,z-4,CROPS[0]);setBlock(x-4,y,z+4,CRAFT)});
+    P.p.set(x-8.5,y,z+.5);P.fly=false;const home=[x+.5,y,z+.5],mk=(p,a,b)=>{const m=spawnVillager(x+a+.5,y+.02,z+b+.5,home);m.prof=p;return m},run=(t,f,n=1500)=>{for(let i=0;i<n;i++){time=t;for(const m of mobs)if(m.vl&&m.vl.s!=='go'&&m.vl.s!=='do')m.vl.cd=Math.min(m.vl.cd,.1);tickMobs(1/30);if(f())return true}return false};
+    const s=mk('smith',0,1),f=mk('farmer',-1,-1),w=mk('fletcher',-1,1);ck(vllName(s).length===2&&vllName(s)===vllName(s),'名字');
+    let op=0;const dk=MK(x+5,y,z);ck(run(.1,()=>{if((meta.get(dk)|0)&4)op=1;return s.vl.s==='do'}),'鐵匠沒去工作 '+s.p.toArray());ck(op&&s.p.x>x+6,'沒開門進屋');
+    ck(run(.1,()=>f.vl.s==='do'),'農夫');vllAfter(.01);ck(f.vl.h&&f.vl.h.visible,'沒拿工具');const c0=getBlock(x-4,y,z-4);f.vl.t=99;ck(run(.1,()=>{f.vl.t=99;return getBlock(x-4,y,z-4)>c0},3000),'作物沒有長');ck(run(.1,()=>w.vl.s==='do'&&w.vl.a==='work'),'弓箭手');
+    ck(run(.1,()=>!((meta.get(dk)|0)&4),400),'門沒有關回去');
+    ck(run(.24,()=>[s,f,w].every(m=>m.vl.a==='chat'&&m.vl.s==='do'),2600),'聊天 '+[s,f,w].map(m=>m.vl.s+Math.hypot(m.p.x-home[0],m.p.z-home[2]).toFixed(1)));vllTalk(s,'測試');ck(vllB.filter(b=>b.m===s).length===1,'泡泡');for(let i=0;i<200;i++)vllChat(.05);ui='x';
+    // 只有一張床：一個人睡，其他人在外面；玩家的重生床不能睡
+    ck(run(.6,()=>[s,f,w].some(m=>m.lie),2600),'沒人睡 '+JSON.stringify([s,f,w].map(m=>[m.vl.a,m.vl.s,m.vl.bed,m.p.toArray().map(Math.round),m.panic,m.vl.wake]))+[x,y,z]+' '+vllDay()+vllLook(home).bed);if(bad.length)return bad;const z0=[s,f,w].find(m=>m.lie);for(let i=0;i<300;i++){time=.6;tickMobs(1/30)}ck(z0.lie&&Math.abs(z0.p.x-x-10.5)<.1&&[s,f,w].filter(m=>m.lie).length===1&&!z0.R.legs[0].visible,'睡姿');ui=null;
+    openTrade(z0);ck(!z0.lie&&z0.R.legs[0].visible&&achieved.has('sleepy')&&$('#invtitle').textContent.startsWith(vllName(z0)),'叫醒 '+$('#invtitle').textContent);closeInv();setUI(null);for(let i=0;i<60;i++){time=.6;tickMobs(1/30)}ck(!z0.lie,'馬上又睡著');ck(run(.6,()=>z0.lie,2600),'沒有回去睡');
+    hurtMob(z0,1,P.p);z0.panic=3;time=.6;tickMobs(1/30);ck(!z0.lie,'被打還在睡');z0.panic=0;P.spawn=[x+10.5,y,z+2.5];z0.vl.bed=null;z0.vl.a='';ck(!run(.6,()=>[s,f,w].some(m=>m.lie),700),'睡了玩家的床');P.spawn=[0,60,0];for(const m of[s,f,w]){m.vl.a='';m.vl.bed=null}
+    rainAmt=1;ck(run(.1,()=>[s,f,w].some(m=>m.vl.a==='home'&&m.vl.s==='do'&&m.p.x>x+5.5),2600),'下雨沒躲進去');rainAmt=0;
+    const g=mk('smith',2,2);g.shop={k:'0,0,0',s:0,t:0};ck(vllSteer(g,.1,1,1,2)===null,'攤位客人也有作息');const e=spawnMob('villager',x,y,z);e.prof='elf';e.home=home;ck(vllSteer(e,.1,1,1,2)===null,'精靈也有作息');
+    clearMobs();ck(vllB.length===0&&vllDoors.size===0,'沒清乾淨');return bad}),'村民的一天')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

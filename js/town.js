@@ -36,7 +36,7 @@ function renderTown(){const t=town();if(!t)return;const L=VLLV[t.l],N=VLLV[t.l+1
   h+=vlDish(CHEST,'倉庫',S.length?'居民做好的東西':'明天早上會有東西可以領',`<button type="button" data-tk="1"${S.length?'':' disabled'}>領取</button>`,S.length,S.length?`<div class="dneed">${S.map(([i,n])=>`<span class="ok"><img src="${iconURL(+i,40)}" alt="">${iname(+i)} ×${n}</span>`).join('')}</div>`:'');
   if(N)h+=vlDish(BRICK,'升級為'+N.n,'最多住 '+N.cap+' 人。'+N.t,`<button type="button" data-tu="1"${N.need.every(([i,n])=>countItem(i)>=n)?'':' disabled'}>升級</button>`,1,vlNeed(N.need));
   h+=`<h3>居民 ${t.r.length}／${cap}<small>${vlBeds.length<L.cap?'有屋頂的床 '+vlBeds.length+' 張，多放床可以住更多人':t.l<4?'住滿後升級可以住更多人':'已經是最大的規模'}</small></h3>`;
-  for(const[p,id]of t.r)h+=vlDish(VLJOB[p][0],PROF[p].name,'每天生產'+VLJOB[p][1],`<button type="button" class="bye" data-tl="${id}">送走</button>`,1);
+  for(const[p,id]of t.r)h+=vlDish(VLJOB[p][0],PROF[p].name+'・'+vllNameId(id),'每天生產'+VLJOB[p][1],`<button type="button" class="bye" data-tl="${id}">送走</button>`,1);
   if(t.r.length<cap)for(const p in VLJOB)h+=vlDish(VLJOB[p][0],'邀請'+PROF[p].name,'每天生產'+VLJOB[p][1]+'。要 3 顆綠寶石',`<button type="button" data-ti="${p}"${em>=3?'':' disabled'}>邀請</button>`,em>=3);
   $('#townlist').innerHTML=h}
 {const box=document.createElement('div');box.id='townbox';box.className='ov';box.hidden=true;box.innerHTML='<div class="board"><div class="ckhead"><h2 id="towntitle">我的村莊</h2><button id="townclose" type="button" aria-label="關閉">✕</button></div><div id="townlist"></div></div>';$('#letterbox').after(box);$('#townclose').addEventListener('click',()=>setUI(null,true));
