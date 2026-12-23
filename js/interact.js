@@ -210,6 +210,8 @@ function useAction(){
   if(h&&h.b===GRIND&&!(keys.ShiftLeft||keys.ShiftRight)){useGrind(h);return}
   if(h&&h.b===ANVIL&&!(keys.ShiftLeft||keys.ShiftRight)){useAnvil(h);return}
   if(h&&h.b===SCAFF&&s&&s.id===SCAFF){let y=h.y;while(getBlock(h.x,y+1,h.z)===SCAFF)y++;if(y+1<H&&getBlock(h.x,y+1,h.z)===AIR){setBlock(h.x,y+1,h.z,SCAFF);if(survival())useSelected(1);snd('place');swing()}return}
+  if(h&&isFruit(h.b)){pickFruit(h);return}
+  if(s&&s.id>=FSAP&&s.id<FSAP+4){if(h)plantFruit(h,s.id-FSAP);return}
   if(h&&h.b===BUSH_R){pickBerries(h);return}
   if(s&&s.id===BERRY&&(keys.ShiftLeft||keys.ShiftRight)&&plantBerry(h))return;
   if(h&&h.b>=CANDLE&&h.b<CANDLE+3&&s&&s.id===CANDLE&&!(keys.ShiftLeft||keys.ShiftRight)){setBlock(h.x,h.y,h.z,h.b+1);useSelected(1);swing();snd('place');if(h.b+1===CANDLE+3)achieve('candle');return}

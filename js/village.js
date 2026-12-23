@@ -61,7 +61,7 @@ function village(ch){
 
 /* ---------- 村民 ---------- */
 const PROF={
-  farmer:{name:'農夫',col:0x8a5a2b,trades:[[[WHEATI,20],[EMERALD,1]],[[EMERALD,1],[BREAD,4]],[[EMERALD,1],[APPLE,4]],[[EMERALD,1],[PORK_C,3]],[[EMERALD,3],[HOE+2,1]],[[EMERALD,1],[SEEDS,8]],[[CARROT,15],[EMERALD,1]],[[EMERALD,1],[BPOTATO,5]],[[EMERALD,1],[TOMATO,4]],[[EMERALD,1],[CORN,4]]]},
+  farmer:{name:'農夫',col:0x8a5a2b,trades:[[[WHEATI,20],[EMERALD,1]],[[EMERALD,1],[BREAD,4]],[[EMERALD,1],[APPLE,4]],[[EMERALD,1],[PORK_C,3]],[[EMERALD,3],[HOE+2,1]],[[EMERALD,1],[SEEDS,8]],[[CARROT,15],[EMERALD,1]],[[EMERALD,1],[BPOTATO,5]],[[EMERALD,1],[TOMATO,4]],[[EMERALD,1],[CORN,4]],[[EMERALD,4],[FSAP+1,1]],[[EMERALD,4],[FSAP+2,1]],[[EMERALD,4],[FSAP+3,1]]]},
   smith:{name:'鐵匠',col:0x3a3a40,trades:[[[COALI,15],[EMERALD,1]],[[IINGOT,4],[EMERALD,1]],[[EMERALD,3],[IPICK,1]],[[EMERALD,4],[ISWORD,1]],[[EMERALD,6],[ARMOR+1,1]],[[EMERALD,8],[DIAMOND,1]],[[EMERALD,6],[PEARL,1]]]},
   fletcher:{name:'弓箭手',col:0xd6ccb0,trades:[[[STICK,24],[EMERALD,1]],[[STRING,10],[EMERALD,1]],[[EMERALD,1],[ARROW,12]],[[EMERALD,2],[BOW,1]],[[EMERALD,1],[TORCH,10]],[[ROTTEN,24],[EMERALD,1]],[[EMERALD,5],[MAP,1]],[[EMERALD,3],[COMPASS,1]],[[EMERALD,8],[DISC0,1]],[[EMERALD,5],[RAIDS,1]]]},
   fisher:{name:'漁夫',col:0x3a6a8a,trades:[[[FISH,8],[EMERALD,1]],[[EMERALD,2],[FROD,1]],[[F_CARP,6],[EMERALD,1]],[[F_SALMON,3],[EMERALD,2]],[[F_CLOWN,3],[EMERALD,3]],[[F_TUNA,1],[EMERALD,3]],[[F_EEL,1],[EMERALD,5]],[[F_GOLD,1],[EMERALD,16]],[[EMERALD,1],[KELP,6]]]}};

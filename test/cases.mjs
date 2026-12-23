@@ -610,6 +610,15 @@ export const cases=[
     await pg.until("arn&&arn.st==='wait'&&ready&&!towerPend",'二星');
     await pg.eval(()=>{arn.wait=0;T.step(2);P.hurtT=0;damage(500,'測試')});await pg.until(()=>ready&&!towerPend&&!inTower()&&!arn,20000);
     none(await pg.eval(()=>{const bad=[];if(dead||P.hp!==10)bad.push('倒下應該送回 '+P.hp);if(countItem(DIAMOND)!==3||ST.arn.golem.s!==1)bad.push('輸了也有獎勵');return bad}),'倒下')}},
+  {name:'果園：種苗、長大、結果、摘水果、砍樹葉掉果子、收割機、讀檔',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    const q=await pg.eval(()=>{T.calm();trySpawn=()=>{};clearMobs();clearEnts();const[x,y,z]=T.pad();inv.fill(null);slot=0;ST.orch=0;ST.fruitN=0;return[x,y,z]});
+    none(await pg.eval(([x,y,z])=>{const bad=[];for(let k=0;k<4;k++){if(iname(FSAP+k)==='未知物品'||!iconURL(FSAP+k,48))bad.push('缺苗 '+k)}
+      setBlock(x+3,y-1,z,GRASS);inv[0]={id:FSAP+1,n:2};plantFruit({x:x+3,y:y-1,z,b:GRASS,n:[0,1,0]},1);const key=MK(x+3,y,z);if(getBlock(x+3,y,z)!==SAPLING||orc().s[key]!==1||inv[0].n!==1)bad.push('沒種下去');breakBlock({x:x+3,y,z,b:SAPLING});if(!ents.some(e=>e.id===FSAP+1)||orc().s[key]!=null)bad.push('挖掉沒還桃樹苗');clearEnts();
+      plantFruit({x:x+3,y:y-1,z,b:GRASS,n:[0,1,0]},1);if(!growTree(x+3,y,z))return[...bad,'長不大'];const t=orc().t[0];if(!t||t[3]!==1)bad.push('沒登記成果樹');for(let i=0;i<20;i++)growOne(t);const F=[];for(let a=-2;a<=2;a++)for(let c=-2;c<=2;c++){const fy=y+t[4]-2,b=getBlock(x+3+a,fy,z+c);if(b===FRU+1)F.push({x:x+3+a,y:fy,z:z+c,b,n:[0,-1,0]})}if(F.length!==6)bad.push('果子數量 '+F.length);
+      const r0=ray;ray=()=>F[0];useAction();ray=r0;if(countItem(PEACH)<1||getBlock(F[0].x,F[0].y,F[0].z)!==AIR||ST.fruitN!==1)bad.push('摘不到');const up=F[1];breakBlock({x:up.x,y:up.y+1,z:up.z,b:LEAVES});if(getBlock(up.x,up.y,up.z)!==AIR||!ents.some(e=>e.id===PEACH))bad.push('打掉樹葉果子還浮著');clearEnts();
+      setBlock(x+1,y,z,HARV);setBlock(x,y,z,CHEST);const c=getChest(MK(x,y,z));for(let i=0;i<9;i++)harvestOne(x+1,y,z);if(c.s.reduce((a,s)=>a+(s&&s.id===PEACH?s.n:0),0)<4)bad.push('收割機沒摘');breakBlock({x:x+3,y,z,b:LOG});const keep=orc().t.length;orcT=0;tickOrchard(1);if(keep!==1||orc().t.length)bad.push('樹砍掉還留著');
+      setBlock(x+3,y,z,AIR);plantFruit({x:x+3,y:y-1,z,b:GRASS,n:[0,1,0]},2);dirtySave=true;save(true);return bad},q),'果園');
+    await pg.load();await pg.play();none(await pg.eval(([x,y,z])=>orc().s[MK(x+3,y,z)]===2&&getBlock(x+3,y,z)===SAPLING?[]:['讀檔後苗不見'],q),'果園讀檔')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
