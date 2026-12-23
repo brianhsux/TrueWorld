@@ -254,6 +254,7 @@ function useAction(){
   if(s&&s.id===RFLAG){useRaceFlag();return}
   if(s&&s.id===GHORN){useHorn();return}
   if(s&&s.id===REDENV){openRedEnv();return}
+  if(s&&s.id===BOUNTY){if(survival())setUI('bnt');else toast('懸賞要在生存模式才能接');return}
   if(s&&s.id===DIARY){diaOpen(dia().n);return}
   if(s&&s.id===BOTTLEMSG){readBottle();return}
   if(s&&s.id===CLAW){useClaw();return}

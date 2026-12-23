@@ -72,7 +72,7 @@ export const cases=[
   await pg.touch('Start',[s[0],s[1]]);await pg.touch('Move',[s[0],s[1]-70]);const v=await pg.eval(()=>{const k=$('#knob').getBoundingClientRect(),r=$('#stick').getBoundingClientRect();return[joy.x,joy.y,Math.round(k.top+k.height/2-r.top-r.height/2)]});eq([v[0]===0||Object.is(v[0],-0),Math.round(v[1]*100)/100,v[2]],[true,-1,-58],'往前推到底（搖桿方向、圓鈕位移）');await pg.touch('End');
   // 按在搖桿外面：搖桿要移到手指底下
   await pg.touch('Start',[s[0]-70,s[1]-60]);const f=await mid('#stick');await pg.touch('End');ok(Math.hypot(f[0]-s[0]+70,f[1]-s[1]+60)<2,'搖桿沒有移到手指底下 '+[f[0]-s[0],f[1]-s[1]])}},
-{name:'手機：新手教學每一步做到才前進，做完不再出現',mobile:true,async run(pg){await pg.load(false,true);await pg.eval('T.calm();T.pad();globalThis.home=P.p.toArray()');await pg.play();
+{name:'手機：新手教學每一步做到才前進，做完不再出現',mobile:true,async run(pg){await pg.load(false,true);await pg.eval('T.calm();T.pad();globalThis.home=P.p.toArray();damage=()=>{}');await pg.play();
   const at=()=>pg.eval('coachI'),mid=sel=>pg.eval(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sel),go=n=>pg.until('coachI==='+n,'教學第 '+(n+1)+' 步',20000);
   eq(await at(),0,'第一次玩要開始教學');const s=await mid('#stick');await pg.touch('Start',s);await pg.touch('Move',[s[0],s[1]-60]);await go(1);await pg.touch('End');await pg.eval('P.v.set(0,0,0);P.fallY=null;P.hp=20;P.p.set(...home)');
   await pg.touch('Start',[200,400]);for(let i=1;i<12;i++)await pg.touch('Move',[200+i*14,400+i*4]);await pg.touch('End');await go(2);
@@ -690,6 +690,16 @@ export const cases=[
       inv.fill(null);inv[0]={id:COBBLE,n:7};inv[12]={id:COBBLE,n:9};inv[13]={id:BREAD,n:3};$('#dpact [data-a="same"]').click();if(inv[12]||!inv[13]||!inv[0])bad.push('放同類不對');$('#dpact [data-a="all"]').click();if(inv[13]||!inv[0])bad.push('全部存入不對');if(!B.s.some(s=>s&&s.id===BREAD))bad.push('麵包沒跟食物放一起');
       A.s.fill(null);A.s[0]={id:DIRT,n:10};B.s[9]={id:DIRT,n:20};$('#dpact [data-a="tidy"]').click();const d=dpList(dpK).find(e=>e.id===DIRT);if(d.n!==30||d.at.length!==1)bad.push('合併不對');
       for(let i=0;i<36;i++)inv[i]={id:SAND,n:64};const n0=dpList(dpK).find(e=>e.id===DIRT).n;if(dpTake(dpK,''+DIRT,5)!==0||dpList(dpK).find(e=>e.id===DIRT).n!==n0)bad.push('背包滿時東西不見');$('#depclose').click();if(ui!==null)bad.push('關不掉');return bad}),'倉庫管理台')}},
+  {name:'懸賞令：接下、找到、八個通緝犯都會出招、鐵面、賞金、升級、放棄、讀檔',async run(pg){await pg.size(900,600);await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();trySpawn=()=>{};clearMobs();clearEnts();const bad=[],[x,y,z]=T.pad();batch(()=>{for(let a=-14;a<=14;a++)for(let c=-14;c<=14;c++)for(let u=-1;u<9;u++)setBlock(x+a,y+u,z+c,u<0?STONE:AIR)});diff=2;ST.bnt=0;ST.bntN=0;ST.bntK={};ST.bntD=0;inv.fill(null);slot=0;P.p.set(x+.5,y,z+6.5);P.yaw=0;P.pitch=0;
+      for(const k in BNT)if(!mobPortrait(BNT[k][1],true,k,R=>bntDress(k,R)))bad.push('沒有肖像 '+k);const L=bntList();if(L.length!==3||new Set(L.map(l=>l[0])).size!==3)bad.push('今天的三張不對');if(!bntTake(0))return['接不下來'];if(bntTake(1))bad.push('可以同時接兩張');const d=Math.hypot(ST.bnt[1]-P.p.x,ST.bnt[2]-P.p.z);if(d<90||d>270)bad.push('距離怪怪的 '+d);if(column(ST.bnt[1],ST.bnt[2]).h<=SEA)bad.push('在水裡');bntDrop();
+      for(const k of Object.keys(BNT)){clearMobs();ST.bnt=[k,x,z-3,2,1,bntDay()];bntT=0;P.p.set(x+.5,y,z+6.5);P.hp=20;P.hurtT=0;let hit=0,casts=0;const c0=BNTA[k];BNTA[k]=(m,h)=>{casts++;return c0(m,h)};const full=()=>{P.food=20;if(P.hp<20)hit++;P.hp=20;P.fire=0;P.v.set(0,Math.min(P.v.y,3),0);P.p.set(x+.5,Math.min(P.p.y,y+1.5),z+6.5)};
+        T.step(30,full);const m=bntM;if(!m){bad.push(k+' 沒出現');BNTA[k]=c0;continue}T.step(60*8,full);if(!casts)bad.push(k+' 不出招');if(!hit)bad.push(k+' 完全打不到人');if(bntM!==m)bad.push(k+' 打一打不見了');else{m.hp=m.D.hp*.4;const n=casts;T.step(60*7,full);if(casts===n)bad.push(k+' 半血後不出招');if(!m.rage)bad.push(k+' 沒發狂')}BNTA[k]=c0;
+        if(k==='gron'&&!m.dead){m.open=0;m.hp=100;m.yaw=0;hurtMob(m,20,{x:m.p.x,y:m.p.y,z:m.p.z+3});if(m.hp<94)bad.push('正面沒擋住');m.hp=100;hurtMob(m,20,{x:m.p.x,y:m.p.y,z:m.p.z-3});if(m.hp>81)bad.push('背後打不痛')}
+        const e0=ST.bntN;bntM.open=1;hurtMob(bntM,9999,P.p);T.step(5,full);if(ST.bntN!==e0+1||ST.bnt)bad.push(k+' 打倒後沒結案');if(mobs.some(q=>q.bnt&&!q.dead))bad.push(k+' 手下沒散')}
+      if(Object.keys(ST.bntK).length!==8||!achieved.has('bntall'))bad.push('沒記到八個');if(bntLv()!==2)bad.push('等級不對');if(!bntDone(1))bad.push('今天那張沒標結案');if(!ents.some(e=>e.id===EMERALD))bad.push('沒有賞金');
+      setUI('bnt');if(document.querySelectorAll('.bposter').length!==3)bad.push('海報數不對');$('#bntlist [data-bi]').click();if(!ST.bnt||ui!==null)bad.push('按接下沒反應');inv[0]={id:BOUNTY,n:1};T.step(2);tickCompass();if(!$('#compass').textContent.includes(BNT[ST.bnt[0]][0]))bad.push('沒有方向');dirtySave=true;save(true);return bad}),'懸賞令');
+    await pg.load();await pg.play();none(await pg.eval(()=>ST.bnt&&ST.bntN===8?[]:['讀檔後懸賞不見']),'懸賞讀檔')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
