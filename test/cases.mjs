@@ -700,6 +700,10 @@ export const cases=[
       if(Object.keys(ST.bntK).length!==8||!achieved.has('bntall'))bad.push('沒記到八個');if(bntLv()!==2)bad.push('等級不對');if(!bntDone(1))bad.push('今天那張沒標結案');if(!ents.some(e=>e.id===EMERALD))bad.push('沒有賞金');
       setUI('bnt');if(document.querySelectorAll('.bposter').length!==3)bad.push('海報數不對');$('#bntlist [data-bi]').click();if(!ST.bnt||ui!==null)bad.push('按接下沒反應');inv[0]={id:BOUNTY,n:1};T.step(2);tickCompass();if(!$('#compass').textContent.includes(BNT[ST.bnt[0]][0]))bad.push('沒有方向');dirtySave=true;save(true);return bad}),'懸賞令');
     await pg.load();await pg.play();none(await pg.eval(()=>ST.bnt&&ST.bntN===8?[]:['讀檔後懸賞不見']),'懸賞讀檔')}},
+  {name:'圖鑑卡片：每種生物都有肖像和住處、剪影、點開看細節、打倒次數',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();trySpawn=()=>{};const bad=[],all=bestTypes(),blank=[];for(const t of all){if(!BCW[t])bad.push('沒寫住處 '+t);if(!mobPortrait(t))blank.push(t)}if(blank.length)bad.push('拍不出肖像 '+blank);const u=new Set(all.map(t=>mobPortrait(t)));if(u.size<all.length-2)bad.push('有肖像長得一樣 '+(all.length-u.size));
+      seenMobs.clear();seenMobs.add('cow');ST.bk={};setUI('menu');const n=document.querySelectorAll('.bcc').length;if(n!==all.length)bad.push('卡片數不對 '+n);if(document.querySelectorAll('.bcc.un').length!==all.length-1)bad.push('剪影數不對');const c=$('.bcc[data-bc="cow"]');if(!c.textContent.includes('牛'))bad.push('沒寫名字');c.click();if(!$('.bcd').textContent.includes('皮革'))bad.push('沒寫掉落物');$('.bcc[data-bc="yeti"]').click();if(!$('.bcd').textContent.includes('冰刺平原')||$('.bcd').textContent.includes('雪怪'))bad.push('沒見過的提示不對');setUI(null);
+      const[x,y,z]=T.pad(),m=spawnMob('cow',x+1.5,y,z);hurtMob(m,99,P.p);if((ST.bk||{}).cow!==1)bad.push('沒記打倒次數');return bad}),'圖鑑卡片')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
