@@ -9,7 +9,7 @@ const moonBase=(()=>{const c=document.createElement('canvas');c.width=c.height=1
     x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1;x.beginPath();x.arc(cx-.6,cy-.6,cr,Math.PI*.9,Math.PI*1.7);x.stroke()}
   return c})();
 let moonPh=-1;
-function moonPhase(){return ((ST.days||0)%8+8)%8}
+function moonPhase(){if(festNow()===2)return 4;return ((ST.days||0)%8+8)%8}
 function drawMoon(ph){const x=moonCv.getContext('2d');x.clearRect(0,0,128,128);if(ph===0){moonTex.needsUpdate=true;return}x.drawImage(moonBase,0,0);
   // 用陰影遮住沒被照亮的部分：f 是照亮比例，右側先亮（盈），左側後暗（虧）
   const f=ph<=4?ph/4:(8-ph)/4,wax=ph<4;x.save();x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.92)';x.beginPath();

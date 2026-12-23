@@ -14,9 +14,13 @@ const DISH={
   [D_OJ]:{need:[[ORANGE,3],[SUGAR,1]],fx:{haste:180}},
   [D_SALAD]:{need:[[APPLE,1],[PEACH,1],[ORANGE,1],[CHERRY,2]],fx:{speed:180,regen:20}},
   [D_CPIE]:{need:[[CHERRY,4],[WHEATI,2],[SUGAR,1]],fx:{strong:200,jump:120}},
+  [NIANGAO]:{need:[[WHEATI,2],[SUGAR,2]],fx:{jump:150}},
+  [ZONGZI]:{need:[[WHEATI,2],[PORK,1],[BAMBOO,1]],fx:{strong:120,haste:120}},
+  [MOONCAKE]:{need:[[WHEATI,2],[EGG,1],[SUGAR,1]],fx:{night:240}},
+  [TANGYUAN]:{need:[[WHEATI,2],[SUGAR,1],[COCOA,1]],fx:{regen:20,speed:90}},
   [D_FEAST]:{need:[[CORN,2],[TOMATO,2],[CARROT,2],[POTATO,2],[STEAK,1],[BREAD,1]],fx:{strong:240,guard:240,regen:30}}};
 const DISHES=Object.keys(DISH).map(Number);
-const DISH_FX={haste:'俐落：挖得更快',regen:'回復：慢慢補血',speed:'迅捷：跑得更快',strong:'力量：攻擊更痛',breath:'水下呼吸',guard:'堅韌：受傷減少',jump:'跳躍：跳得更高',fire:'抗火：不怕岩漿'};
+const DISH_FX={night:'夜視：晚上看得清楚',haste:'俐落：挖得更快',regen:'回復：慢慢補血',speed:'迅捷：跑得更快',strong:'力量：攻擊更痛',breath:'水下呼吸',guard:'堅韌：受傷減少',jump:'跳躍：跳得更高',fire:'抗火：不怕岩漿'};
 const COOK_T=1.5;let cookPos=null,cookOrder=DISHES,cooking=0,cookT=0,cookRaf=0;
 const dishTime=t=>t>=60?(t/60).toFixed(t%60?1:0)+' 分':t+' 秒';
 /* 材料寫 FISH 的表示任何魚都行 */

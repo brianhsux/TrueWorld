@@ -126,6 +126,8 @@ function sky(dt,eyeWater,eyeLava){
   const night=sunDir.y<0;sunL.position.copy(sunDir).multiplyScalar(night?-1:1);sunL.intensity=night?.12:.65*day;sunL.color.set(night?0x9fb4ff:0xffffff);
   const c=camera.position;sun.position.copy(c).addScaledVector(sunDir,600);sun.lookAt(c);moon.position.copy(c).addScaledVector(sunDir,-600);moon.lookAt(c);
   stars.position.copy(c);stars.material.opacity=Math.max(0,1-day*1.4)*(1-ra);sun.material.opacity=moon.material.opacity=1-ra*.9;
-  clouds.position.set(c.x,120,c.z);const ct=clouds.material.map;ct.offset.set((c.x+performance.now()/1000*1.5)/256,-c.z/256);clouds.material.color.setScalar((.3+.7*day)*(1-ra*.45))}
+  clouds.position.set(c.x,120,c.z);const ct=clouds.material.map;ct.offset.set((c.x+performance.now()/1000*1.5)/256,-c.z/256);clouds.material.color.setScalar((.3+.7*day)*(1-ra*.45));
+  // 夜裡的雲和天空幾乎同色，太濃會把月亮遮暗又看不出原因，所以晚上變薄；下雨時照舊
+  clouds.material.opacity=.85*Math.max(ra,.2+.8*day)}
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();

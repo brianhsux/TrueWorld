@@ -14,10 +14,10 @@ function tickBoats(dt){
   for(const c of[...boats]){if(!loadedAt(Math.floor(c.pos.x),Math.floor(c.pos.z)))continue;if(c.balloon){tickBalloon(c,dt);continue}if(c.sled){tickSled(c,dt);continue}if(c.sub){tickSub(c,dt);continue}
     const rider=P.riding===c,inW=boatWater(c.pos.x,c.pos.y+.15,c.pos.z),onW=inW||boatWater(c.pos.x,c.pos.y-.05,c.pos.z);
     if(rider){c.yaw+=(((P.yaw-c.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI)*Math.min(1,dt*3);
-      const fw=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y;if(fw){const a=(onW?9:1.2)*fw*dt;c.vx-=Math.sin(c.yaw)*a;c.vz-=Math.cos(c.yaw)*a}}
+      const fw=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y;if(fw){const a=(onW?festNow()===1?13:9:1.2)*fw*dt;c.vx-=Math.sin(c.yaw)*a;c.vz-=Math.cos(c.yaw)*a}}
     // 浮力：水裡往上浮到水面，水面上停住，陸地上受重力
     if(inW)c.vy=Math.min(c.vy+14*dt,1.6);else if(onW){c.vy=Math.max(c.vy,0)*.5}else c.vy=Math.max(c.vy-24*dt,-30);
-    const fr=onW?.9:5;c.vx*=Math.max(0,1-dt*fr);c.vz*=Math.max(0,1-dt*fr);const sp=Math.hypot(c.vx,c.vz),mx=onW?7:2;if(sp>mx){c.vx*=mx/sp;c.vz*=mx/sp}
+    const fr=onW?.9:5;c.vx*=Math.max(0,1-dt*fr);c.vz*=Math.max(0,1-dt*fr);const sp=Math.hypot(c.vx,c.vz),mx=onW?festNow()===1?9.5:7:2;if(sp>mx){c.vx*=mx/sp;c.vz*=mx/sp}
     let hitH=false;
     collideMove(c.pos,.5,.5,0,c.vx*dt,null)&&(hitH=true);collideMove(c.pos,.5,.5,2,c.vz*dt,null)&&(hitH=true);
     if(collideMove(c.pos,.5,.5,1,c.vy*dt,null))c.vy=0;
