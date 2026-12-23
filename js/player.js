@@ -60,7 +60,7 @@ function physics(dt){
   // 消耗：衝刺與游泳會更快餓
   const moved=Math.hypot(P.p.x-ox,P.p.z-oz);ST.walk+=moved;P.exh+=moved*(P.sprint?.1:P.water?.015:0);
   // 摔落傷害
-  if(P.ground&&!wasGround&&P.fallY!==null&&!P.fly&&!P.water){const d=P.fallY-P.p.y-(fxOn('jump')?3:0)-(fxOn('slowfall')?999:0);const onDrip=getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===DRIPU;if(onDrip&&d>1.2)damage(Math.max(2,Math.floor(d*2-2)),'摔在石筍上');else if(d>3.4)damage(Math.floor(d-3),'從高處摔落')}
+  if(P.ground&&!wasGround&&P.fallY!==null&&!P.fly&&!P.water){const d=P.fallY-P.p.y-(fxOn('jump')?3:0)-(fxOn('slowfall')?999:0)-(P.windS?8:0);P.windS=0;const onDrip=getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===DRIPU;if(onDrip&&d>1.2)damage(Math.max(2,Math.floor(d*2-2)),'摔在石筍上');else if(d>3.4)damage(Math.floor(d-3),'從高處摔落')}
   if(P.fly||P.water||P.ladder)P.fallY=null;else if(P.ground)P.fallY=P.p.y;else if(P.fallY===null||P.p.y>P.fallY)P.fallY=P.p.y;
   if(P.p.y<-30){if(survival())damage(999,'掉出了世界');else{P.p.set(...P.spawn);toast('你掉出世界了，已傳送回出生點')}}}
 function unstick(){let n=0;while(n++<H&&(SOLID[getBlock(Math.floor(P.p.x),Math.floor(P.p.y),Math.floor(P.p.z))]||SOLID[getBlock(Math.floor(P.p.x),Math.floor(P.p.y+1),Math.floor(P.p.z))]))P.p.y=Math.floor(P.p.y)+1.01}

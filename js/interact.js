@@ -158,6 +158,7 @@ function useAction(){
   if(s&&s.id===MTOME){useManaTome();return}
   if(s&&s.id===SUMCRYST){summonColossus();return}
   if(s&&s.id===PEARL){usePearl();return}
+  if(s&&s.id===WINDB){useWind();return}
   if(s&&s.id===POUCH){openBag(s);return}
   if(s&&s.id===RAIDS){useRaidScroll();return}
   if(s&&s.id===SEYE){useEye(h);return}

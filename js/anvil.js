@@ -1,7 +1,7 @@
 'use strict';
 /* 鐵砧：拿著損壞的工具、武器或盔甲對鐵砧右鍵，用背包裡對應的材料修理（每份材料修 25%），每次花 1 級經驗 */
 function repairMat(id){const it=IT[id];if(!it||!it.dur)return null;
-  if(id===CSWORD)return CORE;if(id===TSHELL)return SCUTE;if(id===TRIDENT)return PRISM;if(id===GLIDER)return LEATHER;if(id===BOW||id===FROD)return STRING;if(id===SHIELD)return PLANKS;
+  if(id===CSWORD)return CORE;if(id===TSHELL)return SCUTE;if(id===TRIDENT)return PRISM;if(id===MACE)return IRONBLK;if(id===GLIDER)return LEATHER;if(id===BOW||id===FROD)return STRING;if(id===SHIELD)return PLANKS;
   if(it.armor){if(id>=DARMOR&&id<DARMOR+4)return DIAMOND;if(id>=ARMOR&&id<ARMOR+4)return IINGOT;if(id>=ARMOR+4&&id<ARMOR+8)return GINGOT;return LEATHER}
   if(it.tool)return[PLANKS,COBBLE,IINGOT,DIAMOND][it.tool.tier]||IINGOT;return null}
 function useAnvil(h){const s=inv[slot];swing();

@@ -508,7 +508,7 @@ function tickMobs(dt){
     else{mb.wanderT-=dt;if(mb.wanderT<=0){mb.wanderT=2+Math.random()*5;mb.move=Math.random()<.55;mb.dir=Math.random()*6.28}
       if(mb.home&&Math.hypot(mb.home[0]-p.x,mb.home[2]-p.z)>16){mb.dir=Math.atan2(mb.home[0]-p.x,mb.home[2]-p.z);mb.move=true}
       face=mb.dir;want=mb.move?D.speed*.55:0;
-      if(D.hostile&&!mb.label&&!mb.post&&!mb.raid&&daylight>.5&&dist>40&&Math.random()<dt*.05){removeMob(mb);continue}}
+      if(D.hostile&&!mb.label&&!mb.post&&!mb.raid&&!mb.trial&&daylight>.5&&dist>40&&Math.random()<dt*.05){removeMob(mb);continue}}
     // 轉向
     let dyaw=((face-mb.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;mb.yaw+=dyaw*Math.min(1,dt*6);
     const fx=Math.sin(mb.yaw),fz=Math.cos(mb.yaw);
@@ -570,8 +570,9 @@ function attackMob(mb){
   const fa=enchOf(s,'fire');if(fa)mb.fireT=3*fa;if(it&&it.flame&&!mb.D.fire)mb.fireT=4;
   const crit=!P.ground&&P.v.y<-1&&!P.fly;if(crit){dmg*=1.5;burst(mb.p.x-.5,mb.p.y+mb.D.h*.6,mb.p.z-.5,GOLD,6,.8)}
   if(fxOn('strong'))dmg*=1.35;
+  if(s&&s.id===MACE)dmg+=maceHit(mb);
   if(!survival())dmg=999;
-  hurtMob(mb,dmg,P.p);if(!mb.tame)petsDefend(mb);swing();attackCool=it&&it.tool&&it.tool.type==='sword'?.45:.6;
+  hurtMob(mb,dmg,P.p);if(!mb.tame)petsDefend(mb);swing();attackCool=s&&s.id===MACE?.9:it&&it.tool&&it.tool.type==='sword'?.45:.6;
   if(survival()){P.exh+=.1;if(toolOf(s)){wearTool();if(it.tool.type!=='sword')wearTool()}}}
 /* 準心射線與生物 AABB 的交點 */
 function mobRay(max){

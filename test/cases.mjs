@@ -316,6 +316,22 @@ export const cases=[
       inv.fill(null);inv[4]={id:POUCH,n:1,d:1};dirtySave=true;return bad}),'背包袋');
     await pg.eval(()=>{dirtySave=true;save(true)});await pg.load();await pg.play();
     none(await pg.eval(()=>{const s=inv[4];return s&&s.id===POUCH&&ST.bags&&ST.bags[s.d]&&ST.bags[s.d][0].n===64?[]:['讀檔後內容不見 '+JSON.stringify([s,ST.bags])]}),'背包袋存檔')}},
+  {name:'試煉密室：三波打完有獎勵和冷卻，離開會重來；重鎚落下加成、風彈彈跳不摔傷',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    none(await pg.eval(()=>{const bad=[];T.calm();diff=1;clearMobs();clearEnts();trySpawn=()=>{};inv.fill(null);
+      let c=null,n=0;for(let i=-60;i<60;i++)for(let j=-60;j<60;j++)if(trialChunk(i,j)){n++;if(!c||Math.hypot(i,j)<Math.hypot(...c))c=[i,j]}if(n<40)bad.push('密室太少 '+n);
+      const ch={cx:c[0],cz:c[1],data:new Uint8Array(CS*CS*H)},k=K(...c);ST.trials=0;edits.set(k,new Map([[0,1]]));trialRoom(ch);if(trials.has(k))bad.push('蓋過東西的舊區塊也冒出密室');edits.delete(k);trialRoom(ch);const o=trials.get(k);if(!o)return[...bad,'沒有產生密室'];
+      if(ch.data[7+7*CS+(TRY+1)*CSCS]!==TRIAL)bad.push('沒有試煉籠');const h=column(c[0]*16+12,c[1]*16+3).h;for(let y=TRY+1;y<=h;y++)if(ch.data[12+3*CS+y*CSCS]!==LADDER){bad.push('梯子斷在 '+y);break}
+      edits.set(k,new Map([[0,1]]));trials.clear();trialRoom(ch);if(!trials.has(k))bad.push('之後蓋東西密室就不見了');edits.delete(k);trials.clear();
+      // 在平台上模擬一間密室
+      const[x,y,z]=T.pad(),R={k:'t',x:x+.5,y,z:z+.5,kind:[['zombie',2],['slime',2]]};trials.set('t',R);ST.trialCD=0;ST.trialN=0;ready=true;const step=()=>{trialT=0;tickTrial(.05)};
+      step();if(!trial)return[...bad,'走進去沒有開始'];P.p.x+=30;step();if(trial)bad.push('離開沒有結束');P.p.x-=30;step();const n0=ents.length;
+      for(let w=0;w<3&&trial;w++){trial.wait=.01;step();if(!trial.list.length)bad.push('第 '+(w+1)+' 波沒有怪物');for(let q=0;q<4&&trial&&trial.list.length;q++){for(const m of trial.list.slice())hurtMob(m,999,P.p);step()}}
+      if(trial)bad.push('三波後沒有結束');if(!achieved.has('trial')||ST.trialN!==1)bad.push('沒有完成紀錄');step();if(trial)bad.push('冷卻中又開始了');trials.clear();
+      // 重鎚與風彈
+      clearMobs();const Z=(hp)=>{const m=spawnMob('zombie',x+1.5,y,z+.5);m.hp=hp;return m};inv[0]=mkStack(MACE,1);slot=0;P.ground=true;let m=Z(500);attackMob(m);const a=500-m.hp;P.ground=false;P.v.y=-9;P.fallY=P.p.y+10;m.hp=500;attackMob(m);const b=500-m.hp;if(!(a<10&&b>=35))bad.push('重鎚加成不對 '+a+' '+b);if(P.fallY!==P.p.y||P.v.y<7)bad.push('打中後沒有抵銷墜落');
+      clearMobs();inv[1]={id:WINDB,n:2};slot=1;P.p.set(x+.5,y,z+.5);P.v.set(0,0,0);P.ground=true;P.pitch=-1.5;camera.position.set(P.p.x,P.p.y+1.62,P.p.z);camera.rotation.set(-1.5,0,0,'YXZ');camera.updateMatrixWorld(true);useWind();if(P.v.y<13||countItem(WINDB)!==1)bad.push('風彈沒有彈起來 '+P.v.y);
+      P.hp=20;let hi=0;T.step(75,()=>hi=Math.max(hi,P.p.y-y));if(hi<3)bad.push("彈得不夠高 "+hi);if(P.p.y>y+.1||P.hp<19)bad.push('風彈落地會摔傷 '+P.hp+' '+P.p.y);return bad}),'試煉');
+    await pg.sleep(1800);const got=await pg.eval(()=>ents.map(e=>e.id).concat(inv.filter(Boolean).map(s=>s.id)).includes(TCORE));if(!got)throw new Error('第一次通過沒有試煉核心')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
