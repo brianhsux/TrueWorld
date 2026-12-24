@@ -6,7 +6,7 @@
 const RCK={foot:{n:'步行',c:8,step:22,g:4.7,s:3.7},horse:{n:'騎馬',c:8,step:32,g:6.6,s:5},boat:{n:'划船',c:8,step:26,g:5.4,s:4.4},car:{n:'開車',c:10,step:40,g:7.8,s:5.6},ski:{n:'滑雪',c:8,step:24,g:10,s:7},glide:{n:'滑翔',c:8,step:32,g:11,s:8}};
 const RCMED=['','銅牌','銀牌','金牌'],RCH=[];let race=null;
 const rcWing=()=>canGlide()||armor[1]&&armor[1].id===VWING;
-function rcKind(){if(P.riding)return ridingHorse()?'horse':P.riding.bgy?'car':boats.includes(P.riding)&&!P.riding.sub&&!P.riding.drill&&!P.riding.balloon&&!P.riding.sled&&boatWater(P.riding.pos.x,P.riding.pos.y-.1,P.riding.pos.z)?'boat':null;if(P.fly||P.broom||P.water)return null;if(snbOn()&&snbSnow())return'ski';return rcWing()&&rcDrop()>26?'glide':'foot'}
+function rcKind(){if(P.riding)return ridingHorse()?'horse':P.riding.bgy?'car':boats.includes(P.riding)&&!P.riding.pln&&!P.riding.sub&&!P.riding.drill&&!P.riding.balloon&&!P.riding.sled&&boatWater(P.riding.pos.x,P.riding.pos.y-.1,P.riding.pos.z)?'boat':null;if(P.fly||P.broom||P.water)return null;if(snbOn()&&snbSnow())return'ski';return rcWing()&&rcDrop()>26?'glide':'foot'}
 /* 面前三十格左右的落差 */
 function rcDrop(){let m=0;for(const d of[16,30,44]){const x=Math.floor(P.p.x-Math.sin(P.yaw)*d),z=Math.floor(P.p.z-Math.cos(P.yaw)*d);if(loadedAt(x,z))m=Math.max(m,groundAt(x,z))}return P.p.y-m}
 /* 這一格能不能放圈，回傳圈底的高度 */
@@ -41,7 +41,7 @@ function rcEnd(){const r=race,K=RCK[r.k],v=r.d/Math.max(.1,r.t),m=v>=K.g?3:v>=K.
   ST.raceN=(ST.raceN||0)+1;addXP(6+m*4);dirtySave=true;snd('levelup');glowBurst(P.p.x,P.p.y+1.4,P.p.z,[0,0xd08a50,0xd8e0ee,0xffd24a][m],40,3);toast(RCMED[m]+'！'+r.t.toFixed(1)+' 秒，平均每秒 '+v.toFixed(1)+' 格'+(best?'，新紀錄':'，最佳 '+o.b),true);if(df!==null)toast(df<0?'贏過影子 '+(-df).toFixed(1)+' 秒！':'比影子慢 '+df.toFixed(1)+' 秒，蹲下用旗子再挑戰',df<0);else if(ST.raceN<4)toast('蹲下用競速旗，可以跟剛才的自己再比一次');
   achieve('race1');if(m===3)achieve('racegold');if(Object.keys(RCK).every(k=>A[k]&&A[k].m>=3))achieve('raceall')}
 function tickRace(dt){const r=race;if(!r)return;if(dead){rcStop();return}if(ui==='menu')return;if(r.i>0){r.t+=dt;rcRec(dt)}rcGhost();
-  const ok=r.k==='horse'?ridingHorse():r.k==='car'?inBgy():r.k==='boat'?P.riding&&P.riding.boat&&!P.riding.drill&&!P.riding.bgy:r.k==='glide'?!P.riding&&(P.gliding||!P.ground||r.i===0):!P.riding&&!P.fly&&!P.broom&&!P.gliding&&(r.k!=='ski'||snbOn());r.off=ok?0:r.off+dt;if(r.off>2.5){rcStop(r.k==='glide'?'落地了，挑戰結束':'換了移動方式，挑戰結束');return}
+  const ok=r.k==='horse'?ridingHorse():r.k==='car'?inBgy():r.k==='boat'?P.riding&&P.riding.boat&&!P.riding.pln&&!P.riding.drill&&!P.riding.bgy:r.k==='glide'?!P.riding&&(P.gliding||!P.ground||r.i===0):!P.riding&&!P.fly&&!P.broom&&!P.gliding&&(r.k!=='ski'||snbOn());r.off=ok?0:r.off+dt;if(r.off>2.5){rcStop(r.k==='glide'?'落地了，挑戰結束':'換了移動方式，挑戰結束');return}
   const c=r.L[r.i],dx=c[0]-P.p.x,dz=c[2]-P.p.z,d=Math.hypot(dx,dz),R=r.k==='glide'?4.6:2.7;if(d>130||r.t>240){rcStop('離賽道太遠，挑戰結束');return}
   if(d<R&&Math.abs(c[1]+(r.k==='glide'?0:1)-P.p.y-.9)<(r.k==='glide'?5.5:4)){r.i++;r.T.push(r.t);if(r.G&&r.i>1&&r.G.T[r.i-1]!=null)r.df=r.t-r.G.T[r.i-1];const n=r.L[r.i];if(r.i<r.n&&n)r.d+=Math.hypot(n[0]-c[0],n[1]-c[1],n[2]-c[2]);glowBurst(c[0],c[1]+1.6,c[2],0xffe08a,16,2.4);if(ac)try{tone(520+r.i*70,700+r.i*70,.14,'triangle',.07)}catch(e){}buzz(15);
     if(r.i>=r.n||!n){rcEnd();return}if(r.L.length<r.n)rcAdd(r);rcDraw()}

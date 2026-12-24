@@ -263,6 +263,7 @@ function useAction(){
   if(s&&s.id===XBOW){fireXbow();return}
   if(s&&s.id===TRIDENT){throwTrident();return}
   if(s&&s.id===KHEART){useHeart();return}
+  if(s&&s.id===AIRPL){if(h&&placePlnAt(h)){useSelected(1);swing();snd('place')}return}
   if(s&&s.id===BUGGY){if(h&&placeBgyAt(h)){useSelected(1);swing();snd('place')}return}
   if(s&&s.id===DRILL){if(h&&placeDrillAt(h)){useSelected(1);swing();snd('place')}return}
   if(s&&s.id===SUB){if(h&&placeSubAt(h)){useSelected(1);swing();snd('splash')}return}
