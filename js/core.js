@@ -225,6 +225,7 @@ const VNET=1246;defB(VNET,'沙灘排球網',[426,373,373],{transp:1,solid:0,hard
 const NMSB=1247,NMSR=1248;defB(NMSB,'射氣球攤',[427,9,9],{transp:1,solid:0,hard:.6,tool:'axe',shape:'nmst'});defB(NMSR,'套圈圈攤',[428,9,9],{transp:1,solid:0,hard:.6,tool:'axe',shape:'nmst'});
 const NMSF=1249;defB(NMSF,'撈金魚攤',[429,9,9],{transp:1,solid:0,hard:.6,tool:'axe',shape:'nmst'});
 const NMSC=1250;defB(NMSC,'夜市小吃攤',[430,9,9],{transp:1,solid:0,hard:.6,tool:'axe',shape:'nmst'});
+const HURD=1251,HJUD=1252;defB(HURD,'跳欄',[431,373,373],{transp:1,solid:0,hard:.5,tool:'axe',shape:'hurd'});defB(HJUD,'馬術裁判旗',[432,373,373],{transp:1,solid:0,hard:.5,tool:'axe',shape:'hjud'});
 const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
 for(let b=0;b<NB;b++){const d=BL[b];if(!d){if(b<256)SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
 AOQ[SPAWNER]=0;AOQ[ICE]=0;
