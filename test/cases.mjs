@@ -337,7 +337,7 @@ export const cases=[
     await pg.eval(()=>{T.calm();T.pad();inv.fill(null);achieved.clear();ST.adv=0;for(const s of STARTER)achieved.add(s[0])});await pg.until("(document.querySelector('#starter')||{textContent:''}).textContent.includes('冒險之路')&&$('#starter').textContent.includes('1/'+ADV.length)",'起步後換成冒險之路');
     await pg.eval(()=>{achieved.add('bread')});await pg.until("$('#starter').textContent.includes('2/'+ADV.length)",'完成後換下一步');
     none(await pg.eval(()=>{const bad=[];if(countItem(CARROT)!==4)bad.push('沒有給獎勵');const ids=new Set(ACHV.map(a=>a[0]));for(const a of ADV){if(!ids.has(a[0]))bad.push('沒有成就 '+a[0]);for(const[id]of a[3])if(!iname(id)||iname(id)==='未知物品')bad.push('獎勵不存在 '+id)}
-      inv.fill(null);delete ST.adv;for(const a of ADV.slice(0,6))achieved.add(a[0]);tickAdv();if(ST.adv!==6||inv.some(Boolean))bad.push('舊世界沒有正確跳過 '+ST.adv);for(const a of ADV)achieved.add(a[0]);tickAdv();if(ADV.length!==41||ST.adv!==41||!achieved.has('advall'))bad.push('沒有完成整條');for(const k of['frcin','fqueen'])achieved.delete(k);ST.adv=39;tickAdv();if(ST.adv!==39||ADV[39][0]!=='frcin')bad.push('走完舊主線的人沒接到新步驟');achieved.add('frcin');inv.fill(null);tickAdv();if(ST.adv!==40||!inv.some(q=>q&&q.id===COCOA))bad.push('新步驟沒給獎勵');const n=new Set(),d=[];for(const a of ACHV){if(n.has(a[0]))d.push(a[0]);n.add(a[0])}if(d.length)bad.push('成就代號重複 '+d);return bad}),'冒險之路')}},
+      inv.fill(null);delete ST.adv;for(const a of ADV.slice(0,6))achieved.add(a[0]);tickAdv();if(ST.adv!==6||inv.some(Boolean))bad.push('舊世界沒有正確跳過 '+ST.adv);for(const a of ADV)achieved.add(a[0]);tickAdv();if(ADV.length!==43||ST.adv!==43||!achieved.has('advall'))bad.push('沒有完成整條');for(const k of['frcin','fqueen','qzlin','quetz'])achieved.delete(k);ST.adv=39;tickAdv();if(ST.adv!==39||ADV[39][0]!=='frcin')bad.push('走完舊主線的人沒接到新步驟');achieved.add('frcin');inv.fill(null);tickAdv();if(ST.adv!==40||!inv.some(q=>q&&q.id===COCOA))bad.push('新步驟沒給獎勵');const n=new Set(),d=[];for(const a of ACHV){if(n.has(a[0]))d.push(a[0]);n.add(a[0])}if(d.length)bad.push('成就代號重複 '+d);return bad}),'冒險之路')}},
   {name:'馬具：鞍袋、馬鎧、馬哨，存讀檔保留，倒下時東西掉在原地',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
     none(await pg.eval(()=>{const bad=[];T.calm();const[x,y,z]=T.pad();clearMobs();clearEnts();trySpawn=()=>{};inv.fill(null);const m=spawnMob('horse',x+2.5,y,z+.5);inv[0]={id:SBAG,n:1};inv[1]={id:BARD,n:1};slot=0;
       useTack(m,inv[0]);if(m.bagD||!inv[0])bad.push('野馬也能裝');m.owned=true;useTack(m,inv[0]);slot=1;useTack(m,inv[1]);if(!m.bagD||!m.bard||inv[0]||inv[1])bad.push('馬具沒有裝上');
@@ -599,7 +599,7 @@ export const cases=[
       P.yaw=0;P.pitch=.5;joy.y=-1;const y0=P.p.y,z0=P.p.z;T.step(60);joy.y=0;if(P.p.y<y0+3||P.p.z>z0-6)bad.push('沒往看的方向飛 '+[P.p.y-y0,P.p.z-z0]);if(ST.drake.st>=100)bad.push('體力沒減少');const n=bolts.length,b0=getBlock(x,y-1,z);breaking=true;T.step(30);breaking=false;if(bolts.length<=n&&ST.drake.st>97.5)bad.push('沒噴火');if(getBlock(x,y-1,z)!==b0)bad.push('噴火時還在挖');
       ST.drake.st=.01;T.step(6);if(P.drg||P.fly||!(P.fx.slowfall>0))bad.push('累了沒緩降 '+[P.drg,P.fly,P.fx.slowfall]);drgMount();if(P.drg)bad.push('沒體力也能騎');ST.drake.st=80;drgMount();if(!P.drg)bad.push('恢復後騎不上去');$('#bsneak').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));if(P.drg||keys.ShiftLeft)bad.push('點蹲下沒下來 '+[P.drg,keys.ShiftLeft]);dirtySave=true;save(true);return bad}),'騎龍');
     await pg.load();await pg.play();none(await pg.eval(()=>{const D=ST.drake,bad=[];if(!D||D.n!=='小火'||D.c!==1||D.lv!==2)bad.push('讀檔 '+JSON.stringify(D));setUI('menu');if(!$('#pets [data-drg]')||!$('#pets').textContent.includes('小火'))bad.push('選單沒有龍');return bad}),'騎龍讀檔')}},
-  {name:'首領再戰：解鎖、九個首領都會出招、打贏給獎勵、倒下送回、不會用掉鑰匙',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+  {name:'首領再戰：解鎖、十個首領都會出招、打贏給獎勵、倒下送回、不會用掉鑰匙',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
     const home=await pg.eval(()=>{T.calm();const[x,y,z]=T.pad();clearMobs();clearEnts();diff=2;ST.arn=0;inv.fill(null);slot=0;inv[0]={id:TKEY,n:1};P.hp=20;P.food=20;for(const k in ARNB)achieved.delete(ARNB[k][3]);for(const k in ARNB)achieved.add(ARNB[k][3]);useAction();if(ui!=='arn')throw new Error('沒跳出選單 '+ui);globalThis.B=q=>$('#arnlist '+q);if(!B('[data-ak=golem][data-al="2"]').disabled)throw new Error('沒打贏一星就能挑戰二星');B('[data-ak=golem][data-al="1"]').click();return[x,y,z]});
     await pg.until("arn&&arn.st==='wait'&&ready&&!towerPend",'進競技場');
     none(await pg.eval(()=>{const bad=[];T.step(3);if(Math.abs(P.p.y-(TWY+1))>.1)bad.push('沒站在地板上 '+P.p.y);arn.wait=0;T.step(2);const m0=arn.mob;if(!m0||m0.type!=='golem'||m0.hp<190)return[...bad,'首領沒出來'];
@@ -1876,6 +1876,49 @@ export const cases=[
       ST.frc0=[c.cx+','+c.cz];frcMark(ST.frc0);if(frcAt(...c.key.split(',').map(Number)))bad.push('動過的地方還是長出城堡');ST.frc0=0;frcMark(0);dirtySave=true;save(true);return bad},at),'受寒和女王');
     // 重新載入：火盆還亮著、冰門還開著
     await pg.load();await pg.play();none(await pg.eval(([X,g,Z,k])=>{const bad=[];if(ST.frq==null||ST.frq[k]==null)bad.push('打倒的紀錄不見了');const e=edits.get(K(X+8>>4,Z-6>>4));if(!e||![...e.values()].includes(BRZ1))bad.push('點燃的火盆沒存到');return bad},at),'讀檔')}},
+
+  {name:'羽蛇神廟：路線走得通、石板會塌會長回來、毒箭、滾石、首領撞柱昏倒、捷徑、吹箭筒、頭冠、讀檔',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
+    const at=await pg.eval(()=>{T.calm();clearMobs();trySpawn=()=>{};const L=[],bad=[];for(let a=-14;a<=14;a++)for(let b=-14;b<=14;b++){const c=qzlAt(a,b);if(!c)continue;L.push(c);if(!qzlChunk(c.cx+1,c.cz+1)||c.g<31||c.g>54)bad.push('位置不對 '+c.key)}if(L.length<10)return'神廟太少 '+L.length;if(bad.length)return bad.join();
+      const c=L.sort((p,q)=>Math.hypot(p.X-P.p.x,p.Z-P.p.z)-Math.hypot(q.X-P.p.x,q.Z-P.p.z))[0];P.p.set(c.X+.5,c.g+13.05,c.Z+2.5);P.v.set(0,0,0);P.fallY=null;ready=false;tkey='';return[c.X,c.g,c.Z,c.key]});if(typeof at==='string')throw new Error(at);await pg.until('ready&&pending===0','神廟載入',40000);
+    none(await pg.eval(([X,g,Z])=>{const bad=[],c=qzlIn();if(!c||c.X!==X)return['不在神廟裡 '+P.p.toArray()];
+      // 找路：一次往上一格、往下三格，可以跳過一格寬的缺口，梯子可以爬
+      const open=(x,y,z)=>!SOLID[getBlock(x,y,z)],lad=(x,y,z)=>getBlock(x,y,z)===LADDER,walk=(s0,flat)=>{const seen=new Set(),q=[s0],add=(u,y,w)=>{const k=u+','+y+','+w;if(!seen.has(k)){seen.add(k);q.push([u,y,w])}};
+        while(q.length){const[u,y,w]=q.pop();if(Math.abs(u)>18||w>22||w<-19)continue;const x=X+u,z=Z+w,Y=g+y,std=(a,b,c)=>open(a,b,c)&&open(a,b+1,c)&&(SOLID[getBlock(a,b-1,c)]||lad(a,b,c)||lad(a,b-1,c));if(lad(x,Y,z)||lad(x,Y-1,z)){if(open(x,Y+1,z)&&lad(x,Y,z))add(u,y+1,w);if(open(x,Y-1,z))add(u,y-1,w)}
+          for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){for(let d=1;d>=(flat?-1:-3);d--){if(d>0&&!open(x,Y+2,z))continue;if(std(x+a,Y+d,z+b)&&(d>=0||open(x+a,Y+1,z+b)))add(u+a,y+d,w+b)}
+            if(open(x+a,Y,z+b)&&open(x+a,Y+1,z+b)&&std(x+a*2,Y,z+b*2))add(u+a*2,y,w+b*2)}}return seen};
+      const by=(S,[u,y,w])=>[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>S.has((u+a)+','+y+','+(w+b)));let S=walk([0,1,20]);if(!S.has('0,13,3'))bad.push('大樓梯走不上塔頂');S=walk([0,13,2],1);
+      for(const q of QZLC){if(getBlock(X+q[0],g+q[1],Z+q[2])!==CHEST)bad.push('少了寶箱 '+q);if(q[1]!==-5&&!by(S,q))bad.push('走不到寶箱 '+q)}for(const k of['0,7,3','6,1,7','0,1,-9','-13,-6,13','8,-18,10','0,-18,0'])if(!S.has(k))bad.push('走不到 '+k);if(S.has('0,1,-13')||S.has('0,-10,-12'))bad.push('捷徑沒有關好');S=walk([0,-5,0],1);if(!S.has('6,1,7'))bad.push('掉進坑裡爬不回來');if(!by(S,QZLC[1]))bad.push('坑底寶箱走不到');
+      // 地底的通道不會被水、岩漿或洞穴打穿
+      for(let y=-19;y<=0;y++)for(let w=-18;w<=18;w++)for(let u=-18;u<=18;u++){const b=qzlAt3(u,y,w);if(b!==AIR)continue;for(const[a,d,e]of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const k=getBlock(X+u+a,g+y+d,Z+w+e);if(k===WATER||k===LAVA||qzlAt3(u+a,y+d,w+e)<0)return[...bad,'外殼破洞 '+[u,y,w]]}}
+      // 滾石隧道上方有屋頂
+      for(let w=-8;w<=14;w++)for(let u=-14;u<=-12;u++){let y=qzlF(w)+1;while(y<8&&qzlAt3(u,y,w)===AIR)y++;if(y>5)bad.push('隧道沒有屋頂 '+[u,w])}return bad},at),'神廟');
+    none(await pg.eval(([X,g,Z])=>{const bad=[],go=(t,f,s=.05)=>{for(let i=0;i<t/s;i++){if(f)f();qzlT=9;tickQzl(s)}};clearMobs();inv.fill(null);armor.fill(null);mode='survival';diff=2;P.hp=20;P.fly=false;P.v.set(0,0,0);
+      // 石板
+      const cr=[X-5,g,Z+4];P.p.set(cr[0]+.5,g+1,cr[2]+.5);P.ground=true;go(.3);if(getBlock(...cr)!==QZCR)bad.push('石板塌太快');go(.4);if(getBlock(...cr)!==AIR||!ST.qzc.length)bad.push('石板沒塌');P.p.set(X+6.5,g+1.05,Z+7.5);go(9);if(getBlock(...cr)!==QZCR||ST.qzc.length)bad.push('石板沒長回來');
+      P.p.set(X+.5,g-4.95,Z+.5);qzlT=0;tickQzl(.1);if(!(P.fx.poison>0))bad.push('坑底沒有毒氣');P.fx.poison=0;
+      // 毒箭
+      P.p.set(X+.5,g+7.02,Z+.5);P.hp=20;P.hurtT=0;let hit=0;for(let i=0;i<90&&!hit;i++){qzlT=9;tickQzl(.05);tickArrows(.05);if(P.hp<20)hit=1}if(!hit||!(P.fx.poison>0))bad.push('毒箭沒打中或沒中毒 '+P.hp);P.fx.poison=0;P.hp=20;P.hurtT=0;P.p.set(X+.5,g+7.02,Z+2);for(let i=0;i<100;i++){qzlT=9;tickQzl(.05);tickArrows(.05)}if(P.hp<20)bad.push('站在空檔也中箭');clearArrows();
+      // 滾石：站著不動會被撞，躲進凹洞沒事
+      P.p.set(X-12.5,g-1,Z-2.5);go(.1);if(!qzlB)bad.push('滾石沒出現');go(4,()=>{P.v.set(0,0,0)});if(P.hp===20)bad.push('滾石沒撞到人');P.hp=20;P.hurtT=0;go(5);if(qzlB)bad.push('滾石沒停');qzlBA=0;go(.1);if(!qzlB)bad.push('滾石沒有再來');P.p.set(X-10.5,g-2,Z+3.5);go(7);if(P.hp<20||qzlB)bad.push('凹洞躲不掉');if(!achieved.has('qzlrun'))bad.push('躲過滾石沒有成就');
+      // 一般走路就跑得贏
+      qzlBA=0;P.p.set(X-12.5,g-1,Z-3.4);go(.05);let w=-3.4;for(let i=0;i<200&&qzlB;i++){w=Math.min(13,w+4.3*.05);P.p.set(X-12.5+(w>=13?Math.min(4,(i*.05-3.8)*4.3):0),g+qzlF(Math.floor(w))+1,Z+w+.5);qzlT=9;tickQzl(.05)}if(P.hp<20)bad.push('用走的也躲不過滾石');
+      // 首領
+      P.p.set(X+.5,g-17.95,Z+6.5);qzlT=0;tickQzl(.1);if(!quetz)return[...bad,'羽蛇神沒出現'];const Q=quetz,c=qzlCur,st=(t,f)=>{for(let i=0;i<t/.05;i++){P.hp=20;P.hurtT=0;P.v.set(0,0,0);if(f)f();qzlMove(Q,.05);qzlT=9;tickQzl(.05)}};if(QZLP6.some(v=>!qzlUp(c,v)))bad.push('石柱不齊');const h0=Q.hp;hurtMob(Q,20,P.p);if(Math.abs(h0-Q.hp-5)>.1)bad.push('鱗片沒有擋 '+(h0-Q.hp));
+      // 站在石柱後面引牠撞上去
+      Q.p.set(X+.5,g-17,Z-7.5);P.p.set(X+3.5,g-17.95,Z+8.5);const pt=[3,5];Q.p.x=X+.5+3-0;Q.p.z=Z-1.5;Q.yaw=0;Q.st='aim';Q.stT=.5;st(1.6);if(Q.st!=='stun'||qzlUp(c,pt))bad.push('撞到石柱沒昏倒 '+Q.st);const h1=Q.hp;hurtMob(Q,20,P.p);if(Math.abs(h1-Q.hp-30)>.1)bad.push('昏倒時沒有破綻 '+(h1-Q.hp));st(5);if(Q.st==='stun')bad.push('一直昏著');
+      // 沒有石柱擋著就會被撞
+      Q.p.set(X+.5,g-17,Z-4.5);P.p.set(X+.5,g-17.95,Z+2.5);Q.yaw=0;Q.st='aim';Q.stT=.3;P.hp=20;P.hurtT=0;P.fx.poison=0;let dm=0;for(let i=0;i<40;i++){qzlMove(Q,.05);if(P.hp<20)dm=1}if(!dm)bad.push('衝撞沒打到人');P.hp=20;P.hurtT=0;
+      qzlPo=[];qzlSpit(Q,P.p.x,g-18,P.p.z,1);for(let i=0;i<15;i++)tickPool(.05);if(P.hp<20)bad.push('毒液還沒落下就受傷');for(let i=0;i<20;i++)tickPool(.05);if(P.hp===20)bad.push('毒池沒有傷害');qzlPo=[];
+      hurtMob(Q,(Q.hp-Q.D.hp*.6)*4,P.p);st(.1);if(mobs.filter(m=>m.qzh).length!==2)bad.push('沒叫來戰士');for(const v of QZLP6)if(qzlUp(c,v))qzlFell(c,v);Q.st='fly';Q.stT=9;st(.1);if(QZLP6.filter(v=>qzlUp(c,v)).length<5)bad.push('石柱沒有再升起');
+      P.p.set(X+.5,g+13.05,Z+2.5);st(4);if(quetz||mobs.some(m=>m.qzh)||!$('#bossbar').hidden)bad.push('離開後首領還在');clearEnts();P.p.set(X+.5,g-17.95,Z+6.5);qzlT=0;tickQzl(.1);if(!quetz)return[...bad,'第二次沒出現'];hurtMob(quetz,999,P.p);qzlT=9;tickQzl(.05);if(!achieved.has('quetz')||!ents.some(e=>e.id===QFTH)||!ents.some(e=>e.id===QCRWN))bad.push('打倒後沒記錄或沒掉東西');if(QZLG.some(([a,b,d])=>getBlock(X+a,g+b,Z+d)!==AIR))bad.push('捷徑沒打開');
+      qzlT=0;tickQzl(.1);if(quetz)bad.push('馬上又出現');ST.days+=3;qzlT=0;tickQzl(.1);if(!quetz)bad.push('三天後沒回來');clearMobs();clearQzl();$('#bossbar').hidden=true;
+      // 吹箭筒和頭冠
+      const m=spawnMob('zombie',X+.5,g-17.95,Z+2.5);m.D={...m.D,hp:200};m.hp=200;inv[0]={id:QBLOW,n:1,d:400};slot=0;P.p.set(X+.5,g-17.95,Z+6.5);qzlVenom(m);const mh=m.hp;for(let i=0;i<40;i++){qzlT=9;tickQzl(.05)}if(!(m.hp<mh-2))bad.push('毒針沒有毒');bowCool=0;fireBlow();if(arrows.length)bad.push('沒有毒針也能射');inv[1]={id:QNEED,n:2};fireBlow();if(arrows.length!==1||inv[1].n!==1||!arrows[0].qpo)bad.push('吹箭沒射出去');clearArrows();clearMobs();
+      P.fx.poison=0;armor[0]={id:QCRWN,n:1,d:300};poisonP(5);if(P.fx.poison>0)bad.push('戴著頭冠還會中毒');P.ground=false;P.fallY=50;P.v.y=-10;go(.5);if(!(P.fallY<48))bad.push('頭冠沒有減少摔傷');armor.fill(null);P.v.set(0,0,0);P.fallY=null;P.ground=true;
+      ST.qz0=[c.cx+','+c.cz];qzlMark(ST.qz0);const c2=qzlAt(...c.key.split(',').map(Number));if(c2&&c2.cx===c.cx&&c2.cz===c.cz)bad.push('動過的地方還是長出神廟');ST.qz0=0;qzlMark(0);
+      // 塌掉的時候存檔，讀檔後要長回來
+      ST.qzc=[[cr[0],cr[1],cr[2],5]];setBlock(...cr,AIR);P.p.set(X+.5,g+13.05,Z+2.5);inv.fill(null);P.hp=20;P.fx={};dirtySave=true;save(true);return bad},at),'機關和首領');
+    await pg.load();await pg.play();await pg.until('ready&&pending===0','讀檔',40000);none(await pg.eval(([X,g,Z,k])=>{const bad=[];T.calm();if(ST.qzq==null||ST.qzq[k]==null)bad.push('打倒的紀錄不見了');if(getBlock(X,g-18,Z-11)!==AIR)bad.push('捷徑又關起來了');for(let i=0;i<120;i++){qzlT=9;tickQzl(.05)}if(getBlock(X-5,g,Z+4)!==QZCR)bad.push('讀檔後石板沒長回來');return bad},at),'讀檔')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

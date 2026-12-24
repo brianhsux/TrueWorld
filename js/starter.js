@@ -50,7 +50,9 @@ const ADV=[['bread','做一條麵包','割草撿種子，用鋤頭翻土種小�
   ['stall','在自己的攤位賣出東西','做一個攤位，放上水果或料理，白天等客人來',[[EMERALD,8]]],
   ['diaall','讀完旅人的日記','走到日記提示的地方，附近會飄著發光的紙',[[DIAMOND,10],[TKEY,2]]],
   ['frcin','走進冰封城堡','雪原和針葉林裡的白色高塔；帶幾支火把，探險羅盤可以帶路',[[COCOA,3],[TORCH,16]]],
-  ['fqueen','打倒冰霜女王','點燃一、二樓的四座火盆，冰門就會融化',[[DIAMOND,8],[EMERALD,20]]]];
+  ['fqueen','打倒冰霜女王','點燃一、二樓的四座火盆，冰門就會融化',[[DIAMOND,8],[EMERALD,20]]],
+  ['qzlin','走進羽蛇神廟','叢林裡的石頭金字塔，從塔頂的小廟往下走；探險羅盤可以帶路',[[PO_HEAL,2],[QNEED,16]]],
+  ['quetz','打倒羽蛇神','躲到石柱後面，引牠撞昏再打',[[DIAMOND,10],[EMERALD,24]]]];
 function tickAdv(){if(ST.adv==null){ST.adv=0;while(ST.adv<ADV.length&&achieved.has(ADV[ST.adv][0]))ST.adv++}
   while(ST.adv<ADV.length&&achieved.has(ADV[ST.adv][0])){const q=ADV[ST.adv++];dirtySave=true;for(const[id,n]of q[3]){const r=addItem(id,n);if(r>0)spawnItem(id,r,P.p.x,P.p.y+1,P.p.z)}
     toast('🧭 冒險之路完成：'+q[1]+'！獲得 '+q[3].map(([id,n])=>iname(id)+'×'+n).join('、'),true);snd('levelup');if(ST.adv>=ADV.length)achieve('advall')}return ST.adv}

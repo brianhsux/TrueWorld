@@ -261,7 +261,7 @@ function useAction(){
   if(s&&s.id===BONEMEAL){if(h&&boneMeal(h)){useSelected(1);swing()}return}
   if(s&&s.id===FIRE){if(h){swing();if(lightPortal(h)){achieve('portal');if(survival())wearTool()}else{snd('fire');burst(h.x+h.n[0],h.y+h.n[1],h.z+h.n[2],FURNACE_LIT,6,.6)}}return}
   if(s&&s.id===BOW){fireBow();return}
-  if(s&&s.id===XBOW){fireXbow();return}
+  if(s&&s.id===XBOW){fireXbow();return}if(s&&s.id===QBLOW){fireBlow();return}
   if(s&&s.id===TRIDENT){throwTrident();return}
   if(s&&s.id===KHEART){useHeart();return}
   if(s&&s.id===AIRPL){if(h&&placePlnAt(h)){useSelected(1);swing();snd('place')}return}

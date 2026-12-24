@@ -7,7 +7,7 @@ const BCW={pig:'草地',sheep:'草地',cow:'草地',chicken:'草地',horse:'草�
   fish:'海裡和湖裡',dolphin:'海面',squid:'深一點的海裡',jelly:'海裡',octopus:'溫暖的淺海海底',shark:'離岸的深海',axolotl:'繁茂洞穴的水池',kraken:'很深的海溝裡',
   villager:'村莊',irong:'用鐵塊和南瓜做出來，村莊也有',snowg:'用雪塊和南瓜做出來',raccoon:'晚上會來偷箱子裡的食物',ginger:'冬天夜裡的村莊聖誕樹旁',
   zombie:'黑暗的地方',skeleton:'黑暗的地方',spider:'黑暗的地方',shade:'深夜和虛空',slime:'沼澤的夜晚',slimelet:'打倒史萊姆之後',witch:'沼澤的小屋',cspider:'廢棄礦坑',ghost:'幽暗的夜空',mimic:'假裝成寶箱',bandit:'哨塔和來襲的強盜',chief:'帶隊攻打村莊',
-  treant:'短時間內砍太多樹',yeti:'冰刺平原和高山針葉林的夜晚',mummy:'沙漠地宮',pharaoh:'沙漠地宮的深處',fknight:'冰封城堡',fqueen:'冰封城堡的塔頂',ebeast:'回響深淵',
+  treant:'短時間內砍太多樹',yeti:'冰刺平原和高山針葉林的夜晚',mummy:'沙漠地宮',pharaoh:'沙漠地宮的深處',fknight:'冰封城堡',fqueen:'冰封城堡的塔頂',qwar:'羽蛇神廟',quetz:'羽蛇神廟的最底層',ebeast:'回響深淵',
   ghoul:'異界',redboar:'異界的緋紅菌林',ashkin:'異界的緋紅菌林',mslime:'異界的玄武岩洲',golem:'異界堡壘',vslime:'虛空外島',dragon:'虛空主島',
   cgolem:'用紫水晶塊和發光水晶做出來',mspider:'魔法秘境的夜晚',wisp:'魔法秘境的夜晚',lich:'在秘境的夜裡用巫妖護符召喚',colossus:'在秘境用召喚水晶喚醒',warden:'秘境的天空城'};
 let bcSel=null,bcIO=null;const bcSeen=t=>seenMobs.has(t);
