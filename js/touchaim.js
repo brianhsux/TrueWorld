@@ -12,7 +12,7 @@ function screenDir(x,y){const r=canvas.getBoundingClientRect(),ex=camera.positio
 /* 手指點到的生物：先看正下方，再看周圍一圈 */
 function mobAtTap(x,y){const max=hitReach();for(let k=-1;k<8;k++){const a=k*Math.PI/4,d=screenDir(x+(k<0?0:Math.cos(a)*TAPR),y+(k<0?0:Math.sin(a)*TAPR));
     const m=withDir(d,()=>{const m=mobRay(max),h=m&&ray(reach());return m&&(!h||m.t<h.t)?m.mob:null});if(m)return{mob:m,dir:d}}return null}
-const TAPBLOCK=new Set([CRAFT,FURNACE,FURNACE_LIT,CHEST,VCHEST,BARREL,DISP,DOOR,DOOR_TOP,FGATE,BXWD+5,BXWD+13,BXWD+21,BXWD+29,MAPLE+5,TRAPD,LEVER,GTR,CANNON,STARPJ,KEYPAD,COUNTR,PINSET,FWBOX,ARCAB,GASHA,DOLL,SOCG,PZOVEN,DSIGN,DTAB,HOOP,AUCT,WSLD,TENT,VNET,NMSB,NMSR,WWHEEL,WMILL,MILLB,GIFTB,STOCK,STOCKF,RDTX,RDRX,GTEE,BGTAB,PKW,PKC,PKS,BUTTON,BED,ENCHANT,ANVIL,GRIND,BREW,BELL,NOTE,JUKEBOX,BUSH_R,WAYST,BEACON,ALCH,COOKPOT,TROUGH,TOWNB,MUSEB,AUTOC,STALL,DEPOT,FRU,FRU+1,FRU+2,FRU+3]);
+const TAPBLOCK=new Set([CRAFT,FURNACE,FURNACE_LIT,CHEST,VCHEST,BARREL,DISP,DOOR,DOOR_TOP,FGATE,BXWD+5,BXWD+13,BXWD+21,BXWD+29,MAPLE+5,TRAPD,LEVER,GTR,CANNON,STARPJ,KEYPAD,COUNTR,PINSET,FWBOX,ARCAB,GASHA,DOLL,SOCG,PZOVEN,DSIGN,DTAB,HOOP,AUCT,WSLD,TENT,VNET,NMSB,NMSR,NMSF,WWHEEL,WMILL,MILLB,GIFTB,STOCK,STOCKF,RDTX,RDRX,GTEE,BGTAB,PKW,PKC,PKS,BUTTON,BED,ENCHANT,ANVIL,GRIND,BREW,BELL,NOTE,JUKEBOX,BUSH_R,WAYST,BEACON,ALCH,COOKPOT,TROUGH,TOWNB,MUSEB,AUTOC,STALL,DEPOT,FRU,FRU+1,FRU+2,FRU+3]);
 function tapAt(x,y){if(dead)return;const r=canvas.getBoundingClientRect(),off=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)>TAPR;
   if(smartTouch&&off){const hit=mobAtTap(x,y);
     if(hit){const mb=tapTarget(hit.mob);if(mb){if(attackCool<=0)attackMob(mb)}else if(hit.mob!==P.riding)withDir(hit.dir,useAction);return}
