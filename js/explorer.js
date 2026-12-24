@@ -15,6 +15,7 @@ const XPS=[['village','村莊','有村民可以交易',EMERALD,(cx,cz)=>{const v
   ['echo','回響深淵','在地底深處，別出聲',ESHARD,xpC((a,b)=>echoHall(a,b))],
   ['vtow','虛空遺塔','塔頂有寶箱',VSHD,xpC((a,b)=>vtChunk(a,b)!=null)],
   ['maze','沙漠地宮','迷宮深處有法老王',PMASK,xpC((a,b)=>mazeChunk(a,b))],
+  ['frost','冰封城堡','塔頂住著冰霜女王，記得帶火把',FHRT,xpC((a,b)=>frcChunk(a,b))],
   ['puzzle','謎題遺跡','地底有三道謎題',COUNTR,xpC((a,b)=>pzlChunk(a,b))],
   ['fort','異界堡壘','在異界裡才找得到',QUARTZ,xpC(fortChunk)]];
 const XPFAR=150,xpKey=(k,x,z)=>k+':'+(x>>4)+':'+(z>>4);

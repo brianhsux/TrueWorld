@@ -4,7 +4,7 @@
    用玩家頭部那一格往外擴散找房間，超過 420 格或碰到天空就不算 */
 const COZY=[['簡單的小屋',7,120],['溫馨的家',4.5,240],['夢想中的家',3,420]],COZN=[4,8,12],COZMAX=420;
 const COZT=[['bed','床'],['window','玻璃窗'],['chest','箱子'],['work','工作台'],['stove','熔爐'],['carpet','地毯'],['shelf','書架'],['cook','料理鍋'],['fire','壁爐'],['plant','盆栽'],['juke','唱片機'],['paint','掛畫'],['frame','展示框'],['banner','旗幟'],['f0','椅子'],['f1','沙發'],['f2','桌子'],['f3','落地燈'],['f5','鋼琴'],['f6','水族箱']];
-const COZB=new Map([[BED,'bed'],[GLASS,'window'],[CHEST,'chest'],[BARREL,'chest'],[CRAFT,'work'],[FURNACE,'stove'],[FURNACE_LIT,'stove'],[BOOKSH,'shelf'],[COOKPOT,'cook'],[FIREPL,'fire'],[CAMPFIRE,'fire'],[FPOT,'plant'],[JUKEBOX,'juke']]);for(let k=0;k<6;k++)COZB.set(CARPET+k,'carpet');
+const COZB=new Map([[BED,'bed'],[GLASS,'window'],[CHEST,'chest'],[BARREL,'chest'],[CRAFT,'work'],[FURNACE,'stove'],[FURNACE_LIT,'stove'],[BOOKSH,'shelf'],[COOKPOT,'cook'],[FIREPL,'fire'],[BRZ0,'fire'],[BRZ1,'fire'],[CAMPFIRE,'fire'],[FPOT,'plant'],[JUKEBOX,'juke']]);for(let k=0;k<6;k++)COZB.set(CARPET+k,'carpet');
 const cozWall=b=>SOLID[b]||b===DOOR||b===DOOR_TOP||BL[b]&&BL[b].shape==='gate'||b===TRAPD;let cozy=null,cozT=0,cozIn=0,cozHeal=0,cozOut=0,cozSaid='';
 /* 回傳 {lv, have:Set, miss:[名稱]}；不是房間就回傳 null */
 function cozyScan(px=P.p.x,py=P.p.y,pz=P.p.z){const s=[Math.floor(px),Math.floor(py+1.2),Math.floor(pz)];if(cozWall(getBlock(...s)))return null;let y=s[1];while(y<s[1]+12&&!cozWall(getBlock(s[0],y,s[2])))y++;if(y>=s[1]+12)return null;
@@ -14,7 +14,7 @@ function cozyScan(px=P.p.x,py=P.p.y,pz=P.p.z){const s=[Math.floor(px),Math.floor
   for(const d of decor){if(d.x<box[0]||d.x>box[3]||d.y<box[1]-1||d.y>box[4]||d.z<box[2]||d.z>box[5]||!seen.has(MK(d.x,d.y,d.z)))continue;if(d.type==='furn'){if(d.seed===3){if(d.text!=='0')light=1}if(d.seed===4)have.add('plant');else have.add('f'+(d.seed|0))}else if(d.type==='painting')have.add('paint');else if(d.type==='frame'||d.type==='banner')have.add(d.type)}
   if(seen.size<8||!door||!light)return null;const n=have.size,lv=n>=COZN[2]?3:n>=COZN[1]?2:n>=COZN[0]?1:0;return{lv,n,have,miss:COZT.filter(q=>!have.has(q[0])).map(q=>q[1])}}
 function cozyTell(){const c=cozy,next=COZN[c.lv]-c.n,key=c.lv+'|'+(next>0?c.miss[0]:'');if(key===cozSaid)return;cozSaid=key;toast((c.lv?COZY[c.lv-1][0]+' '+'★'.repeat(c.lv)+'☆'.repeat(3-c.lv):'還差一點就是舒適的家')+(c.lv<3?'　再加 '+next+' 種：'+c.miss.slice(0,3).join('、')+'…':''),c.lv>0)}
-function tickCozy(dt){if(!survival()||dead){cozy=null;cozIn=0;return}cozT-=dt;if(cozT<=0){cozT=2;const was=cozy;cozy=inTower()||P.riding&&!P.riding.seat||mazeIn()?null:cozyScan();
+function tickCozy(dt){if(!survival()||dead){cozy=null;cozIn=0;return}cozT-=dt;if(cozT<=0){cozT=2;const was=cozy;cozy=inTower()||P.riding&&!P.riding.seat||mazeIn()||frcIn()?null:cozyScan();
     if(cozy){cozOut=0;if(cozy.n>=2)cozyTell();if(cozy.lv){achieve('cozy1');if(cozy.lv>=3)achieve('cozy3');if(cozy.lv>(ST.cozy||0)){ST.cozy=cozy.lv;dirtySave=true}}}
     // 出門才開始算精神飽滿；進出門口的一兩秒不算
     else if(was&&was.lv&&cozIn>=20){P.fx.rested=Math.max(P.fx.rested||0,COZY[was.lv-1][2]);toast('在家休息過，精神飽滿！')}

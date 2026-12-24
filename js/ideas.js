@@ -121,6 +121,7 @@ const IDEAS=[
   ['wgwin','水槍和水仗',WGUN,'和村民打水仗','夏天的白天拿水槍噴村民，他們會噴回來',()=>season===1&&!idaNight()&&idaNear('villager'),2],
   ['snowfight','打雪仗',SNOWBALL,'和村民打雪仗','冬天的白天，村民會先朝你丟雪球，拿雪球丟回去',()=>season===3&&!idaNight()&&idaNear('villager'),2],
   ['bottle','漂流瓶與時鐘',BOTTLEMSG,'找漂流瓶','沿著海邊走，瓶子裡有信',()=>idaBio('beach'),2],
+  ['frcin','冰封城堡',FHRT,'找冰封城堡','雪原上有白色的高塔，帶火把和熱可可再進去',()=>idaBio('taiga','icespike')&&idaDone('iron')&&idaH(TORCH),2],
   ['archae','考古',BRUSH,'用刷子挖寶','沙漠裡有顏色怪怪的沙子，用刷子慢慢刷',()=>idaBio('desert'),2],
   ['treehouse','叢林樹屋',CHEST,'找樹屋','叢林的大樹上有人住過，留下一個寶箱',()=>idaBio('jungle'),2],
   ['hut','女巫小屋',CAUL,'找女巫的小屋','沼澤裡架高的木屋，小心屋主',()=>idaBio('swamp'),2],
