@@ -121,7 +121,7 @@ function tickMining(dt){
 
 /* 右鍵：使用工作台、吃東西、放置方塊 */
 function useAction(){
-  if(dead||vby&&vbyHit()||ftbTap()||botTap())return;
+  if(dead||vby&&vbyHit()||nmk&&nmkThrow()||ftbTap()||botTap())return;
   const h=ray(reach()),s=inv[slot];if(s&&s.id===EDWAND){useEditor();return}if(s&&s.id===ECAM){ecoUse();return}if(s&&s.id===GRAP){grpUse();return}if(s&&s.id===WGUN){wguTrig();return}if(s&&s.id===JIGB&&!(h&&TAPBLOCK.has(h.b)&&!sneaking())){jigUse();return}if(s&&s.id===PAVER){rodUse();return}if(s&&s.id===SGLB&&h&&sneaking()){sgbTake(h);return}if(s&&s.id===LSTR){sglUse(h);return}if(s&&s.id===STLAMP&&h&&!TAPBLOCK.has(h.b)&&slpPut(h))return;
   const mh=mobRay(4);
   if(mh&&(!h||mh.t<h.t)&&!(copGuest()&&mh.mob.type!=='villager')){const mb=mh.mob;
@@ -241,7 +241,7 @@ function useAction(){
   if(h&&h.b===NOTE&&!(keys.ShiftLeft||keys.ShiftRight)&&useNote(h))return;
   if(h&&h.b===DAYSEN){toggleDaySensor(h.x,h.y,h.z);return}
   if(h&&isPark(h.b)){pkBoard(MK(h.x,h.y,h.z),-1);swing();return}
-  if(h&&h.b===SOCG&&!sneaking()){ftbUse(h);swing();return}if(h&&h.b===VNET&&!sneaking()){vbyUse(h);swing();return}if(h&&h.b===TENT&&!sneaking()){cgoUse(h);swing();return}if(h&&h.b===WSLD&&(!sneaking()||s&&s.id===WSLD)){wslUse(h);swing();return}if(h&&h.b===AUCT&&!sneaking()){aucUse();swing();return}if(h&&h.b===HOOP&&!sneaking()){bkbUse(h);swing();return}if(s&&s.id===BBALL){toast(bkbM.size?'按住蓄力，指針到綠色區再放開':'附近沒有籃球架，按住再放開可以隨便丟');return}if(s&&s.id===FOOTB){ftbThrow();return}if(s&&s.id===BOWL){bwlThrow();return}if(h&&h.b===PINSET&&!sneaking()){bwlUse(h);return}if(h&&h.b===FWBOX&&!sneaking()){fwkUse(h);swing();return}if(h&&pwgIs(h.b)&&!sneaking()){pwgUse(h);swing();return}if(h&&h.b===MILLB&&!sneaking()){milUse(h);return}if(h&&h.b===DTAB&&!sneaking()){dinServe(h);return}if(h&&h.b===DSIGN&&!sneaking()){dinUse(h);swing();return}if(h&&h.b===PZOVEN&&!sneaking()){pzaUse(h);swing();return}if(h&&h.b===ARCAB&&!sneaking()){arcUse();swing();return}if(h&&h.b===GASHA&&!sneaking()){gshUse(h);swing();return}if(h&&h.b===DOLL&&!(sneaking()&&s&&isBlock(s.id))){dolUse(h);swing();return}
+  if(h&&h.b===SOCG&&!sneaking()){ftbUse(h);swing();return}if(h&&nmkIs(h.b)&&!sneaking()){nmkUse(h);swing();return}if(h&&h.b===VNET&&!sneaking()){vbyUse(h);swing();return}if(h&&h.b===TENT&&!sneaking()){cgoUse(h);swing();return}if(h&&h.b===WSLD&&(!sneaking()||s&&s.id===WSLD)){wslUse(h);swing();return}if(h&&h.b===AUCT&&!sneaking()){aucUse();swing();return}if(h&&h.b===HOOP&&!sneaking()){bkbUse(h);swing();return}if(s&&s.id===BBALL){toast(bkbM.size?'按住蓄力，指針到綠色區再放開':'附近沒有籃球架，按住再放開可以隨便丟');return}if(s&&s.id===FOOTB){ftbThrow();return}if(s&&s.id===BOWL){bwlThrow();return}if(h&&h.b===PINSET&&!sneaking()){bwlUse(h);return}if(h&&h.b===FWBOX&&!sneaking()){fwkUse(h);swing();return}if(h&&pwgIs(h.b)&&!sneaking()){pwgUse(h);swing();return}if(h&&h.b===MILLB&&!sneaking()){milUse(h);return}if(h&&h.b===DTAB&&!sneaking()){dinServe(h);return}if(h&&h.b===DSIGN&&!sneaking()){dinUse(h);swing();return}if(h&&h.b===PZOVEN&&!sneaking()){pzaUse(h);swing();return}if(h&&h.b===ARCAB&&!sneaking()){arcUse();swing();return}if(h&&h.b===GASHA&&!sneaking()){gshUse(h);swing();return}if(h&&h.b===DOLL&&!(sneaking()&&s&&isBlock(s.id))){dolUse(h);swing();return}
   if(s&&s.id===GCLUB){glfUse(h);return}if(h&&h.b===GTEE&&!(s&&isBlock(s.id))){toast('拿高爾夫球桿對發球台使用，就能開始');return}
   if(h&&h.b===BGTAB){bgmOpen();swing();return}
   if(h&&(h.b===KEYPAD||h.b===COUNTR)&&!sneaking()){kypUse(h);swing();return}if(h&&h.b===STARPJ&&!sneaking()){csjUse(h);swing();return}if(h&&h.b===GIFTB&&!sneaking()){gftUse(h,s);swing();return}if(h&&(h.b===STOCK||h.b===STOCKF)){sckUse(h);swing();return}
@@ -314,6 +314,7 @@ if(h.b===TALLGRASS){x=h.x;y=h.y;z=h.z}
   if(s.id===TORCH&&!SOLID[getBlock(x,y-1,z)]&&h.n[1]!==0)return;
   {const sm=shapeMeta(s.id,h);if(sm!=null)meta.set(MK(x,y,z),sm)}
   if(BL[s.id].front!=null){const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);meta.set(MK(x,y,z),Math.abs(fx)>Math.abs(fz)?(fx>0?1:0):(fz>0?5:4))}
+  if(nmkIs(s.id)&&!nmkRoom(x,y,z)){toast('攤位有三格寬、三格高，這裡放不下');return}
   if(s.id===TENT&&!cgoRoom(x,y,z)){toast('帳篷要放在三格見方的平地上');return}
   if(isPark(s.id)&&!pkRoom(s.id,x,y,z,meta.get(MK(x,y,z))|0)){toast('放不下，要 '+PKSIZE[s.id-PKW]+' 的空地');return}
   if((s.id===WIRE||s.id===LEVER||isGate(s.id)||s.id===BUTTON||s.id===PLATE||s.id===RUNE_F||s.id===RUNE_I||s.id===RUNE_L)&&!SOLID[getBlock(x,y-1,z)])return;

@@ -222,6 +222,7 @@ const WSLD=1243;defB(WSLD,'滑水道',[423,420,420],{transp:1,hard:.6,tool:'pick
 const LPAD=1244;defB(LPAD,'著陸墊',[424,424,424],{transp:1,solid:1,hard:.3,shape:'lpad'});
 const TENT=1245;defB(TENT,'帳篷',[425,422,422],{transp:1,solid:0,hard:.4,shape:'tent'});
 const VNET=1246;defB(VNET,'沙灘排球網',[426,373,373],{transp:1,solid:0,hard:.5,tool:'axe',shape:'vnet'});
+const NMSB=1247,NMSR=1248;defB(NMSB,'射氣球攤',[427,9,9],{transp:1,solid:0,hard:.6,tool:'axe',shape:'nmst'});defB(NMSR,'套圈圈攤',[428,9,9],{transp:1,solid:0,hard:.6,tool:'axe',shape:'nmst'});
 const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
 for(let b=0;b<NB;b++){const d=BL[b];if(!d){if(b<256)SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
 AOQ[SPAWNER]=0;AOQ[ICE]=0;
