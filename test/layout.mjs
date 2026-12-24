@@ -69,6 +69,8 @@ export const SCREENS={
   pss:()=>{ST.pss={w:2,n:4,d:0};const mk=(t,f)=>{const m=spawnMob(t,P.p.x,P.p.y,P.p.z+1);f(m,true);return m};const L=[mk('wolf',tameWolf),mk('cat',tameCat),mk('parrot',tameParrot)];L[0].label='我家的大黃狗';pssUse();},
   pssact:()=>{ST.pss={w:2,n:4,d:0};const mk=(t,f)=>{const m=spawnMob(t,P.p.x,P.p.y,P.p.z+1);f(m,true);return m};const L=[mk('wolf',tameWolf),mk('cat',tameCat),mk('parrot',tameParrot)];L[0].label='我家的大黃狗';pssUse();pssPick(0);pssG.r=2;pssBegin();pssG.ask=true;renderPss()},
   pssend:()=>{ST.pss={w:2,n:4,d:0};const mk=(t,f)=>{const m=spawnMob(t,P.p.x,P.p.y,P.p.z+1);f(m,true);return m};const L=[mk('wolf',tameWolf),mk('cat',tameCat),mk('parrot',tameParrot)];L[0].label='我家的大黃狗';pssUse();pssPick(0);pssG.sc=[8,9,10];pssEnd()},
+  clw:()=>{inv.fill(null);inv[0]={id:DIRT,n:9};inv[1]={id:SAND,n:9};ST.clw=0;clwR=[2,5,6,5,4,2,3,5];clwMode=0;setUI('clw')},
+  clwshelf:()=>{ST.clw={v:CLWO.map((o,i)=>clwEnc([...o[1]].map(Number),i,7-i)),l:0,d:0,n:9};clwMode=1;setUI('clw')},
   bot:()=>{ST.bots=[{x:0,y:70,z:0,f:0,p:'(3 U (5 q F ) q L L ) ? m F (20 m F n ) c p'.split(' '),s:new Array(27).fill(null),r:0,i:0,k:[],d:0}];botCur=ST.bots[0];botSel=2;botEx=false;setUI('bot')},
   botex:()=>{ST.bots=[{x:0,y:70,z:0,f:0,p:[],s:new Array(27).fill(null),r:0,i:0,k:[],d:0}];botCur=ST.bots[0];botSel=-1;botEx=true;setUI('bot')},
   botrun:()=>{ST.bots=[{x:0,y:70,z:9999,f:0,p:'(3 U (5 q F ) q L L )'.split(' '),s:new Array(27).fill(null),r:1,i:3,k:[],d:0}];botCur=ST.bots[0];setUI('bot')},
