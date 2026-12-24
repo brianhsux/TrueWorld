@@ -121,7 +121,7 @@ function tickMining(dt){
 
 /* 右鍵：使用工作台、吃東西、放置方塊 */
 function useAction(){
-  if(dead||ftbTap())return;
+  if(dead||ftbTap()||botTap())return;
   const h=ray(reach()),s=inv[slot];if(s&&s.id===EDWAND){useEditor();return}if(s&&s.id===ECAM){ecoUse();return}if(s&&s.id===GRAP){grpUse();return}if(s&&s.id===WGUN){wguTrig();return}if(s&&s.id===JIGB&&!(h&&TAPBLOCK.has(h.b)&&!sneaking())){jigUse();return}if(s&&s.id===PAVER){rodUse();return}if(s&&s.id===SGLB&&h&&sneaking()){sgbTake(h);return}if(s&&s.id===LSTR){sglUse(h);return}if(s&&s.id===STLAMP&&h&&!TAPBLOCK.has(h.b)&&slpPut(h))return;
   const mh=mobRay(4);
   if(mh&&(!h||mh.t<h.t)&&!(copGuest()&&mh.mob.type!=='villager')){const mb=mh.mob;
@@ -270,7 +270,7 @@ function useAction(){
   if(s&&s.id===SUB){if(h&&placeSubAt(h)){useSelected(1);swing();snd('splash')}return}
   if(s&&s.id===EHORN){useEchoHorn();return}
   if(s&&s.id===RFLAG){useRaceFlag();return}
-  if(s&&s.id===DLVB){dlvUse();return}if(s&&s.id===MAGN){detUse();return}
+  if(s&&s.id===DLVB){dlvUse();return}if(s&&s.id===MAGN){detUse();return}if(s&&s.id===ROBOT&&h&&!(TAPBLOCK.has(h.b)&&!sneaking())){botPlaceItem(h);return}
   if(s&&s.id===GHORN){useHorn();return}
   if(s&&s.id===REDENV){openRedEnv();return}
   if(s&&s.id===BOUNTY){if(survival())setUI('bnt');else toast('懸賞要在生存模式才能接');return}
