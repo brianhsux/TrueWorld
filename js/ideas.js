@@ -36,6 +36,7 @@ const IDEAS=[
   ['din','我的餐廳',DSIGN,'開一家餐廳','放招牌和餐桌，客人會走進來點餐，端上去就有收入',()=>achieved.has('cook')||idaH(BREAD,4),1],
   ['sgl','路燈和燈串',LSTR,'掛一條燈串','點兩個方塊就掛好，晚上會發亮，有四種亮法',()=>idaH(STRING,3)&&idaH(TORCH),1],
   ['pza','石窯披薩',PZOVEN,'烤一個披薩','自己選配料、抓火候，每天還有客人訂披薩',()=>idaH(FLOUR)||idaH(CHEESE),1],
+  ['det','偵探事件簿',MAGN,'當一次偵探','玻璃、鐵錠和木棍做放大鏡，找出四條線索，再從六個人裡推理出犯人',()=>idaH(GLASS)&&idaH(IINGOT),1],
   ['cgo','露營',TENT,'去野外露營','羊毛、木棍和皮革做帳篷，晚上在裡面睡覺，旁邊升個營火更好',()=>idaH(WOOL,5)&&idaH(LEATHER),1],
   ['prc','跳傘',PARA,'從高處跳傘','羊毛、線和皮革做降落傘，往下掉時按跳躍開傘，試著落在著陸墊上',()=>idaDone('pln')||idaH(STRING,2)&&idaH(WOOL,3),1],
   ['dlv','外送',DLVB,'當外送員','身上帶著熟食或披薩，用外送箱上線接單，越快送到賺越多',()=>idaDone('pza')||idaDone('din')||idaH(LEATHER,2)&&idaH(WOOL,3),1],

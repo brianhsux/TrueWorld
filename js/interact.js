@@ -270,7 +270,7 @@ function useAction(){
   if(s&&s.id===SUB){if(h&&placeSubAt(h)){useSelected(1);swing();snd('splash')}return}
   if(s&&s.id===EHORN){useEchoHorn();return}
   if(s&&s.id===RFLAG){useRaceFlag();return}
-  if(s&&s.id===DLVB){dlvUse();return}
+  if(s&&s.id===DLVB){dlvUse();return}if(s&&s.id===MAGN){detUse();return}
   if(s&&s.id===GHORN){useHorn();return}
   if(s&&s.id===REDENV){openRedEnv();return}
   if(s&&s.id===BOUNTY){if(survival())setUI('bnt');else toast('懸賞要在生存模式才能接');return}
