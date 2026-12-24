@@ -60,6 +60,8 @@ export const SCREENS={
   csj:()=>{const[x,y,z]=T.pad();setBlock(x,y,z-2,STARPJ);ST.cst=0b111100011111;csjUse({x,y,z:z-2,b:STARPJ})},
   kyp:()=>{const[x,y,z]=T.pad();setBlock(x,y+1,z-2,KEYPAD);kypUse({x,y:y+1,z:z-2,b:KEYPAD});for(const v of'1234')kypKey(v)},
   kyc:()=>{const[x,y,z]=T.pad();setBlock(x,y,z-2,COUNTR);meta.set(MK(x,y,z-2),42<<5);kycSt()[MK(x,y,z-2)]=60;kypUse({x,y,z:z-2,b:COUNTR})},
+  auc:()=>{ST.auc=0;inv.fill(null);inv[0]={id:STEAK,n:40};inv[1]={id:DIAMOND,n:5};inv[2]={id:EMERALD,n:30};setUI('auc')},
+  auc2:()=>{ST.auc=0;inv.fill(null);inv[2]={id:EMERALD,n:64};setUI('auc');aucStart({id:DIAMOND,n:2,val:16},false,0);aucBid(1,9);aucG.npc[0].say='超過預算了';aucG.npc[0].st=99;aucG.npc[0].out=true;aucG.npc[1].st=99;aucG.t=1e9;for(const o of aucG.npc)o.w=1e9;renderAuc()},
   jig:()=>{inv.fill(null);jigUse()},
   din:()=>{ST.din={o:1,u:[BREAD,STEAK,PIZA+5],r:30,n:22,m:1240,l:1};setUI('din')},
   pza:()=>{pzaT=[0,2,4,7];pzaB=-1;pzaR=null;setUI('pza')},
