@@ -1,0 +1,46 @@
+'use strict';
+/* 機器人關卡：用跟程式機器人一樣的指令，在小棋盤上拿到全部的水晶。編輯程式的部分直接用 robot.js 的（botCur 換成這一關的假機器人）。
+   地圖：# 牆　. 地板　* 水晶　b 可以挖掉的土　^ 起點（一律朝上）　空白是洞，走不過去。
+   每關 [名字,提示,能用的指令,最多幾個指令,拿星星要幾個以內,地圖]；「到這裡」不算一個指令。ST.blv=[0 沒過 1 過關 2 有星星] */
+const BLV=[
+['往前走','按「前進」排出程式，讓機器人走到水晶那裡。','F',6,3,['*','.','.','^']],
+['轉個彎','轉彎只會改變方向，不會移動。','FLR',8,5,['..*','.  ','^  ']],
+['重複','走很遠不用排一長串：把「前進」放進「重複」裡，再調整次數。','F(',3,2,['*','.','.','.','.','.','^']],
+['爬樓梯','找出一直重複的那幾步，放進「重複」裡。','FLR(',7,5,['   .*','  .. ',' ..  ','..   ','^    ']],
+['繞一圈','「重複」裡面還可以再放一個「重複」。','FR(',5,4,['*..*','.##.','.##.','^..*']],
+['挖土','土會擋路，先挖掉才能前進。前面沒有東西時，挖了也沒關係。','Fm(',4,3,['*','b','.','b','.','b','^']],
+['遇到牆就轉','「有東西才」：前面有東西，才會做後面那一個指令。重複 0 次就是做個不停。','FR?(',5,4,['#######','#.....#','#.###.#','#.#*#.#','#.#.#.#','#^#...#','#######']],
+['彎彎曲曲','轉彎的順序是右、右、左、左。','FLR(',13,9,['..*#..*#..*','.#.#.#.#.#.','^#...#...#*']],
+['土圍牆','跟繞一圈很像，只是到處都是土。','FRm(',6,5,['*bb*','b##b','b##b','^bb*']],
+['土和牆','有土就挖，有牆就轉。挖不動牆，所以挖一下不會怎樣。','FLm?(',6,5,['#######','#.b...#','#.###b#','#b#*#.#','#.#b#.#','#..b#^#','#######']],
+['四個方向','每次都要記得回到中間。去和回，其實是同一件事做兩次。','FR(',8,7,['   *   ','   .   ','   .   ','*..^..*','   .   ','   .   ','   *   ']],
+['終點站','把學到的全部用上。','FLRm(',13,11,['*b.','  .','*b.','  .','*b.','  .','  ^']]];
+let blvN=0,blvG=null,blvRun=false,blvT=0,blvMsg='',blvO=null,blvWas=null;const blvP=[];
+const blvSt=()=>Array.isArray(ST.blv)?ST.blv:(ST.blv=[]),blvCnt=p=>p.filter(t=>t!==')').length,blvOpen=i=>i===0||blvSt()[i-1]>0||blvSt()[i]>0;
+function blvReset(){const M=BLV[blvN][5],c=M.map(r=>[...r]),g={c,w:Math.max(...M.map(r=>r.length)),h:M.length,x:0,y:0,f:0,gem:0,i:0,k:[],n:0,bump:0};M.forEach((r,y)=>[...r].forEach((q,x)=>{if(q==='^'){g.x=x;g.y=y}if(q==='*')g.gem++}));g.px=g.x;g.py=g.y;g.pf=0;blvG=g;return g}
+const blvAt=(g,x,y)=>(g.c[y]||[])[x]||' ',blvFwd=g=>{const[a,b]=BOTF[g.f];return[g.x+a,g.y+b]};
+/* 做一步；回傳 0 控制指令、1 動作、2 拿到全部水晶、-1 程式跑完了 */
+function blvStep(g,p){const t=p[g.i];if(t===undefined)return-1;const c=t[0],A=blvFwd(g),q=blvAt(g,...A);
+  if(c==='('){const n=+t.slice(1)||0,e=botEnd(p,g.i);if(e<=g.i+1){g.i=e+1;return 0}g.k.push([g.i,n?n-1:-1]);g.i++;return 0}
+  if(c===')'){const k=g.k[g.k.length-1];if(!k)g.i++;else if(k[1]===0){g.k.pop();g.i++}else{if(k[1]>0)k[1]--;g.i=k[0]+1}return 0}
+  if(c==='?'){g.i++;if(q!=='#'&&q!=='b')g.i=p[g.i]&&p[g.i][0]==='('?botEnd(p,g.i)+1:g.i+1;return 0}
+  g.i++;g.n++;if(c==='F'){if(q==='#'||q==='b'||q===' ')g.bump=.3;else{[g.x,g.y]=A;if(q==='*'){g.c[g.y][g.x]='.';g.got=[g.x,g.y,performance.now()];if(--g.gem===0)return 2}}}else if(c==='L')g.f=g.f+1&3;else if(c==='R')g.f=g.f+3&3;else if(c==='m'&&q==='b')g.c[A[1]][A[0]]='.';return 1}
+function blvGo(i){blvN=i;blvRun=false;blvMsg='';blvO={p:blvP[i]||(blvP[i]=[]),r:0,i:0,lv:i};botCur=blvO;botSel=-1;blvReset();renderBlv()}
+function blvStart(){if(!blvO.p.length)return;blvReset();blvRun=true;blvO.r=1;blvT=.25;blvMsg='';snd('pop');renderBlv()}
+function blvStop(msg){blvRun=false;blvO.r=0;blvMsg=msg||'';renderBlv()}
+function blvWin(){const S=blvSt(),i=blvN,n=blvCnt(blvO.p),st=n<=BLV[i][4]?2:1,first=!S[i];for(let j=0;j<=i;j++)S[j]=S[j]||0;if(first&&survival()){const last=S.filter((v,j)=>j!==i&&v>0).length===BLV.length-1,id=last?DIAMOND:EMERALD,q=last?3:1,l=addItem(id,q);if(l)spawnItem(id,l,P.p.x,P.p.y+1,P.p.z);addXP(4);blvMsg='過關！得到 '+q+' 個'+iname(id)}else blvMsg='過關！';S[i]=Math.max(S[i],st);if(st<2)blvMsg+='　用 '+BLV[i][4]+' 個以內可以拿星星';if(S.filter(v=>v>0).length===BLV.length)achieve('blv');if(S.filter(v=>v>1).length===BLV.length)achieve('blvs');dirtySave=true;snd('levelup');buzz(25);blvRun=false;blvO.r=0;renderBlv()}
+function blvTick(dt){if(ui!=='blv'||!blvG)return;const g=blvG,k=Math.min(1,dt*11);if(blvRun&&(blvT-=dt)<=0){let r=0,n=0,i=g.i;while(r===0&&n++<80){i=g.i;r=blvStep(g,blvO.p)}blvO.i=i;blvT=.27;if(r===2)blvWin();else if(r===-1)blvStop('程式做完了，還剩 '+g.gem+' 顆水晶');else if(r===0||g.n>400)blvStop('一直繞圈，拿不到剩下的水晶');else{snd(g.bump>.28?'dig':'click');for(const b of document.querySelectorAll('#blvprog button'))b.classList.toggle('run',+b.dataset.i===i)}}
+  g.px+=(g.x-g.px)*k;g.py+=(g.y-g.py)*k;g.pf+=plnA(g.f*Math.PI/2-g.pf)*k;g.bump=Math.max(0,g.bump-dt);blvDraw()}
+function blvDraw(){const cv=$('#blvcv'),g=blvG;if(!cv||!g)return;const W=cv.clientWidth,Hh=cv.clientHeight;if(!W||!Hh)return;const R=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(W*R)||cv.height!==Math.round(Hh*R)){cv.width=Math.round(W*R);cv.height=Math.round(Hh*R)}const c=cv.getContext('2d');c.setTransform(R,0,0,R,0,0);c.clearRect(0,0,W,Hh);const s=Math.min((W-16)/g.w,(Hh-22)/(g.h+.25),46),ox=(W-g.w*s)/2,oy=(Hh-g.h*s)/2+s*.12,t=performance.now()/1000,B=(x,y,w,h,q,r=3)=>{c.fillStyle=q;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
+  for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const q=blvAt(g,x,y),X=ox+x*s,Y=oy+y*s;if(q===' ')continue;B(X+1,Y+4,s-2,s-1,q==='#'?'#343c48':'#274a32');B(X+1,Y+1,s-2,s-2,(x+y)%2?'#6cb85a':'#62ac52');if(q==='#'){B(X+1,Y+1,s-2,s-2,'#4a5260');B(X+1,Y-s*.2,s-2,s-2,'#8a94a4');B(X+s*.18,Y-s*.05,s*.64,s*.12,'#a4aebc',2)}else if(q==='b'){B(X+2,Y+2,s-4,s-4,'#5a3a22');B(X+2,Y-s*.12,s-4,s-4,'#a87246');for(const[a,b]of[[.25,.2],[.6,.1],[.4,.5],[.7,.55]])B(X+s*a,Y+s*(b-.05),s*.12,s*.12,'#845430',1)}
+    else if(q==='*'){const m=Math.sin(t*3+x+y)*s*.05;c.save();c.translate(X+s/2,Y+s*.42+m);for(const[k,z]of[['#2aa8d8',.32],['#7ae8ff',.2]]){c.fillStyle=k;c.beginPath();c.moveTo(0,-s*z);c.lineTo(s*z*.72,0);c.lineTo(0,s*z);c.lineTo(-s*z*.72,0);c.fill()}c.restore()}}
+  c.save();c.translate(ox+(g.px+.5)*s+Math.sin(g.bump*50)*g.bump*8,oy+(g.py+.45)*s);c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(0,s*.32,s*.34,s*.12,0,0,7);c.fill();c.rotate(-g.pf);const u=s/20;B(-7*u,-7*u,14*u,14*u,'#c88a1e',3*u);B(-6*u,-6*u,12*u,12*u,'#f8c648',3*u);B(-5*u,-6.5*u,10*u,5*u,'#2c3640',2*u);B(-3.4*u,-5.6*u,2.4*u,3*u,'#6ae8ff',u);B(1*u,-5.6*u,2.4*u,3*u,'#6ae8ff',u);B(-10*u,-2*u,3*u,6*u,'#e8ecec',u);B(7*u,-2*u,3*u,6*u,'#e8ecec',u);c.fillStyle='#fff';c.beginPath();c.moveTo(0,-10.5*u);c.lineTo(2.6*u,-7.6*u);c.lineTo(-2.6*u,-7.6*u);c.fill();c.restore();
+  if(g.got&&performance.now()-g.got[2]<500){const a=(performance.now()-g.got[2])/500;c.strokeStyle=`rgba(140,240,255,${1-a})`;c.lineWidth=3;c.beginPath();c.arc(ox+(g.got[0]+.5)*s,oy+(g.got[1]+.45)*s,s*(.3+a*.6),0,7);c.stroke()}}
+function renderBlv(){const L=BLV[blvN],S=blvSt(),p=blvO.p,o=blvO,ps=$('#blvprog'),top=ps?ps.scrollTop:0,n=blvCnt(p),won=/^過關/.test(blvMsg),nx=blvN<BLV.length-1&&blvOpen(blvN+1);$('#blvn').textContent=S.filter(v=>v>0).length+' / '+BLV.length+' 關';
+  if(!$('#blvcv'))$('#blvbody').innerHTML='<div id="blvl"><div id="blvnav"></div><canvas id="blvcv" role="img"></canvas></div><div id="blvr"></div>';$('#blvcv').setAttribute('aria-label','棋盤，還有 '+blvG.gem+' 顆水晶');
+  $('#blvnav').innerHTML=`<button type="button" data-go="${blvN-1}" ${blvN?'':'disabled'} aria-label="上一關">◀</button><b>${blvN+1}. ${L[0]}${S[blvN]>1?' <i aria-label="有星星">★</i>':S[blvN]?' <i class="k" aria-label="過關">✓</i>':''}</b><button type="button" data-go="${blvN+1}" ${nx?'':'disabled'} aria-label="下一關">▶</button>`;
+  $('#blvr').innerHTML=`<p class="hint ${blvMsg?won?'win':'no':''}">${blvMsg||L[1]}</p><div id="blvprog" class="bprog">${botTiles(p,o.r)||'<p class="hint">從下面挑指令</p>'}</div>${botBar(p,o.r,n+' / '+L[3]+'　<i>★</i> '+L[4]+' 個以內')}<div id="blvpal" class="bpal">${[...L[2]].map(botKey).join('')}</div>`;const q=$('#blvprog');q.scrollTop=top;
+  $('#blvact').innerHTML=won&&nx?`<button type="button" data-run>再跑一次</button><button type="button" class="go" data-go="${blvN+1}">下一關</button>`:`<button type="button" data-clr ${p.length&&!o.r?'':'disabled'}>清空</button><button type="button" class="${o.r?'stop':'go'}" data-run ${p.length?'':'disabled'}>${o.r?'停止':'開始'}</button>`;blvDraw()}
+{const box=document.createElement('div');box.id='blvbox';box.className='ov';box.hidden=true;box.innerHTML='<div class="board"><div class="ckhead"><h2>機器人關卡</h2><span id="blvn"></span><button id="blvclose" type="button" aria-label="關閉">✕</button></div><div id="blvbody"></div><div id="blvact" class="bact"></div></div>';$('#letterbox').after(box);$('#blvclose').addEventListener('click',()=>setUI(null,true));
+  box.addEventListener('click',e=>{if(e.target===box){setUI(null);return}const t=e.target.closest('button');if(!t||t.disabled||t.id)return;const d=t.dataset;if(d.go!==undefined){snd('pop');blvGo(+d.go)}else if('run'in d)blvRun?(blvReset(),blvStop()):blvStart();else if('clr'in d){blvO.p.length=0;botSel=-1;blvMsg='';blvReset();snd('click');renderBlv()}else if(!blvO.r){blvMsg='';if(!blvRun)blvReset();if(d.i!==undefined){botSel=botSel===+d.i?-1:+d.i;snd('click');renderBlv()}else if(d.t)botIns(d.t);else if(d.d)botNum(+d.d);else if('del'in d)botDel()}})}
+addEventListener('load',()=>{const su=setUI;setUI=function(u,...r){if(u==='blv'){if(ui!=='blv')blvWas=botCur;let i=BLV.findIndex((_,j)=>blvOpen(j)&&!blvSt()[j]);blvGo(i<0?0:i);let l=performance.now();const f=()=>{if(ui!=='blv')return;requestAnimationFrame(f);const n=performance.now(),d=Math.min(.1,(n-l)/1000);l=n;blvTick(d)};if(ui!=='blv')requestAnimationFrame(f)}else if(ui==='blv'){blvRun=false;botCur=blvWas;botSel=-1}return su(u,...r)};const nw=newWorld;newWorld=function(...a){blvP.length=0;return nw(...a)}});
