@@ -12,7 +12,7 @@ function plnMesh(col=0){const g=new THREE.Group(),M=c=>new THREE.MeshLambertMate
 function spawnPln(x,y,z,yaw=0,ex){const col=clamp((ex&&ex[1])|0,0,BGYCOL.length-1),c={boat:true,pln:true,pos:new THREE.Vector3(x,y,z),yaw,m:plnMesh(col),col,fuel:ex&&+ex[0]||0,thr:clamp(ex&&+ex[2]||0,0,1),sp:clamp(ex&&+ex[3]||0,0,30),vy:0,pit:0,rol:0,ro:0,rn:0,air:0,gr:false,fresh:!!ex};boats.push(c);plnPlace(c);dirtySave=true;return c}
 function plnPlace(c){placeBoat(c);c.m.rotation.set(c.pit,c.yaw,c.rol+(c.ro>0?(1-c.ro)**2*(3-2*(1-c.ro))*6.2832*c.rd:0))}
 function plnHit(px,py,pz){const w=PLNW;for(let y=Math.floor(py)-1;y<=Math.floor(py+PLNH);y++)for(let z=Math.floor(pz-w);z<=Math.floor(pz+w);z++)for(let x=Math.floor(px-w);x<=Math.floor(px+w);x++){const Q=boxOf(x,y,z);if(Q)for(const q of Q)if(q[0]<px+w&&q[3]>px-w&&q[1]<py+PLNH&&q[4]>py+1e-4&&q[2]<pz+w&&q[5]>pz-w)return true}return false}
-function placePlnAt(h){const wt=h.b===WATER;if(h.n[1]!==1&&!wt){toast('飛機要放在平地或水面上');return false}const x=h.x+.5,y=wt?h.y+.9:h.y+1,z=h.z+.5;if(plnHit(x,y+.02,z)){toast('這裡太窄，放不下飛機');return false}spawnPln(x,y,z,P.yaw);return true}
+function placePlnAt(h){const wt=h.b===WATER;if(h.n[1]!==1&&!wt){toast('飛機要放在平地或水面上');return false}const x=h.x+.5,y=wt?h.y+.9:h.y+1,z=h.z+.5;if(plnHit(x,y+.02,z)){toast('這裡太窄，放不下飛機');return false}spawnPln(x,y,z,P.yaw,ST.plnc?[0,ST.plnc]:null);return true}
 const plnA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /* 落地打分數：v 是下沉速度 */
 function plnScore(v,rol,sp,road){return Math.round(clamp(100-Math.max(0,v-1.2)*11-Math.abs(rol)*70-Math.max(0,sp-15)*4-(road?0:8),0,100))}
