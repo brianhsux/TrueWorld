@@ -230,6 +230,7 @@ const GBHS=1253;defB(GBHS,'薑餅屋',[434,373,373],{transp:1,solid:0,hard:.4,sh
 const PSTG=1254;defB(PSTG,'寵物選美台',[435,9,9],{transp:1,solid:0,hard:.6,tool:'axe',shape:'pstg'});
 const KLNW=1255,VASE=1256;defB(KLNW,'轆轤',[437,9,9],{transp:1,hard:.8,tool:'axe',shape:'klnw'});defB(VASE,'陶器',[438,125,125],{transp:1,solid:0,hard:.2,shape:'vase'});
 const ZPST=1257;defB(ZPST,'滑索柱',[439,9,9],{transp:1,solid:0,hard:.7,tool:'axe',shape:'zpst'});
+const BNCE=1258;defB(BNCE,'彈跳床',[440,441,441],{transp:1,hard:.5,shape:'bnce'});
 const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
 for(let b=0;b<NB;b++){const d=BL[b];if(!d){if(b<256)SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
 AOQ[SPAWNER]=0;AOQ[ICE]=0;
