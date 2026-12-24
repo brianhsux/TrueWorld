@@ -218,6 +218,7 @@ const LPOST=1236;defB(LPOST,'路燈柱',[410,410,410],{transp:1,hard:.8,tool:'pi
 const DSIGN=1239;defB(DSIGN,'餐廳招牌',[413,413,413],{transp:1,hard:.8,tool:'axe',shape:'dsign'});const DTAB=1240;defB(DTAB,'餐桌',[414,414,9],{transp:1,hard:.8,tool:'axe',shape:'dtab'});
 const HOOP=1241;defB(HOOP,'籃球架',[415,415,415],{transp:1,solid:0,hard:.8,tool:'axe',shape:'hoop'});
 const AUCT=1242;defB(AUCT,'拍賣台',[416,416,9],{transp:1,hard:1,tool:'axe',shape:'auct'});
+const WSLD=1243;defB(WSLD,'滑水道',[423,420,420],{transp:1,hard:.6,tool:'pick',shape:'wsl'});
 const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
 for(let b=0;b<NB;b++){const d=BL[b];if(!d){if(b<256)SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
 AOQ[SPAWNER]=0;AOQ[ICE]=0;
