@@ -45,11 +45,11 @@ function tickPlants(dt){
     plants.delete(key)}}
 
 /* 睡覺：晚上躺床會跳到早上，並設定重生點 */
-function sleepIn(x,y,z){if(bloodMoon){toast('血月下根本睡不著…');return}
-  P.spawn=[x+.5,y+1,z+.5];dirtySave=true;
-  if(!survival()){toast('重生點已設定在床邊');return}
-  if(daylight>.35){toast('只能在晚上睡覺。重生點已設定在床邊');return}
+function sleepIn(x,y,z,tent){if(bloodMoon){toast('血月下根本睡不著…');return}
+  if(!tent)P.spawn=[x+.5,y+1,z+.5];dirtySave=true;
+  if(!survival()){toast(tent?'躺在帳篷裡看星星真舒服':'重生點已設定在床邊');return}
+  if(daylight>.35){toast(tent?'天還亮著，晚上再睡吧':'只能在晚上睡覺。重生點已設定在床邊');return}
   ST.lastSleep=ST.days||0;
   if(mobs.some(m=>m.D.hostile&&!m.dead&&m.p.distanceTo(P.p)<9)){toast('附近有怪物，現在不能睡！');return}
   const f=$('#sleep');f.style.opacity=1;ui='sleep';
-  setTimeout(()=>{time=.02;for(const m of [...mobs])if(m.D.hostile)removeMob(m);f.style.opacity=0;if(ui!=='sleep')return;ui=null;toast('早安！重生點已設定在床邊');achieve('sleep');dirtySave=true;sckMorning(x,y,z)},1500)}
+  setTimeout(()=>{time=.02;for(const m of [...mobs])if(m.D.hostile)removeMob(m);f.style.opacity=0;if(ui!=='sleep')return;ui=null;toast(tent?'早安！在野外睡了一覺':'早安！重生點已設定在床邊');achieve('sleep');if(tent)cgoWake(x,y,z);dirtySave=true;sckMorning(x,y,z)},1500)}
