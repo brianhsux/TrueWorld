@@ -233,6 +233,7 @@ const ZPST=1257;defB(ZPST,'滑索柱',[439,9,9],{transp:1,solid:0,hard:.7,tool:'
 const BNCE=1258;defB(BNCE,'彈跳床',[440,441,441],{transp:1,hard:.5,shape:'bnce'});
 const DMNO=1259;defB(DMNO,'骨牌',[442,9,9],{transp:1,solid:0,hard:.1,shape:'dmno'});
 const TCAP=1260;defB(TCAP,'時光膠囊',[443,362,362],{transp:1,hard:.6,tool:'pickaxe',shape:'tcap'});
+const LOOM=1261,WRUG=1262;defB(LOOM,'織布機',[444,9,9],{transp:1,hard:.8,tool:'axe',shape:'loom'});defB(WRUG,'花地毯',[445,445,445],{transp:1,hard:.1,shape:'wrug'});
 const NB=1280,TRANSP=new Uint8Array(NB),SOLID=new Uint8Array(NB),AOQ=new Uint8Array(NB),LIGHT=new Uint8Array(NB),BH=new Float32Array(NB).fill(1);
 for(let b=0;b<NB;b++){const d=BL[b];if(!d){if(b<256)SOLID[b]=1;continue}TRANSP[b]=d.transp;SOLID[b]=d.solid;AOQ[b]=d.solid&&b!==GLASS&&!d.shape?1:0;LIGHT[b]=d.light||0;BH[b]=d.h||1}
 AOQ[SPAWNER]=0;AOQ[ICE]=0;

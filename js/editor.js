@@ -21,7 +21,8 @@ function edLocked(x,y,z,b,r,deco){if(EDNEVER.has(b))return true;const k=MK(x,y,z
 function edRun(name,L,r,undoing){const deco=new Set(decor.map(d=>MK(d.x,d.y,d.z)));let kept=0;const Q=[];
   for(const c of L){const[x,y,z,b,m]=c,o=getBlock(x,y,z),om=meta.get(MK(x,y,z));if(o===b&&om===m)continue;if(edLocked(x,y,z,o,r,deco)){kept++;continue}Q.push([x,y,z,b,m,o,om])}
   edQ=Q;edJob={name,n:Q.length,kept,rec:{w:edWorld(),name,r,L:Q.map(c=>[c[0],c[1],c[2],c[5],c[6]])},undoing};if(!Q.length){edJob=null;edTell(kept?'範圍裡都是不能動的東西':'沒有東西要改');return 0}return Q.length}
-const edWorld=()=>seed+'|'+(ST.wid||0);
+/* 只認種子：世界編號要等清單讀完才補上，中途會變；換世界時 newWorld 會清掉紀錄，切換世界則會重新載入 */
+const edWorld=()=>String(seed);
 function edTell(t){edMsg=t;if(ui==='ed')renderEd();else toast(t)}
 function edPut(n){if(!edQ.length)return;const touched=[];batch(()=>{for(let i=0;i<n&&edQ.length;i++){const[x,y,z,b,m,o]=edQ.shift(),k=MK(x,y,z);plants.delete(k);if(isLiq(o))flowDist.delete(k);if(EDBOX.has(o))chests.delete(k);if(EDFUR.has(o))furnaces.delete(k);if(m==null)meta.delete(k);else meta.set(k,m);setBlock(x,y,z,b);if(b===DAYSEN)addDaySensor(x,y,z);if(!SOLID[b])touched.push([x,y,z])}});
   if(decor.length)for(const[x,y,z]of touched)decorSupport(x,y,z);
@@ -33,7 +34,7 @@ function edPut(n){if(!edQ.length)return;const touched=[];batch(()=>{for(let i=0;
 /* 轉向 90 度（從上面看順時針）：每種方塊記朝向的方式不一樣 */
 const EDFACE={0:4,4:1,1:5,5:0,2:2,3:3},EDSTAIR={0:2,2:1,1:3,3:0};
 function edTurnMeta(b,m){const B=BL[b],s=B&&B.shape;if(m==null){if(s==='gate'||s==='park')return 1;if(b===ANVIL||b===GRIND)return 1;return m}
-  if(b===DOOR)return m&~3|(m+1&3);if(s==='cannon')return m&~7|(m+2&7);if(s==='ladder'||s==='vine'||s==='logic'||s==='keypad'||s==='count'||s==='pinset'||s==='wheel'||s==='arcab'||s==='gasha'||s==='doll'||s==='socg'||s==='vnet'||s==='nmst'||s==='hurd'||s==='gbh'||s==='pstg'||s==='dmno'||s==='pzoven'||s==='lhead'||s==='dsign'||s==='dtab'||s==='hoop'||s==='auct'||s==='wsl'||s==='tent'||s==='wmill'||s==='belt')return m&~3|(m+1&3);if(s==='trap')return m&~3|(m+3&3);if(s==='stair')return m&~3|EDSTAIR[m&3];if(s==='gate'||s==='park'||b===ANVIL||b===GRIND)return m^1;
+  if(b===DOOR)return m&~3|(m+1&3);if(s==='cannon')return m&~7|(m+2&7);if(s==='ladder'||s==='vine'||s==='logic'||s==='keypad'||s==='count'||s==='pinset'||s==='wheel'||s==='arcab'||s==='gasha'||s==='doll'||s==='socg'||s==='vnet'||s==='nmst'||s==='hurd'||s==='gbh'||s==='pstg'||s==='dmno'||s==='loom'||s==='pzoven'||s==='lhead'||s==='dsign'||s==='dtab'||s==='hoop'||s==='auct'||s==='wsl'||s==='tent'||s==='wmill'||s==='belt')return m&~3|(m+1&3);if(s==='trap')return m&~3|(m+3&3);if(s==='stair')return m&~3|EDSTAIR[m&3];if(s==='gate'||s==='park'||b===ANVIL||b===GRIND)return m^1;
   if(B&&(B.front!=null||b===PISTON||b===OBSV||b===DISP)||EDBOX.has(b)&&b!==HOPPER)return EDFACE[m]??m;return m}
 function edTurn(){const c=edClip;if(!c)return;edClip={w:c.d,d:c.w,h:c.h,L:c.L.map(([x,y,z,b,m])=>[c.d-1-z,y,x,rodTurn(b),edTurnMeta(b,m)])};edTag=''}
 function edCopy(r){const L=[];let n=0;edEach(r,(x,y,z)=>{let b=getBlock(x,y,z);if(EDNEVER.has(b)||b===DOOR&&(y===r.y1||getBlock(x,y+1,z)!==DOOR_TOP)||b===DOOR_TOP&&(y===r.y0||getBlock(x,y-1,z)!==DOOR))b=AIR;if(b)n++;L.push([x-r.x0,y-r.y0,z-r.z0,b,b?meta.get(MK(x,y,z)):undefined])});

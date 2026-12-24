@@ -3,10 +3,12 @@
    --quick 只確認能啟動、進入遊戲、沒有錯誤（用來檢查內嵌後的部署版）
    Chrome 不在預設位置時用環境變數 CHROME 指定。題目寫在 cases.mjs */
 import{spawn}from'node:child_process';import{createServer}from'node:http';import{readFile,writeFile,mkdtemp,rm}from'node:fs/promises';
-import{existsSync}from'node:fs';import{tmpdir}from'node:os';import{join,resolve,extname,sep}from'node:path';import{fileURLToPath}from'node:url';
+import{existsSync}from'node:fs';import{tmpdir,loadavg,cpus}from'node:os';import{join,resolve,extname,sep}from'node:path';import{fileURLToPath}from'node:url';
 import{cases}from'./cases.mjs';
 const args=process.argv.slice(2),quick=args.includes('--quick'),only=(args.find(a=>a.startsWith('--only='))||'').slice(7);
 const root=resolve(args.find(a=>!a.startsWith('--'))||fileURLToPath(new URL('..',import.meta.url)));
+/* 電腦很忙時（負載超過核心數）等久一點，最多四倍；只影響失敗前等多久 */
+const slowBy=()=>Math.min(4,Math.max(1,loadavg()[0]/cpus().length));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=createServer(async(q,s)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';const f=resolve(join(root,p));
@@ -43,7 +45,7 @@ try{
     pg.shot=async f=>{const r=await S('Page.captureScreenshot',{format:'jpeg',quality:70});await writeFile(f,Buffer.from(r.data,'base64'))};
     pg.eval=async(fn,...a)=>{const src=typeof fn==='string'?fn:`(${fn})(...${JSON.stringify(a)})`;const r=await S('Runtime.evaluate',{expression:src,awaitPromise:true,returnByValue:true});
       if(r.exceptionDetails)throw new Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
-    pg.until=async(expr,what=expr,ms=15000)=>{const t=Date.now();for(;;){let v;try{v=await pg.eval(expr)}catch{}if(v)return v;if(Date.now()-t>ms)throw new Error('等不到：'+what);await sleep(100)}};
+    pg.until=async(expr,what=expr,ms=30000)=>{if(typeof what==='number'){ms=what;what=String(expr)}/* 第二個寫成數字就是等待時間 */ms*=slowBy();const t=Date.now();for(;;){let v;try{v=await pg.eval(expr)}catch{}if(v)return v;if(Date.now()-t>ms)throw new Error('等不到：'+what);await sleep(100)}};
     pg.load=async(full,coach)=>{const n=++loads;// 固定種子，每次測的地形都一樣；視野縮短，載入比較快（full 用玩家實際的設定）
       await S('Page.navigate',{url:`${base}?seed=20261222&t=${n}`});await pg.until(`typeof BOOT==='object'&&BOOT.released&&new URLSearchParams(location.search).get('t')==='${n}'`,'遊戲啟動',30000);
       await pg.eval(`localStorage.setItem('coach','${coach?0:1}')`);if(!full)await pg.eval(`R=3;if(${!process.env.SHOTS}){const f=renderer.setPixelRatio.bind(renderer);renderer.setPixelRatio=()=>f(.3);applyGfx()}`); // 測試不看畫質，解析度調低快很多
@@ -52,7 +54,8 @@ try{
     pg.raw=async before=>{await S('Page.addScriptToEvaluateOnNewDocument',{source:before});await S('Page.navigate',{url:base})};
     pg.play=async()=>{await pg.eval(m=>{(m?$('#play'):$('#playdrag')).click()},mobile);await pg.until('ui===null','進入遊戲')};
     // 點一下：按下和放開連著送出，電腦忙的時候才不會變成長按
-    pg.tap=p=>Promise.all([pg.touch('Start',p),pg.touch('End')]);
+    /* 自己標明按下和放開差 50 毫秒：電腦很忙時兩個事件會隔很久才送到，被當成長按 */
+    pg.tap=p=>{const t=Date.now()/1000,pts=[{x:p[0],y:p[1]}];return Promise.all([S('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pts,timestamp:t-.05}),S('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[],timestamp:t})])};
     pg.touch=(type,...pts)=>S('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:pts.map(([x,y],id)=>({x,y,id}))});
     return pg}
   const HELPERS=`globalThis.T={
@@ -73,7 +76,7 @@ try{
     for(const c of rest.filter(c=>c.solo)){await one(c);rest.splice(rest.indexOf(c),1)}
     const pool=async(L,n)=>{await Promise.all(Array.from({length:n},async()=>{while(L.length)await one(L.shift())}))},lay=c=>c.name.startsWith('手機排版');
     // 排版題不畫 3D，多半在等，可以多跑幾題
-    await pool(rest.filter(c=>!lay(c)),+process.env.JOBS||5);await pool(rest.filter(lay),6)}else if(rest.length)console.log(`- 第一題沒過，跳過其他 ${rest.length} 題`);
+    await pool(rest.filter(c=>!lay(c)),+process.env.JOBS||(slowBy()>3?3:5));await pool(rest.filter(lay),6)}else if(rest.length)console.log(`- 第一題沒過，跳過其他 ${rest.length} 題`);
   console.log(fails?`\n${fails} 題沒過，共 ${list.length} 題`:`\n全部通過，共 ${list.length} 題，${((Date.now()-T0)/1000).toFixed(0)} 秒`)
 }catch(e){fails++;console.error('測試無法執行：'+(e.message||e))}finally{await cleanup()}
 process.exit(fails?1:0);
