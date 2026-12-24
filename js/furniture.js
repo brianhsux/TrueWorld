@@ -1,7 +1,7 @@
 'use strict';
 /* 家具：放在地上的裝飾（decor 的 furn 類型），不佔方塊編號。seed 是種類，text 是狀態。
    椅子和沙發可以坐（坐著慢慢回血）、落地燈可以開關、沙發可以用染料換色、鋼琴可以彈、水族箱在 aqua.js */
-const FURN=[['椅子','按使用鍵坐下'],['沙發','坐下；拿染料可以換色'],['桌子',''],['落地燈','按使用鍵開關'],['盆栽',''],['鋼琴','按使用鍵彈奏'],['水族箱','拿著魚使用就能放進去；左右相接會變成大水槽'],['躺椅','按使用鍵躺下；拿染料可以換色'],['陽傘','按使用鍵開合；拿染料可以換色'],['沙堡','拿沙子使用可以一層層加高']];
+const FURN=[['椅子','按使用鍵坐下'],['沙發','坐下；拿染料可以換色'],['桌子',''],['落地燈','按使用鍵開關'],['盆栽',''],['鋼琴','按使用鍵彈奏'],['水族箱','拿著魚使用就能放進去；左右相接會變成大水槽'],['躺椅','按使用鍵躺下；拿染料可以換色'],['陽傘','按使用鍵開合；拿染料可以換色'],['沙堡','拿沙子使用可以一層層加高'],['雪花球','按使用鍵搖一搖；蹲下對著風景使用可以收進下一顆']];
 const FCOL=[0xb0483c,0xd8b040,0x4a68b8,0x5a8a40,0x3a3a42,0xe8e4d8],FMAT=new Map();
 const fmat=(c,o)=>{const k=c+(o||'');let m=FMAT.get(k);if(!m){m=o==='glow'?new THREE.MeshBasicMaterial({color:c}):o==='glass'?new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:.3,depthWrite:false}):new THREE.MeshLambertMaterial({color:c});FMAT.set(k,m)}return m};
 function furnMesh(d,g){const W=0xb8854a,D=0x7a5230,B=(w,h,dp,x,y,z,c,o)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,dp),fmat(c,o));q.position.set(x,y-.55+h/2,z);g.add(q);return q};
@@ -13,15 +13,15 @@ function furnMesh(d,g){const W=0xb8854a,D=0x7a5230,B=(w,h,dp,x,y,z,c,o)=>{const 
     case 3:{const on=d.text!=='0';B(.36,.06,.36,0,0,0,0x3a3a42);B(.07,1.1,.07,0,.06,0,0x8a8a94);B(.46,.36,.46,0,1.1,0,on?0xffe2a0:0xb8ac90,on?'glow':'');B(.5,.04,.5,0,1.08,0,0x8a6a3a);B(.5,.04,.5,0,1.44,0,0x8a6a3a);break}
     case 4:B(.42,.34,.42,0,0,0,0xb0603c);B(.48,.08,.48,0,.32,0,0xc8764c);B(.36,.03,.36,0,.38,0,0x4a3020);B(.07,.4,.07,0,.4,0,0x6a4a26);for(const[x,y,z,s]of[[0,.78,0,.5],[-.2,.66,.1,.3],[.2,.7,-.1,.32],[.04,1.08,.04,.32]])B(s,s*.8,s,x,y,z,s>.4?0x3f8f3a:0x54a848);break;
     case 5:B(.98,.92,.42,0,.08,-.22,0x2e2622);B(.94,.08,.26,0,.66,.12,0x2e2622);B(.86,.05,.2,0,.74,.13,0xf4f0e4);for(let k=0;k<7;k++)if(k!==2&&k!==6)B(.05,.05,.12,-.36+k*.12,.77,.08,0x1a1614);for(const x of[-.44,.44])B(.08,.68,.08,x,0,.2,0x2e2622);B(.4,.26,.02,0,1.02,.0,0xe8dcc0);B(1,.05,.46,0,1,-.22,0x3e332c);break;
-    case 7:case 8:case 9:bchMesh(d,g,B);break;
+    case 10:sgbMesh(d,g,B);break;case 7:case 8:case 9:bchMesh(d,g,B);break;
     default:aquMesh(d,B)}}
 function placeFurn(ax,ay,az,h,id){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),k=furnK(id);if((k===3||k===8)&&getBlock(ax,ay+1,az)!==AIR)return false;
-  addDecor({type:'furn',x:ax,y:ay,z:az,floor:1,rot:Math.round(Math.atan2(-fx,-fz)/(Math.PI/2))&3,ax:h.x,ay:h.y,az:h.z,seed:k,text:k===3?'1':k===8?'0,1':k===9?'1,0':''});achieve('furn');const S=ST.furn||(ST.furn={});S[k]=1;if(Object.keys(S).filter(i=>i<7).length>=7)achieve('furnall');if(FURN[k][1])toast(FURN[k][0]+'：'+FURN[k][1]);return true}
+  addDecor({type:'furn',x:ax,y:ay,z:az,floor:1,rot:Math.round(Math.atan2(-fx,-fz)/(Math.PI/2))&3,ax:h.x,ay:h.y,az:h.z,seed:k,text:k===3?'1':k===8?'0,1':k===9?'1,0':k===10&&typeof ST.sgb==='string'?ST.sgb:''});achieve('furn');const S=ST.furn||(ST.furn={});S[k]=1;if(Object.keys(S).filter(i=>i<7).length>=7)achieve('furnall');if(FURN[k][1])toast(FURN[k][0]+'：'+FURN[k][1]);return true}
 const redraw=d=>{scene.remove(d.m);decorMesh(d);dirtySave=true};
 function sitOn(d){if(P.riding||dead)return;const yaw=d.rot*Math.PI/2+Math.PI;P.riding={seat:d,px:d.x+.5,py:d.y-1.03,pz:d.z+.5};P.fly=false;P.p.set(d.x+.5,d.y-.5,d.z+.5);P.v.set(0,0,0);P.fallY=null;P.yaw=yaw;snd('place');if(touchMode)touchUI();achieve('sit');toast(touchMode?'坐下了，按跳躍起身':'坐下了，按空白鍵起身')}
 function useFurn(d){const s=inv[slot],k=d.seed|0;
   if(k===1&&s&&s.id>=DYE&&s.id<DYE+5){d.text=String(s.id-DYE);if(survival())useSelected(1);refreshHUD();redraw(d);swing();snd('place');return}
-  if(k>6){bchUse(d,s);return}if(k<2){sitOn(d);return}
+  if(k===10){sgbUse(d);return}if(k>6){bchUse(d,s);return}if(k<2){sitOn(d);return}
   if(k===3){d.text=d.text==='0'?'1':'0';redraw(d);snd('click');swing();return}
   if(k===5){setUI('piano');return}
   if(k===6)aquUse(d)}
