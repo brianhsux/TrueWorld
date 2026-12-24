@@ -81,7 +81,7 @@ function breakBlock(h){
   // 底下被挖掉時，上面的火把與植物會掉下來
   // 甘蔗：上面整串一起掉
   if(h.b===SCAFF)for(let yy=h.y+1;getBlock(h.x,yy,h.z)===SCAFF;yy++){setBlock(h.x,yy,h.z,AIR);if(survival())spawnItem(SCAFF,1,h.x+.5,yy+.3,h.z+.5)}
-  if(h.b===PISTON){const[dx,dy,dz]=FD[(meta.get(MK(h.x,h.y,h.z))??5)].n;if(getBlock(h.x+dx,h.y+dy,h.z+dz)===PHEAD)setBlock(h.x+dx,h.y+dy,h.z+dz,AIR)}
+  if(h.b===PISTON){const[dx,dy,dz]=(FD[meta.get(MK(h.x,h.y,h.z))]||FD[5]).n;if(getBlock(h.x+dx,h.y+dy,h.z+dz)===PHEAD)setBlock(h.x+dx,h.y+dy,h.z+dz,AIR)}
   if(h.b===KELP){for(let yy=h.y+1;getBlock(h.x,yy,h.z)===KELP;yy++){setBlock(h.x,yy,h.z,WATER);if(survival())spawnItem(KELP,1,h.x+.5,yy+.3,h.z+.5)}if(getBlock(h.x,h.y+1,h.z)===WATER||getBlock(h.x,h.y,h.z+1)===WATER)setBlock(h.x,h.y,h.z,WATER)}
   if(h.b===BAMBOO)for(let yy=h.y+1;getBlock(h.x,yy,h.z)===BAMBOO;yy++){setBlock(h.x,yy,h.z,AIR);plants.delete(MK(h.x,yy,h.z));if(survival())spawnItem(BAMBOO,1,h.x+.5,yy+.3,h.z+.5)}
   if(h.b===CANE)for(let yy=h.y+1;getBlock(h.x,yy,h.z)===CANE;yy++){setBlock(h.x,yy,h.z,AIR);plants.delete(MK(h.x,yy,h.z));if(survival())spawnItem(CANE,1,h.x+.5,yy+.3,h.z+.5)}

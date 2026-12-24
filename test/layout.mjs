@@ -64,6 +64,7 @@ export const SCREENS={
   blvwin:()=>{ST.blv=[2,2,1];setUI('blv');blvP[2]=['(6','F',')'];blvGo(2);blvMsg='過關！得到 1 個綠寶石　用 2 個以內可以拿星星';renderBlv()},
   gfs:()=>{ST.gfs={b:12,n:30,d:1,c:1};setUI('gfs');gfsG.got=[0,0,1,2,0];renderGfs()},
   gfsend:()=>{ST.gfs=0;setUI('gfs');gfsG.got=[0,0,1,2,0,2,1];gfsG.nets=0;gfsEnd(gfsG)},
+  nsk:()=>{inv.fill(null);inv[0]={id:POTATO,n:9};inv[1]={id:SUGAR,n:9};inv[2]={id:MILK,n:1};ST.nsk={m:320,d:0,t:0,n:128,e:{[BOBA]:1}};setUI('nsk')},
   bot:()=>{ST.bots=[{x:0,y:70,z:0,f:0,p:'(3 U (5 q F ) q L L ) ? m F (20 m F n ) c p'.split(' '),s:new Array(27).fill(null),r:0,i:0,k:[],d:0}];botCur=ST.bots[0];botSel=2;botEx=false;setUI('bot')},
   botex:()=>{ST.bots=[{x:0,y:70,z:0,f:0,p:[],s:new Array(27).fill(null),r:0,i:0,k:[],d:0}];botCur=ST.bots[0];botSel=-1;botEx=true;setUI('bot')},
   botrun:()=>{ST.bots=[{x:0,y:70,z:9999,f:0,p:'(3 U (5 q F ) q L L )'.split(' '),s:new Array(27).fill(null),r:1,i:3,k:[],d:0}];botCur=ST.bots[0];setUI('bot')},
