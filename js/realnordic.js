@@ -211,9 +211,9 @@ function rndOpe(p){const M=(x,z)=>{const j=(x+z*2)%11===0||(x*2-z)%17===0;return
   p.box(-4,3,18,-1,5,18,AIR);p.box(1,3,18,4,5,18,AIR);for(let x=-42;x<=42;x+=12)for(let y=3;y<=15;y++){const l=Math.round((y-3)*.35)*(x<0?1:-1);p(x+l,y,13,BXCO);p(x+l+1,y,13,BXCO)}
   for(let x=-44;x<=44;x+=6)for(const z of[6,14])p(x,14,z,GLOW);
   // 橡木波浪牆與馬蹄形主廳
-  const C=-12;for(let a=-19;a<=19;a++)for(let c=-13;c<=20;c++){const d=Math.hypot(a,c),t=Math.atan2(c,a),R=16.3+Math.sin(t*9)*1.1,z=C+c;if(z<-25||z>16)continue;for(let y=3;y<=15;y++){if(d<=R&&d>13.2){const st=Math.round(t*26);const f=y===8||y===12;if(d>R-1.1)p(a,y,z,st&1?rndW:BXWD+17);else p(a,y,z,f||y===15?rndW:AIR)}else if(d<=13.2&&d>12)p(a,y,z,Math.round(t*18)&1?rndL:rndW)}}
+  const C=-12;for(let a=-19;a<=19;a++)for(let c=-13;c<=20;c++){const d=Math.hypot(a,c),t=Math.atan2(c,a),R=16.3+Math.sin(t*9)*1.1,z=C+c;if(z<-25||z>16)continue;for(let y=3;y<=15;y++){if(d<=R&&d>13.2){const st=Math.round(t*26);const f=y===8||y===12;if(d>R-1.1)p(a,y,z,st&1?rndW:BXWD+17);else p(a,y,z,f||y===15?rndW:AIR)}else if(d<=13.2&&d>12)p(a,y,z,Math.round(t*18)&1?BXWD+17:rndW)}}
   for(let a=-12;a<=12;a++)for(let c=-13;c<=12;c++){const d=Math.hypot(a,c),z=C+c;if(d>12||z<-25)continue;const fl=3+Math.max(0,Math.floor((c+4)/6));for(let y=2;y<=15;y++){const ring=(y===8||y===12)&&d>9.4,rail=(y===9||y===13)&&d>9.4&&d<=10.4;p(a,y,z,y<=fl-1?rndW:ring?rndW:rail?BXWD+17:y===fl&&c>-9&&c%2===0&&Math.abs(a)>1&&d<9?BXCO+4:y===15?rndL:AIR)}for(const y of[9,13])if(d>10.4&&d<=11.4&&Math.abs(a)%2===1&&c>-6)p(a,y,z,BXCO+4)}
-  p.disc(0,14,C,4,(a,c)=>Math.hypot(a,c)>2.6?GLOW:BXPN,-1);for(let k=0;k<9;k++){const t=k*Math.PI/8;for(const y of[7,11])p(Math.cos(t)*11,y,C+Math.sin(t)*11,LANTERN)}
+  for(let k=0;k<20;k++){const t=k*Math.PI/10,x=Math.cos(t)*12.4,z=C+Math.sin(t)*12.4;if(z>-23)for(const y of[5,10,14])p(x,y,z,GLOW)}p.disc(0,14,C,4,(a,c)=>Math.hypot(a,c)>2.6?GLOW:BXPN,-1);for(let k=0;k<9;k++){const t=k*Math.PI/8;for(const y of[7,11])p(Math.cos(t)*11,y,C+Math.sin(t)*11,LANTERN)}
   // 舞台塔：鋁板外牆，頂高 35
   for(let x=-24;x<=24;x++)for(let z=-51;z<=-27;z++){const e=Math.abs(x)===24||z===-51||z===-27;for(let y=0;y<=35;y++)p(x,y,z,y===35?rdeC(1):e?al(Math.abs(x)===24?z:x,y):y<=2?rndW:AIR);if(e)p(x,36,z,rdeC(1))}p.box(-9,3,-27,9,11,-25,AIR);for(let y=3;y<=11;y++)for(const x of[-9,-8,8,9])p(x,y,-26,BXCO+4);p.box(-9,12,-26,9,12,-26,GOLDL);for(let x=-20;x<=20;x+=5){p(x,14,-34,GLOW);p(x,14,-44,GLOW)}for(let x=-20;x<=20;x++)for(let y=3;y<=16;y++)p(x,y,-49,y<6?BXCO+9:y<10?BXCO+8:hash(x,y,1)<.05?GLOW:BXCO+9);p.box(-3,3,-40,3,3,-36,BXWD+17);p(0,4,-38,JUKEBOX);
   // 主廳的三個入口、光柱（門廳到兩層樓座再到屋頂）
@@ -227,9 +227,9 @@ function rndOpe(p){const M=(x,z)=>{const j=(x+z*2)%11===0||(x*2-z)%17===0;return
 const RNDYC=[4,6,4,0,5,12,6,4,0,4];
 function rndBry(p){const Z0=-23;for(let x=-52;x<=52;x++)for(let z=-26;z<=36;z++)p(x,0,z,z<Z0?SBRICK:hash(x,2,z)<.4?SBRICK:COBBLE);
   for(let i=0;i<10;i++){const X=-47+(i>>1)*19+(i&1)*8,C=RNDYC[i],op=i===2||i===7;for(let sg=0;sg<4;sg++){const z0=Z0+sg*14,z1=z0+13,H=sg===0?9:9-(hash(i,sg,2)<.4?3:0),K=sg===0?(C===5?TERRA:C===6?BXCO+6:rdeC(C)):hash(i,sg,1)<.5?rndW:hash(i,sg,3)<.4?rdeC(4):BXWD+25;
-      for(let x=0;x<8;x++)for(let z=z0;z<=z1;z++){const ex=x===0||x===7,ez=z===z0||z===z1;for(let y=1;y<=H;y++){let b=AIR;if(ex||ez){b=K;const f=y%3;if(ez&&z===Z0){if(y<=3)b=x===3||x===4?(y<3?rndL:BXCO):x===0||x===7?BXCO:y===1?K:LITW-(hash(i,x,y)<.6?0:0);else if((x===1||x===2||x===5||x===6)&&f!==0)b=rndGl(i*8+x,y);else if(x===0||x===7)b=BXCO;else if(f===0)b=C===0?rdeC(1):K}else if(ex&&f===2&&z%4===1)b=rndGl(z,y,i);else if(ex&&z%7===0)b=rndL}else if(y%3===0)b=rndW;p(X+x,y,z,b)}p(X+x,0,z,rndW);
-        const m=Math.abs(x-3.5),t=H+1+Math.round((3.5-m)*1.45);for(let y=H+1;y<=t;y++){const g=ez;p(X+x,y,z,y>=t-1?(hash(x,z,i)<.12?BXCO+12:BRICK):g?(sg===0&&z===Z0?(m<1&&y<=H+3?(y===H+1?rndL:rndL):m>2.6?BXCO:K):K):AIR)}}
-      if(sg===0){for(const z of[Z0-1]){for(let x=-0;x<8;x++){const m=Math.abs(x-3.5),t=H+1+Math.round((3.5-m)*1.45);p(X+x,t,z,BXCO);p(X+x,t-1,z,m>.6?BXCO:rndL)}p(X+3,H+4,Z0-2,rndL);p(X+4,H+4,Z0-2,rndL);p(X+3,H+4,Z0-1,rndL);p(X+4,H+4,Z0-1,rndL);p(X+3,H+3,Z0-2,CHAIN);p(X+3,H+2,Z0-2,CHAIN)}for(let x=1;x<7;x++)if(x!==3&&x!==4)p(X+x,4,Z0-1,x&1?BXCO:K)}}
+      for(let x=0;x<8;x++)for(let z=z0;z<=z1;z++){const ex=x===0||x===7,ez=z===z0||z===z1;for(let y=1;y<=H;y++){let b=AIR;if(ex||ez){b=K;const f=y%3;if(ez&&z===Z0){if(y<=3)b=x===3||x===4?(y<3?rndL:BXCO):x===0||x===7?K:y===1?K:rndGl(i*8+x,y,2);else if((x===1||x===2||x===5||x===6)&&f!==0)b=rndGl(i*8+x,y);else if((x===0||x===7)&&i%3===0)b=BXCO;else if(f===0)b=C===0?rdeC(1):K}else if(ex&&f===2&&z%4===1)b=rndGl(z,y,i);else if(ex&&z%7===0)b=rndL}else if(y%3===0)b=rndW;p(X+x,y,z,b)}p(X+x,0,z,rndW);
+        const m=Math.abs(x-3.5),t=H+1+Math.round((3.5-m)*1.45);for(let y=H+1;y<=t;y++){const g=ez;p(X+x,y,z,y>=t-1?(hash(x,z,i)<.12?BXCO+12:BRICK):g?(sg===0&&z===Z0?(m<1&&y<=H+3?(y===H+1?rndL:rndL):K):K):AIR)}}
+      if(sg===0){for(const z of[Z0-1]){for(let x=-0;x<8;x++){const m=Math.abs(x-3.5),t=H+1+Math.round((3.5-m)*1.45);p(X+x,t,z,BXCO);p(X+x,t-1,z,m>.6?K:rndL)}p(X+3,H+4,Z0-2,rndL);p(X+4,H+4,Z0-2,rndL);p(X+3,H+4,Z0-1,rndL);p(X+4,H+4,Z0-1,rndL);p(X+3,H+3,Z0-2,CHAIN);p(X+3,H+2,Z0-2,CHAIN)}for(let x=1;x<7;x++)if(x!==3&&x!==4)p(X+x,4,Z0-1,K)}}
     if(op){// 漢薩商人的辦公室：可以進去，三層樓
       const z1=Z0+13;p.box(X+3,1,Z0,X+4,2,Z0,AIR);p.box(X+1,1,Z0+1,X+6,2,z1-1,AIR);for(const f of[0,3,6]){for(const z of[Z0+3,Z0+7,Z0+11])p(X+4,f+2,z,LANTERN)}p.box(X+2,12,Z0+4,X+5,12,Z0+4,AIR);p.lad(X+1,1,9,z1-1,2);p.box(X+1,1,Z0+4,X+1,1,Z0+6,BARREL);p(X+1,2,Z0+5,BARREL);p.box(X+6,1,Z0+5,X+6,2,Z0+9,BOOKSH);p(X+5,1,Z0+3,DTAB);p.box(X+6,4,Z0+3,X+6,4,Z0+6,rndW);p(X+6,5,Z0+4,CANDLE+1);p.box(X+1,4,Z0+2,X+1,5,Z0+5,BOOKSH);p(X+6,7,Z0+3,BED);p(X+6,7,Z0+6,BED);p.chest(X+5,i===2?4:7,z1-2,4,1);p.box(X+7,1,Z0+9,X+7,2,Z0+10,AIR)}
     // 正面木雕：獨角獸與鹿
@@ -242,7 +242,7 @@ function rndBry(p){const Z0=-23;for(let x=-52;x<=52;x++)for(let z=-26;z<=36;z++)
   rndBoat(rndOff(p,-20,-36),0,-20,24,3.2,rndW,[[.42,20]]);rndBoat(rndOff(p,26,-36),0,-18,20,2.8,rdeC(0),[[.45,15]])}
 /* ---------- 博爾貢木板教堂 ----------
    實際：中殿室內 7.35×6.10、聖壇 3.4×3.4、半圓後殿深 1.88 公尺、地板到屋脊約 11 公尺、約 1180～1200 年；遊戲：中殿室內 7×7、聖壇 3×3、屋脊 12、連小尖塔 19 */
-function rndBor(p){const D=rndL,S=(a,b,c)=>hash(a,b,c)<.3?BXCO+12:rndL,W=rndW;
+function rndBor(p){const D=rndL,S=(a,b,c)=>hash(a,b,c)<.12?BASALT:BXCO+3,W=rndW;
   p.disc(0,0,0,30,(a,c)=>Math.abs(c)<2&&a<-6?SBRICK:GRASS);for(let k=0;k<170;k++){const t=k/170*6.283,x=Math.cos(t)*28,z=Math.sin(t)*28;if(x<0&&Math.abs(z)<3)continue;p(x,1,z,hash(k,1,1)<.5?COBBLE:MOSSY);if(hash(k,2,1)<.4)p(x,2,z,COBBLE)}p.box(-28,1,-3,-28,4,-3,D);p.box(-28,1,3,-28,4,3,D);p.box(-28,5,-4,-28,5,4,D);p.box(-28,6,-2,-28,6,2,D);
   p.box(-7,0,-6,13,0,6,SBRICK);
   // 外圍的迴廊：半高木牆加小拱窗，斜屋頂靠在中殿牆上
@@ -251,7 +251,7 @@ function rndBor(p){const D=rndL,S=(a,b,c)=>hash(a,b,c)<.3?BXCO+12:rndL,W=rndW;
   for(const s of[-1,1])for(let k=0;k<4;k++){p.box(9+k,1,s*(6-k),9+k,4,s*(6-k),W);p(9+k,3,s*(6-k),AIR);p(9+k,4,s*(6-k),D)}
   cr(-7,13,7,5,2,(x,y,c)=>{if(x>9&&Math.abs(c)>16-x+0)return;p(x,y,c,S(x,y,c));p(x,y-1,c,S(x,y,c+1))});
   // 中殿：立柱、直板牆，兩層陡屋頂
-  for(let x=-4;x<=4;x++)for(let c=-4;c<=4;c++){const e=Math.abs(x)===4||Math.abs(c)===4,k=Math.abs(x)===4&&Math.abs(c)===4;for(let y=1;y<=7;y++)p(x,y,c,e?(k?D:(x+c)&1?W:D):AIR)}
+  for(let x=-4;x<=4;x++)for(let c=-4;c<=4;c++){const e=Math.abs(x)===4||Math.abs(c)===4,k=Math.abs(x)===4&&Math.abs(c)===4;for(let y=1;y<=7;y++)p(x,y,c,e?(k?D:W):AIR)}
   for(let i=0;i<=2;i++)for(let x=-5+i;x<=5-i;x++)for(let c=-5+i;c<=5-i;c++)if(Math.abs(x)===5-i||Math.abs(c)===5-i)for(const q of[0,1])p(x,7+i+q,c,S(x,i,c));
   for(let x=-3;x<=3;x++)for(let c=-3;c<=3;c++){const e=Math.abs(x)===3||Math.abs(c)===3;for(let y=9;y<=10;y++)p(x,y,c,e?(y===10&&(x+c)%2===0?GLASS:W):AIR)}
   for(let i=0;i<=4;i++)for(let x=-4;x<=4;x++)for(const s of[-1,1]){const c=s*(4-i);p(x,10+i,c,S(x,i,c));if(i<4)p(x,11+i,c,S(x,i,s));if(Math.abs(x)===4)for(let y=11;y<10+i;y++)p(x,y,c,W)}
@@ -296,7 +296,7 @@ function rndSan(p){p.disc(0,0,0,58,(a,c)=>Math.hypot(a,c-8)<22||Math.abs(a)<4&&c
 const RNDHAY=BXWD+1;
 /* ==================== 第二個世界：冰島 ==================== */
 const RNDIM=new Map(),RNDIP=[[0,-128,12],[0,-10,12],[-20,60,12],[60,140,12],[92,230,12],[110,330,12],[120,362,12]],RNDIQ=[[-20,60,12],[-120,120,12],[-200,196,12],[-236,200,12]],RNDIR=[[0,-40,12],[110,-70,12],[190,-90,12]],RNDIS=[[0,-40,12],[-120,-60,12],[-200,-60,12]];
-const rndiEl=(u,w)=>Math.hypot((u-235)/60,(w-130)/46)+N.b.n2(u/16,w/16)*.3-.15,rndiSh=(u,w)=>w-398-N.b.n2(u/60,5)*22+sm(40,120,u)*10;
+const rndiEl=(u,w)=>Math.hypot((u-235)/60,(w-130)/46)+N.b.n2(u/16,w/16)*.3-.15,rndiSh=(u,w)=>w-405-Math.sin(u/37)*7;
 /* 塞里雅蘭瀑布的懸崖線：u 小於這條線就是高地 */
 const rndiCl=w=>-285+Math.sin(w/19)*7+Math.sin(w/7.3+2)*3+Math.max(0,Math.abs(w-180)-90)*-.5-Math.exp(-Math.pow((w-180)/17,2))*8;
 /* [高度, 種類]：0 苔原 1 路 2 岩壁 3 海 4 黑沙 5 藍湖 6 雪 */
@@ -305,7 +305,7 @@ function rndiHt(u,w){const key=(u+1200)*2600+w+1200;let c=RNDIM.get(key);if(c)re
   const pl=rndiCl(w)-u;if(pl>-1&&w>20)h=Math.max(h,RNGY+62*sm(-1,pl>0?1:2,pl)*sm(20,100,w)*(1-sm(300,380,w)*.6)+sm(20,200,pl)*n*26);
   h=Math.max(h,RNGY+sm(-300,-520,w)*(30+n*66));if(w>-300)h=Math.max(h,RNGY+sm(340,520,u)*(20+n*70)*(1-sm(240,380,w)));
   // 雷尼斯山的尾端：黑沙灘旁的懸崖
-  {const d=Math.max(Math.abs(u-172)-26,Math.abs(w-318)-44);if(d<26)h=Math.max(h,RNGY+(d<=0?66+n*18:Math.max(0,62-d*(w>340?9:3.2))))}
+  {const d=Math.hypot(u-178,(w-292)*.85)+n*14,q=Math.min(74-Math.max(0,d-16)*1.05+n*16,w>346?70-(w-346)*8:99);if(q>0)h=Math.max(h,RNGY+q)}
   if(sh>0){h=RNGY-2-Math.min(8,sh/5);t=3}else if(sh>-30&&h<RNGY+20){h=RNGY+(h-RNGY)*sm(0,-30,sh);t=4}
   if(t<3){const e=rndiEl(u,w);if(e<1.4){h=e<1?RNGY-1:RNGY+(h-RNGY)*sm(1,1.4,e);if(e<1)t=5}for(const L of[RNDIP,RNDIQ,RNDIR,RNDIS]){const d=rdePl(L,u,w)[0];if(d<12){h=RNGY+(h-RNGY)*sm(3.5,12,d);if(d<3.4)t=1}}}
   h=clamp(Math.round(h),3,106);if(h>78)t=6;c=[h,t];if(RNDIM.size>260000)RNDIM.clear();RNDIM.set(key,c);return c}
@@ -320,7 +320,7 @@ function rndiCol(u,w,set){const[h,t]=rndiHt(u,w);set(0,BEDROCK);const BK=()=>has
   const cl=Math.max(Math.abs(rndiHt(u+1,w)[0]-h),Math.abs(rndiHt(u,w+1)[0]-h),Math.abs(rndiHt(u-1,w)[0]-h)),rk=cl>=4&&h>RNGY+8;
   if(t===6)sf=SNOWB;else if(t===4)sf=BK();else if(city){const a=Math.abs(u);sf=w>-126&&w<-10?(a<=7?(a<=3?(w>-60&&w<-12?[BXCO+4,BXCO+5,BXCO+6,BXCO+7,BXCO+9,BXCO+10,BXCO+4][u+3]:SBRICK):rdeC(1)):a>=20&&a<=36||a>=49&&a<=72?(a===28||a===60?(((w%6)+6)%6<3?ROADL:ROAD):Math.abs(a-28)<4||Math.abs(a-60)<4?ROAD:rdeC(1)):GRASS):Math.hypot(u,w+150)<46&&w>-200?(hash(u,3,w)<.2?SBRICK:rdeC(1)):GRASS}
   else if(t===1)sf=hash(u,9,w)<.12?BXCO+2:ROAD;else if(rk)sf=q>.2?BASALT:STONE;else if(q>.32)sf=MOSS;else if(q<-.28||rndiEl(u,w)<1.6)sf=hash(u,3,w)<.35?MOSS:BASALT;
-  for(let y=1;y<h;y++)set(y,rk||h-y>3?(y<RNGY-2?STONE:Math.floor(y/3+N.c.n2(u/45,w/45)*1.6+hash(u>>1,2,w>>1)*.5)%3===0?BASALT:hash(u,y,w)<.12?MOSS:STONE):DIRT);set(h,sf);
+  for(let y=1;y<h;y++)set(y,rk||h-y>3||h>RNGY+5&&cl>=3?(y<RNGY-2?STONE:Math.floor(y/3+N.c.n2(u/45,w/45)*1.6+hash(u>>1,2,w>>1)*.5)%3===0?BASALT:hash(u,y,w)<.12?MOSS:STONE):DIRT);set(h,sf);
   // 瀑布：上游的小河、六十公尺的水簾、後面掏空的岩洞和小路
   const z=w-180,L=rndiCl(w),d=u-L;if(Math.abs(z)<46&&d<26&&d>-260){const arch=26-Math.abs(z)*.55,in0=-13+Math.abs(z)*.32;if(d<=0&&d>in0&&Math.abs(z)<34){const fl=RNGY+4-Math.max(0,Math.abs(z)-22)*.35|0;for(let y=Math.max(RNGY,fl)+1;y<RNGY+arch-(d-in0<3?(3-(d-in0))*4:0);y++)set(y,AIR);set(Math.max(RNGY,fl),hash(u,4,w)<.4?MOSS:COBBLE)}
     const rv=Math.abs(z-Math.sin(u/30)*6*sm(6,60,-d));if(d<=0&&rv<3.2){set(h,WATER);set(h-1,WATER);set(h-2,STONE)}
@@ -450,3 +450,9 @@ function rndGu(mb){swing();mobSound(mb,1);const L=RNDG[mb.gk]||RNDG.nyh;toast(L[
 MOBDEF.rndgu={name:'導覽員',hp:20,w:.6,h:1.8,speed:.8,body:0xf4d0b0,drops:[],sound:[440,540],use:rndGu,steer:(mb,dt)=>rdeGuW(mb,dt),mk:rndTk(0x2a4a8a,0x3a3a44,0xc83030,0xc83030)};
 BCW.rndgu='真實比例的北歐和冰島世界，每個名勝門口';TAPFRIEND.add('rndgu');
 ACHV.push(['rndall','北歐全壘打','走遍真實比例北歐的每個地標'],['rndiall','冰與火之島','走遍真實比例冰島的每個地標']);
+/* 白天的室內有反射光，不會一片黑；離開這兩個世界就還原 */
+let rndAm=false,rndMk=0;{const s=sky;sky=function(dt,a,b){s(dt,a,b);const T=thmAt(),on=!!T&&(T===rndT||T===rndiT);if(on)matO.uniforms.amb.value=Math.max(.03+.022*bright,.14+.42*(typeof daylight==='number'?daylight:1));else if(rndAm)applyBright();rndAm=on;
+  // 藍湖的水含二氧化矽，是乳藍色：走近時慢慢變色，離開就還原
+  const k=T===rndiT?1-sm(75,125,Math.hypot(P.p.x-THX-235,P.p.z-T.Z-130)):0;if(k>0||rndMk>0){const d=typeof daylight==='number'?daylight:1;matW.emissive.setRGB(.42*k*d,.56*k*d,.56*k*d);matW.opacity=.78+.14*k;rndMk=k}}}
+/* 冰島和拉普蘭的晴朗夜晚也有極光：借用 aurora.js，只在這一次呼叫裡假裝站在主世界的針葉林 */
+{const ta=tickAurora;tickAurora=function(dt){const T=thmAt();if(!(T===rndiT||T===rndT&&P.p.z-T.Z<-280))return ta(dt);const c=column,x=P.p.x;column=()=>({bio:'taiga'});P.p.x=0;try{ta(dt)}finally{column=c;P.p.x=x}}}
