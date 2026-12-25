@@ -8,7 +8,7 @@
 const THM=[],THX=-60000,THZ=i=>-12000-i*4000,thmKeys=new Map();let thmPend=null,thmDone='',thmT=0,thmWarn=0;
 const thmIdx=(x,z)=>x<=-40000&&z<=-10000?Math.round((-z-12000)/4000):-1,thmAt=(x=P.p.x,z=P.p.z)=>thmSl.get(thmIdx(x,z))||null;
 /* 真實比例世界的固定位置：玩家蓋的東西記在世界座標上，號碼上線後不能改 */
-const thmSl=new Map(),THSLOT={paris1:20,versailles1:21,london1:22,stonehenge1:23,rome1:24,greece1:25,taipei1:26,formosa1:27,usa1:28,latin1:29,egypt1:30,taj1:31,china1:32,seasia1:33,germany1:34,iberia1:35,sydney1:36,pacific1:37,nordic1:38,iceland1:39,easteu1:40,turkey1:41,africa1:42,morocco1:43,canada1:44,mexico1:45,dubai1:46,mideast1:47,india1:48,nepal1:49,msm1:50,britain1:51,tainan1:52,taroko1:53,benelux1:54,swiss1:55,portugal1:56,ireland1:57,korea1:58,kansai1:59,washington1:60,west1:61,austria1:62,petersburg1:63,argentina1:64,cuba1:65,samarkand1:66,babylon1:67,xian1:68,shanghai1:69,florence1:70,vatican1:71};
+const thmSl=new Map(),THSLOT={paris1:20,versailles1:21,london1:22,stonehenge1:23,rome1:24,greece1:25,taipei1:26,formosa1:27,usa1:28,latin1:29,egypt1:30,taj1:31,china1:32,seasia1:33,germany1:34,iberia1:35,sydney1:36,pacific1:37,nordic1:38,iceland1:39,easteu1:40,turkey1:41,africa1:42,morocco1:43,canada1:44,mexico1:45,dubai1:46,mideast1:47,india1:48,nepal1:49,msm1:50,britain1:51,tainan1:52,taroko1:53,benelux1:54,swiss1:55,portugal1:56,ireland1:57,korea1:58,kansai1:59,washington1:60,west1:61,austria1:62,petersburg1:63,argentina1:64,cuba1:65,samarkand1:66,babylon1:67,xian1:68,shanghai1:69,florence1:70,vatican1:71,penghu1:72,kinmen1:73,loire1:74,england1:76,highland1:77,okinawa1:78,nikko1:79,levant1:80,malta1:81,tibet1:82,guilin1:83,croatia1:84,spain1:85,bangkok1:86,singapore1:87};
 function thmAdd(T){T.i=THM.length;T.sl=THSLOT[T.k]??T.i;thmSl.set(T.sl,T);T.Z=THZ(T.sl);T.B=new Map();T.marks=T.marks||[];T.all=[...T.marks];if(T.fr!==0){const f=T.fr||[T.sp[0]+5,T.sp[1]+1];T.all.push({k:'_f',u:f[0],w:f[1],r:4,g:T.fg||T.G,build:p=>{p.box(-3,1,-2,3,6,3,AIR);thmFrame(p,0,1,0,T.fb||BXCO+6)}})}for(const m of T.all){m.T=T;m.done=0}THM.push(T);return T}
 const thmGot=T=>(ST.thm&&ST.thm[T.k])||{},thmCount=T=>{const g=thmGot(T);return T.marks.reduce((n,m)=>n+(g[m.k]?1:0),0)};
 /* 這個區塊有多高：主題可以用 H 指定（最高 HX） */
@@ -44,7 +44,9 @@ function thmEnter(i,mk){const T=THM[i];if(!T||!thmCan())return;const cur=thmAt()
   const m=mk&&T.marks.find(q=>q.k===mk),s=m?[m.u+(m.a?m.a[0]:0),m.w+(m.a?m.a[1]:m.r),0,.1]:T.sp;thmMove(THX+s[0]+.5,m&&m.a&&m.a[2]!=null?thmG(T,m)+m.a[2]:null,T.Z+s[1]+.5,s[2]||0,s[3]||0,m?m.n:T.in||'走進了「'+T.n+'」')}
 function thmLeave(){if(!thmAt()||!thmCan())return;const f=ST.thf&&!thmAt(ST.thf[0],ST.thf[2])?ST.thf:null;for(let q=0;q<12;q++)glowBurst(P.p.x,P.p.y+q*.15,P.p.z,0xffe0a0,3,1.2);
   if(f)thmMove(f[0],f[1],f[2],null,null,'從畫裡走出來了');else thmMove(P.spawn[0]+.5,null,P.spawn[2]+.5,null,null,'從畫裡走出來了')}
-function thmArrive(){const q=thmPend;thmPend=null;const X=Math.floor(q.x),Z=Math.floor(q.z);let y=q.y;const free=Y=>!SOLID[getBlock(X,Math.floor(Y),Z)]&&!SOLID[getBlock(X,Math.floor(Y)+1,Z)];
+/* 離開的世界把蓋好的地標丟掉，下次進去再蓋（一個大世界會用掉幾十 MB，連逛好幾個手機會撐不住） */
+function thmFree(){const cur=thmAt();for(const T of THM)if(T!==cur&&T.B.size){T.B.clear();for(const m of T.all)m.done=0}}
+function thmArrive(){const q=thmPend;thmPend=null;thmFree();const X=Math.floor(q.x),Z=Math.floor(q.z);let y=q.y;const free=Y=>!SOLID[getBlock(X,Math.floor(Y),Z)]&&!SOLID[getBlock(X,Math.floor(Y)+1,Z)];
   if(y==null||!free(y+.02)){y=thmH(X>>4,Z>>4)-2;while(y>1&&!SOLID[getBlock(X,y-1,Z)])y--;y+=.01}
   P.p.set(q.x,y,q.z);P.v.set(0,0,0);P.fallY=null;P.portalCD=3;if(q.yaw!=null){P.yaw=q.yaw;P.pitch=q.pitch}for(const m of mobs)if(m.tame&&!m.sit)m.p.set(q.x,y+.1,q.z+1);
   const T=thmAt();if(T){achieve('thmin');if(T.enter)T.enter()}toast(q.msg,!!T)}
@@ -84,7 +86,7 @@ const thmPics=new Map();
 function thmPic(T){if(thmPics.has(T.k))return thmPics.get(T.k);const c=document.createElement('canvas');c.width=120;c.height=72;T.pic(c.getContext('2d'));const u=c.toDataURL();thmPics.set(T.k,u);return u}
 let thmAsk='';
 /* 畫太多會找不到，分區顯示；沒有登記的世界放在「主題世界」 */
-const THMG=[['th','主題世界'],['as','亞洲','nippon taipei1 formosa1 tainan1 taroko1 kansai1 korea1 china1 xian1 shanghai1 seasia1 india1 nepal1 samarkand1'],['eu','歐洲','paris1 msm1 versailles1 london1 britain1 stonehenge1 ireland1 rome1 florence1 vatican1 greece1 germany1 iberia1 portugal1 benelux1 swiss1 austria1 petersburg1 easteu1 nordic1 iceland1'],['am','美洲','usa1 washington1 west1 canada1 mexico1 latin1 argentina1 cuba1'],['af','非洲與中東','egypt1 taj1 turkey1 dubai1 mideast1 babylon1 africa1 morocco1'],['oc','大洋洲','sydney1 pacific1']];
+const THMG=[['th','主題世界'],['as','亞洲','nippon taipei1 formosa1 tainan1 taroko1 kansai1 korea1 china1 xian1 shanghai1 seasia1 india1 nepal1 samarkand1 penghu1 kinmen1 okinawa1 nikko1 tibet1 guilin1 bangkok1 singapore1'],['eu','歐洲','paris1 msm1 versailles1 london1 britain1 stonehenge1 ireland1 rome1 florence1 vatican1 greece1 germany1 iberia1 portugal1 benelux1 swiss1 austria1 petersburg1 easteu1 nordic1 iceland1 loire1 england1 highland1 malta1 croatia1 spain1'],['am','美洲','usa1 washington1 west1 canada1 mexico1 latin1 argentina1 cuba1'],['af','非洲與中東','egypt1 taj1 turkey1 dubai1 mideast1 babylon1 africa1 morocco1 levant1'],['oc','大洋洲','sydney1 pacific1']];
 const THMGK={};for(const[g,,l]of THMG)if(l)for(const k of l.split(' '))THMGK[k]=g;
 const thmGrp=T=>THMGK[T.k]||'th';let thmTab='th';
 function renderThm(){const cur=thmAt();$('#thmhome').hidden=!cur;$('#thmn').textContent=cur?cur.n:'選一幅畫走進去';let h='';
