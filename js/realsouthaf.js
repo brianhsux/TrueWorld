@@ -1,0 +1,150 @@
+'use strict';
+/* 真實比例：開普敦（capetown1）、西非（timbuk1）。1 格 = 1 公尺，地面 G=12（rkoLots 只認 12）。
+   用到 nippon.js 的 jaQ／jaSak、realkorea.js 的 rkoEll／rkoBox／rkoCity／rkoLots／rkoMod、realjapanb.js 的 rjbPalm、realchina.js 的 rcnSpawn。
+   波卡普彩色屋和猴麵包樹大道在 realafrica.js 已經有了，這裡不重複。 */
+const RWFG=12;let rwfAT=null,rwfBT=null;
+const rwfLn=(L,u,w)=>{let n=999;for(const[a,b,x,y,q]of L){const l=(x-a)**2+(y-b)**2||1,f=clamp(((u-a)*(x-a)+(w-b)*(y-b))/l,0,1);n=Math.min(n,Math.hypot(u-a-f*(x-a),w-b-f*(y-b))-q)}return n};
+const rwfNr=(T,u,w,e=0)=>T.all.some(m=>m.lx?rkoBox(u-m.u,w-m.w,...m.lx)<=e:Math.hypot(u-m.u,w-m.w)<=m.r+e);
+const rwfRk=(u,y,w)=>{const a=hash(u>>2,y>>1,w>>2);return y%9<2?BXCO+2:a<.35?SANDSTONE:a<.75?BXCO+1:STONE},rwfMd=(u,y,w)=>hash(u,y,w)<.95?BISC:SANDSTONE;
+// 岩壁露在外面的最低高度：比四周都低的部分看不到，直接放石頭
+const rwfLo=(F,u,w)=>Math.min(F(u+1,w)[0],F(u-1,w)[0],F(u,w+1)[0],F(u,w-1)[0])-3;
+/* ---------------- 開普敦 ---------------- */
+const RWFT=[-150,372],RWFC=[470,-440],RWFP=[588,60],RWFV=[0,-170],RWFTY=280,RWFCY=236;
+const RWFRA=[[0,20,0,-70,5],[-470,20,520,20,5],[0,20,0,190,5],[-60,190,60,190,5],[380,20,430,-225,4],[520,20,560,60,3],[-60,190,-150,212,4]];
+// 好望角的山脊：從陸地往海上伸出去，燈塔在最高的地方
+const rwfRg=(u,w)=>{const a=430,b=-200,x=476,y=-500,l=(x-a)**2+(y-b)**2,f=((u-a)*(x-a)+(w-b)*(y-b))/l,g=clamp(f,0,1);return[f,Math.hypot(u-a-g*(x-a),w-b-g*(y-b))]};
+const rwfAM=new Map();function rwfA(u,w){const key=(u+2000)*8192+w+2000;let c=rwfAM.get(key);if(c)return c;const G=RWFG,n1=N.b.n2(u/60,w/60),n2=N.c.n2(u/20,w/20);let h=G,t=0;
+ const s=Math.min(w+232+n1*10*sm(90,140,Math.abs(u)),u+650+n1*14,612-u+n1*8);
+ // 桌山：北面是懸崖，頂上是平的；兩邊是魔鬼峰和獅頭山
+ const tb=(z,f)=>{let k=sm(205,322,z)*118;return k+sm(328+f,352+f,z)*(RWFTY-118)};
+ let m=0;{const x=Math.abs(u+20),e=1-sm(330,440,x+n1*18);m=tb(w+n1*12+n2*5,n1*8)*e;if(m>RWFTY-25)m=RWFTY+Math.round(n2*1.4);m*=1-sm(560,690,w)}
+ {const d=Math.hypot(u-455,(w-400)*.8);m=Math.max(m,265*Math.pow(Math.max(0,1-d/215),1.15)*(1+n2*.05))}{const d=Math.hypot(u+500,w-250);m=Math.max(m,Math.max(100*Math.max(0,1-d/170),d<62?100*(1-d/170)+110*Math.pow(1-d/62,.55):0))}
+ m*=sm(0,60,s);h+=m;if(m>2)t=m>105?7:3;
+ h=thmFlat(rwfAT,u,w,h,24);
+ if(s<14&&s>0&&!rwfNr(rwfAT,u,w)){t=t===7?7:12;h=Math.min(h,G+Math.max(0,s-4)*.5-(s<4?1:0))}if(s<=0){h=G-2-Math.min(12,-s*.16);t=4}
+ {const[f,d]=rwfRg(u,w),k=1-d/(64+n1*10);if(f>-.05&&k>0&&f<1.02){const p=(RWFCY-2)*sm(-.05,.7,f)*(1-sm(.88,1.04,f)*.75),r=G+p*Math.pow(Math.min(1,k*1.25),.62)+n2*2*Math.min(1,k*4);if(r>h){h=r;t=k<.62?7:3}const cd=Math.hypot(u-RWFC[0],w-RWFC[1]);if(cd<30){h=h+(G+RWFCY-h)*(1-sm(13,30,cd));if(cd<13)t=10}if(d<2.5&&f>0&&f<.8&&cd>=13){h=G+p;t=10}}}
+ if(t!==4&&t!==7&&t!==10||s>14&&m>2&&w<345){const d=rwfLn(RWFRA,u,w);if(d<=0&&!rwfNr(rwfAT,u,w)){h=w>205?h:G;t=9}else if(d<20&&h>G+1&&w<205&&t!==7)h=G+(h-G)*d/20}
+ if(t===0&&h<=G+.8&&!rwfNr(rwfAT,u,w,2)&&u>-560&&u<470&&w>-215&&w<200&&s>26)t=1;
+ c=[clamp(Math.round(h),3,340),t];if(rwfAM.size>300000)rwfAM.clear();rwfAM.set(key,c);return c}
+const rwfAL=rkoLots(rwfA,()=>rwfAT);
+function rwfColA(u,w,set){const G=RWFG,[h,t]=rwfA(u,w),q=hash(u,71,w);const lo=t===7?rwfLo(rwfA,u,w):0;set(0,BEDROCK);for(let y=1;y<h;y++)set(y,y<lo?STONE:t===7?rwfRk(u,y,w):y>h-4?(t===4||t===12?SAND:DIRT):STONE);set(h,t===4||t===12?SAND:t===9?ROAD:t===7?(lo<h-6||q<.45?rwfRk(u,h,w):q<.7?MOSS:GRASS):t===10?SBRICK:GRASS);
+ if(t===4){for(let y=h+1;y<=G-2;y++)set(y,WATER);return}if(t===1)return rkoCity(u,w,set,G,rwfAL(1),{h:.8});if(t===9||t===10||t===12||rwfNr(rwfAT,u,w))return;if(t===7){if(q>.93)set(h+1,q>.975?WFL+4:BUSH);return}if(q<(t===3?.16:.05))set(h+1,q<.03?FERN:TALLGRASS);else if(q>.975)set(h+1,t===3?BUSH:WFL+6)}
+function rwfTrA(u,w,put){const q=hash(u,7,w);if(q>.012)return;const[h,t]=rwfA(u,w);if(t!==0&&t!==3||q>(t===3?.008:.004)||rwfNr(rwfAT,u,w,6))return;for(const[a,b]of[[4,0],[-4,0],[0,4],[0,-4]]){const k=rwfA(u+a,w+b);if(k[1]!==0&&k[1]!==3||Math.abs(k[0]-h)>5)return}const v=hash(u,3,w);if(t===0&&v<.35)rjbPalm(put,u,h,w,8+(v*6|0),v);else if(v<.75)rkoPin(put,u,h,w,5+(v*4|0));else jaSak(put,u,h,w,4,LEAVES)}
+/* ---------------- 西非 ---------------- */
+const RWFD=[0,-150],RWFB=[-330,-40],RWFN=[330,20],RWFE=[-20,330];
+const RWFRB=[[0,20,0,-70,4],[-250,20,190,20,4],[0,20,0,262,4],[-250,20,-262,-20,3]];
+const rwfBM=new Map();function rwfB(u,w){const key=(u+2000)*8192+w+2000;let c=rwfBM.get(key);if(c)return c;const G=RWFG,n1=N.b.n2(u/60,w/60),n2=N.c.n2(u/20,w/20);let h=G,t=w<-30+n1*30?12:0;
+ // 沙漠的沙丘
+ if(w<-230){const k=sm(-230,-330,w);h+=k*(10+9*Math.sin(u/34+w/60+n1*2)+n1*6);t=12}
+ // 邦賈加拉懸崖：上面是高原，下面是碎石坡
+ {const x=-368+n1*10+n2*3-u;if(x>-70){const sc=30*sm(-70,-2,x),cl=x>0?130*Math.min(1,x/7):0;if(w>-400&&w<330){const e=sm(-400,-300,w)*(1-sm(230,330,w));h=Math.max(h,G+(sc+cl+(x>10?n2*3:0))*e);if(e>.05&&x>-60)t=x>0?7:sc>6?11:t}}}
+ // 諾奎湖
+ {const d=Math.hypot((u-RWFN[0])/1.1,w-RWFN[1])-165-n1*14;if(d<0){h=G-2-Math.min(2,-d*.2);t=4}else if(d<8){h=Math.min(h,G);t=12}}
+ // 幾內亞灣
+ {const s=395+n1*8+(Math.abs(u-RWFE[0])<85?22:0)-w;if(s<=0){h=G-4-Math.min(9,-s*.14);t=5}else if(s<16){h=Math.min(h,G+(s<4?-2:0));t=12}}
+ if(!(u<-300&&w<330&&w>-400))h=thmFlat(rwfBT,u,w,h,24);const nr=rwfNr(rwfBT,u,w);
+ if(!nr&&t!==4&&t!==5&&t!==7&&t!==11){const d=rwfLn(RWFRB,u,w);if(d<=0){h=G;t=10}else if(d<14&&h>G)h=G+(h-G)*d/14}
+ if(!nr&&(t===12||t===0)&&h<=G+.8&&u>-190&&u<130&&w>-215&&w<-20)t=2;
+ c=[clamp(Math.round(h),3,240),t];if(rwfBM.size>300000)rwfBM.clear();rwfBM.set(key,c);return c}
+/* 廷巴克圖的泥磚房：16 格一塊，平屋頂、木頭門 */
+function rwfHs(u,w,set){const a=rkoMod(u,17),b=rkoMod(w,15),A=u-a,B=w-b,v=hash(A,3,B),G=RWFG,H=4+(v*3|0);if(v<.12||a<2||b<2||a>15||b>13)return;for(const[i,j]of[[0,0],[17,0],[0,15],[17,15],[8,7]])if(rwfB(A+i,B+j)[1]!==2)return;const e=a===2||a===15||b===2||b===13;for(let y=1;y<=H;y++)set(G+y,e?(b===13&&a===8&&y<3?AIR:b===13&&a===8&&y===3?BXWD+11:y===H-1&&(a+b)%3===0?LOG:rwfMd(u,y,w)):y===H?BXWD+1:y===3&&a===8&&b===7?GLOW:AIR);if(e&&(a+b)%4<2)set(G+H+1,rwfMd(u,9,w))}
+function rwfColB(u,w,set){const G=RWFG,[h,t]=rwfB(u,w),q=hash(u,71,w);const lo=t===7?rwfLo(rwfB,u,w):0;set(0,BEDROCK);for(let y=1;y<h;y++)set(y,y<lo?STONE:t===7?(y%11<2?TERRA+3:hash(u>>2,y>>2,w>>2)<.6?SANDSTONE:TERRA):y>h-4?(t===0?DIRT:SAND):SANDSTONE);set(h,t===4||t===5||t===12||t===2?SAND:t===10?(q<.5?SAND:SANDSTONE):t===7?(lo<h-6||q<.75?SANDSTONE:GRASS):t===11?(q<.4?SANDSTONE:q<.7?SAND:GRASS):GRASS);
+ if(t===4||t===5){for(let y=h+1;y<=G-(t===4?1:2);y++)set(y,WATER);return}if(t===2)return rwfHs(u,w,set);if(t===10||rwfNr(rwfBT,u,w))return;if(t===12){if(q>.996)set(h+1,BUSH);return}if(q<.12)set(h+1,TALLGRASS);else if(q>.985)set(h+1,BUSH)}
+function rwfTrB(u,w,put){const q=hash(u,7,w);if(q>.006)return;const[h,t]=rwfB(u,w);if(t===7||t===2||t===4||t===5||t===10||rwfNr(rwfBT,u,w,6)||q>(t===12?(w>300||u>120?.005:.0004):.003))return;for(const[a,b]of[[4,0],[-4,0],[0,4],[0,-4]]){const k=rwfB(u+a,w+b);if(Math.abs(k[0]-h)>3||k[1]===2||k[1]===4||k[1]===5||k[1]===10)return}const v=hash(u,3,w);if(t===12||v<.3)return rjbPalm(put,u,h,w,8+(v*8|0),v);
+ for(let y=1;y<=5;y++)put(u,h+y,w,LOG);for(let a=-4;a<=4;a++)for(let b=-4;b<=4;b++)if(a*a+b*b<19)for(let y=6;y<=7;y++)if(y<7||a*a+b*b<9)put(u+a,h+y,w+b,LEAVES)}
+const RWFX={
+ // 桌山纜車頂站：圓形的旋轉車廂、觀景步道、野餐平台（y 以山頂為 0）
+ tabl(p){const q=jaQ(p,0,0,0);for(let u=-46;u<=46;u++)for(let w=-20;w<=46;w++){const d=Math.hypot(u*.8,w-12);if(d>36)continue;for(let y=-7;y<=0;y++)q(u,y,w,y===0?(d<31&&(rkoMod(u,9)===0||rkoMod(w,9)===0||Math.abs(u)<3)?SBRICK:d<31?GRASS:rwfRk(u,y,w)):rwfRk(u,y,w));for(let y=1;y<=7;y++)q(u,y,w,AIR);if(d<31&&d>9&&hash(u,5,w)>.95&&rkoMod(u,9)&&rkoMod(w,9)&&Math.abs(u)>4)q(u,1,w,hash(u,6,w)<.5?WFL+6:BUSH)}
+  for(let u=-46;u<=46;u++){let z=-24;for(let w=-24;w<20;w++)if(Math.hypot(u*.8,w-12)<=35){z=w;break}if(z>-24&&Math.abs(u)>9&&z<19){q(u,1,z,STONE);if(u%6===0)q(u,2,z,STONE)}}
+  // 站房：石牆、一個大開口面向纜索
+  q.box(-9,-22,-30,9,0,-14,STONE);q.room(-9,1,-29,9,9,-8,(u,y,w)=>w===-29&&Math.abs(u)<7&&y<8?AIR:w===-8&&Math.abs(u)<2&&y<4?AIR:y>3&&y<7&&(u+w)%4?GLASS:rwfRk(u,y,w));q.box(-10,10,-30,10,10,-7,BXCO+2);for(const s of[-6,6])q(s,8,-18,SEALAN);for(let u=-8;u<=8;u++)q(u,1,-29,Math.abs(u)<7?BXPN+1:STONE);
+  // 纜索一路到山下的車站；兩台圓車廂
+  const A=[0,8,-29],B=[90,-RWFTY+126,-150],cab=(x,y,z)=>{for(let k=0;k<=3;k++)q.disc(x,y+k,z,2.6,k===0?BXCO+5:k===3?BXCO+5:GLASS,k===0||k===3?-1:1.8);q.box(x,y+4,z,x,y+6,z,IRONBLK)};for(let i=0;i<=420;i++){const f=i/420,x=A[0]+(B[0]-A[0])*f,z=A[2]+(B[2]-A[2])*f,y=A[1]+(B[1]-A[1])*f-Math.sin(f*3.1416)*10;for(const s of[-3,3])q(Math.round(x)+s,Math.round(y),Math.round(z),CHAIN)}{const X=B[0],Z=B[2]-6,g0=rwfA(RWFT[0]+X,RWFT[1]+Z)[0]-RWFG-RWFTY;q.room(X-10,g0-3,Z-8,X+10,B[1]+3,Z+7,(u,y,w)=>w===Z+7&&Math.abs(u-X)<7&&y>B[1]-8?AIR:w===Z-8&&Math.abs(u-X)<2&&y<g0+4&&y>g0?AIR:y<=g0?STONE:y%5>1&&(u+w)%4?GLASS:BXCO);q.box(X-11,B[1]+4,Z-9,X+11,B[1]+4,Z+8,BXCO+2)}cab(3,1,-24);{const f=.45,x=Math.round(A[0]+(B[0]-A[0])*f)-3,z=Math.round(A[2]+(B[2]-A[2])*f);cab(x,Math.round(A[1]+(B[1]-A[1])*f-9.9)-7,z)}
+  // 小吃店、解說牌、馬克利爾石堆（山頂最高點的示意）
+  {const g=jaQ(q,24,0,24);g.room(-7,1,-5,7,5,5,(u,y,w)=>w===-5&&Math.abs(u)<2&&y<4?AIR:(u+w)%3&&(y===2||y===3)?GLASS:rwfRk(u,y,w));g.box(-8,6,-6,8,6,6,BXCO+2);g(0,4,0,GLOW);g.chest(4,1,2,4,1)}for(let y=1;y<=4;y++)q.disc(-24,y,26,3.4-y*.75,rwfRk);for(const u of[-14,14]){q.box(u-1,1,12,u+1,1,12,BXWD+1);q(u,1,8,BXWD+11);q(u,2,8,BXCO+9)}q.chest(-28,1,18,5,2);q.chest(6,1,-11,3,0)},
+ // 好望角（開普角）舊燈塔：1859 年，白色的鐵燈塔，站在海面上 238 公尺的山脊
+ cape(p){const q=jaQ(p,0,0,0);for(let y=1;y<=14;y++)q.disc(0,y,0,12,AIR);for(let y=-5;y<=0;y++)q.disc(0,y,0,12.5,y===0?SBRICK:STONE);for(let k=0;k<72;k++){const t=k/72*6.283,u=Math.round(Math.cos(t)*12),w=Math.round(Math.sin(t)*12);if(w>8&&Math.abs(u)<4)continue;q(u,1,w,STONE)}q.box(-4,1,-4,4,1,4,BXCO);for(let y=1;y<=8;y++)q.disc(0,y,0,3.2-(y>5?.5:0),y===1||y===8?BXCO+5:BXCO,y===8?-1:2.1);for(let y=2;y<=7;y++)q.disc(0,y,0,1.9,AIR);q.disc(0,1,0,2,SBRICK);for(let w=2;w<=5;w++)for(let y=1;y<=3;y++)for(let u=0;u<=0;u++)q(u,y,w,y===1?(w>3?STONE:SBRICK):AIR);q.disc(0,8,0,3.6,BXCO+5);for(let k=0;k<20;k++)q(Math.round(Math.cos(k/20*6.283)*3.4),9,Math.round(Math.sin(k/20*6.283)*3.4),BXPN+1);for(let y=9;y<=11;y++)q.disc(0,y,0,1.9,GLASS,1);q.box(0,9,0,0,10,0,SPLAMP);q.disc(0,12,0,2.3,BXCO+4);q(0,13,0,BXCO+4);for(let y=2;y<=8;y++)q(-1,y,0,y===8?AIR:AIR);
+  // 指向各國的路標
+  q.box(8,1,3,8,6,3,BXCO);for(const[y,a]of[[6,1],[5,-1],[4,1]])q.box(Math.min(8,8+a*3),y,3,Math.max(8,8+a*3),y,3,[BXCO+6,BXCO+8,BXCO][y-4]);q.chest(-8,1,2,5,2);q.chest(7,1,-5,4,0);q.box(-9,1,-3,-9,1,-1,BXWD+1)},
+ // 博爾德斯海灘：圓圓的花崗岩、木棧道和非洲企鵝
+ peng(p){const G0=(u,w)=>rwfA(RWFP[0]+u,RWFP[1]+w)[0]-RWFG,R=(x,y,z)=>hash(x>>1,y>>1,z>>1)<.6?BXCO+1:hash(x,y,z)<.5?STONE:BXCO+2;for(let u=-34;u<=8;u++)for(let w=-34;w<=34;w++){const g=G0(u,w);if(u>-30&&Math.hypot(u,w)<36)p(u,g,w,SAND);for(let y=g+1;y<g+5;y++)if(g>=-1)p(u,y,w,AIR)}for(let i=0;i<30;i++){const u=Math.round(-26+hash(i,1,1)*66),w=Math.round(-34+hash(i,2,1)*68),r=2+hash(i,3,1)*3.6;if(u<12&&Math.abs(w)<9||Math.abs(u+14)<r+4&&Math.abs(w)<36&&u<0)continue;const g=Math.max(-6,G0(u,w));rkoEll(p,u,g+r*.35,w,r,r*.85,r*.9,R)}
+  // 木棧道和觀景台
+  for(let w=-32;w<=32;w++)for(let u=-15;u<=-13;u++){const y=2;p(u,y,w,BXWD+1);for(let k=1;k<=4;k++)p(u,y+k,w,AIR);if(u!==-14&&!(u===-15&&Math.abs(w)<2)&&!(u===-13&&Math.abs(w)<2))p(u,y+1,w,FENCE);if(rkoMod(w,6)===0)for(let k=-2;k<y;k++)p(u,k,w,LOG)}for(let u=-28;u<=-16;u++)for(let w=-1;w<=1;w++){const y=Math.min(2,Math.max(0,u+20));for(let k=-1;k<=y;k++)p(u,k,w,BXWD+1);for(let k=1;k<5;k++)p(u,y+k,w,AIR)}for(let u=-12;u<=2;u++)for(let w=-3;w<=3;w++){p(u,2,w,BXWD+1);for(let k=3;k<7;k++)p(u,k,w,AIR);if(Math.abs(w)===3&&u>-12||u===2)p(u,3,w,FENCE);if(u%5===0&&Math.abs(w)===3)for(let k=-5;k<2;k++)p(u,k,w,LOG)}for(let w=-1;w<=1;w++)p(-12,3,w,AIR);
+  // 企鵝的小窩
+  for(let i=0;i<9;i++){const u=-24+hash(i,8,2)*7|0,w=-28+i*7,g=G0(u,w);if(Math.abs(w)<4)continue;p(u,g+1,w,BXWD+11);p(u+1,g+1,w,AIR);p(u,g+2,w,BXWD+1);p(u,g+1,w+1,BXWD+11);p(u,g+1,w-1,BXWD+11)}p.chest(0,3,1,3,1);p.chest(-26,G0(-26,5)+1,5,5,0)},
+ // 維多利亞碼頭：紅色鐘樓、倉庫商場、摩天輪和帆船
+ vawf(p){const q=jaQ(p,0,0,0);for(let u=-88;u<=88;u++)for(let w=-60;w<=56;w++){const bs=u>-52&&u<52&&w>-60&&w<14||u>-14&&u<14&&w<=-60;if(bs){for(let y=-6;y<=0;y++)q(u,y,w,y===-6?SAND:y<-1?WATER:AIR);continue}for(let y=-7;y<0;y++)if(u>-54&&u<54&&w<16)q(u,y,w,STONE);q(u,0,w,rkoMod(u,7)===0||rkoMod(w,7)===0?BXCO+2:SBRICK);if((Math.abs(u)===52||Math.abs(u)===53)&&w<14||w===14&&Math.abs(u)<=52)q(u,0,w,BXCO+1);if((Math.abs(u)===53&&w<14)&&w%6===0)q(u,1,w,BXCO+3)}
+  // 鐘樓（1882，八角形、紅色）
+  {const g=jaQ(q,62,0,-24),O=(u,w,r)=>Math.max(Math.abs(u),Math.abs(w),(Math.abs(u)+Math.abs(w))*.72)-r;for(let y=1;y<=22;y++){const r=y<8?4.4:3.6;for(let u=-5;u<=5;u++)for(let w=-5;w<=5;w++){const d=O(u,w,r);if(d>.2)continue;const e=d>-.9;g(u,y,w,e?(y<4&&w>0&&Math.abs(u)<2?AIR:y===8||y===15||y===22?BXCO:(Math.abs(u)<1||Math.abs(w)<1)&&(y===5||y>9&&y<13)?GLASS:TERRA+2):AIR)}}for(const[a,b]of[[0,1],[0,-1],[1,0],[-1,0]])for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)g(a?a*4:i,18+j,b?b*4:i,i||j?BXCO:BXCO+3);for(let y=0;y<=5;y++)g.disc(0,23+y,0,3.6-y*.7,BXCO+2);g.box(0,28,0,0,31,0,IRONBLK);g(0,6,0,GLOW);g.chest(-2,1,-1,5,1)}
+  // 平轉橋的示意、紅色旅客大樓
+  q.box(-14,0,-58,14,0,-55,BXWD+1);for(let u=-14;u<=14;u++)for(const w of[-59,-54])q(u,1,w,BXPN+1);q.box(-52,0,-58,-15,0,-54,SBRICK);q.box(15,0,-58,52,0,-54,SBRICK);q.box(0,1,-60,0,12,-60,BXCO+4);for(let k=0;k<=12;k++){q(-k,12-k,-60,CHAIN);q(k,12-k,-60,CHAIN)}
+  // 碼頭商場：長長的倉庫、藍綠色屋頂
+  for(const[U,W,a,b]of[[-32,36,24,11],[36,36,24,11],[-72,-18,10,26]]){const g=jaQ(q,U,0,W);const lw=a>b;g.room(-a,1,-b,a,9,b,(u,y,w)=>{const m=Math.abs(w)===b?u:w;return(lw?w===-b:u===a)&&Math.abs(lw?u:w)<3&&y<6?AIR:rkoMod(m,6)<4&&y>1&&y<8?(y===5?BXCO:TGLS):BXCO+6});for(let u=-a-1;u<=a+1;u++)for(let w=-b-1;w<=b+1;w++){const d=lw?b+1-Math.abs(w):a+1-Math.abs(u);g(u,10+Math.round(d*.5),w,BXCO+8);if((lw?Math.abs(u)===a:Math.abs(w)===b)&&d>0)for(let y=10;y<10+Math.round(d*.5);y++)g(u,y,w,BXCO)}for(let i=-18;i<=18;i+=9){const u=lw?i:0,w=lw?0:i;g(u,8,w,GLOW);g.box(u-1,1,w-1,u+1,1,w+1,BXWD+1);g(u,2,w,[PUMPKIN,WFL+4,LANTERN,WFL+2,PUMPKIN][(i+18)/9])}if(U<-60)g.chest(-5,1,10,4,1);else g.chest(-14,1,5,3,2)}
+  // 摩天輪（高約 40，估計）
+  {const g=jaQ(q,72,0,18),R=18,Y=21;for(let k=0;k<240;k++){const t=k/240*6.283;for(const z of[-1,1])g(Math.round(Math.cos(t)*R),Y+Math.round(Math.sin(t)*R),z,BXCO)}for(let i=0;i<16;i++){const t=i/16*6.283;for(let r=1;r<R;r++)g(Math.round(Math.cos(t)*r),Y+Math.round(Math.sin(t)*r),0,r%2?BXPN+1:BXCO+1);const x=Math.round(Math.cos(t)*R),y=Y+Math.round(Math.sin(t)*R);g.box(x-1,y-2,-1,x+1,y-1,1,GLASS);g.box(x-1,y,-1,x+1,y,1,BXCO)}for(const s of[-3,3])for(let y=1;y<=Y;y++)for(const o of[-1,1])g(Math.round(o*(Y-y)*.4),y,s,BXCO+1);g.box(0,Y,-3,0,Y,3,SEALAN)}
+  // 帆船、黃色的大相框（往南看桌山）
+  for(const[U,W,K]of[[-32,-30,BXCO+4],[-26,-6,BXCO+9],[24,-34,BXCO],[32,-8,BXCO+5]]){for(let u=-7;u<=7;u++){const r=u>3?(8-u)*.5:2;for(let w=-2;w<=2;w++)if(Math.abs(w)<=r)for(let y=-2;y<=0;y++)q(U+u,y,W+w,y===0?(Math.abs(w)>=r-1||u===-7?K:AIR):y===-1?(Math.abs(w)<r-1?BXWD+1:K):K)}q.box(U,0,W,U,14,W,LOG);for(let y=2;y<=13;y++)for(let k=1;k<=(14-y)*.5;k++)q(U-k,y,W,WOOL)}
+  q.box(-6,1,50,-6,8,50,BXCO+6);q.box(6,1,50,6,8,50,BXCO+6);q.box(-6,8,50,6,8,50,BXCO+6);q.box(-6,0,50,6,0,50,BXCO+6);for(let u=-80;u<=80;u+=16){q.box(u,1,20,u,4,20,IRONBLK);q(u,5,20,SEALAN)}for(const u of[-58,4,62])jaSak(q,u,0,48,4,LEAVES)}
+};
+/* 企鵝：在沙灘上搖搖擺擺走路，走到水邊再走回來 */
+let rwfPg=null;const rwfPd=()=>{if(!rwfPg)return;for(const o of rwfPg)scene.remove(o.g);for(const x of rwfPg[0].gs)x.dispose();for(const x of rwfPg[0].ms)x.dispose();rwfPg=null};
+function rwfPn(dt,u,w){if(Math.hypot(u-RWFP[0],w-RWFP[1])>90){rwfPd();return}if(!rwfPg){const m=c=>new THREE.MeshLambertMaterial({color:c}),ms=[m(0x20242c),m(0xf4f6f8),m(0x30343c),m(0xf0b0b8)],gs=[new THREE.BoxGeometry(.34,.5,.3),new THREE.BoxGeometry(.26,.42,.06),new THREE.BoxGeometry(.24,.22,.24),new THREE.BoxGeometry(.06,.06,.14),new THREE.BoxGeometry(.06,.34,.18),new THREE.BoxGeometry(.12,.05,.18)];rwfPg=[];for(let i=0;i<14;i++){const g=new THREE.Group(),B=(a,b,x,y,z)=>{const q=new THREE.Mesh(gs[a],ms[b]);q.position.set(x,y,z);g.add(q)};B(0,0,0,.32,0);B(1,1,0,.3,.15);B(2,0,0,.67,.02);B(3,2,0,.66,.2);B(5,3,0,.74,.12);for(const s of[-1,1]){B(4,0,s*.2,.32,0);B(5,2,s*.09,.03,.05)}scene.add(g);rwfPg.push({g,gs,ms,u:-10+(i%5)*2.6,w:-26+i*4,a:i*1.3,s:.35+(i%4)*.1})}}
+ for(const o of rwfPg){o.a+=dt*o.s;const x=o.u+Math.sin(o.a)*4,z=o.w+Math.cos(o.a*.7)*2.4,U=RWFP[0]+x,W=RWFP[1]+z,g=rwfA(Math.floor(U),Math.floor(W)),y=Math.max(g[0]+1,RWFG-1.35),d=Math.atan2(Math.cos(o.a)*4,-Math.sin(o.a*.7)*1.7);o.g.position.set(THX+U,y,rwfAT.Z+W);o.g.rotation.set(0,d,Math.sin(o.a*14)*.13)}}
+const RWFY={
+ // 廷巴克圖津加里貝爾清真寺：25 排柱子、兩座泥塔、三個中庭（1327 年）
+ djin(p){const q=jaQ(p,0,0,0),M=rwfMd,A=40,B=34;for(let u=-54;u<=54;u++)for(let w=-46;w<=50;w++)if(Math.hypot(u,w)<62)q(u,0,w,SAND);
+  for(let u=-A;u<=A;u++)for(let w=-B;w<=B;w++){const e=Math.abs(u)>=A-1||Math.abs(w)>=B-1,ct=w>4&&w<26&&(u>-34&&u<-10||u>12&&u<34)||w>28&&w<33&&Math.abs(u)<8;q(u,0,w,ct?SAND:SANDSTONE);if(e){for(let y=1;y<=6;y++)q(u,y,w,w>B-2&&Math.abs(u)<2&&y<4||w>B-2&&Math.abs(Math.abs(u)-22)<2&&y<4||u>A-2&&Math.abs(w-14)<2&&y<4?AIR:M(u,y,w));const m=Math.abs(w)>=B-1?u:w;if(rkoMod(m,6)===0)q.box(u,7,w,u,8,w,M(u,7,w));continue}for(let y=1;y<=6;y++)q(u,y,w,AIR);if(ct)continue;const c=rkoMod(u,6)===0&&rkoMod(w,3)===0&&!(Math.abs(u)<3&&w>-B+4);if(c)for(let y=1;y<=5;y++)q(u,y,w,M(u,y,w));q(u,5,w,c?M(u,5,w):rkoMod(w,3)===0?LOG:BXWD+1);q(u,6,w,M(u,6,w));if(rkoMod(u,12)===3&&rkoMod(w,9)===1)q(u,4,w,CHOJI)}
+  // 泥塔：往上變窄，插著木樁
+  const tw=(U,W,H,a0,a1)=>{for(let y=1;y<=H;y++){const a=a0+(a1-a0)*y/H,r=Math.round(a);for(let u=-r;u<=r;u++)for(let w=-r;w<=r;w++)q(U+u,y,W+w,M(U+u,y,W+w));if(y%3===0&&y>5&&y<H)for(const s of[-1,1])for(let k=-r+1;k<r;k+=2){q(U+s*(r+1),y,W+k,LOG);q(U+k,y,W+s*(r+1),LOG)}}for(let k=1;k<=2;k++)q.box(U,H+k,W,U,H+k,W,SANDSTONE)};tw(-2,-10,16,5.6,2);tw(-36,30,11,3.4,1.4);for(const u of[-26,-13,13,26]){for(let y=1;y<=9;y++)q.disc(u,y,-B-1,2.4-y*.2,M)}for(let u=-1;u<=1;u++)for(let y=1;y<=4;y++)q(u,y,-B+2,Math.abs(u)===1||y===4?CALCITE:SBRICK);
+  q.box(-1,1,44,1,1,44,LOG);q.chest(20,1,-26,5,2);q.chest(-22,1,14,4,0);for(const[a,b]of[[-48,18],[48,-20]])rjbPalm((x,y,z,k)=>q(x,y,z,k),a,0,b,9,.4)},
+ // 多貢懸崖村落：碎石坡上的泥屋、尖草帽的穀倉、議事棚，崖壁上是更早的特勒姆人小屋
+ dogo(p){const g0=(u,w)=>rwfB(RWFB[0]+u,RWFB[1]+w)[0]-RWFG,M=rwfMd;let i=0;
+  const pad=(U,W,a,b)=>{const y=g0(U,W);let lo=y;for(const x of[-a,a])for(const z of[-b,b])lo=Math.min(lo,g0(U+x,W+z));for(let u=-a;u<=a;u++)for(let w=-b;w<=b;w++){for(let k=lo-1;k<=y;k++)p(U+u,k,W+w,k===y?SANDSTONE:STONE);for(let k=y+1;k<y+12;k++)p(U+u,k,W+w,AIR)}return y};
+  for(let w=-70;w<=70;w+=12)for(let u=-30;u<=36;u+=11){i++;if(Math.abs(w-2)<5||Math.hypot(u,w)>82||u>18&&hash(i,1,5)<.35)continue;const U=u+(hash(i,2,5)*3|0),W=w+(hash(i,3,5)*3|0),gr=hash(i,4,5)<.5;if(g0(U,W)>40||g0(U-5,W)>40)continue;const y=pad(U,W,gr?3:4,gr?3:4);if(gr){for(let k=1;k<=5;k++)for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)p(U+a,y+k,W+b,k===1?((Math.abs(a)===2&&Math.abs(b)===2)?STONE:AIR):a===2&&b===0&&k===4?BXWD+11:Math.max(Math.abs(a),Math.abs(b))===2||k===2?M(U+a,k,W+b):AIR);for(let k=0;k<=4;k++){const r=3.4-k*.8;for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)if(Math.hypot(a,b)<=r)p(U+a,y+6+k,W+b,BXWD+1)}}else{for(let k=1;k<=5;k++)for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const e=Math.max(Math.abs(a),Math.abs(b))===3;p(U+a,y+k,W+b,e?(a===3&&b===0&&k<3?AIR:k===4&&(a+b)%2===0?LOG:M(U+a,k,W+b)):k===5?BXWD+1:k===3&&!a&&!b?GLOW:AIR)}for(let a=-3;a<=3;a+=2)for(const s of[-3,3])p(U+a,y+6,W+s,M)}}
+  // 議事棚 togu na：矮矮的、很厚的草頂
+  {const U=30,W=2,y=pad(U,W,5,5);for(const a of[-4,0,4])for(const b of[-4,0,4])p.box(U+a,y+1,W+b,U+a,y+2,W+b,LOG);for(let k=3;k<=6;k++)for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++)if(k<6||Math.abs(a)<5&&Math.abs(b)<5)p(U+a,y+k,W+b,k===3?LOG:BXWD+1);p.chest(U+2,y+1,W+2,5,1)}
+  // 崖壁上的小屋：凹進去的一長條，用梯子上去
+  let X=0;{for(let u=-10;u>-70;u--)if(g0(u,2)>60){X=u;break}}const Y0=34;const ya=g0(X+9,2),Y=Math.max(Y0,ya+10);for(let w=-34;w<=38;w++)for(let u=X-9;u<=X+12;u++){const dp=Math.abs(w-2)<35;if(!dp)continue;if(u<=X+3)p(u,Y,w,SANDSTONE);if(u>=X-8&&u<=X+12&&g0(u,w)>Y-1||u<=X+3)for(let k=1;k<=6;k++)if(u>X-9)p(u,Y+k,w,AIR)}for(let j=0;j<9;j++){const w=-30+j*8;if(Math.abs(w-2)<3)continue;for(let k=1;k<=4;k++)for(let a=-6;a<=-2;a++)for(let b=-2;b<=2;b++){const e=Math.abs(b)===2||a===-6||a===-2;p(X+a,Y+k,w+b,e?(a===-2&&b===0&&k<3?AIR:M(a,k,w+b)):k===4?M(a,k,w):AIR)}}
+  // 之字形的木梯棧道
+  {const xl=X+4;let b=ya;for(let y=Math.min(b,g0(xl,2))-1;y<=Y;y++){for(let w=0;w<=4;w++)p(xl,y,w,w===0||w===4?LOG:AIR);p(xl,y,2,GLIFT)}for(let u=xl;u<=X+22;u++)for(let w=1;w<=3;w++){const y=g0(xl,2);if(g0(u,w)<y-1)break;}for(let w=0;w<=4;w++)if(w!==2)p(xl,Y,w,BXWD+1);p.chest(X-7,Y+1,2,5,2)}
+  // 村子中間往上的石階
+  for(let u=X+4;u<=60;u++)for(let w=0;w<=4;w++){const y=g0(u,2);if(u===X+4&&w===2)continue;for(let k=y-2;k<=y;k++)if(!(u===X+4))p(u,k,w,k===y?SANDSTONE:STONE);for(let k=y+1;k<y+5;k++)if(u>X+4&&!(Math.abs(u-30)<6))p(u,k,w,AIR)}p.chest(46,g0(46,-8)+1,-8,4,0)},
+ // 甘維埃水上村：高腳屋、獨木舟和木棧道（真的村子主要靠划船來往）
+ ganv(p){const y=2,W0=(u,w)=>{p(u,y,w,BXWD+1);for(let k=1;k<=5;k++)p(u,y+k,w,AIR)};for(let u=-190;u<=80;u++)for(let w=-2;w<=2;w++){if(u<-184){const h=Math.max(0,Math.min(2,u+189));p.box(u,-1,w,u,h,w,BXWD+1);for(let k=1;k<5;k++)p(u,h+k,w,AIR);continue}if(Math.abs(w)<2)W0(u,w);if(rkoMod(u,7)===0&&Math.abs(w)===2){p.box(u,-5,w,u,y+1,w,LOG);if(rkoMod(u,21)===0)p(u,y+2,w,LANTERN)}}for(const U of[-60,-10,45])for(let w=-78;w<=78;w++)for(let a=-1;a<=1;a++){W0(U+a,w);if(rkoMod(w,8)===0&&a)p.box(U+a,-5,w,U+a,y-1,w,LOG)}
+  let i=0;for(const U of[-60,-10,45])for(const s of[-1,1])for(let W=-70;W<=70;W+=16){i++;if(Math.abs(W)<8||hash(i,2,7)<.1)continue;for(let b=-1;b<=1;b++)W0(U+s*2,W+b);const x=U+s*8,K=[BXWD+1,BXWD+25,BXCO+8,TERRA,BXWD+10,BXCO+7][hash(i,1,7)*6|0];for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++){p(x+a,y,W+b,BXWD+1);if(Math.abs(a)%4===0&&Math.abs(b)%4===0&&a&&b)p.box(x+a,-5,W+b,x+a,y-1,W+b,LOG);const e=Math.max(Math.abs(a),Math.abs(b));for(let k=1;k<=4;k++)p(x+a,y+k,W+b,e===4?(a===-s*4&&Math.abs(b)<1&&k<3?AIR:k===2&&(a===0||b===0)?FENCE:K):e<4&&k===3&&!a&&!b?GLOW:AIR)}for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++)p(x+a,y+5+Math.round((5-Math.abs(b))*.8),W+b,hash(i,3,7)<.75?BXWD+1:BXCO+2);for(const a of[-4,4])for(let b=-4;b<=4;b++)for(let k=5;k<5+Math.round((5-Math.abs(b))*.8);k++)p(x+a,y+k,W+b,K);if(i%9===4)p.chest(x+s*2,y+1,W+2,i%2?5:4,1)}
+  // 獨木舟和水上市場
+  for(let j=0;j<16;j++){const u=-150+hash(j,1,9)*220|0,w=(j%2?1:-1)*(14+hash(j,2,9)*70)|0;if([-60,-10,45].some(U=>Math.abs(u-U)<21))continue;for(let a=-4;a<=4;a++){p(u+a,-1,w,BXWD+11);p(u+a,0,w,Math.abs(a)===4?BXWD+11:AIR);if(Math.abs(a)<4)for(const s of[-1,1])p(u+a,0,w+s,BXWD+11)}p(u-1,0,w,PUMPKIN);p(u+1,0,w,hash(j,3,9)<.5?BXCO+7:BXCO+5)}p.chest(76,y+1,0,5,2)},
+ // 埃爾米納城堡：1482 年，四個角有稜堡，中間是庭院，外面是乾的護城河
+ elmi(p){const q=jaQ(p,0,0,0),A=46,B=33,W=(u,y,w)=>hash(u>>1,y>>1,w>>1)<.88?CALCITE:BXCO+1;for(let u=-66;u<=66;u++)for(let w=-54;w<=52;w++){const m=Math.max(Math.abs(u)-A,Math.abs(w)-B);q(u,0,w,m>6&&m<=12&&w<44?AIR:m<=0?SBRICK:m<=6?STONE:w>44?SAND:GRASS);if(m>6&&m<=12&&w<44){for(let y=-5;y<0;y++)q(u,y,w,y===-5?GRASS:AIR)}if(m===13&&w<44&&w>-54||m===6)for(let y=-6;y<0;y++)q(u,y,w,STONE)}
+  // 橋和大門（北邊）
+  for(let w=-B-13;w<=-B-5;w++)for(let u=-2;u<=2;u++){q(u,0,w,BXWD+1);if(Math.abs(u)===2)q(u,1,w,FENCE)}
+  // 圍牆和四個稜堡
+  for(let u=-A;u<=A;u++)for(let w=-B;w<=B;w++){const m=Math.max(Math.abs(u)-A,Math.abs(w)-B);if(m<=0&&m>-3)for(let y=1;y<=9;y++)q(u,y,w,w<0&&Math.abs(u)<2&&y<5?AIR:y===9?(m===0&&(u+w)%3===0?AIR:m===0?W(u,y,w):AIR):y===8?SBRICK:W(u,y,w))}
+  for(const s of[-1,1])for(const r of[-1,1]){const U=s*A,Z=r*B;for(let u=-8;u<=8;u++)for(let w=-8;w<=8;w++){if(Math.abs(u)+Math.abs(w)>12)continue;const e=Math.abs(u)+Math.abs(w)>10||Math.abs(u)===8||Math.abs(w)===8;for(let y=-4;y<=10;y++)q(U+u,y,Z+w,y<=8?W(u,y,w):e&&y===9?W(u,y,w):e&&(u+w)%2===0?W(u,y,w):AIR);if(!e)q(U+u,8,Z+w,SBRICK)}q.box(U+s*3,9,Z+r*3,U+s*6,9,Z+r*3,BXCO+3)}
+  // 四邊的房子：三層、白牆、紅瓦
+  const H=[[-1,0],[1,0],[0,1]];const bl=(x0,x1,z0,z1,f)=>{for(let u=x0;u<=x1;u++)for(let w=z0;w<=z1;w++){const e=u===x0||u===x1||w===z0||w===z1,fc=f===0?w===z0:f===1?u===x1:u===x0,m=f===0?u:w;for(let y=1;y<=13;y++)q(u,y,w,e?(fc&&rkoMod(m,8)===4&&y<4?AIR:rkoMod(m,4)===2&&(y%4===3)&&y>4?(fc?BXWD+11:GLASS):y%4===1&&y>4?BXCO+1:W(u,y,w)):y===5||y===9?BXWD+1:y===4&&rkoMod(u,8)===0&&rkoMod(w,8)===0?GLOW:AIR);const lw=x1-x0>z1-z0,d=lw?Math.min(w-z0,z1-w):Math.min(u-x0,x1-u);q(u,14+Math.round(d*.55),w,TERRA+2);if(e&&d>0)for(let y=14;y<14+Math.round(d*.55);y++)q(u,y,w,W(u,y,w))}};bl(-40,40,19,30,0);bl(-43,-31,-28,16,1);bl(31,43,-28,16,2);
+  // 庭院中間的舊教堂，現在是展覽館
+  {const g=jaQ(q,4,0,-2);g.room(-9,1,-6,9,9,6,(u,y,w)=>w===-6&&Math.abs(u)<2&&y<4||w===6&&Math.abs(u)<2&&y<4?AIR:rkoMod(u,5)===2&&y>4&&y<8?GLASS:W(u,y,w));for(let u=-10;u<=10;u++)for(let w=-7;w<=7;w++){const y=10+Math.round((7-Math.abs(w))*.6);g(u,y,w,TERRA+2);if(Math.abs(u)===9&&Math.abs(w)<=6)for(let k=10;k<y;k++)g(u,k,w,W(u,k,w))}g(0,7,0,GLOW);for(const s of[-1,1])for(let u=-6;u<=6;u+=4){g.box(s*4*0+u,2,s*5,u+1,3,s*5,BXWD+1)}g.chest(7,1,0,5,1)}
+  // 紀念花圈與說明牌；上城牆的石階
+  q.box(-16,1,-10,-14,3,-10,CALCITE);q(-15,2,-9,BXCO+3);for(const u of[-17,-13])q(u,1,-9,WFL+4);for(let i=0;i<8;i++)for(let w=-29;w<=-28;w++){q.box(14+i,1,w,14+i,i+1,w,CALCITE);for(let y=i+2;y<i+6;y++)q(14+i,y,w,AIR)}for(let w=-30;w<=-28;w++)for(let u=22;u<=25;u++)q.box(u,1,w,u,8,w,CALCITE);q.chest(28,9,-32,4,2);for(const u of[-58,-30,30,58])rjbPalm((x,y,z,k)=>q(x,y,z,k),u,0,-50,9,.3)}
+};
+const rwfLt=()=>[[FISH,2,4,.5],[EMERALD,3,8,.6],[GINGOT,2,6,.5],[PO_HEAL,1,1,.35],[DIAMOND,1,3,.7,1],[DIAMOND,2,4,.9,2]];
+rwfAT=thmAdd({k:'capetown1',real:1,H:352,n:'真實比例・開普敦',sn:'開普敦觀光票',d:'桌山纜車、海上 238 公尺的燈塔、企鵝海灘和維多利亞碼頭',in:'北邊是維多利亞碼頭；南邊那座平頂的山就是桌山',R:760,G:RWFG,sp:[0,10,3.14,.12],fr:[8,14],fb:SANDSTONE,pad:4,col:rwfColA,trees:rwfTrA,
+ marks:[{k:'vawf',n:'維多利亞碼頭',h:'北邊的港口，紅色鐘樓和摩天輪',u:RWFV[0],w:RWFV[1],r:90,lx:[88,60],br:108,nf:1,g:RWFG,lod:4,a:[0,24]},{k:'tabl',n:'桌山纜車頂站',h:'南邊的平頂山上，圓圓的纜車會停在這裡',u:RWFT[0],w:RWFT[1],r:26,br:190,nf:1,g:RWFG+RWFTY,lod:4,a:[0,-3]},{k:'peng',n:'企鵝海灘',h:'東邊的海岸，走木棧道看企鵝',u:RWFP[0],w:RWFP[1],r:30,br:56,nf:1,g:RWFG,lod:4,a:[-24,0]},{k:'cape',n:'開普角舊燈塔',h:'東北邊伸進海裡的山脊，燈塔在最高的地方',u:RWFC[0],w:RWFC[1],r:13,br:18,nf:1,g:RWFG+RWFCY,lod:4,a:[0,9]}],
+ zone:(u,w)=>{const t=rwfA(Math.floor(u),Math.floor(w))[1];return u>380&&w<-190?'開普角':t===4?'大西洋':w>205?(Math.abs(u+20)<420?'桌山':u>0?'魔鬼峰':'獅頭山'):u>500?'博爾德斯海灘':'開普敦'},loot:rwfLt,onStamp(n,N){if(n===N)achieve('rwfcpt')},tick:rwfPn,clear:rwfPd,
+ pic(g){const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};R('#8fc4ec',0,0,120,72);const B=(c,p)=>{g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.fill()};B('#8a8f88',[[14,54],[24,24],[92,23],[104,54]]);B('#5f8a50',[[0,56],[20,44],[60,46],[100,43],[120,56]]);R('#ffffff',24,21,66,4);B('#7c827a',[[96,54],[108,28],[120,48],[120,56]]);R('#2e78b0',0,56,120,16);R('#c04838',52,40,6,16);R('#e8e0d0',62,48,26,8)}});
+for(const m of rwfAT.marks)if(RWFX[m.k])m.build=RWFX[m.k];
+rwfBT=thmAdd({k:'timbuk1',real:1,H:224,n:'真實比例・西非',sn:'西非旅行證',d:'廷巴克圖的泥塔、多貢懸崖村落、水上的甘維埃和海邊的白色城堡',in:'北邊是廷巴克圖的大清真寺，南邊走到底就是海',R:700,G:RWFG,sp:[0,30,0,.06],fr:[8,34],fb:SANDSTONE,pad:4,col:rwfColB,trees:rwfTrB,
+ marks:[{k:'djin',n:'津加里貝爾清真寺',h:'廷巴克圖，插著木樁的泥塔',u:RWFD[0],w:RWFD[1],r:62,br:66,lod:4,a:[0,40]},{k:'dogo',n:'多貢懸崖村落',h:'西邊的懸崖底下，穀倉戴著尖尖的草帽',u:RWFB[0],w:RWFB[1],r:20,lx:[46,80],br:92,nf:1,g:RWFG,lod:4,a:[50,2]},{k:'ganv',n:'甘維埃水上村',h:'東邊的湖上，走木棧道進去',u:RWFN[0],w:RWFN[1],r:20,br:196,nf:1,g:RWFG,lod:4,a:[-80,0]},{k:'elmi',n:'埃爾米納城堡',h:'南邊的海岸，白色的城堡',u:RWFE[0],w:RWFE[1],r:66,lx:[68,56],br:90,nf:1,g:RWFG,lod:4,a:[0,-50]}],
+ zone:(u,w)=>{const t=rwfB(Math.floor(u),Math.floor(w))[1];return t===4?'諾奎湖':t===5?'幾內亞灣':u<-290?'邦賈加拉懸崖':w<-230?'撒哈拉沙漠':w<-20?'廷巴克圖':w>240?'埃爾米納':'薩赫爾草原'},loot:rwfLt,onStamp(n,N){if(n===N)achieve('rwfwaf')},
+ pic(g){const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};R('#f0d8a8',0,0,120,72);R('#d8b070',0,52,120,20);R('#b88a58',10,36,96,20);g.fillStyle='#a87848';g.beginPath();g.moveTo(44,38);g.lineTo(54,8);g.lineTo(62,8);g.lineTo(72,38);g.fill();for(let y=14;y<36;y+=6)R('#5a3a20',46-(y-14)*.2,y,24+(y-14)*.3,1);for(let x=14;x<104;x+=10)R('#a87848',x,32,4,5);R('#3a2414',54,46,8,10)}});
+for(const m of rwfBT.marks)if(RWFY[m.k])m.build=RWFY[m.k];
+ACHV.push(['rwfcpt','走到好望角','到過開普敦的所有地標'],['rwfwaf','沙漠到大海','從廷巴克圖一路走到幾內亞灣']);
+Object.assign(RCNSAY,{vawf:['紅色的八角鐘樓是 1882 年蓋的，以前港長在裡面看船進出。'],tabl:['纜車車廂會自己轉一圈，每個人都看得到四面的風景。','桌山最高的地方是 1,085 公尺，山頂像桌子一樣平。'],peng:['這裡住的是非洲企鵝，叫聲很像驢子喔！','看企鵝要站在木棧道上，不要伸手摸牠們。'],cape:['舊燈塔蓋得太高，常常被雲擋住，後來在下面又蓋了一座新的。'],djin:['這座清真寺是用泥土、稻草和木頭蓋的，已經快七百年了。','牆上的木樁是給工人爬上去補泥巴用的。'],dogo:['戴草帽的小房子是穀倉，用來放小米。','議事棚的屋頂故意做得很低，大家只能坐著好好說話。'],ganv:['這裡的人出門都划船，買菜、上學也是。'],elmi:['這座城堡有一段很悲傷的歷史：以前有很多人在這裡失去自由，被迫離開家鄉。','今天大家來這裡，是為了記住他們。']});
+rwfAT.spawn=()=>rcnSpawn();rwfBT.spawn=()=>rcnSpawn();
+/* 遠景：街上的房子改成一棟一個方盒子（和 realkorea.js 一樣） */
+{const f=fvLand;fvLand=function(T,a0,b0,n){if(!T||T!==rwfAT)return f(T,a0,b0,n);rkoFv=1;try{f(T,a0,b0,n)}finally{rkoFv=0}
+ const p=[],c=[],ix=[],col=rwfA,G=RWFG,S=n*8,L1=rwfAL(1),gl=fvCol(TGLS,1),bx=(u,w,du,dw,y0,y1,k,k2)=>{const v=(x,y,z)=>[u+x*du,y?y1:y0,w+z*dw];for(const[F,sh]of[[[[0,0,0],[1,0,0],[0,1,0],[1,1,0]],.7],[[[0,0,1],[1,0,1],[0,1,1],[1,1,1]],.7],[[[0,0,0],[0,0,1],[0,1,0],[0,1,1]],.8],[[[1,0,0],[1,0,1],[1,1,0],[1,1,1]],.8],[[[0,1,0],[1,1,0],[0,1,1],[1,1,1]],1]]){const o=p.length/3;for(const q of F){p.push(...v(...q));const m=sh===1?k2:k;c.push(m[0]*sh,m[1]*sh,m[2]*sh)}ix.push(o,o+1,o+2,o+2,o+1,o+3)}};
+ for(let cu=Math.floor(a0/72);cu<=(a0+S)/72;cu++)for(let cw=Math.floor(b0/52);cw<=(b0+S)/52;cw++)for(let i=0;i<4;i++)for(let j=0;j<2;j++){const U=cu*72+12+i*15,W=cw*52+12+j*20;if(U<a0||U>=a0+S||W<b0||W>=b0+S||col(U,W)[1]!==1||hash(U,8,W)<.06||!L1(U,W,14,19))continue;const q=hash(U,5,W),C=[BXCO+1,BXCO,BXCO+2,TERRA+1,BRICK,CALCITE,BXCO+1][hash(U,8,W)*7|0],H1=Math.max(2,Math.round((3+q*q*13)*.8))*3+2;bx(U,W+(j?2:0),14,18,G,G+H1+2,fvCol(C,1).map((v,k)=>v*.75+gl[k]*.25),fvCol(BXCO+2,1))}
+ if(ix.length)fvMk(p,c,ix)}}
+rwfAM.clear();rwfBM.clear();

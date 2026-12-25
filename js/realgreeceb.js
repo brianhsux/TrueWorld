@@ -18,8 +18,8 @@ function rgkH(u,w){let h=4*rgkNs(u,w,60)*rgkS(0,200,Math.hypot(u,w));rgkK=0;
 const rgkC=(u,w)=>{if(w<330||w>470||u<96)return-9;const a=Math.abs(w-400),e=Math.max(56-Math.hypot(u-150,w-400),56-Math.hypot(u-650,w-400));return Math.max(u>150&&u<650?12.5-a:-9,e)};
 const rgkRk=(x,y,z)=>{const s=rgkNs(x,z,5),h=hash(x,y,z);return (y>>1)%23===0&&h<.7?SANDSTONE:s<.3?(h<.75?BXCO+2:COBBLE):h<.62?STONE:h<.8?BXCO+2:h<.9?COBBLE:h<.95?SANDSTONE:BXCO+1};
 function rgkCol(u,w,set){const G=RGKG,hh=rgkH(u,w),kk=rgkK,h=G+hh,c=rgkC(u,w);set(0,BEDROCK);
-  if(c>0){const pl=u<206&&Math.hypot(u-150,w-400)<56||u>594&&Math.hypot(u-650,w-400)<56;for(let y=1;y<G-9;y++)set(y,STONE);set(G-9,SAND);for(let y=G-8;y<G;y++)set(y,WATER);if(!pl&&hh>0){const a=Math.abs(w-400),o=Math.round((a-10.7)/1.8*hh);if(a>10.7)for(let y=G-8;y<=Math.min(h,G+o);y++)set(y,(y>>2)%5===0?TERRA+1:hash(u,y>>1,w)<.7?SANDSTONE:CSAND)}return}
-  if(c>-2.2&&w>330){for(let y=1;y<=h;y++)set(y,y<G-8?STONE:(y>>2)%5===0?TERRA+1:hash(u,y>>1,w)<.7?SANDSTONE:CSAND);set(h,hh<2?PALE:SANDSTONE);return}
+  if(c>0){const pl=u<206&&Math.hypot(u-150,w-400)<56||u>594&&Math.hypot(u-650,w-400)<56;for(let y=1;y<G-9;y++)set(y,STONE);set(G-9,SAND);for(let y=G-8;y<G;y++)set(y,WATER);if(!pl&&hh>0){const a=Math.abs(w-400),o=Math.round((a-10.7)/1.8*hh);if(a>10.7)for(let y=G-8;y<=Math.min(h,G+o);y++)set(y,(y>>2)%5===0?TERRA+1:hash(u,y>>1,w)<.7?SANDSTONE:SANDSTONE)}return}
+  if(c>-2.2&&w>330){for(let y=1;y<=h;y++)set(y,y<G-8?STONE:(y>>2)%5===0?TERRA+1:hash(u,y>>1,w)<.7?SANDSTONE:SANDSTONE);set(h,hh<2?PALE:SANDSTONE);return}
   if(kk===1){for(let y=1;y<h;y++)set(y,rgkRk(u,y,w));set(h,hash(u>>1,2,w>>1)<.55?GRASS:rgkRk(u,h,w));return}
   const dl=u>150&&w<-240;for(let y=1;y<h-3;y++)set(y,STONE);for(let y=Math.max(1,h-3);y<h;y++)set(y,dl?SANDSTONE:DIRT);
   if(Math.abs(w+130)<=3&&Math.abs(u)<640||Math.abs(u-60)<=3&&w>-130&&w<620||Math.abs(w-250)<=2&&u>-380&&u<60||Math.abs(u+430)<=2&&w>-320&&w<-128||Math.abs(u+112)<=2&&w>-428&&w<-128||Math.abs(u-385)<=2&&w>-262&&w<-128||Math.abs(w-318)<=2&&u>60&&u<160){set(h,Math.abs(w+130)===3?SANDSTONE:hash(u,1,w)<.7?SANDSTONE:PALE);return}
@@ -81,7 +81,7 @@ RGK.theat=p=>{// 原點 (380,-430)，觀眾席朝南
 RGK.tholos=p=>{for(let y=0;y<=2;y++)p.disc(0,y,0,8.5-y*.6,rgkMb(1,y,1));for(let i=0;i<20;i++){const t=i/20*6.283,x=Math.round(Math.cos(t)*6.4),z=Math.round(Math.sin(t)*6.4);if(i<3){for(let y=3;y<=9;y++)p(x,y,z,PALE)}else if(hash(i,1,1)<.7)p(x,3,z,PALE)}for(let i=0;i<=8;i++){const t=i/8*.95,x=Math.round(Math.cos(t)*6.4),z=Math.round(Math.sin(t)*6.4);p(x,10,z,PALE);p(x,11,z,CALCITE)}};
 /* ---------- 奧林匹亞宙斯神廟（復原） ---------- 64.1×27.7，6×13 根柱子，裡面是黃金象牙宙斯像 */
 RGK.zeus=p=>{// 原點 (-380,380)，正面朝東
-  for(let x=-50;x<=60;x++)for(let z=-34;z<=34;z++)if(Math.hypot(x,z)<70)p(x,0,z,hash(x,1,z)<.3?GRASS:hash(x,2,z)<.6?CSAND:SANDSTONE);
+  for(let x=-50;x<=60;x++)for(let z=-34;z<=34;z++)if(Math.hypot(x,z)<70)p(x,0,z,hash(x,1,z)<.3?GRASS:hash(x,2,z)<.6?SANDSTONE:SANDSTONE);
   for(let x=-35;x<=35;x++)for(let z=-17;z<=17;z++){const e=Math.max(Math.abs(x)-32,Math.abs(z)-14);for(let y=1;y<=3-Math.max(0,e);y++)p(x,y,z,rgkMb(x,y,z))}
   for(let i=0;i<13;i++)for(let j=0;j<6;j++)if(!(i&&i<12&&j&&j<5))rgkCo(p,-30+i*5,Math.round(-12.5+j*5),4,10,1.3);
   for(let x=-32;x<=32;x++)for(let z=-14;z<=14;z++){const e=Math.abs(x)>=31||Math.abs(z)>=13;if(e){p(x,15,z,PALE);p(x,16,z,rgkM(x+z,4)<2?BXCO+9:rgkM(x+z,4)===2?BXCO:BXCO+4);p(x,17,z,PALE)}else p(x,17,z,BXWD+9);const h=18+Math.round((14-Math.abs(z))*.36);for(let y=18;y<h;y++)p(x,y,z,Math.abs(x)>=31?(Math.abs(x)===32?AIR:BXCO+9):AIR);p(x,h,z,hash(x,1,z)<.7?PALE:CALCITE)}
@@ -147,7 +147,7 @@ function rgkIt(u,w,put){const q=hash(u,3,w);if(q>.008)return;const h=rgkI(u,w);i
   if(q<.003){for(let i=1;i<=9;i++)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if((i<8&&i>1)||!a&&!b)put(u+a,y+i,w+b,PINE);put(u,y+1,w,LOG,1)}else{for(let i=1;i<=2;i++)put(u,y+i,w,LOG,1);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let i=0;i<=2;i++)if(a*a+b*b+i*i<6)put(u+a,y+2+i,w+b,LEAVES)}}
 const rgkIf=(u,w)=>{const h=rgkI(u,w);return h<-2?[-2,WATER,SAND]:[h,rgkQ===3?STONE:rgkQ===2?SAND:rgkQ===1?PALE:GRASS,rgkQ===3?STONE:SANDSTONE]};
 const RGKB={};/* 羅德島的蜂蜜色砂岩 */
-const rgkHo=(x,y,z)=>{const h=hash(x,y,z);return h<.66?SANDSTONE:h<.88?CSAND:PALE};
+const rgkHo=(x,y,z)=>{const h=hash(x,y,z);return h<.88?SANDSTONE:PALE};
 /* ---------- 大團長宮 ---------- 80×75，四面圍著中庭；大門兩側是圓塔 */
 RGKB.pal=p=>{// 原點 (-300,-250)，大門朝東接騎士團大道
   const X=40,Z=37,I=14,W=rgkHo;

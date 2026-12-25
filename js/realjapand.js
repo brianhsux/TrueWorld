@@ -75,8 +75,8 @@ const rjmYM=new Map();function rjmYH(u,w){const key=(u+2000)*8192+w+2000;let c=r
  // 水壩和水庫
  if(dh>h){h=dh;t=dt<=8.1?12:11}else if(x*x<250*250&&w<-470&&dt<0&&h<RJMYC-8&&w>-860){h=Math.max(h,RJMYC-10);t=13}
  c=[clamp(Math.round(h),3,340),t];if(rjmYM.size>300000)rjmYM.clear();rjmYM.set(key,c);return c}
-function rjmYcol(u,w,set){const G=RJMYG,[h,t]=rjmYH(u,w),q=hash(u,71,w);set(0,BEDROCK);for(let y=1;y<h;y++)set(y,t===11||t===12?((y%15===0||(u+w)%15===0)?BXCO+2:BXCO+1):t===8&&y>h-24?SNOW:t===7?STONE:y>h-4&&t!==9?DIRT:STONE);
- set(h,t===3||t===0?GRASS:t===4||t===9?(q<.45?BXCO+1:q<.8?STONE:PALE):t===5?ROAD:t===7?(q<.8?STONE:BXCO+2):t===8?SNOW:t===11?(hash(u>>2,h>>3,w>>2)<.25?BXCO+2:BXCO+1):t===12?BXCO+2:t===13?STONE:GRASS);
+function rjmYcol(u,w,set){const G=RJMYG,[h,t]=rjmYH(u,w),q=hash(u,71,w);set(0,BEDROCK);for(let y=1;y<h;y++)set(y,t===11||t===12?((y%15===0||(u+w)%15===0)?BXCO+2:BXCO+1):t===8&&y>h-24?SNOWB:t===7?STONE:y>h-4&&t!==9?DIRT:STONE);
+ set(h,t===3||t===0?GRASS:t===4||t===9?(q<.45?BXCO+1:q<.8?STONE:PALE):t===5?ROAD:t===7?(q<.8?STONE:BXCO+2):t===8?SNOWB:t===11?(hash(u>>2,h>>3,w>>2)<.25?BXCO+2:BXCO+1):t===12?BXCO+2:t===13?STONE:GRASS);
  if(t===4){for(let y=h+1;y<G;y++)set(y,WATER);return}if(t===13){for(let y=h+1;y<=RJMYC-8;y++)set(y,WATER);return}
  if(t===0||t===3){if(rjmYT.all.some(m=>m.k!=='kuro'&&m.k!=='yuki'&&Math.hypot(u-m.u,w-m.w)<=(m.r2||m.r)))return;if(q<(t===3?.12:.06))set(h+1,q<.02?FERN:TALLGRASS);else if(q>.985)set(h+1,BUSH)}}
 function rjmYtr(u,w,put){const q=hash(u,7,w);if(q>.03)return;const[h,t]=rjmYH(u,w);if(t!==0&&t!==3)return;for(const m of rjmYT.all)if(Math.hypot(u-m.u,w-m.w)<=(m.k==='uji'?0:m.k==='kapp'?48:m.k==='kuro'||m.k==='yuki'?0:m.r+4))return;if(Math.abs(u)<60&&Math.abs(w-330)<58)return;const ise=Math.hypot(u,w-330)<190&&w>330,kam=u<-250&&w>-250&&w<330;if(q>(t===3?.016:ise?.03:kam?.018:.0035))return;for(const[a,b]of[[3,0],[-3,0],[0,3],[0,-3]]){const[k,s]=rjmYH(u+a,w+b);if(s!==0&&s!==3||Math.abs(k-h)>5)return}const v=hash(u,11,w);
@@ -99,7 +99,7 @@ const RJMYB={
   p.room(238,T+1,z1+2,249,T+5,z1+9,(x,y,z)=>z===z1+2&&Math.abs(x-243)<2&&y<T+4?AIR:y===T+3&&(x+z)%3?GLASS:BXCO);p.box(237,T+6,z1+1,250,T+6,z1+10,TERRA+2);p(243,T+5,z1+5,GLOW);p.chest(247,T+1,z1+7,4,1);
   for(let x=-60;x<=-40;x+=20)p(x,T+7,0,AIR);p.chest(6,1,zf+30,3,0)},
  // 雪之大谷：雪壁是地形，這裡做路面、立牌、巴士和室堂車站
- yuki(p){const X=z=>Math.round(rjmYsx(RJMYS[1]+z))-RJMYS[0];for(let z=-245;z<=250;z++){const c=X(z);for(let a=-4;a<=4;a++)p(c+a,0,z,a===1?BXCO+6:a>1?SNOW:rkoMod(z,8)<4&&a===-2?BXCO:ROAD);if(rkoMod(z,20)===0){p.box(c+1,1,z,c+1,2,z,BXCO+5)}if(rkoMod(z,40)===10)p(c+5,3,z,SEALAN)}
+ yuki(p){const X=z=>Math.round(rjmYsx(RJMYS[1]+z))-RJMYS[0];for(let z=-245;z<=250;z++){const c=X(z);for(let a=-4;a<=4;a++)p(c+a,0,z,a===1?BXCO+6:a>1?SNOWB:rkoMod(z,8)<4&&a===-2?BXCO:ROAD);if(rkoMod(z,20)===0){p.box(c+1,1,z,c+1,2,z,BXCO+5)}if(rkoMod(z,40)===10)p(c+5,3,z,SEALAN)}
   // 雪壁上一層一層的冰線和手印
   for(let z=-180;z<=180;z++)for(const s of[-1,1])for(let y=1;y<=22;y++){const x=X(z)+s*6;if(rjmYH(RJMYS[0]+x,RJMYS[1]+z)[0]<RJMYG+96+y)break;if(y%5===Math.floor(hash(1,y,s)*3))p(x,y,z,BXCO+(hash(z>>2,y,s)<.5?1:8));}
   // 高度牌
@@ -118,7 +118,7 @@ const RJMYB={
  uji(p){const y0=w=>2+Math.round(3*(1-(w/51)**2));for(let w=-51;w<=51;w++){const y=y0(w);for(let u=-4;u<=4;u++){for(let k=1;k<=7;k++)p(u,y+k,w,AIR);p(u,y,w,Math.abs(u)<4?BXWD+1:SANDSTONE)}for(const s of[-4,4]){p(s,y+1,w,rkoMod(w,6)===0?LOG:FENCE);if(rkoMod(w,6)===0)p(s,y+2,w,rkoMod(w,12)===0?COPG:BXWD+1)}if(rkoMod(w,8)===0)for(const u of[-3,0,3]){p.box(u,-5,w,u,y-1,w,LOG);p.box(-3,y-1,w,3,y-1,w,LOG)}}
   for(const s of[-1,1]){for(let k=1;k<=2;k++)for(let u=-4;u<=4;u++){p.box(u,-3,s*(51+k),u,2-k,s*(51+k),k===2?PALE:SBRICK);for(let y=3-k;y<9;y++)p(u,y,s*(51+k),AIR)}for(let k=53;k<=82;k++)for(let u=-12;u<=12;u++){p(u,0,s*k,Math.abs(u)<=5?PALE:hash(u,1,k)<.8?GRASS:MOSS);for(let y=1;y<9;y++)p(u,y,s*k,AIR)}
    // 神明鳥居
-   const z=s*56;for(const u of[-4,4])p.box(u,1,z,u,6,z,LOG);p.box(-6,7,z,6,7,z,LOG);p.box(-4,5,z,4,5,z,LOG);for(const u of[-9,9])rjmTr(p,u,s*66,0,3);p(-7,1,s*60,PALE);p(-7,2,s*60,LANTERN);p(7,1,s*60,PALE);p(7,2,s*60,LANTERN)}
+   const z=s*56;for(const u of[-4,4])p.box(u,1,z,u,6,z,BXWD+1);p.box(-6,7,z,6,7,z,BXWD+1);p.box(-4,5,z,4,5,z,BXWD+1);for(const u of[-9,9])rjmTr(p,u,s*66,0,3);p(-7,1,s*60,PALE);p(-7,2,s*60,LANTERN);p(7,1,s*60,PALE);p(7,2,s*60,LANTERN)}
   // 上游擋漂流木的木樁
   for(let w=-32;w<=32;w+=8){p.box(12,-5,w,12,3,w,LOG);p(12,4,w,BXCO+1)}p.chest(10,1,74,5,1);p.chest(-10,1,-74,4,0)},
  // 兼六園：霞池約 5,800 平方公尺、徽軫燈籠高 2.67、唐崎松高 10（掛著雪吊）
@@ -128,7 +128,7 @@ const RJMYB={
   // 徽軫燈籠：一隻腳在水裡、一隻腳在岸上，旁邊是虹橋
   {const U=-12,W=39;q(U-1,-1,W,STONE);q(U-1,0,W,STONE);q(U-1,1,W,STONE);q(U+1,0,W+1,STONE);q(U+1,1,W+1,STONE);q.box(U-1,2,W,U+1,2,W+1,BXCO+2);q(U,3,W,LANTERN);q(U,4,W,BXCO+2);for(let k=-3;k<=3;k++)for(let a=0;a<2;a++){const y=Math.abs(k)<2?1:0;q(U+6+k,y,W+1+a,SBRICK);q(U+6+k,y+1,W+1+a,AIR);q(U+6+k,y+2,W+1+a,AIR)}}
   // 唐崎松＋雪吊
-  for(const[U,W,H]of[[24,46,10],[-50,8,7],[46,30,7]]){q.box(U,1,W,U,H-1,W,LOG);for(let y=4;y<=H;y+=2){const r=Math.round((H-y)*.7+2);for(let a=-r;a<=r;a++)for(let c=-r;c<=r;c++)if(a*a+c*c<=r*r&&hash(U+a,y,W+c)<.8&&(a||c))q(U+a,y,W+c,PINE)}q.box(U,H,W,U,H+4,W,BXWD+1);for(let k=0;k<12;k++){const t=k/12*6.283;for(let i=1;i<=16;i++){const f=i/16;q(Math.round(U+Math.cos(t)*f*8),Math.round(H+4-f*(H+2)),Math.round(W+Math.sin(t)*f*8),BXWA)}}}
+  for(const[U,W,H]of[[24,46,10],[-50,8,7],[46,30,7]]){q.box(U,1,W,U,H-1,W,LOG);for(let y=4;y<=H;y+=2){const r=Math.round((H-y)*.7+2);for(let a=-r;a<=r;a++)for(let c=-r;c<=r;c++)if(a*a+c*c<=r*r&&hash(U+a,y,W+c)<.8&&(a||c))q(U+a,y,W+c,PINE)}q.box(U,H,W,U,H+4,W,BXWD+1);for(let k=0;k<12;k++){const t=k/12*6.283;for(let i=1;i<=16;i++){const f=i/16;q(Math.round(U+Math.cos(t)*f*8),Math.round(H+4-f*(H+2)),Math.round(W+Math.sin(t)*f*8),CHAIN)}}}
   // 內橋亭：半間在水上的茶屋
   {const g=jaQ(q,-38,0,-14);g.box(-8,1,-5,8,1,5,BXWD+1);for(const a of[-7,0,7])for(const b of[-4,4])g.box(a,-3,b,a,5,b,LOG);for(let a=-7;a<=7;a++)for(let b=-4;b<=4;b++){const e=Math.abs(a)===7||Math.abs(b)===4;for(let y=2;y<=5;y++)if(!(e&&y===5)&&!(e&&(a%7===0&&Math.abs(b)===4)))g(a,y,b,e&&y<4&&Math.abs(b)!==4?SHOJI:AIR);if(!e)g(a,1,b,TATAM)}for(let a=-9;a<=9;a++)for(let b=-6;b<=6;b++)g(a,6+Math.round((6-Math.abs(b))*.6),b,BXCO+3);g.box(-10,0,-1,-9,0,1,SBRICK);for(let b=-1;b<=1;b++)for(let y=2;y<5;y++)g(-7,y,b,AIR);g(0,5,0,LANTERN);g.chest(4,2,2,5,1)}
   // 噴水、櫻花、石燈籠

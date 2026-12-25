@@ -104,7 +104,7 @@ export const SCREENS={
   piano:()=>setUI('piano'),
   pianop:()=>{setUI('piano');pno.k='korob';pnoStart('play');pno.t0=performance.now()-300},
   cook:()=>{[[TOMATO,5],[EGG,2],[CORN,9],[MILK,1],[BEEF,3]].forEach(([id,n],i)=>inv[i]={id,n});ST.cooked={[D_EGG]:2};openCook()},
-  map:()=>openWorldMap(),mapw:()=>{ST.wmHint=1;openWorldMap();wmHide();wmTap(wmc.clientWidth-30,60);if(wmPop.hidden)throw new Error('地圖卡片沒出現');$('#wmpop button').click()},photo:()=>openPhoto(),
+  map:()=>openWorldMap(),mapw:()=>{const st='ui='+ui+' dead='+dead;dead=false;P.hp=20;if(ui!==null)setUI(null);ST.wmHint=1;openWorldMap();wmHide();wmTap(wmc.clientWidth-30,60);if(wmPop.hidden)throw new Error('地圖卡片沒出現 '+st+' → ui='+ui+' 寬 '+wmc.clientWidth);$('#wmpop button').click()},photo:()=>openPhoto(),
   sign:()=>setUI('sign'),name:()=>setUI('name'),letter:()=>{$('#lettertext').textContent='你好，陌生人。\n如果你撿到這封信，代表海流還記得我。';setUI('letter')},
   death:()=>{$('#deathwhy').textContent='你摔死了。\n東西掉在原地，已插上灰色路標。\n5 分鐘內回去撿，不然會消失。';setUI('death')},win:()=>setUI('win'),
   menu_backup:()=>{ST.play=1e5;localStorage.removeItem('kssnooze');localStorage.removeItem('ksbackup');setUI('menu');ST.play=0},

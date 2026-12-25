@@ -82,7 +82,7 @@ const RUDVB={
   lux(p){const H=107,A=92,rr=y=>A*(1-y/H);for(let y=1;y<=H;y++){const r=Math.round(rr(y)),q=Math.round(rr(y-1));for(const[u,w,t,e]of rudRect(-r,r,-r,r))p(u,y,w,e===2||y>H-4?BXCO+1:y%4===0?BXCO+3:KWARA);if(q-r>1)for(const[u,w]of rudRect(-q+1,q-1,-q+1,q-1))p(u,y,w,KWARA)}for(const[u,w]of rudRect(-A,A,-A,A))p.box(u,1,w,u,2,w,SANDSTONE);
     // 中庭：每層內縮的走廊
     for(let y=4;y<=84;y+=4){const r=Math.round(rr(y))-9;if(r<8)break;for(const[u,w,t]of rudRect(-r,r,-r,r)){for(let k=1;k<=3;k++)p(u,y+k,w,k===1?BXCO:AIR);p(u,y,w,SANDSTONE)}const s=r+3;for(const[u,w,t,e]of rudRect(-s,s,-s,s))for(let k=0;k<4;k++)p(u,y+k,w,k===0||e===2?SANDSTONE:rudMod(t,6)===0&&k<3?BXWD+9:rudMod(t,6)===3&&k===2?GLOW:TERRA+1)}
-    for(let u=-80;u<=80;u++)for(let w=-80;w<=80;w++)p(u,0,w,(u>>3)+(w>>3)&1?SANDSTONE:TERRA+1);for(const s of[-1,1])for(const x of[-40,-16,8,32]){p.box(x,1,s*22-1,x+2,14,s*22+1,SANDSTONE);p.box(x-1,15,s*22-2,x+3,16,s*22+2,GOLDL);p(x+1,13,s*24,GLOW)}for(let i=0;i<9;i++)p.box(-60+i,1+i,-14+i,-34-i,1+i,14-i,i%3===2?GOLDL:SANDSTONE);for(let u=-20;u<=60;u+=8)for(const s of[-34,34]){p.box(u,1,s,u+1,2,s,BXCO+4);p(u,3,s,SEALAN)}
+    for(let u=-80;u<=80;u++)for(let w=-80;w<=80;w++)p(u,0,w,rudMod(u,10)===5&&rudMod(w,10)===5?GLOW:(u>>3)+(w>>3)&1?SANDSTONE:TERRA+1);for(const s of[-1,1])for(const x of[-40,-16,8,32]){p.box(x,1,s*22-1,x+2,14,s*22+1,SANDSTONE);p.box(x-1,15,s*22-2,x+3,16,s*22+2,GOLDL);p(x+1,13,s*24,GLOW)}for(let i=0;i<9;i++)p.box(-60+i,1+i,-14+i,-34-i,1+i,14-i,i%3===2?GOLDL:SANDSTONE);for(let u=-20;u<=60;u+=8)for(const s of[-34,34]){p.box(u,1,s,u+1,2,s,BXCO+4);p(u,3,s,SEALAN)}
     // 屋頂的光柱
     p.box(0,H+1,0,0,H+66,0,SEALAN);
     // 大門：從獅身像底下走進去
@@ -148,7 +148,7 @@ const rudVW=thmAdd({k:'vegas1',real:1,H:208,n:'真實比例・拉斯維加斯與
 rudExtra(rudVW,RUDVX);rudLink(rudVW,RUDVB,RUDVX,{wheel:['_str'],lux:['_str'],fount:['_str','_bel']});
 ACHV.push(['rudvg','公路旅行','在真實比例的拉斯維加斯與西岸走遍每個景點']);
 /* ======== 波士頓與東岸 ======== 中間是波士頓，西北是哈佛，西南是費城，南邊河岸是紐奧良，東邊海岸是緬因的燈塔 */
-const RUDOS=[-150,-60],RUDFA=[-34,-60],RUDQM=[100,-60],RUDIH=[-360,300],RUDNO=[180,400],RUDHV=[-420,-420],RUDPL=[800,-300];
+const RUDOS=[-150,-60],RUDFA=[-34,-60],RUDQM=[100,-60],RUDIH=[-360,300],RUDNO=[180,400],RUDHV=[-420,-420],RUDPL=[822,-300];
 function rudBo(u,w){const n=N.b.n2(u/50,w/50),P=BXCO+1,B=SBRICK;
   // 海岸和密西西比河
   const c=838+N.b.n2(w/60,3)*26+N.b.n2(w/14,8)*5,x=u-RUDPL[0],z=w-RUDPL[1],pe=Math.hypot(x-18,z)+N.b.n2(u/9,w/9)*3,ed=Math.min(c-u,560)+(pe<52?999:0);if(u>560){if(ed<=0)return[-Math.min(7,2+(-ed/8|0)),SAND,2];const h=pe<60?12*rudSm(clamp((58-pe)/14,0,1)):0,g=9*rudSm(clamp((c-4-u)/16,0,1))*rudSm(clamp((u-600)/80,0,1)),H=Math.max(h,g);
@@ -241,3 +241,14 @@ const rudBW=thmAdd({k:'boston1',real:1,H:128,n:'真實比例・波士頓與東�
  pic(g){const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};R('#a0c8ec',0,0,120,72);R('#5a9850',0,54,120,18);R('#a04838',8,34,44,22);R('#686c74',6,30,48,5);R('#f4f4f4',26,18,8,14);R('#f4f4f4',29,8,2,12);for(let i=0;i<6;i++)R('#f4f4f4',12+i*7,40,3,6);R('#f8f8f8',92,18,10,38);R('#24262c',90,14,14,5);R('#f8e080',94,9,6,6);R('#c04030',72,44,20,5);R('#f4f4f4',74,49,16,8);R('#3870a8',104,56,16,16);R('#686868',84,56,24,6)}});
 rudExtra(rudBW,RUDBX);rudLink(rudBW,RUDBB,RUDBX,{quin:['_mkt'],nola:['_fq'],harv:['_hal'],osh:['_twn'],fane:['_twn']});
 ACHV.push(['rudbo','老城散步','在真實比例的波士頓與東岸走遍每個景點']);
+/* ---- 路人：點一下會聊天 ---- */
+const RUDSV=['湖上最高的水柱有 140 公尺，比 40 層樓還高','九曲花街只能往下坡開，而且要開得很慢','惡魔島的牢房裡，中間那條走道叫做百老匯','中國戲院前面的石板上有演員的手印和腳印','66 號公路從芝加哥一路通到聖塔莫尼卡'];
+function rudTkV(mb){swing();mobSound(mb,1);toast(RUDSV[Math.random()*RUDSV.length|0]);glowBurst(mb.p.x,mb.p.y+2,mb.p.z,0xffe0a0,4,.6);return true}
+MOBDEF.rudrvr={name:'公路旅人',hp:20,w:.6,h:1.9,speed:1,body:0xe0b48c,drops:[],sound:[320,270],use:rudTkV,mk:({P2,m,mat,mats,pivot,legs,root})=>{const s=mat(0xe8a040),t=mat(0x303848),k=mat(0x3a2818),h2=mat(0x6a4a2a);mats.push(s,t,k,h2);for(const q of[-1,1]){const p=pivot(q*.14,.75,0);boxM(.24,.75,.26,t,0,-.37,0,p);legs.push(p);boxM(.17,.62,.22,s,q*.38,1.06,.04,root)}boxM(.56,.74,.32,s,0,1.1,0,root);boxM(.12,.16,.03,h2,.15,1.2,.17,root);const h=pivot(0,1.48,0);P2.head=h;boxM(.44,.44,.42,m,0,.22,0,h);boxM(.47,.12,.45,k,0,.36,-.03,h);boxM(.5,.16,.5,h2,0,.5,0,h);for(const q of[-1,1])boxM(.07,.08,.03,k,q*.11,.23,.22,h);boxM(.15,.05,.03,k,0,.09,.22,h)}};
+BCW.rudrvr='真實比例・拉斯維加斯與西岸的街道';TAPFRIEND.add('rudrvr');
+rudVW.spawn=()=>{const T=rudVW,u=P.p.x-THX,w=P.p.z-T.Z;if(mobs.filter(m=>m.type==='rudrvr').length>=6)return;for(let q=0;q<6;q++){const A=Math.random()*6.283,r=12+Math.random()*26,U=Math.floor(u+Math.cos(A)*r),W=Math.floor(w+Math.sin(A)*r),x=THX+U,z=T.Z+W;if(!loadedAt(x,z))continue;const c=rudVg(U,W);if(c[2]!==1||c[0]<0||c[1]===GRASS)continue;const Y=chunks.get(K(x>>4,z>>4)).hmap[(x&15)+(z&15)*CS];if(Y>RUDG+c[0]+2)continue;const m=spawnMob('rudrvr',x+.5,Y+.05,z+.5);if(m)m.home=[x+.5,Y,z+.5];return}};
+const RUDSX=['老州議會的山牆上，一邊是獅子，一邊是獨角獸','法尼爾廳屋頂上的蚱蜢是風向儀','昆西市場有 163 公尺長，從頭走到尾都是吃的','自由鐘上面有一道有名的裂縫','燈塔的光可以幫船避開岸邊的礁石'];
+function rudTkB(mb){swing();mobSound(mb,1);toast(RUDSX[Math.random()*RUDSX.length|0]);glowBurst(mb.p.x,mb.p.y+2,mb.p.z,0xffe0a0,4,.6);return true}
+MOBDEF.rudgid={name:'老城導覽員',hp:20,w:.6,h:1.9,speed:1,body:0xe0b48c,drops:[],sound:[320,270],use:rudTkB,mk:({P2,m,mat,mats,pivot,legs,root})=>{const s=mat(0x3a5890),t=mat(0x303848),k=mat(0x3a2818),h2=mat(0xc8a060);mats.push(s,t,k,h2);for(const q of[-1,1]){const p=pivot(q*.14,.75,0);boxM(.24,.75,.26,t,0,-.37,0,p);legs.push(p);boxM(.17,.62,.22,s,q*.38,1.06,.04,root)}boxM(.56,.74,.32,s,0,1.1,0,root);boxM(.12,.16,.03,h2,.15,1.2,.17,root);const h=pivot(0,1.48,0);P2.head=h;boxM(.44,.44,.42,m,0,.22,0,h);boxM(.47,.12,.45,k,0,.36,-.03,h);boxM(.5,.16,.5,h2,0,.5,0,h);for(const q of[-1,1])boxM(.07,.08,.03,k,q*.11,.23,.22,h);boxM(.15,.05,.03,k,0,.09,.22,h)}};
+BCW.rudgid='真實比例・波士頓與東岸的街道';TAPFRIEND.add('rudgid');
+rudBW.spawn=()=>{const T=rudBW,u=P.p.x-THX,w=P.p.z-T.Z;if(mobs.filter(m=>m.type==='rudgid').length>=6)return;for(let q=0;q<6;q++){const A=Math.random()*6.283,r=12+Math.random()*26,U=Math.floor(u+Math.cos(A)*r),W=Math.floor(w+Math.sin(A)*r),x=THX+U,z=T.Z+W;if(!loadedAt(x,z))continue;const c=rudBo(U,W);if(c[2]!==1||c[0]<0||c[1]===GRASS)continue;const Y=chunks.get(K(x>>4,z>>4)).hmap[(x&15)+(z&15)*CS];if(Y>RUDG+c[0]+2)continue;const m=spawnMob('rudgid',x+.5,Y+.05,z+.5);if(m)m.home=[x+.5,Y,z+.5];return}};

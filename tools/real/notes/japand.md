@@ -48,4 +48,7 @@
 
 ## 成就與工具
 - `rjmall1`（山陰山陽通行證）、`rjmall2`（立山黑部通行證）。
-- `japand/quick.js`、`japand/ids1.sh`（掃 `himeji1`；`ids.sh` 要等 `tateya1` 做好才能用）。
+- `japand/quick.js`、`japand/ids1.sh`（原本的工具，只掃 `himeji1`）。
+
+## 測試狀態
+`DONE.js`＝v2：`test.sh`、`check.sh` 都通過；六個 tateya1 地標都看過畫面。

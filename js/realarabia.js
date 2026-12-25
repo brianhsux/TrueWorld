@@ -3,8 +3,8 @@
 const RARG=16,rarM=(a,n)=>((a%n)+n)%n,rarS=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},
  rarAr=(x,y,r,h)=>{x=Math.abs(x);return x<=r&&(y<=h||x*x+(y-h)*(y-h)<=r*r+.5)},
  rarNs=(u,w,s)=>{const a=Math.floor(u/s),b=Math.floor(w/s),f=u/s-a,g=w/s-b,F=f*f*(3-2*f),H=g*g*(3-2*g);return(hash(a,s,b)*(1-F)+hash(a+1,s,b)*F)*(1-H)+(hash(a,s,b+1)*(1-F)+hash(a+1,s,b+1)*F)*H},
- rarSd=(x,y,z)=>{const h=hash(x,y,z);return h<.62?SANDSTONE:h<.86?CSAND:PALE},rarMu=(x,y,z)=>hash(x,y,z)<.72?CSAND:SANDSTONE,rarWh=(x,y,z)=>hash(x,y,z)<.7?PALE:CALCITE,
- rarRk=(x,y,z)=>{const s=rarNs(x,z,5),h=hash(x,y,z);return(y>>1)%9===0&&h<.7?CSAND:s<.35?(h<.7?SANDSTONE:TERRA+1):h<.75?SANDSTONE:h<.9?CSAND:PALE};
+ rarSd=(x,y,z)=>{const h=hash(x,y,z);return h<.88?SANDSTONE:PALE},rarMu=(x,y,z)=>hash(x,y,z)<.93?SANDSTONE:TERRA+1,rarWh=(x,y,z)=>hash(x,y,z)<.7?PALE:CALCITE,
+ rarRk=(x,y,z)=>{const s=rarNs(x,z,5),h=hash(x,y,z);return(y>>1)%9===0&&h<.7?PALE:s<.35?(h<.7?SANDSTONE:TERRA+1):h<.93?SANDSTONE:PALE};
 const RARA={},RARB={};
 /* ---------- 第一張圖的地形 ---------- 平坦的礫石沙漠，東北角是瓦迪巴尼哈立德的峽谷 */
 const rarWc=u=>-300+22*Math.sin(u/28)+9*Math.sin(u/11);
@@ -56,15 +56,15 @@ RARA.mosq=p=>{// 原點 (-330,-300) 是圓頂正下方
   p.chest(20,1,0,4,2);p.chest(-45,1,60,5,1);p.chest(30,1,-30,5,1)};
 /* ---------- 尼茲瓦堡 ---------- 圓形巨塔直徑約 36、高約 30 */
 RARA.nizw=p=>{// 原點 (-300,290) 是圓塔中心，城堡在東邊
-  for(let x=-19;x<=64;x++)for(let z=-26;z<=26;z++){p(x,0,z,hash(x,1,z)<.5?CSAND:SANDSTONE);p(x,1,z,AIR)}
+  for(let x=-19;x<=64;x++)for(let z=-26;z<=26;z++){p(x,0,z,hash(x,1,z)<.5?SANDSTONE:SANDSTONE);p(x,1,z,AIR)}
   for(let x=-19;x<=19;x++)for(let z=-19;z<=19;z++){const d=Math.hypot(x,z);if(d>18.4)continue;const a=(Math.atan2(z,x)+6.283)%6.283,s=d>=8&&d<12.6&&a<3.3?Math.min(22,Math.floor(a/.145)+1):0;
-    for(let y=0;y<=31;y++){let b=AIR;if(d>12.6)b=y>30?(rarM(Math.round(a*d),4)<2?rarMu(x,y,z):AIR):y>22&&d<14.5?AIR:rarM(Math.round(a*18),14)===0&&y%8===5?AIR:rarMu(x,y,z);else if(y===0)b=CSAND;else if(s&&y<=s)b=y===s?SANDSTONE:rarMu(x,y,z);else if(y===22)b=s&&s<22&&s>16?AIR:s&&s<=16?AIR:PALE;if(d<8&&d>7&&y<22&&y)b=rarMu(x,y,z);p(x,y,z,b)}}
+    for(let y=0;y<=31;y++){let b=AIR;if(d>12.6)b=y>30?(rarM(Math.round(a*d),4)<2?rarMu(x,y,z):AIR):y>22&&d<14.5?AIR:rarM(Math.round(a*18),14)===0&&y%8===5?AIR:rarMu(x,y,z);else if(y===0)b=SANDSTONE;else if(s&&y<=s)b=y===s?SANDSTONE:rarMu(x,y,z);else if(y===22)b=s&&s<22&&s>16?AIR:s&&s<=16?AIR:PALE;if(d<8&&d>7&&y<22&&y)b=rarMu(x,y,z);p(x,y,z,b)}}
   // 塔門（東側）和塔頂的砲
   for(let x=5;x<=20;x++)for(let z=-7;z<=-4;z++)for(let y=1;y<=4;y++)if(Math.hypot(x,z)>8)p(x,y,z,AIR);for(let k=0;k<6;k++){const t=k*1.047+.5,x=Math.round(Math.cos(t)*10),z=Math.round(Math.sin(t)*10);if(t>3.5||t<0)p.box(x,23,z,x,23,z,IRONBLK)}p.box(0,23,0,0,33,0,LOG);for(let x=1;x<=6;x++)for(let y=30;y<=33;y++)p(x,y,0,y===33?BXCO:y===30?BXCO+7:BXCO+4);p.box(1,30,0,1,33,0,BXCO+4);
   // 城堡：四面兩層樓圍著院子
-  for(let x=22;x<=62;x++)for(let z=-24;z<=24;z++){const q=Math.min(x-22,62-x,24-Math.abs(z)),t=Math.min(x-22,62-x)<24-Math.abs(z)?z:x;if(q>9)continue;for(let y=1;y<=11;y++)p(x,y,z,q===0?(y===8&&rarM(t,5)===2?AIR:rarMu(x,y,z)):q===9?(y<5&&rarM(t,6)!==0?AIR:y>6&&y<9&&rarM(t,6)===3?AIR:rarMu(x,y,z)):y===6?BXWD+9:y===10?CSAND:y===11?AIR:rarM(t,12)===0&&y!==3&&!(q>2&&q<6)?rarMu(x,y,z):AIR);if(q===0&&rarM(t,3)<2)p(x,12,z,rarMu(x,1,z));if(q===4&&rarM(t,12)===6)p(x,5,z,LANTERN)}
+  for(let x=22;x<=62;x++)for(let z=-24;z<=24;z++){const q=Math.min(x-22,62-x,24-Math.abs(z)),t=Math.min(x-22,62-x)<24-Math.abs(z)?z:x;if(q>9)continue;for(let y=1;y<=11;y++)p(x,y,z,q===0?(y===8&&rarM(t,5)===2?AIR:rarMu(x,y,z)):q===9?(y<5&&rarM(t,6)!==0?AIR:y>6&&y<9&&rarM(t,6)===3?AIR:rarMu(x,y,z)):y===6?BXWD+9:y===10?SANDSTONE:y===11?AIR:rarM(t,12)===0&&y!==3&&!(q>2&&q<6)?rarMu(x,y,z):AIR);if(q===0&&rarM(t,3)<2)p(x,12,z,rarMu(x,1,z));if(q===4&&rarM(t,12)===6)p(x,5,z,LANTERN)}
   for(let x=17;x<=32;x++)for(let z=-7;z<=-4;z++)for(let y=1;y<=4;y++)p(x,y,z,AIR);for(let z=14;z<=25;z++)for(let x=40;x<=44;x++)for(let y=1;y<=5;y++)if(rarAr(x-42,y,2,3))p(x,y,z,AIR);for(let x=39;x<=45;x++)for(let y=1;y<=8;y++)if(!rarAr(x-42,y,2,3))p(x,y,25,rarWh(x,y,1));
-  p.disc(42,1,0,2,CSAND,1);p(42,1,0,WATER);for(const[x,z]of[[36,8],[48,-8]])rarPm((a,y,b,v)=>p(a,y,b,v),x,0,z,6);
+  p.disc(42,1,0,2,SANDSTONE,1);p(42,1,0,WATER);for(const[x,z]of[[36,8],[48,-8]])rarPm((a,y,b,v)=>p(a,y,b,v),x,0,z,6);
   p.chest(0,23,-9,4,2);p.chest(42,1,-20,5,1);p.chest(-4,1,0,5,1);for(let y=1;y<=3;y++)p(-7,y,0,AIR);for(let y=1;y<=3;y++)for(let x=-8;x<=-7;x++)p(x,y,-1,AIR)};
 /* ---------- 瓦迪巴尼哈立德 ---------- 峽谷裡的藍綠水潭 */
 RARA.wadi=p=>{// 原點 (330,-300)，y=0 是谷底
@@ -77,20 +77,20 @@ RARA.wadi=p=>{// 原點 (330,-300)，y=0 是谷底
   {const x=60,z=c(60)-10;for(let i=0;i<=22;i++)for(let a=-3;a<=3;a++)for(let y=0;y<=5;y++){const d=Math.hypot(a*1.1,y-1);if(y===0)p(x+a,0,z-i,PALE);else if(d<3.4+Math.sin(i)*.4)p(x+a,y,z-i,AIR)}for(let a=-6;a<=6;a++)for(let b=-6;b<=6;b++)for(let y=0;y<=6;y++)if(Math.hypot(a,b,y)<6.5)p(x+a,y,z-26+b,y?AIR:Math.hypot(a,b)<3?WATER:PALE);p(x+3,5,z-26,LANTERN);p(x-5,1,z-26,LANTERN);p.chest(x+4,1,z-28,5,2)}};
 /* ---------- 希巴姆 ---------- 泥磚高樓，五到八層、約 30 高；只做城的一角 */
 RARA.shib=p=>{// 原點 (300,300)，城門在北邊接路
-  const X=78,Z=58;for(let x=-X-3;x<=X+3;x++)for(let z=-Z-3;z<=Z+3;z++){p(x,0,z,hash(x,1,z)<.6?CSAND:SAND);p(x,1,z,AIR);const q=Math.min(X-Math.abs(x),Z-Math.abs(z));if(q===0||q===1)for(let y=1;y<=8;y++)p(x,y,z,z<0&&Math.abs(x)<=2&&y<6?AIR:y===8&&(q||(x+z)&1)?AIR:rarMu(x,y,z))}
+  const X=78,Z=58;for(let x=-X-3;x<=X+3;x++)for(let z=-Z-3;z<=Z+3;z++){p(x,0,z,hash(x,1,z)<.6?SANDSTONE:SAND);p(x,1,z,AIR);const q=Math.min(X-Math.abs(x),Z-Math.abs(z));if(q===0||q===1)for(let y=1;y<=8;y++)p(x,y,z,z<0&&Math.abs(x)<=2&&y<6?AIR:y===8&&(q||(x+z)&1)?AIR:rarMu(x,y,z))}
   for(const s of[-1,1])for(let a=0;a<=5;a++)for(let b=0;b<=5;b++)for(let y=1;y<=13;y++)p(s*(3+a),y,-Z-2+b,y>11?((a+b)&1&&y<13?PALE:y===12?PALE:AIR):rarMu(a,y,b));
   for(let i=-4;i<=4;i++)for(let k=-3;k<=3;k++){if(!i&&k<0||Math.abs(i)<=1&&k===0)continue;const cx=i*16+(k%2?1:0),cz=k*15,hw=5+(hash(i,1,k)*2|0),hd=5+(hash(i,2,k)*2|0),n=5+(hash(i,3,k)*4|0),H=n*4,lift=i===2&&k===-1,op=lift||hash(i,4,k)<.3;
     for(let y=1;y<=H+1;y++){const t=y>H*.66?1:0,w=hw-t,d=hd-t;for(let a=-hw;a<=hw;a++)for(let b=-hd;b<=hd;b++){if(Math.abs(a)>w||Math.abs(b)>d)continue;const e=Math.abs(a)===w||Math.abs(b)===d;if(y>H&&!e)continue;const s=Math.abs(a)===w?b:a;p(cx+a,y,cz+b,e?(y>H?((a+b)&1?PALE:AIR):y>H-3?PALE:y%4===3&&rarM(s,3)===0&&Math.abs(s)<w?(op&&hash(a,y,b)<.4?GLASS:BXWD+9):y%4===2&&rarM(s,3)===0&&y>4&&Math.abs(s)<w?BXCO:rarMu(cx+a,y,cz+b)):y%4===0?(y===H?PALE:BXWD+9):AIR)}}
     const dz=k<=0?1:-1;for(let a=0;a<=1;a++)for(let y=1;y<=3;y++)p(cx+a,y,cz+dz*hd,op?AIR:BXWD+9);p(cx-1,4,cz+dz*(hd+1),BXCO);p(cx+2,2,cz+dz*(hd+1),LANTERN);if(lift){p.box(cx-2,1,cz,cx-2,H,cz,GLIFT);p(cx-2,H+1,cz,AIR);p.chest(cx+2,H+1,cz+1,4,2)}}
-  p.disc(0,1,0,3,CSAND,1);p(0,1,0,WATER);rarPm((a,y,b,v)=>p(a,y,b,v),12,0,0,7);rarPm((a,y,b,v)=>p(a,y,b,v),-12,0,1,8);p.chest(8,1,4,5,1)};
+  p.disc(0,1,0,3,SANDSTONE,1);p(0,1,0,WATER);rarPm((a,y,b,v)=>p(a,y,b,v),12,0,0,7);rarPm((a,y,b,v)=>p(a,y,b,v),-12,0,1,8);p.chest(8,1,4,5,1)};
 /* ---------- 赫格拉的法里德墓 ---------- 一整塊砂岩刻出來的孤墓，高約 22 */
 RARA.hegr=p=>{// 原點 (0,-410)，墓面朝南
   const K=(X,Z,rx,rz,H,s)=>{for(let y=0;y<=H;y++){const f=y/H,k=f<.12?1.12:f>.62?Math.sqrt(Math.max(0,1-Math.pow((f-.62)/.4,2)))*.98+.02:1;for(let a=-rx-3;a<=rx+3;a++)for(let b=-rz-3;b<=rz+3;b++){const d=Math.pow(Math.pow(Math.abs(a)/rx,3)+Math.pow(Math.abs(b)/rz,3),.333)+(rarNs(a+X*3+40,b+y*.7+s,5)-.5)*.2;if(d<=k)p(X+a,y,Z+b,rarRk(X+a,y,Z+b))}}};
   K(0,0,12,10,26,3);K(-28,-14,11,9,18,9);K(27,-18,13,10,21,14);K(38,8,7,6,11,22);
   // 墓面：四根壁柱、兩道橫簷、頂上兩座五階梯形
-  for(let x=-8;x<=8;x++)for(let y=0;y<=22;y++){for(let z=8;z<=14;z++)p(x,y,z,AIR);const X=Math.abs(x);for(let z=5;z<=7;z++)p(x,y,z,SANDSTONE);if(X===8||X===3)if(y<13)p(x,y,8,y>10?PALE:SANDSTONE);if(y===13||y===14||y===17)p(x,y,8,PALE);if(y===17)p(x,y,9,PALE);if(y>17){const q=X<1?9:8-X;if(y-17<=Math.max(0,Math.abs(X-0)-3)*1)p(x,y,8,CSAND);else if(q<9)for(let z=5;z<=7;z++)p(x,y,z,SANDSTONE)}}
+  for(let x=-8;x<=8;x++)for(let y=0;y<=22;y++){for(let z=8;z<=14;z++)p(x,y,z,AIR);const X=Math.abs(x);for(let z=5;z<=7;z++)p(x,y,z,SANDSTONE);if(X===8||X===3)if(y<13)p(x,y,8,y>10?PALE:SANDSTONE);if(y===13||y===14||y===17)p(x,y,8,PALE);if(y===17)p(x,y,9,PALE);if(y>17){const q=X<1?9:8-X;if(y-17<=Math.max(0,Math.abs(X-0)-3)*1)p(x,y,8,SANDSTONE);else if(q<9)for(let z=5;z<=7;z++)p(x,y,z,SANDSTONE)}}
   for(let x=-9;x<=9;x++)for(let z=8;z<=15;z++)p(x,0,z,SAND);for(let x=-2;x<=2;x++)for(let y=1;y<=7;y++)p(x,y,8,Math.abs(x)===2&&y<6||y===6?PALE:y===7?(Math.abs(x)<2?PALE:AIR):AIR);p(0,8,8,PALE);
-  for(let z=0;z<=8;z++)for(let x=-1;x<=1;x++)for(let y=1;y<=4;y++)p(x,y,z,AIR);for(let x=-5;x<=5;x++)for(let z=-5;z<=2;z++)for(let y=0;y<=5;y++)p(x,y,z,y?AIR:SANDSTONE);for(const x of[-5,5])p.box(x,1,-3,x,1,0,CSAND);p(0,5,-2,LANTERN);p.chest(3,1,-4,4,2);
+  for(let z=0;z<=8;z++)for(let x=-1;x<=1;x++)for(let y=1;y<=4;y++)p(x,y,z,AIR);for(let x=-5;x<=5;x++)for(let z=-5;z<=2;z++)for(let y=0;y<=5;y++)p(x,y,z,y?AIR:SANDSTONE);for(const x of[-5,5])p.box(x,1,-3,x,1,0,SANDSTONE);p(0,5,-2,LANTERN);p.chest(3,1,-4,4,2);
   for(const[X,Z]of[[-28,-5],[27,-8]]){for(let x=-5;x<=5;x++)for(let y=0;y<=12;y++){for(let z=0;z<=6;z++)p(X+x,y,Z+z,y||z<1?AIR:SAND);p(X+x,y,Z-1,Math.abs(x)===5?PALE:SANDSTONE);if(y===9||y===12)p(X+x,y,Z,PALE)}for(let z=-5;z<=0;z++)for(let x=-1;x<=1;x++)for(let y=1;y<=3;y++)p(X+x,y,Z+z,AIR)}
   p.chest(-28,1,-9,5,1)};
 /* 刻滿圖像的石牆 */
@@ -150,10 +150,10 @@ RARB.phil=p=>{// 原點 (90,300)，從北邊的橋上島；神殿正面朝北
   p.chest(5,1,54,4,2);p.chest(28,1,12,5,1)};
 /* ---------- 門農巨像 ---------- 約 18 高，兩尊阿蒙霍特普三世坐像朝東 */
 RARB.memn=p=>{// 原點 (-250,-30)
-  const B=(x,y,z)=>{const h=hash(x,y,z);return h<.12?PALE:h<.7?SANDSTONE:CSAND};for(let x=-20;x<=24;x++)for(let z=-22;z<=22;z++)p(x,1,z,AIR);for(const s of[-1,1])rarKg(p,0,s*10,1.25,0,B);for(let i=0;i<30;i++){const x=-30+(hash(i,1,1)*18|0),z=-20+(hash(i,2,2)*40|0);p(x,1,z,B(x,1,z))}p.chest(-9,1,10,5,1);p.chest(10,1,0,5,1)};
+  const B=(x,y,z)=>{const h=hash(x,y,z);return h<.12?PALE:h<.7?SANDSTONE:SANDSTONE};for(let x=-20;x<=24;x++)for(let z=-22;z<=22;z++)p(x,1,z,AIR);for(const s of[-1,1])rarKg(p,0,s*10,1.25,0,B);for(let i=0;i<30;i++){const x=-30+(hash(i,1,1)*18|0),z=-20+(hash(i,2,2)*40|0);p(x,1,z,B(x,1,z))}p.chest(-9,1,10,5,1);p.chest(10,1,0,5,1)};
 /* ---------- 薩卡拉階梯金字塔 ---------- 121×109、六階、高 62.5；圍牆 10.5 */
 RARB.djos=p=>{// 原點 (-290,290)
-  const n=6;for(let k=0;k<n;k++){const y0=[0,11,22,33,43,53][k],y1=[11,22,33,43,53,62][k],a=60-k*9,b=54-k*9;for(let y=y0;y<=y1;y++){const t=Math.floor((y-y0)*.22),X=a-t,Z=b-t;for(let x=-X;x<=X;x++)for(let z=-Z;z<=Z;z++){const q=Math.min(X-Math.abs(x),Z-Math.abs(z));if(q<2||y===y1)p(x,y,z,y===y1?(hash(x,1,z)<.6?SANDSTONE:CSAND):hash(x,y,z)<.12?PALE:hash(x,y,z)<.7?SANDSTONE:CSAND)}}}
+  const n=6;for(let k=0;k<n;k++){const y0=[0,11,22,33,43,53][k],y1=[11,22,33,43,53,62][k],a=60-k*9,b=54-k*9;for(let y=y0;y<=y1;y++){const t=Math.floor((y-y0)*.22),X=a-t,Z=b-t;for(let x=-X;x<=X;x++)for(let z=-Z;z<=Z;z++){const q=Math.min(X-Math.abs(x),Z-Math.abs(z));if(q<2||y===y1)p(x,y,z,y===y1?(hash(x,1,z)<.6?SANDSTONE:SANDSTONE):hash(x,y,z)<.12?PALE:hash(x,y,z)<.7?SANDSTONE:SANDSTONE)}}}
   // 南庭、入口柱廊和圍牆的一段（東南角）
   for(let x=-60;x<=76;x++)for(let z=55;z<=88;z++){p(x,0,z,hash(x,1,z)<.8?SAND:SANDSTONE);p(x,1,z,AIR)}
   for(let x=-60;x<=76;x++)for(let d=0;d<=2;d++)for(let y=1;y<=10;y++)p(x,y,86+d,rarM(x,8)<2&&d===2?AIR:y===10?PALE:rarWh(x,y,d));for(let z=20;z<=88;z++)for(let d=0;d<=2;d++)for(let y=1;y<=10;y++)p(74+d,y,z,z>=74&&z<=77&&y<6?AIR:rarM(z,8)<2&&d===2?AIR:y===10?PALE:rarWh(d,y,z));

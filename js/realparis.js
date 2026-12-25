@@ -375,7 +375,7 @@ RPB.nd=p=>{const K=PALE,D=SANDSTONE,C=RPCS,LD=BXCO+2,FL=(x,z)=>(x+z)&1?BXCO:BXCO
   // 塔裡的大鐘
   for(const s of[-1,1]){p.box(-62,58,s*14,-52,58,s*14,LOG);for(const x of[-59,-55]){p(x,57,s*14,CHAIN);p(x,56,s*14,BELL)}}
   // 南塔裡的升降光柱：教堂地面 → 柱廊 → 塔頂
-  p.box(-52,1,18,-52,69,18,GLIFT);p.box(-53,22,17,-51,22,19,BXWD+9);p(-52,22,18,GLIFT);p.box(-60,1,14,-52,2,14,AIR);p(-52,36,18,GLIFT);p(-52,43,18,GLIFT);p(-52,68,18,GLIFT);p.box(-62,37,12,-62,39,13,AIR);p.box(-52,44,8,-51,46,8,AIR);p.box(-58,44,-8,-56,46,-8,AIR);p.box(-58,44,8,-56,46,8,AIR);
+  p.box(-52,1,18,-52,69,18,GLIFT);p.box(-53,22,17,-51,22,19,BXWD+9);p(-52,22,18,GLIFT);p.box(-60,1,14,-52,2,14,AIR);p(-52,36,18,GLIFT);p(-52,43,18,GLIFT);p(-52,68,18,GLIFT);p.box(-62,37,12,-62,39,13,AIR);p.box(-52,44,-18,-52,69,-18,GLIFT);p.box(-52,44,8,-51,46,8,AIR);p.box(-58,44,-8,-56,46,-8,AIR);p.box(-58,44,8,-56,46,8,AIR);
   // 室內：長椅、祭壇、吊燈、玫瑰窗下的管風琴
   for(let x=-44;x<0;x+=2)for(const s of[-1,1])for(let z=2;z<=5;z++)p(x,1,s*z,BXWD+10,1);p.box(12,0,-3,18,1,3,PALE);p.box(14,2,-1,15,2,1,RPCS);p.box(11,1,-2,11,1,2,BXST+3,0);for(let x=22;x<=38;x++)for(const s of[-1,1]){p.box(x,1,s*6,x,3,s*6,BXWD+9);if(x&1)p(x,1,s*5,BXWD+10,s>0?3:2)}p.box(46,1,-1,46,2,1,PALE);p.box(46,3,0,46,7,0,GOLDL);p.box(46,5,-1,46,5,1,GOLDL);p(46,3,-2,LANTERN);p(46,3,2,LANTERN);
   for(let x=-44;x<=38;x+=12)if(x<2||x>20){p.box(x,17,0,x,vt(0)-1,0,CHAIN);for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]])p(x+a,16,c,LANTERN);p(x,16,0,GOLDL)}for(let x=-41;x<=40;x+=6)for(const s of[-1,1])if(x<2||x>20){p(x,8,s*10,LANTERN);p(x,8,s*16,LANTERN)}
@@ -487,7 +487,7 @@ const RMB={
   // 室內
   for(let x=-30;x<-9;x+=2)for(const s of[-1,1])for(const z of[2,3])p(x,Y+1,s*z,BXWD+10,1);p.box(18,Y+1,-1,19,Y+1,1,D);p.box(20,Y+2,0,20,Y+4,0,GOLDL);p(20,Y+3,-1,GOLDL);p(20,Y+3,1,GOLDL);for(let x=-31;x<=20;x+=6){for(const s of[-1,1]){p(x,Y+6,s*7,LANTERN);p(x,Y+10,s*4,LANTERN)}}for(const z of[-16,16])for(const x of[-5,5])p(x,Y+10,z,LANTERN);p(0,Y+17,0,SEALAN);p(4,Y+12,0,LANTERN);p(-4,Y+12,0,LANTERN);
   // 鐘塔裡的升降光柱：教堂 → 鐘室平台
-  p.box(6,Y+1,6,6,Y+40,6,GLIFT);p.box(4,Y+31,4,6,Y+31,6,BXWD+9);p(6,Y+31,6,GLIFT);p.chest(-4,Y+41,4,5,2);p.box(6,Y+41,6,6,Y+42,6,AIR);p(0,Y+36,0,BELL);p.box(-6,Y+38,0,6,Y+38,0,LOG);p(0,Y+37,0,CHAIN);
+  p.box(6,Y+1,6,6,Y+40,6,GLIFT);p.box(4,Y+31,4,6,Y+31,6,BXWD+9);p(6,Y+31,6,GLIFT);p.chest(-4,Y+41,4,5,2);p.box(6,Y+41,6,6,Y+42,6,AIR);p.box(4,Y+41,5,5,Y+42,5,AIR);p(0,Y+36,0,BELL);p.box(-6,Y+38,0,6,Y+38,0,LOG);p(0,Y+37,0,CHAIN);
   // 南側的門、修士院長的住所
   p.box(-22,Y+1,10,-20,Y+3,10,AIR);p.box(-34,Y+1,-2,-34,Y+4,2,AIR);
   for(let x=-18;x<=46;x++)for(let z=22;z<=34;z++){const f=z===22||z===34,e=x===-18||x===46||x===14,g=Math.min(tn(x,z),66),T=Y+(x<14?3:-3);for(let y=g-3;y<=T;y++){const q=rpM(y,6);let k=STONE;if(f||e){k=rpM(x+18,8)===0&&f?D:K;if(q===0)k=D;else if(f&&y>58&&q>1&&q<5&&rpM(x+18,4)===2)k=GLASS}else if(y>=54)k=q===0?BXWD+9:q===4&&x%7===0&&z===28?LANTERN:AIR;p(x,y,z,k)}if(z===34&&rpM(x+18,8)===0)for(let y=tn(x,36)-3;y<T-8;y++){p(x,y,35,D);p(x,Math.min(y,T-14),36,D)}const h=Math.round((6.5-Math.abs(z-28))*1.4);p(x,T+1+h,z,R);p(x,T+h,z,R);if(e)for(let y=T;y<T+1+h;y++)p(x,y,z,K);if(rpM(x,24)===7&&z===28)p.box(x,T+h,z,x,T+h+5,z,K)}
@@ -515,7 +515,7 @@ const rmT=thmAdd({k:'msm1',real:1,H:192,n:'真實比例・聖米歇爾山',sn:'�
   {k:'rue',n:'聖伯多祿小教堂',h:'沿著大街往上走到一半，門口朝著街',u:66,w:44,g:RMG+28,r:11,br:26,a:[17,0,1.02]},
   {k:'ramp',n:'北塔',h:'城牆的東北角，塔頂看得到整片海灣',u:128,w:-46,r:10,br:20,a:[-13,3,14.02]},
   {k:'abbey',n:'修道院教堂',h:'大街盡頭再爬完大階梯，地面高 80 公尺',u:0,w:0,r:34,br:72,lod:2,a:[-50,0,81.02]},
-  {k:'merv',n:'奇蹟樓',h:'教堂北側：迴廊、食堂和下面的騎士廳',u:-30,w:-34,r:14,s:16,y:46,br:66,lod:2,a:[-11,0,81.02]}],
+  {k:'merv',n:'奇蹟樓',h:'教堂北側：迴廊、食堂和下面的騎士廳',u:-30,w:-34,r:14,s:16,y:46,br:66,lod:2,a:[-13,0,81.02]}],
  zone:(u,w)=>{const n=rmNat(u,w);if(n>0){const P=rmAt(u,w);return P&&P[0]<12?'大街':'岩島'}return w>455?'鹽草地':Math.abs(u-rmDk(w))<8&&w>128?'堤道':'退潮的沙灘'},
  loot:()=>[[CROIS,2,5,.6],[EMERALD,3,8,.6],[GINGOT,2,6,.5],[PO_HEAL,1,1,.35],[DIAMOND,1,3,.7,1],[DIAMOND,2,4,.9,2]],spawn:rmSpawn,
  onStamp(n,N){if(n===N){achieve('rmall');if(survival())thmGive(DIAMOND,6);toast('聖米歇爾山走遍了！得到六顆鑽石',true)}},
