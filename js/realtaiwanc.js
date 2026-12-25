@@ -3,7 +3,8 @@
    島和島之間的距離縮短了，建築和地景照 1:1；太大的只做一段（跨海大橋、桶盤嶼），查不到的尺寸是估的（NOTES.md 有標）。
    共用 realtaiwan.js 的 rtp… 工具和 realtaiwanb.js 的 rtbSh、rtbW、rtbOn、rtbNear */
 /* ---------- 共用工具 ---------- */
-const rtcCo=(a,b,c)=>[CALCITE,SANDSTONE,DSTONE,BXCO+1][hash(a,b,c)*4|0];/* 咾咕石 */
+const rtcCo=(a,b,c)=>[CALCITE,SANDSTONE,STONE,BXCO+1][hash(a,b,c)*4|0];/* 咾咕石 */
+const rtcBare=(L,u,w)=>{for(const q of L)if(Math.abs(u-q[0])<q[2]&&Math.abs(w-q[1])<q[2])return 1;return 0};/* 地標腳下不長草 */
 const rtcGr=(a,b,c)=>[SANDSTONE,BXCO+1,CALCITE,TERRA+1,SANDSTONE][hash(a>>1,b,c>>1)*5|0];/* 花崗石 */
 /* 硬山屋頂的一座廳：x0..x1、z0..z1 是牆，正面朝 z+。W(c,y,邊) 牆的方塊，o.tl 燕尾翹多高，o.d 門半寬 */
 function rtcHall(q,x0,z0,x1,z1,y,h,W,o={}){const X=(x0+x1)>>1,Z=(z0+z1)>>1,b=(z1-z0+1>>1)+1,a=(x1-x0>>1)+1,H=o.H??3,dw=o.d??1,T=o.t||[TERRA,BXCO+4],R=o.r??BXCO+4;
@@ -23,6 +24,7 @@ function rtcShop(p,f,X,Z,w,d,n,c,s){const q=rtpR(p,f,X,0,Z),t=n*3+2;rtbW(q,-w,1,
 
 /* ==================== 澎湖（penghu1） ==================== */
 const RTCT=[60,20],RTCR=[60,205],RTCE=[-420,-40],RTCL=[-500,330],RTCB=[-252,-310],RTCD=[340,470],RTCW=[640,-200];
+const RTCNG=[[-500,330,11],[-521,324,11],[-479,324,11],[132,113,8],[60,112,14],[340,494,9],[600,0,9],[646,0,13],[70,-390,25],[330,-206,16]];
 const rtcI=(u,w,x,z,a,b,n)=>1-Math.hypot((u-x)/a,(w-z)/b)+n*.055;
 const rtcRd=(u,w)=>Math.abs(w+310)<5&&u>-483&&u<235&&!(u>-382&&u<-122)||Math.abs(u-230)<5&&w>-310&&w<104||Math.abs(w-100)<5&&u>-120&&u<234||Math.abs(u+480)<5&&w>-314&&w<318;
 const rtcCell=(u,w)=>{const r=Math.floor(w/2),c=Math.floor((u+(r&1))/2);return[c*2-(r&1)+.5,r*2+.5,hash(c,r,7)]};
@@ -49,7 +51,7 @@ function rtcCol(u,w,set){const G=RTG,[h0,t]=rtcH(u,w),h=Math.round(h0);set(0,BED
   if(rtcRd(u,w)){const x=Math.abs(w+310)<5&&u<235?w+310:Math.abs(u-230)<5?u-230:Math.abs(u+480)<5?u+480:w-100;set(h,Math.abs(x)===4?BXCO+1:x===0&&rtpM(u+w,8)<5?ROADL+(Math.abs(w+310)<5||Math.abs(w-100)<5&&Math.abs(u-230)>4?1:0):ROAD);return}
   const x=u-RTCT[0],z=w-RTCT[1];if(Math.abs(x)<125&&w>-75&&w<128){set(h,Math.abs(x)<34&&Math.abs(z)<46?(rtpM(x,5)===0||rtpM(z,5)===0?BXCO+2:BXCO+1):rtpM(u,4)===0||rtpM(w,4)===0?BXCO+1:SBRICK);return}
   if(Math.abs(u-RTCE[0])<58&&Math.abs(w-RTCE[1])<62){const a=Math.abs(rtpM(u-RTCE[0],24)-12)<2||Math.abs(rtpM(w-RTCE[1],30)-15)<3;set(h,a?SBRICK:GRASS);return}
-  set(h,GRASS);const q=hash(u,3,w);if(q<.1)set(h+1,TALLGRASS);else if(q>.965)set(h+1,WFL+[1,2,4][(q*1e4|0)%3]);
+  set(h,GRASS);if(rtcBare(RTCNG,u,w))return;const q=hash(u,3,w);if(q<.1)set(h+1,TALLGRASS);else if(q>.965)set(h+1,WFL+[1,2,4][(q*1e4|0)%3]);
   // 菜宅：咾咕石矮牆圍起來的小菜園
   if(h===G&&u<-300&&!rtcRd(u,w)&&hash(Math.floor(u/14),2,Math.floor(w/10))<.35){const e=rtpM(u,14)===0||rtpM(w,10)===0;if(e){set(h+1,rtcCo(u,1,w))}else if(rtpM(w,2)===0)set(h,FARMLAND),set(h+1,hash(Math.floor(u/14),5,Math.floor(w/10))<.5?CARROT0+3:CORN0+2)}}
 function rtcTrees(u,w,put){const q=hash(u,7,w);if(q>.004)return;const[h0,t]=rtcH(u,w),h=Math.round(h0);if(t||h>RTG||rtcRd(u,w)||Math.abs(u-RTCT[0])<128&&w>-80&&w<150||Math.abs(u-RTCE[0])<66&&Math.abs(w-RTCE[1])<70||Math.abs(w+310)<9||Math.abs(u+480)<9||Math.abs(u-230)<9)return;
@@ -141,20 +143,20 @@ function rtcH2(u,w){const G=RTG,n=rtfN(u,w,40);
     if(Math.abs(x)<76&&z>-60&&z<58){if(z<-36)return z<-54?[G-1,3]:[G,z<-50?3:4];const s=Math.abs(x)<3;return s?[G+Math.min(25,Math.max(0,(z+27)/18*5)),4]:[G+rtcTr(z),Math.abs(x)<74?4:1]}
     const v=rtcI(u,w,-250,-330,230,150,n)*150;if(v>0){const e=Math.max(0,Math.min(v-4,(w+462)*.9)),k=Math.min(25+Math.max(0,z-54)*.7,64),b=Math.abs(x)<130&&z<70?Math.max(0,(z+36)/18*5):99;return[G+Math.min(e*.75,z>50||Math.abs(x)>76?Math.max(k,26):k,b),v<5?1:0]}}
   // 南竿：花崗岩山，裡面是北海坑道；西邊的岬角是媽祖巨神像
-  {const v=rtcI(u,w,330,-330,195,175,n*.6)*175,m=62-Math.hypot(u-RTCM[0],w-RTCM[1])+n*5;if(m>0)return[G+Math.min(8,m*1.4),m<6?1:4];
+  {const v=rtcI(u,w,330,-330,195,175,n*.6)*175,m=62-Math.hypot(u-RTCM[0],w-RTCM[1])+n*5;if(m>0)return[G+Math.min(8,m*1.4),m<6?1:0];
     if(v>0){const z=w-RTCN[1],x=Math.abs(u-RTCN[0]);let h=Math.min(50+n*6,Math.max(0,v-5)*1.05);if(z>96&&x<40){const c=Math.max(0,(x-14)*1.1);h=Math.min(h,z>108?c:h)}return[G+h,v<6||h>1&&h<8?1:0]}}
   // 東莒：燈塔在 66 公尺高的山頭
   {const v=rtcI(u,w,600,0,140,140,n)*140;if(v>0){const h=Math.min(66,Math.max(0,v-4)*1.35);return[G+h,v<16?1:0]}}
   const k=rtcI(u,w,0,300,420,225,n);if(k>0)return[G,k<.03?3:0];return[Math.max(4,10+k*36),2]}
 function rtcCol2(u,w,set){const G=RTG,[h0,t]=rtcH2(u,w),h=Math.round(h0);set(0,BEDROCK);if(t===2){for(let y=1;y<=h;y++)set(y,y===h&&rtfN(u,w,11)>.4?STONE:SAND);for(let y=h+1;y<12;y++)set(y,WATER);return}
-  for(let y=1;y<h;y++)set(y,w<60&&y>G-2?rtcGr(u,y,w):y>h-3?DIRT:STONE);if(t===3){set(h,SAND);return}if(t===1){set(h,rtcGr(u,h,w));if(hash(u,2,w)<.1)set(h+1,TALLGRASS);return}if(t===4){set(h,rtpM(u,3)===0||rtpM(w,3)===0?BXCO+2:BXCO+1);return}
+  for(let y=1;y<h;y++)set(y,w<60&&y>G-2?rtcGr(u,y,w):y>h-3?DIRT:STONE);if(t===3){set(h,SAND);return}if(t===1){set(h,rtcGr(u,h,w));if(hash(u,2,w)<.1)set(h+1,TALLGRASS);return}if(t===4){set(h,rtcGr(u*2,3,w*2));return}
   if(w>60&&rtcRd2(u,w)){const a=Math.abs(w-385)<5?w-385:u-70;set(h,Math.abs(a)===4?BXCO+1:a===0&&rtpM(u+w,8)<5?ROADL+(Math.abs(w-385)<5?1:0):ROAD);return}
   if(w>60){const x=u-RTCK[0],z=w-RTCK[1],X=u-RTCO[0],Z=w-RTCO[1];if(Math.abs(x)<72&&Math.abs(z)<56){set(h,Math.abs(rtpM(x,26)-13)<3||Math.abs(rtpM(z,30)-15)<4||x>8&&z>-22&&z<28?(((u*3+w)&3)?BXCO+1:SANDSTONE):GRASS);return}if(Math.abs(X)<56&&Math.abs(Z)<50){set(h,((u&3)===0||(w&3)===0)?BXCO+1:TERRA+1);return}if(Math.abs(u-RTCJ[0])<46&&Math.abs(w-RTCJ[1])<90){const c=Math.abs(u-RTCJ[0]);set(h,c<7||Math.hypot(u-RTCJ[0],w-RTCJ[1])<34?((u&3)===0||(w&3)===0?BXCO+2:BXCO+1):GRASS);if(c===8&&Math.hypot(u-RTCJ[0],w-RTCJ[1])>35)set(h+1,LEAVES);return}
     // 高粱田
     const a=Math.floor(u/34),b=Math.floor(w/26),q=hash(a,8,b),e=rtpM(u,34)<2||rtpM(w,26)<2;if(q<.5&&!e&&Math.hypot(u/420,(w-300)/225)<.86){set(h,FARMLAND);if(rtpM(w,2)===0)set(h+1,q<.3?CORN0+3:WHEAT0+3);return}}
-  set(h,GRASS);const q=hash(u,3,w);if(q<.14)set(h+1,TALLGRASS);else if(q>.985)set(h+1,WFL+(q*1e4|0)%6);else if(h>G+12&&q>.93)set(h,rtcGr(u,h,w))}
+  set(h,GRASS);if(rtcBare(RTCNG,u,w))return;const q=hash(u,3,w);if(q<.14)set(h+1,TALLGRASS);else if(q>.985)set(h+1,WFL+(q*1e4|0)%6);else if(h>G+12&&q>.93)set(h,rtcGr(u,h,w))}
 function rtcTrees2(u,w,put){const q=hash(u,7,w);if(q>.012)return;const[h0,t]=rtcH2(u,w),h=Math.round(h0);if(t)return;if(w>60){if(rtcRd2(u,w)||Math.abs(u-RTCK[0])<78&&Math.abs(w-RTCK[1])<62||Math.abs(u-RTCO[0])<64&&Math.abs(w-RTCO[1])<58||Math.abs(u-RTCJ[0])<48&&Math.abs(w-RTCJ[1])<92||Math.abs(w-385)<9||Math.abs(u-70)<9||q>.007)return;const s=7+(hash(u,1,w)*4|0);for(let y=1;y<=s;y++)put(u,h+y,w,LOG,1);for(let y=3;y<=s+2;y++)rtpBall(put,u,h+y,w,Math.max(.7,(s+3-y)*.32),PINE,.6);return}
-  if(Math.hypot(u-RTCX[0],w-RTCX[1])<70||Math.hypot(u-RTCQ[0],w-RTCQ[1])<95&&w<RTCQ[1]+62||Math.hypot(u-RTCN[0],w-RTCN[1]-130)<45)return;const s=2+(hash(u,1,w)*2|0);for(let y=1;y<=s;y++)put(u,h+y,w,LOG,1);rtpBall(put,u,h+s+1,w,2.6,LEAVES,1.6)}
+  if(Math.hypot(u-RTCX[0],w-RTCX[1])<70||Math.hypot(u-RTCM[0],w-RTCM[1])<40||Math.hypot(u-RTCQ[0],w-RTCQ[1])<95&&w<RTCQ[1]+62||Math.hypot(u-RTCN[0],w-RTCN[1]-130)<45)return;const s=2+(hash(u,1,w)*2|0);for(let y=1;y<=s;y++)put(u,h+y,w,LOG,1);rtpBall(put,u,h+s+1,w,2.6,LEAVES,1.6)}
 /* 芹壁的石頭屋：花崗石砌的兩層方屋，小窗、四坡屋頂，瓦上壓著石頭防風。正面朝 f */
 function rtcQb(p,f,X,Y,Z,w,d,i){const q=rtpR(p,f,X,Y,Z),T=hash(i,4,9)<.3?[TERRA,BXCO+4]:[BXCO+2,STONE];q.box(-w,0,-d,w,0,d,BXCO+1);rtbW(q,-w,1,-d,w,7,d,(c,y,s)=>{if(s===2&&Math.abs(c)<=(i&1?0:1)&&y<4)return AIR;if(s===2&&Math.abs(c)<3&&y===4)return BXCO;const a=rtpM(c+30,4)===(i&1)*2;return a&&(y===6||y===2&&s!==2)&&Math.abs(c)<(s&1?d:w)-1?BXPN+1:rtcGr(c+X+(s&1)*5,y,Z+s*7)});q.box(-w+1,1,-d+1,w-1,7,d-1,AIR);q.box(-w+1,4,-d+1,w-1,4,d-1,BXWD+1);q.box(-w+1,4,-d+1,-w+1,4,-d+2,AIR);for(let y=1;y<=4;y++)q(-w+1,y,-d+1,GLIFT);
   rtpH(q,0,8,0,w+1,d+1,(x,z)=>Math.min(w+1-Math.abs(x),d+1-Math.abs(z))*.62,(x,z)=>(w-Math.abs(x)<d-Math.abs(z)?z:x)&1?T[0]:T[1]);for(let x=-w;x<=w;x+=2)for(let z=-d;z<=d;z+=2)if(hash(x+X,z,Z)<.55)q(x,8+Math.round(Math.min(w+1-Math.abs(x),d+1-Math.abs(z))*.62)+1,z,BXWA+1);q(0,3,0,GLOW);q(0,7,0,GLOW);q(w-1,1,-d+1,DTAB);q(w-1,5,-d+1,BED);if(i%3===0)q(-w+2,1,d-1,BARREL)}
@@ -201,15 +203,22 @@ const RTCP2={
   // 入口：從南邊走進去
   for(let z=35;z<=130;z++){for(let x=-2;x<=2;x++){p(x,0,z,BXCO+1);for(let y=1;y<=5;y++)p(x,y,z,Math.abs(x)===2&&y===5?STONE:AIR)}if(z>40&&z%10===0)p(0,6,z,GLOW)}for(let x=-9;x<=9;x++)for(let y=1;y<=9;y++)if(Math.abs(x)>2||y>5)p.box(x,y,108,x,y,109,y>7&&Math.abs(x)>6?AIR:(x+y)%5===0?BXCO+2:BXCO+1);rtpTx('kinmen1','北海坑道',.5,7.8,110.06,0,7,1.8,{m:'tunnel',big:1,bg:'#c8c0b0',fg:'#a02018'});p.chest(34,1,78,4,2);p.chest(-4,1,35,5,1);p.box(-12,0,110,12,0,140,BXCO+1);for(const x of[-10,10])rtpLp(p,x,124,5)},
  dongju(p){const W=BXCO,G=BXCO+1,K=BXCO+3;/* 東莒燈塔：1872 年的花崗石燈塔，連塔頂風標高 19.5、塔身高 10.7，和辦公室之間有 30 公尺的白色防風矮牆 */
-  p.disc(0,0,0,8,G);for(let y=1;y<=2;y++)p.disc(0,y,0,5,(a,c)=>Math.hypot(a,c)>1.5?G:AIR);for(let y=1;y<=11;y++)p.disc(0,y,0,y<3?5:3.7-y*.05,(a,c)=>Math.hypot(a,c)>1.7?((y===5||y===9)&&a===0&&c>0?GLASS:y%3===0?G:W):AIR);for(let z=1;z<=5;z++){p.box(-1,1,z,1,3,z,AIR)}p.box(-1,0,4,1,0,8,G);
+  p.disc(0,0,0,8,G);for(let y=1;y<=2;y++)p.disc(0,y,0,5,(a,c)=>Math.hypot(a,c)>1.5?G:AIR);for(let y=1;y<=11;y++)p.disc(0,y,0,y<3?5:3.7-y*.05,(a,c)=>Math.hypot(a,c)>1.7?((y===5||y===9)&&a===0&&c>0?GLASS:y%4===0?CALCITE:W):AIR);for(let z=1;z<=5;z++){p.box(-1,1,z,1,3,z,AIR)}p.box(-1,0,4,1,0,8,G);
   p.disc(0,12,0,4.6,G);p.disc(0,13,0,4.6,(a,c)=>Math.hypot(a,c)>3.8?BXPN+1:AIR);for(let y=13;y<=15;y++)p.disc(0,y,0,2.4,(a,c)=>Math.hypot(a,c)>1.6?(c>0&&Math.abs(a)<1&&y<15?AIR:GLASS):AIR);p(0,14,0,SEALAN);p.disc(0,16,0,3,K);p.disc(0,17,0,1.8,K);p(0,18,0,K);p(0,19,0,LROD);p.box(-1,12,-1,1,12,1,G);for(let y=1;y<=12;y++)p(1,y,0,GLIFT);p.chest(-1,13,3,5,1);
   // 防風矮牆、霧砲、辦公室
   p.box(6,1,0,35,2,0,W);p.box(6,3,0,35,3,0,BXWA+0);const X=46;p.box(X-11,0,-9,X+11,0,9,G);rtbW(p,X-10,1,-8,X+10,5,4,(c,y,s)=>{const o=c-(s&1?-2:X);return s===2&&Math.abs(o)<1&&y<4?AIR:y>1&&y<4&&(o+24)%4===0&&Math.abs(o)>1?GLASS:W});p.box(X-9,1,-7,X+9,5,3,AIR);for(let x=-10;x<=10;x+=5)p.box(X+x,1,8,X+x,5,8,W);for(let z=5;z<=9;z++)p.box(X-11,6,z,X+11,6,z,G);rtpRf(p,X,6,-2,12,8,4,{k:[BXCO+2,STONE],r:G,g:1,l:0,t:0});p(X-4,5,-2,LAMP_ON);p(X+5,5,-2,LAMP_ON);p(X-8,1,-6,BED);p.box(X+6,1,-6,X+8,1,-6,DTAB);
   for(const z of[14,18]){p.box(-14,1,z-1,-12,1,z+1,BXCO+2);p.box(-17,2,z,-11,2,z,BXCO+3)}for(let x=-26;x<=60;x++)for(const z of[-24,26])if(!(z===26&&Math.abs(x)<3)){p.box(x,1,z,x,2,z,G)}for(let z=-24;z<=26;z++)for(const x of[-26,60])p.box(x,1,z,x,2,z,G);p.box(-2,0,8,2,0,34,SBRICK)},
  mazu(p){const S=[BXCO,CALCITE,BXCO+1];/* 媽祖巨神像：連基座高 28.8，花崗石一塊一塊疊起來，面向大海 */
   p.disc(0,0,0,24,(a,c)=>(Math.hypot(a,c)|0)%6===0?BXCO+2:BXCO+1);p.disc(0,1,0,9,BXCO+2);p.disc(0,2,0,8,BXCO+1);const k=(x,y,z)=>S[hash(x>>1,y>>1,z>>1)*3|0];
-  const f=(x,y,z)=>{const A=Math.abs(x);if(y<18){const t=y/18,a=4.4-1.1*Math.sin(t*2.6)+(y<2?.6:0),b=3.4-.9*t+(y<2?.6:0);if((x*x)/(a*a)+(z*z)/(b*b)<=1+(((x+20)%3===0&&y<11)?-.14:0))return k(x,y,z);if(y>7&&y<17&&A>1&&A<5.6&&Math.abs(z-1.4)<1.7+(17-y)*.06&&A<3.8+(y-7)*.22)return k(x+3,y,z);return y>9&&y<17&&A<1&&z>2&&z<5?(y>12?BXCO+2:k(x,y,z)):0}
-    if(y<19)return A<2.6&&Math.abs(z)<2?k(x,y,z):0;if(y<24)return(x*x)/(5.2)+((z)*(z))/(5.6)<=1?(z>1.6&&y===21&&A===1?BXCO+2:k(x,y,z)):0;if(y<25)return A<=3&&Math.abs(z)<=3?BXCO+1:0;if(y===25)return A<=2&&z>=-3&&z<=4?BXCO+2:0;return 0};rtbSh(p,0,3,0,7,25,6,f);for(const x of[-2,0,2])for(const z of[4])p.box(x,26,z,x,27,z,BXPN+1);
+  const el=(x,z,a,b)=>x*x/(a*a)+z*z/(b*b)<=1,f=(x,y,z)=>{const A=Math.abs(x);
+    // 長裙往下散開，披風從肩膀垂到腳邊
+    if(y<20){const t=y/19,a=5.6-2.4*Math.pow(t,.7)+(y>14?(y-14)*.16:0),b=4.6-1.9*Math.pow(t,.7),fold=y<10&&(x+20)%2===0?.35:0;if(el(x,z,a-fold,b-fold))return y<10&&A<2&&z>0?BXCO+1:k(x,y,z);
+      // 兩隻大袖子在胸前合攏，手上捧著笏板
+      if(y>8&&y<19){const c=y>15?3.4:3.4-(15-y)*.1,zz=y>15?.2:.2+(15-y)*.45;if(Math.hypot(A-c,z-zz)<(y>15?1.6:2.1)&&!(y<11&&z<1))return k(x,y,z)}if(y>=12&&y<15&&A<3&&z>2&&z<4.6)return k(x,y,z);if(A<1&&z>3&&z<5.4&&y>=12&&y<18)return BXCO+2;return 0}
+    if(y===20)return el(x,z,2.4,2)?k(x,y,z):0;
+    if(y<25)return el(x,z+.2,2.7-(y===21?.5:0),2.6-(y===21?.4:0))?(z>1.7&&y===23&&A===1?BXCO+2:A>1&&z<0?BXCO+1:BXCO):0;
+    // 冕冠：帽圈、方形的冕板
+    if(y===25)return el(x,z,2.7,2.7)?BXCO+1:0;if(y===26)return A<=2&&z>=-3&&z<=4?BXCO+1:0;return 0};rtbSh(p,0,3,0,8,26,7,f);for(const x of[-2,-1,1,2])p(x,28,4,CHAIN);
   for(const s of[-1,1])for(const z of[12,18])rtpLp(p,s*9,z,4);p.box(-1,1,11,1,1,12,BXCO+2);p(0,2,11,BRZ1);p.chest(5,1,12,5,1);for(let i=0;i<4;i++)for(const x of[-14,14])p.box(x-1,1,-8+i*6,x+1,1,-8+i*6,SLAB_P)}};
 const rtcT2=thmAdd({k:'kinmen1',real:1,H:160,n:'真實比例・金門與馬祖',sn:'戰地船票',d:'水頭得月樓、莒光樓、閩南古厝、芹壁石頭屋、北海坑道、東莒燈塔和媽祖巨神像。兩地相隔很遠，這裡放在一起',in:'到金門了，前面就是莒光樓，馬祖在北邊的海上',R:800,G:RTG,sp:[200,372,0,.05],fr:[206,373],fb:BXCO+4,pad:5,col:rtcCol2,trees:rtcTrees2,
  marks:[{k:'juguang',n:'莒光樓',h:'金門的三層仿古城樓，屋頂是十字脊',u:RTCJ[0],w:RTCJ[1],r:30,br:72,a:[0,26]},{k:'shuitou',n:'水頭聚落與得月樓',h:'金門西邊的老村子，得月樓高 11.26 公尺，是防海盜的槍樓',u:RTCK[0],w:RTCK[1],r:56,br:82,a:[13,14]},{k:'minnan',n:'閩南古厝群',h:'水頭西南邊，三排燕尾脊的紅磚大厝',u:RTCO[0],w:RTCO[1],r:48,br:66,a:[0,42]},

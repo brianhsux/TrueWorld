@@ -121,7 +121,7 @@ const REBB={
   hs(-8,-2,5);hs(6,1,6);for(let u=-18;u<=16;u++)p(u,1,8,BXWA+0);p.chest(9,1,3,4,1);p.box(-2,1,6,0,1,6,BXWD+10,3);p.box(-12,1,10,-12,9,10,BXWD+12);p.box(-11,8,10,-9,9,10,BXCO+4)}
 };
 const REBLT=()=>[[EMERALD,3,8,.7],[BREAD,1,3,.5],[GINGOT,2,6,.5],[IINGOT,2,6,.5],[PO_HEAL,1,1,.35],[DIAMOND,1,3,.7,1],[DIAMOND,2,4,.9,2]];
-const rebT=thmAdd({k:'england1',real:1,H:128,n:'真實比例・英格蘭',sn:'英格蘭古蹟護照',d:'牛津、劍橋、約克、巴斯和白崖，1 格就是 1 公尺',in:'前面的圓頂就是拉德克利夫圖書館',R:760,G:REBG,sp:[-420,-168,0,.02],fr:[-414,-172],fb:SANDSTONE,pad:5,col:rebCol,trees:rebTrees,spawn:rebSpawn,
+const rebT=thmAdd({k:'england1',real:1,H:128,n:'真實比例・英格蘭',sn:'英格蘭古蹟護照',d:'牛津、劍橋、約克、巴斯和白崖，1 格就是 1 公尺',in:'前面的圓頂就是拉德克利夫圖書館',R:760,G:REBG,sp:[-420,-168,0,.02],fr:[-414,-172],fb:SANDSTONE,pad:5,col:rebCol,trees:rebTrees,spawn:rebSpawn,tick:rebEtick,clear:rebEoff,
  onStamp(n,N){if(n>=N)achieve('rebeng')},
  marks:[{k:'camera',n:'拉德克利夫圖書館',h:'牛津的圓形圖書館，光柱通到圓頂下的閱覽室',u:-420,w:-120,r:20,br:80,lod:2,a:[0,-24]},
   {k:'king',n:'國王學院禮拜堂',h:'劍橋最有名的禮拜堂，頭上是扇形的石造拱頂',u:-60,w:-380,r:46,br:52,lod:2,a:[-50,0]},
@@ -137,6 +137,14 @@ for(const m of rebT.marks){if(m.k==='seven')m.g=REBG+Math.round(rebHt(m.u,m.w));
 ACHV.push(['rebeng','綠色大地','走遍真實比例英格蘭的每一個地標']);
 function rebSpawn(){const n={};for(const m of mobs)n[m.type]=(n[m.type]||0)+1;const A=Math.random()*6.283,r=16+Math.random()*22,x=Math.floor(P.p.x+Math.cos(A)*r),z=Math.floor(P.p.z+Math.sin(A)*r);if(!loadedAt(x,z))return;const c=chunks.get(K(x>>4,z>>4)),y=c.hmap[(x&15)+(z&15)*CS];if(y<REBG||Math.abs(y-P.p.y)>14||getBlock(x,y,z)!==AIR||getBlock(x,y+1,z)!==AIR)return;const b=getBlock(x,y-1,z);
   if(b===GRASS){if((n.sheep||0)<7)spawnMob('sheep',x+.5,y+.05,z+.5);return}if(b!==COBBLE&&b!==SBRICK&&b!==BXCO+1&&b!==DIRT)return;if((n.villager||0)<8&&daylight>.2){const m=spawnMob('villager',x+.5,y+.05,z+.5);if(m){m.prof=PROFS[Math.random()*PROFS.length|0];m.home=[x+.5,y,z+.5]}}}
+/* 英格蘭會動的東西：劍橋康河的撐篙平底船、慢慢飄過鄉間的熱氣球 */
+const rebE3=globalThis['THREE'],rebEm=new Map(),rebEc=c=>{let m=rebEm.get(c);if(!m)rebEm.set(c,m=new rebE3.MeshLambertMaterial({color:c}));return m};let rebEg=null,rebEp=[],rebEb=[];
+function rebEoff(){if(rebEg){scene.remove(rebEg);rebEg.traverse(o=>{if(o.geometry)o.geometry.dispose()})}rebEg=null;rebEp=[];rebEb=[]}
+function rebEon(){rebEg=new rebE3.Group();scene.add(rebEg);const man=(g,x,y,z,c,h)=>{const B=(w,H,d,k,Y)=>boxM(w,H,d,rebEc(k),x,y+Y,z,g);if(h)B(.42,.8,.3,0x2a3040,.4);const o=h?.8:.1;B(.5,.65,.32,c,o+.33);B(.42,.42,.42,0xe0b090,o+.87);B(.62,.1,.62,0xe8d8a0,o+1.12);B(.4,.16,.4,0xe8d8a0,o+1.2)};
+  for(let i=0;i<4;i++){const g=new rebE3.Group(),B=(w,h,d,c,x,y,z)=>boxM(w,h,d,rebEc(c),x,y,z,g);B(7,.14,1,0x7a4a24,0,0,0);for(const s of[-.5,.5])B(7,.4,.1,0x5c3418,0,.2,s);B(.9,.12,1,0x9a6a3a,3.4,.35,0);B(1,.12,1,0x9a6a3a,-3.3,.35,0);for(const x of[-.9,1.2]){B(.6,.2,.9,[0xb02828,0x2850a0][i&1],x,.2,0);B(.15,.6,.9,[0xb02828,0x2850a0][i&1],x-.35,.4,0);man(g,x,.25,.22,[0xe0e0e0,0x60a060,0xe0b040,0xd07090][i],0)}man(g,-3.2,.4,0,0xf4f4f4,1);const pole=boxM(.09,5,.09,rebEc(0xc8a060),-3.6,1.6,.4,g);pole.rotation.z=-.22;rebEg.add(g);rebEp.push({g,s:-480+i*48,d:i&1?1:-1,pole})}
+  [[0xc82828,0xf4e8c8],[0x2858b0,0xf0c838]].forEach((k,i)=>{const g=new rebE3.Group();for(let y=0;y<9;y++){const r=[2.2,4,5.6,6.8,7.6,7.8,7.2,5.6,3][y];for(let q=0;q<4;q++){const m=boxM(r*2,2.02,r*.84,rebEc(k[(q+(y>5?1:0))&1]),0,9+y*2,0,g);m.rotation.y=q*Math.PI/4}}boxM(1.8,1.2,1.4,rebEc(0x9a6a34),0,.6,0,g);for(const x of[-.8,.8])for(const z of[-.6,.6])boxM(.06,7.5,.06,rebEc(0x50402c),x,4.6,z,g);man(g,-.4,.5,0,0x3a78b0,1);man(g,.45,.5,0,0xc05050,1);rebEg.add(g);rebEb.push({g,i})})}
+function rebEtick(dt){if(!rebEg)rebEon();const X=THX+.5,Z=rebT.Z+.5,t=performance.now()/1000;for(const b of rebEp){b.s+=b.d*dt*1.3;if(b.s<-490)b.d=1;else if(b.s>-275)b.d=-1;const x=w=>rebRv(w)+b.d*2.6,e=x(b.s+1)-x(b.s-1);b.g.position.set(X+x(b.s),REBG+.02+Math.sin(t*1.3+b.s*.1)*.04,Z+b.s);b.g.rotation.y=Math.atan2(-2*b.d,e*b.d);b.pole.rotation.z=-.22+Math.sin(t*1.1+b.s*.05)*.14}
+  for(const b of rebEb){const a=t*.012+b.i*2.6;b.g.position.set(X-60+(230+b.i*70)*Math.cos(a),REBG+78+b.i*16+Math.sin(t*.2+b.i)*5,Z+(190+b.i*50)*Math.sin(a)-20)}}
 /* ===== 蘇格蘭高地：西北格倫芬南、北邊杜伊赫湖、東邊史特靈、南邊尼斯湖、東南福斯灣 ===== */
 const REBVC=[-400,-180],REBVR=241,rebNs=u=>330-.21*(u+760),REBHM=new Map();
 /* 高架橋和兩端鐵路的中心線：t 是沿線距離，-190..190 在弧形的橋上，外面是切線 */
@@ -158,7 +166,7 @@ function rebHh(u,w){const k=(u+1300)*2700+w+1300;let c=REBHM.get(k);if(c)return 
   c=[Math.round(h),t];if(REBHM.size>150000)REBHM.clear();REBHM.set(k,c);return c}
 function rebHcol(u,w,set){const G=REBG,[h,t]=rebHh(u,w);set(0,BEDROCK);if(t===1){const b=3+(hash(u>>2,1,w>>2)*3|0);for(let y=1;y<b;y++)set(y,STONE);set(b,hash(u,5,w)<.5?COBBLE:DIRT);for(let y=b+1;y<=G-4;y++)set(y,WATER);return}
   const T=G+h;for(let y=1;y<T;y++)set(y,t===5?(hash(u>>1,y>>1,w>>1)<.4?BASALT:COBBLE):y>T-3&&h<90?DIRT:STONE);if(t===4){set(T,COBBLE);set(T-1,COBBLE);set(T,WATER);return}
-  if(t===3){set(T,COBBLE);return}if(t===2){set(T,u>200?(((u>>1)+(w>>1))&1?COBBLE:SBRICK):GRASS);return}if(t===5){set(T,hash(u>>1,6,w>>1)<.35?GRASS:COBBLE);return}
+  if(t===3){set(T,COBBLE);return}if(t===2){const X=Math.abs(u-300),Z=w+120;set(T,u>200?X>34&&X<62&&(Z>28&&Z<43||Z<-39&&Z>-44||u>300&&Z>-30&&Z<20)?GRASS:(((u>>1)+(w>>1))&1?COBBLE:SBRICK):GRASS);return}if(t===5){set(T,hash(u>>1,6,w>>1)<.35?GRASS:COBBLE);return}
   if(Math.abs(u-(u>-250?150+18*Math.sin(w/40):999))<2&&w>-330&&w<60&&h<60||Math.abs(w-20-10*Math.sin(u/45))<2&&u>-230&&u<470&&h<60||Math.abs(u-300)<3&&w>-14&&w<20){set(T,hash(u,3,w)<.5?COBBLE:DIRT);return}
   const s=Math.abs(rebHh(u+2,w)[0]-h)+Math.abs(rebHh(u,w+2)[0]-h),q=hash(u>>2,h>>2,w>>2);if(h>8&&(s>4||q<.07+h*.0016)){set(T,hash(u,1,w)<.3?MOSSY:STONE);return}set(T,h>110&&q>.5?SNOWB:GRASS);const r=hash(u,9,w),e=hash(u>>3,7,w>>3);
   if(h>10&&e<.45){if(r<.42)set(T+1,WFL+REBHE)}else if(r<.12)set(T+1,r<.05?FERN:TALLGRASS)}
@@ -169,10 +177,10 @@ function rebHtrees(u,w,put){const r=hash(u,7,w);if(r>.012)return;const[h,t]=rebH
 function rebTb(p,a,b,r,k){const n=Math.ceil(Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]),Math.abs(a[2]-b[2]))),R=Math.ceil(r),vx=Math.abs(a[1]-b[1])>=Math.max(Math.abs(a[0]-b[0]),Math.abs(a[2]-b[2]));for(let i=0;i<=n;i++){const t=i/n,x=Math.round(a[0]+(b[0]-a[0])*t),y=Math.round(a[1]+(b[1]-a[1])*t),z=Math.round(a[2]+(b[2]-a[2])*t);for(let c=-R;c<=R;c++)for(let d=-R;d<=R;d++)if(c*c+d*d<=r*r+.3)vx?p(x+c,y,z+d,k):p(x+c,y+d,z,k)}}
 /* 蘇格蘭式的石樓：階梯形山牆、樓板、燈；o.dr 是門的位置 [u,w]，o.k2 是線腳 */
 function rebBl(p,a,c,b,d,h,k,o={}){const A=b-a>=d-c,L=o.k2||BXCO+1,rk=o.r||KWARA,fh=o.fh||5,K=(u,y,w)=>typeof k==='function'?k(u,y,w):k;for(let u=a;u<=b;u++)for(let w=c;w<=d;w++){const eu=u===a||u===b,ew=w===c||w===d,x=ew?u-a:w-c,v=A?Math.min(w-c,d-w):Math.min(u-a,b-u),R=h+1+v,ga=A?eu:ew;p(u,0,w,(u+w)&1?BXWD+9:BXCO+1);
-    if(eu||ew){const q=rebM(x,o.bay||5);for(let y=1;y<=h;y++)p(u,y,w,eu&&ew?L:y===h?L:(q===2||q===3&&o.wd)&&y%fh>1&&y%fh<(o.tall?fh:4)?GLASS:K(u,y,w));if(ga)for(let y=h+1;y<=R+1;y++)p(u,y,w,y===R+1?L:K(u,y,w));else p(u,h+1,w,rk);continue}
-    for(let y=1;y<=h;y++)p(u,y,w,y%fh===0&&y<h-1&&!o.hall?BXWD+9:AIR);for(let y=h+1;y<R;y++)p(u,y,w,o.hall?((A?u-a:w-c)%4===2&&y===R-1?BXWD+8:AIR):AIR);if(o.hall)rebRf(p,u,R,w,BXSL+2);else p(u,R,w,rk);if((u-a)%5===2&&(w-c)%5===2)for(let y=fh-1;y<=h;y+=fh)p(u,y,w,o.hall?AIR:LANTERN)}
+    if(eu||ew){const q=rebM(x,o.bay||5);for(let y=1;y<=h;y++)p(u,y,w,eu&&ew?L:y===h?L:(q===2||q===3&&o.wd)&&y%fh>1&&y%fh<(o.tall?fh:4)?GLASS:K(u,y,w));if(ga)for(let y=h+1;y<=R+1;y++)p(u,y,w,y===R+1?L:K(u,y,w));else p(u,h+1,w,o.hall?SANDSTONE:rk);continue}
+    for(let y=1;y<=h;y++)p(u,y,w,y%fh===0&&y<h-1&&!o.hall?BXWD+9:AIR);for(let y=h+1;y<R;y++)p(u,y,w,o.hall?((A?u-a:w-c)%4===2&&y===R-3?BXWD+8:AIR):AIR);if(o.hall)rebRf(p,u,R,w,BXSL+2);else p(u,R,w,rk);if((u-a)%5===2&&(w-c)%5===2)for(let y=fh-1;y<=h;y+=fh)p(u,y,w,o.hall?AIR:LANTERN)}
   for(const[u,w]of o.dr||[]){const e=u===a||u===b;for(let y=1;y<=3;y++)for(const t of[0,1])p(e?u:u+t,y,e?w+t:w,AIR)}if(o.li)p.box(o.li[0],1,o.li[1],o.li[0],Math.floor((h-1)/fh)*fh+1,o.li[1],GLIFT);if(o.ch){const m=(a+b)>>1,n=(c+d)>>1,q=h+2+(A?(d-c)>>1:(b-a)>>1);for(const s of[-1,1])A?p.box(m+s*((b-a)>>2),q-2,n,m+s*((b-a)>>2),q+2,n,L):p.box(m,q-2,n+s*((d-c)>>2),m,q+2,n+s*((d-c)>>2),L)}}
-const rebStn=(u,y,w)=>{const h=hash(u,y,w);return h<.4?STONE:h<.65?COBBLE:h<.8?BXCO+2:BXCO+1};
+const rebStn=(u,y,w)=>{const h=hash(u,y,w);return h<.5?STONE:h<.8?COBBLE:h<.95?SBRICK:BXCO+2};
 /* 城牆：從 a 到 b，兩格厚、上面可以走 */
 function rebWl(p,a,b,y0,h,K){const n=Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));for(let i=0;i<=n;i++){const u=Math.round(a[0]+(b[0]-a[0])*i/n),w=Math.round(a[1]+(b[1]-a[1])*i/n);for(let y=y0;y<=h;y++)p(u,y,w,K(u,y,w));if(i%3)p(u,h+1,w,K(u,h,w))}}
 const REBHB={
@@ -193,7 +201,7 @@ const REBHB={
   // 三個石拱的橋，往南通到岸上
   for(let w=17;w<=80;w++){const y=w<30?0:Math.round(1.6*Math.sin((w-30)/50*3.14)-3.4*rebS((w-52)/26)),q=rebM(w-29,16);for(let u=1;u<=5;u++){p(u,y,w,COBBLE);if(u===1||u===5)p(u,y+1,w,BXWA+0);const o=q>1&&q<15;for(let k=-9;k<y;k++)if(!(o&&k<=y-7+Math.sqrt(Math.max(0,42-(q-8)**2))-1&&w>30&&w<78))p(u,k,w,K(u,k,w))}for(let u=2;u<=4;u++)for(let k=1;k<4;k++)p(u,y+k,w,AIR)}},
  stir(p){// 史特靈城堡：大會堂內部 38.5×11（遊戲 39×11），塗成金黃色；其他房子為估
-  const K=rebStn,Y=(u,y,w)=>hash(u,y,w)<.15?TERRA+1:SANDSTONE,G2=(u,y,w)=>hash(u,y,w)<.3?BXCO+1:hash(w,u,y)<.3?BXCO+2:STONE;
+  const K=rebStn,Y=(u,y,w)=>hash(u,y,w)<.15?TERRA+1:SANDSTONE,G2=(u,y,w)=>hash(u,y,w)<.62?STONE:hash(w,u,y)<.6?SBRICK:BXCO+2;
   for(const[a,b]of[[[-66,-46],[66,-46]],[[-66,-46],[-66,46]],[[66,-46],[66,46]],[[-66,46],[-6,46]],[[6,46],[66,46]]])rebWl(p,a,b,-4,5,K);
   // 外門和前堡：兩對圓塔
   for(const u of[-20,-7,7,20]){const r=Math.abs(u)===7?4:4.4;for(let y=-3;y<=14;y++)p.disc(u,y,24,r,(a,c)=>(y===5||y===10)&&a===0?GLASS:G2(a+u,y,c),y>0?r-1.4:-1);p.disc(u,14,24,r,SBRICK);for(let q=0;q<12;q+=2)p(u+Math.round(Math.cos(q*.524)*r),15,24+Math.round(Math.sin(q*.524)*r),BXCO+1)}
@@ -207,7 +215,7 @@ const REBHB={
   for(const u of[-50,-38,38,50])p(u,1,40,CANNON,5);for(const w of[-30,0])p(62,1,w,CANNON,1);p.box(0,1,38,0,3,38,BXCO+1);p(0,4,38,BXWA+3);p.chest(22,2,-32,5,2);p.chest(-46,6,4,4,1);p.chest(-16,1,16,1,1);for(const u of[-30,40])for(const w of[-8,14]){p.box(u,1,w,u,3,w,BXPN+1);p(u,4,w,LANTERN)}},
  urq(p){// 厄克特城堡遺址：格蘭特塔約 12×11；高度為估
   const K=rebStn,br=(u,w,h)=>h-Math.round(hash(u>>1,5,w>>1)*4+hash(u>>2,3,w>>2)*3);
-  for(let u=-6;u<=5;u++)for(let w=-27;w<=-17;w++){const e=Math.min(u+6,5-u,w+27,-17-w);p(u,0,w,COBBLE);if(e<2){const h=w>-20&&u>-3?br(u,w,8):br(u,w,18);for(let y=1;y<=h;y++)p(u,y,w,e===0&&(y===5||y===10||y===14)&&(u===0||w===-22)?AIR:K(u,y,w))}else{for(let y=1;y<=18;y++)p(u,y,w,AIR);p(u,5,w,BXWD+9);p(u,10,w,BXWD+9)}}p.box(-1,1,-18,0,3,-16,AIR);p.box(-4,1,-25,-4,11,-25,GLIFT);p.chest(2,11,-24,4,2);p(2,4,-20,LANTERN);p(-3,9,-20,LANTERN);
+  for(let u=-6;u<=5;u++)for(let w=-27;w<=-17;w++){const e=Math.min(u+6,5-u,w+27,-17-w);p(u,0,w,COBBLE);if(e<2){const h=w>-20&&u>-3?br(u,w,8):br(u,w,16);for(let y=1;y<=h;y++)p(u,y,w,e===0&&(y===5||y===10||y===14)&&(u===0||w===-22)?AIR:K(u,y,w))}else{for(let y=1;y<=18;y++)p(u,y,w,AIR);p(u,5,w,BXWD+9);p(u,10,w,BXWD+9)}}p.box(-1,1,-18,0,3,-16,AIR);p.box(-4,1,-25,-4,11,-25,GLIFT);p.chest(2,11,-24,4,2);p(2,4,-20,LANTERN);p(-3,9,-20,LANTERN);
   const pts=[[-16,-24],[-22,-6],[-20,12],[-8,24],[8,24],[18,10],[16,-10],[7,-22]];pts.forEach((a,i)=>{const b=pts[(i+1)%8],n=Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));for(let j=0;j<=n;j++){const u=Math.round(a[0]+(b[0]-a[0])*j/n),w=Math.round(a[1]+(b[1]-a[1])*j/n);if(Math.abs(u+21)<2&&Math.abs(w)<3||u>-7&&u<6&&w<-16)continue;const h=br(u,w,6);for(const d of[0,1])for(let y=0;y<=Math.max(0,h-d);y++)p(u+d,y,w,K(u,y,w))}});
   for(const w of[-5,5])for(let y=0;y<=9;y++)p.disc(-22,y,w,3,(a,c)=>y<=br(a+20,w+c,10)?K(a,y,c+w):AIR,y?1.8:-1);p.box(-25,1,-1,-19,4,1,AIR);p.box(-26,0,-1,-10,0,1,COBBLE);
   for(let u=2;u<=14;u++)for(const w of[-4,4])for(let y=1;y<=br(u,w,5);y++)p(u,y,w,K(u,y,w));for(let w=-4;w<=4;w++)for(let y=1;y<=br(14,w,6);y++)p(14,y,w,w===0&&y<4?AIR:K(14,y,w));p.chest(12,1,2,0,1);
@@ -226,7 +234,7 @@ const REBHB={
 };
 const REBI0=[-400,-380];
 /* 會動的東西：格倫芬南的蒸汽火車（火車頭、煤水車、五節車廂、白煙）和尼斯湖的水怪 */
-const rebH3=globalThis['THREE'];let rebG=null,rebV=[],rebSm=[],rebNe=null,rebTs=-150,rebSt=0;const rebMt=new Map(),rebMat=c=>{let m=rebMt.get(c);if(!m)rebMt.set(c,m=new rebH3.MeshLambertMaterial({color:c}));return m};
+const rebH3=globalThis['THREE'];let rebG=null,rebV=[],rebSm=[],rebNe=null,rebFt=null,rebFs=0,rebFd=1,rebTs=-150,rebSt=0;const rebMt=new Map(),rebMat=c=>{let m=rebMt.get(c);if(!m)rebMt.set(c,m=new rebH3.MeshLambertMaterial({color:c}));return m};
 function rebCar(t){const g=new rebH3.Group(),B=(w,h,d,c,x,y,z)=>boxM(w,h,d,rebMat(c),x,y,z,g);// 車頭朝 +x
   if(t==='eng'){B(10.5,.4,2.5,0x181818,0,1.35,0);B(6.4,1.7,1.7,0x141416,1.2,2.5,0);B(6.4,1.3,2,0x141416,1.2,2.5,0);B(.5,1.9,1.9,0x202024,4.6,2.5,0);B(.7,1,.7,0x101010,3.9,3.7,0);B(.8,.6,.8,0x141416,1.6,3.6,0);B(.6,.5,.6,0xc8a030,.2,3.55,0);B(2.4,2.6,2.6,0x141416,-3.6,2.8,0);B(2.8,.2,2.8,0x202024,-3.6,4.15,0);B(1.2,.8,2.64,0x5a6a78,-3.2,3.2,0);B(.2,.8,2.6,0xa01818,5.3,1.1,0);for(const z of[-1.1,1.1]){for(const x of[-2.2,-.3,1.6])B(1.7,1.7,.2,0x8a1a1a,x,.9,z);for(const x of[3.2,4.3])B(.8,.8,.2,0x8a1a1a,x,.45,z);B(4,.2,.1,0xc0c0c8,-.3,.9,z*1.12)}B(.1,.4,.4,0xfff0b0,4.9,3.6,0)}
   else if(t==='ten'){B(6.4,2.1,2.5,0x141416,0,2.2,0);B(5.6,.5,2,0x080808,0,3.4,0);for(const z of[-1.1,1.1])for(const x of[-2.2,0,2.2])B(1.1,1.1,.2,0x8a1a1a,x,.6,z)}
@@ -234,6 +242,7 @@ function rebCar(t){const g=new rebH3.Group(),B=(w,h,d,c,x,y,z)=>boxM(w,h,d,rebMa
 function rebOff(){if(rebG){scene.remove(rebG);rebG.traverse(o=>{if(o.geometry)o.geometry.dispose()});for(const s of rebSm)s.m.material.dispose()}rebG=null;rebV=[];rebSm=[];rebNe=null}
 function rebOn(){rebG=new rebH3.Group();scene.add(rebG);const X=THX+.5,Z=rebI.Z+.5;
   for(let t=-280;t<280;t+=5){const[x,z,r]=rebTk(t+2.5);for(const s of[-.72,.72]){const m=new rebH3.Mesh(new rebH3.BoxGeometry(5.1,.14,.12),rebMat(0xa8acb4));m.position.set(X+x+Math.sin(r)*s,REBG+31.07,Z+z+Math.cos(r)*s);m.rotation.y=r;rebG.add(m)}for(const o of[-1.2,1.2]){const[a,b,q]=rebTk(t+2.5+o),m=new rebH3.Mesh(new rebH3.BoxGeometry(.3,.08,2.5),rebMat(0x4a3a2a));m.position.set(X+a,REBG+31.02,Z+b);m.rotation.y=q;rebG.add(m)}}
+  rebFt=new rebH3.Group();for(const x of[-23.5,0,23.5]){const B=(w,h,d,c,X,y)=>boxM(w,h,d,rebMat(c),x+X,y,0,rebFt);B(23,2.9,2.7,0x1c2c5a,0,2.1);B(23,.3,2.4,0x8a8e96,0,3.7);B(23.1,.35,2.74,0xe8e8ee,0,.9);for(let q=-9.6;q<=9.6;q+=2.4)B(1.7,.9,2.76,0xcfe6f4,q,2.6);for(const q of[-6,6])B(1.3,2.2,2.77,0xe8e8ee,q,1.9)}for(const s of[-1,1]){boxM(.1,1,2.2,rebMat(0x182028),s*35.05,2.7,0,rebFt);boxM(.12,.5,2.3,rebMat(0xf0c020),s*35.05,1.3,0,rebFt)}rebG.add(rebFt);rebFs=300;rebFd=1;
   let o=0;for(const[k,l]of[['eng',10.9],['ten',7],['car',19.4],['car',19.4],['car',19.4],['car',19.4],['car',19.4]]){const g=rebCar(k);rebG.add(g);rebV.push({g,o:o+l/2});o+=l}
   for(let i=0;i<22;i++){const m=new rebH3.Mesh(new rebH3.BoxGeometry(1,1,1),new rebH3.MeshLambertMaterial({color:0xf4f4f6,transparent:true,opacity:0}));m.visible=false;rebG.add(m);rebSm.push({m,a:9})}
   rebNe=new rebH3.Group();const B=(w,h,d,x,y,z)=>boxM(w,h,d,rebMat(0x2e4a40),x,y,z,rebNe);[[-5,1.1],[-1.6,1.5],[2.2,1.2]].forEach(([x,h])=>{B(2.6,h,1.7,x,h/2-.3,0);B(1.7,h+.5,1.3,x,h/2-.2,0)});B(.9,3.4,.9,5,1.5,0);B(1.9,.9,1,5.6,3.3,0);boxM(.16,.2,1.04,rebMat(0xf0f0d0),6,3.5,0,rebNe);rebG.add(rebNe)}
@@ -241,6 +250,7 @@ function rebTick(dt,u,w){if(!rebG)rebOn();const X=THX+.5,Z=rebI.Z+.5;rebTs+=dt*9
   rebV.forEach((c,i)=>{const t=rebTs-c.o;c.g.visible=Math.abs(t)<277;if(!c.g.visible)return;const[x,z,r]=rebTk(t);c.g.position.set(X+x,REBG+31.1,Z+z);c.g.rotation.y=r});
   rebSt-=dt;const e=rebTs-1.6;if(rebSt<=0&&Math.abs(e)<276){rebSt=.28;let b=rebSm[0];for(const s of rebSm)if(s.a>b.a)b=s;const[x,z]=rebTk(e);b.a=0;b.x=X+x;b.y=REBG+35.6;b.z=Z+z;if(ac&&hash(rebTs|0,3,1)<.5){const d=Math.hypot(u-x,w-z);if(d<130)tone(90,60,.12,'triangle',.05*(1-d/130))}}
   for(const s of rebSm){s.a+=dt;const q=s.a/5;s.m.visible=q<1;if(q<1){s.m.position.set(s.x+s.a*.5,s.y+s.a*1.5,s.z+s.a*.3);s.m.scale.setScalar(.8+s.a*.9);s.m.material.opacity=.75*(1-q)}}
+  rebFs+=rebFd*dt*16;if(rebFs>655)rebFd=-1;else if(rebFs<215)rebFd=1;rebFt.position.set(X+502,REBG+45.05,Z+rebFs);rebFt.rotation.y=Math.PI/2;
   const t=performance.now()/1000,a=t*.035,x=-330+240*Math.sin(a),dn=Math.cos(a)>0?1:-1,dp=Math.sin(t*.13);rebNe.position.set(X+x,REBG-3.6+Math.min(0,dp*2.2+.4)*1.6+Math.sin(t*1.4)*.12,Z+rebNs(x)+22*Math.sin(t*.05));rebNe.rotation.y=dn>0?.2:Math.PI+.2;rebNe.visible=dp>-.75}
 /* 高地牛：長毛長角，摸一摸會甩頭 */
 Object.assign(MOBDEF,{rebcow:{name:'高地牛',hp:20,w:.95,h:1.5,speed:1.1,body:0xb0682c,drops:[],sound:[140,110],use(mb){swing();mobSound(mb,1);mb.v.y=2.6;glowBurst(mb.p.x,mb.p.y+1.4,mb.p.z,0xffc070,6,.7);toast('高地牛甩了甩長長的瀏海，繼續吃草');return true},mk:({P2,m,mat,mats,pivot,legs,root})=>{const d=mat(0x8a4c1c),h=mat(0xe8dcc0),k=mat(0x3a2418);mats.push(d,h,k);boxM(.85,.8,1.5,m,0,.98,0,root);boxM(.92,.36,1.3,d,0,.62,0,root);boxM(.1,.7,.1,d,0,.9,-.8,root);for(const[x,z]of[[-.28,.52],[.28,.52],[-.28,-.52],[.28,-.52]]){const p=pivot(x,.55,z);boxM(.24,.55,.26,d,0,-.27,0,p);legs.push(p)}const q=pivot(0,1.3,.78);P2.head=q;boxM(.5,.5,.5,m,0,.05,.12,q);boxM(.54,.34,.2,d,0,.2,.32,q);boxM(.32,.2,.16,k,0,-.12,.42,q);for(const s of[-1,1]){boxM(.5,.09,.09,h,s*.48,.3,.08,q);boxM(.09,.34,.09,h,s*.72,.44,.08,q)}}}});
