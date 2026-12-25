@@ -45,3 +45,5 @@ node test/run.mjs
 ## 資料來源
 
 - 鐵力士山的地形：瑞士聯邦地形測量局 swisstopo 公開高程資料。
+- 玉山的地形：Terrain Tiles（AWS Open Data，底圖為 NASA SRTM）。
+- 玉山的步道路線與建築輪廓：© OpenStreetMap contributors（ODbL），https://www.openstreetmap.org/copyright
