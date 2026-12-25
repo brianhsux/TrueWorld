@@ -8,7 +8,7 @@
 const THM=[],THX=-60000,THZ=i=>-12000-i*4000,thmKeys=new Map();let thmPend=null,thmDone='',thmT=0,thmWarn=0;
 const thmIdx=(x,z)=>x<=-40000&&z<=-10000?Math.round((-z-12000)/4000):-1,thmAt=(x=P.p.x,z=P.p.z)=>thmSl.get(thmIdx(x,z))||null;
 /* 真實比例世界的固定位置：玩家蓋的東西記在世界座標上，號碼上線後不能改 */
-const thmSl=new Map(),THSLOT={paris1:20,versailles1:21,london1:22,stonehenge1:23,rome1:24,greece1:25,taipei1:26,formosa1:27,usa1:28,latin1:29,egypt1:30,taj1:31,china1:32,seasia1:33,germany1:34,iberia1:35,sydney1:36,pacific1:37,nordic1:38,iceland1:39,easteu1:40,turkey1:41,africa1:42,morocco1:43,canada1:44,mexico1:45,dubai1:46,mideast1:47,india1:48,nepal1:49,msm1:50,britain1:51};
+const thmSl=new Map(),THSLOT={paris1:20,versailles1:21,london1:22,stonehenge1:23,rome1:24,greece1:25,taipei1:26,formosa1:27,usa1:28,latin1:29,egypt1:30,taj1:31,china1:32,seasia1:33,germany1:34,iberia1:35,sydney1:36,pacific1:37,nordic1:38,iceland1:39,easteu1:40,turkey1:41,africa1:42,morocco1:43,canada1:44,mexico1:45,dubai1:46,mideast1:47,india1:48,nepal1:49,msm1:50,britain1:51,tainan1:52,taroko1:53,benelux1:54,swiss1:55,portugal1:56,ireland1:57,korea1:58,kansai1:59};
 function thmAdd(T){T.i=THM.length;T.sl=THSLOT[T.k]??T.i;thmSl.set(T.sl,T);T.Z=THZ(T.sl);T.B=new Map();T.marks=T.marks||[];T.all=[...T.marks];if(T.fr!==0){const f=T.fr||[T.sp[0]+5,T.sp[1]+1];T.all.push({k:'_f',u:f[0],w:f[1],r:4,g:T.fg||T.G,build:p=>{p.box(-3,1,-2,3,6,3,AIR);thmFrame(p,0,1,0,T.fb||BXCO+6)}})}for(const m of T.all){m.T=T;m.done=0}THM.push(T);return T}
 const thmGot=T=>(ST.thm&&ST.thm[T.k])||{},thmCount=T=>{const g=thmGot(T);return T.marks.reduce((n,m)=>n+(g[m.k]?1:0),0)};
 /* 這個區塊有多高：主題可以用 H 指定（最高 HX） */
