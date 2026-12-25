@@ -3,7 +3,7 @@
 let dragonDone=false,dragon=null,dragonT=0;const crystalsGone=new Set();let beams=[];
 const beamMat=new THREE.LineBasicMaterial({color:0xff80ff,transparent:true,opacity:.8});
 function tickDragon(dt){
-  if(!inVoid(P.p.x)||inTower()||!ready){if(dragon||mobs.some(m=>m.type==='crystal'))clearDragon();return}
+  if(!inVoid(P.p.x)||inTower()||thmAt()||!ready){if(dragon||mobs.some(m=>m.type==='crystal'))clearDragon();return}
   if(dragonDone){$('#bossbar').hidden=true;return}
   // 生出龍與水晶
   if(!dragon||!mobs.includes(dragon)){dragon=spawnMob('dragon',VX+.5,VTOP+30,VZ+.5);dragon.owned=true;dragon.st='circle';dragon.stT=6;dragon.ang=0;dragon.fbT=4;toast('虛空龍出現了！先打掉柱頂的水晶',true);camShake=.5}
