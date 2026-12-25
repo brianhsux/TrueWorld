@@ -733,7 +733,7 @@ export const cases=[
       setUI('bnt');if(document.querySelectorAll('.bposter').length!==3)bad.push('海報數不對');$('#bntlist [data-bi]').click();if(!ST.bnt||ui!==null)bad.push('按接下沒反應');inv[0]={id:BOUNTY,n:1};T.step(2);tickCompass();if(!$('#compass').textContent.includes(BNT[ST.bnt[0]][0]))bad.push('沒有方向');dirtySave=true;save(true);return bad}),'懸賞令');
     await pg.load();await pg.play();none(await pg.eval(()=>ST.bnt&&ST.bntN===8?[]:['讀檔後懸賞不見']),'懸賞讀檔')}},
   {name:'圖鑑卡片：每種生物都有肖像和住處、剪影、點開看細節、打倒次數',mobile:true,async run(pg){await pg.size(390,664);await pg.load();await pg.play();
-    none(await pg.eval(()=>{T.calm();trySpawn=()=>{};const bad=[],all=bestTypes(),blank=[];for(const t of all){if(!BCW[t])bad.push('沒寫住處 '+t);if(!mobPortrait(t))blank.push(t)}if(blank.length)bad.push('拍不出肖像 '+blank);const u=new Set(all.map(t=>mobPortrait(t)));if(u.size<all.length-2)bad.push('有肖像長得一樣 '+(all.length-u.size));
+    none(await pg.eval(()=>{T.calm();trySpawn=()=>{};const bad=[],all=bestTypes(),blank=[];for(const t of all){if(!BCW[t])bad.push('沒寫住處 '+t);if(!mobPortrait(t))blank.push(t)}if(blank.length)bad.push('拍不出肖像 '+blank);/* 路人的衣服是隨機的，偶爾會撞衫：重拍幾次會變的不算，永遠一樣的才是畫錯 */const g=new Map();for(const t of all){const u=mobPortrait(t);g.set(u,[...(g.get(u)||[]),t])}const same=[...g.values()].map(a=>a.length<2?a:a.filter(t=>[1,2,3,4,5,6,7,8].every(i=>mobPortrait(t,0,'t'+i)===mobPortrait(t)))).filter(a=>a.length>1);if(same.length)bad.push('有肖像長得一樣 '+JSON.stringify(same));
       seenMobs.clear();seenMobs.add('cow');ST.bk={};setUI('menu');const n=document.querySelectorAll('.bcc').length;if(n!==all.length)bad.push('卡片數不對 '+n);if(document.querySelectorAll('.bcc.un').length!==all.length-1)bad.push('剪影數不對');const c=$('.bcc[data-bc="cow"]');if(!c.textContent.includes('牛'))bad.push('沒寫名字');c.click();if(!$('.bcd').textContent.includes('皮革'))bad.push('沒寫掉落物');$('.bcc[data-bc="yeti"]').click();if(!$('.bcd').textContent.includes('冰刺平原')||$('.bcd').textContent.includes('雪怪'))bad.push('沒見過的提示不對');setUI(null);
       const[x,y,z]=T.pad(),m=spawnMob('cow',x+1.5,y,z);hurtMob(m,99,P.p);if((ST.bk||{}).cow!==1)bad.push('沒記打倒次數');return bad}),'圖鑑卡片')}},
   {name:'村莊遠征隊：條件、出發、人不在村裡也不工作、回來放進倉庫、讀檔',async run(pg){await pg.size(900,600);await pg.load();await pg.play();
@@ -2095,7 +2095,7 @@ export const cases=[
       // 光柱：往上飄、不會摔傷，蹲下往下
       hold();P.hp=20;for(let i=0;i<30;i++)physics(.05);if(P.p.y<y0+5)bad.push('光柱沒往上 '+(P.p.y-y0));keys.ShiftLeft=true;for(let i=0;i<60;i++)physics(.05);keys.ShiftLeft=false;if(P.p.y>y0+1)bad.push('光柱沒往下 '+(P.p.y-y0));if(P.hp<20)bad.push('光柱摔傷');batch(()=>{for(let y=y0;y<y0+7;y++)setBlock(X,y,W,AIR)});
       // 噴射背包
-      armor[1]={id:JETPK,n:1,d:0};ncFuel=4;hold();for(let i=0;i<3;i++)physics(.05);keys.Space=true;let top=0,lo=9;for(let i=0;i<260;i++){physics(.05);lo=Math.min(lo,ncFuel);top=Math.max(top,P.p.y-y0)}keys.Space=false;if(top<8)bad.push('噴射背包飛不高 '+top);if(lo>0)bad.push('燃料沒用完 '+lo);for(let i=0;i<120;i++)physics(.05);if(ncFuel<3)bad.push('燃料沒補');armor[1]=null;
+      armor[1]={id:JETPK,n:1,d:0};ncFuel=NCFU;hold();for(let i=0;i<3;i++)physics(.05);keys.Space=true;let top=0,lo=99,air=0;for(let i=0;i<2400&&lo>0;i++){physics(.05);air+=.05;lo=Math.min(lo,ncFuel);top=Math.max(top,P.p.y-y0)}keys.Space=false;if(top<8)bad.push('噴射背包飛不高 '+top);if(lo>0)bad.push('燃料沒用完 '+lo);if(air<50)bad.push("噴不到一分鐘 "+air);window.__jet=[air,top];for(let i=0;i<900&&!P.ground;i++)physics(.05);if(!P.ground)bad.push('沒落地');if(dead||P.hp<20)bad.push('噴射背包落地受傷 '+P.hp);for(let i=0;i<50;i++)physics(.05);if(ncFuel<NCFU-.1)bad.push('燃料沒補');armor[1]=null;
       // 雷射槍：打中敵人、耗電
       inv.fill(null);inv[0]={id:LASRG,n:1,d:500};slot=0;hold();P.hp=20;P.yaw=0;P.pitch=0;camera.position.set(X+.5,y0+1.6,W+.5);camera.rotation.set(0,0,0);camera.updateMatrixWorld();const m1=spawnMob('zombie',X+.5,y0,W-6);gunUse();for(let i=0;i<30;i++)ncShotT(.03);if(m1.hp>=m1.D.hp||inv[0].d!==499||ncShots.length)bad.push('雷射槍 '+[m1.hp,inv[0].d,ncShots.length]);clearMobs();
       // 無人機會開槍、機車認主人
@@ -2147,6 +2147,11 @@ export const cases=[
       for(let i=0;i<600;i++)fnTick(.05,30,100);inv.fill(null);for(const q of T0.marks)thmStamp(T0,q);if(!achieved.has('fnall')||countItem(CWHAT)!==1)bad.push('獎勵');return bad}),'西部')}},
   ...REALS.map(realCase),
 ];
+for(const mob of[false,true])cases.push({name:'魔法畫冊捲得動：'+(mob?'手指滑動':'滑鼠滾輪')+'能看到最後一幅畫',mobile:mob,async run(pg){if(mob)await pg.size(390,664);await pg.load();await pg.play();
+  for(const tab of['th','eu']){await pg.eval(t=>{T.calm();if(ui!=='thm')setUI('thm');document.querySelector('[data-tg="'+t+'"]').click();document.querySelector('#thmlist').scrollTop=0},tab);await pg.sleep(150);const[x,y]=await pg.eval(()=>{const r=document.querySelector('#thmlist').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.7]});
+    if(mob){await pg.touch('Start',[x,y]);for(let i=1;i<=8;i++){await pg.touch('Move',[x,y-i*30]);await pg.sleep(16)}await pg.touch('End')}else await pg.wheel(x,y,600);await pg.sleep(400);
+    const t=await pg.eval(()=>document.querySelector('#thmlist').scrollTop);ok(t>100,tab+' 捲不動 '+t);
+    none(await pg.eval(()=>{const l=document.querySelector('#thmlist');l.scrollTop=1e6;const a=l.getBoundingClientRect(),b=[...l.querySelectorAll('.thmc')].pop().getBoundingClientRect();return b.bottom>a.bottom+2||b.bottom>innerHeight?['最後一幅畫看不到 '+[b.bottom,a.bottom]]:[]}),tab)}}});
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
   const bad=[],shots=process.env.SHOTS;

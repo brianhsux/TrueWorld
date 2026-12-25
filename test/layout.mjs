@@ -111,6 +111,8 @@ export const SCREENS={
   ...Object.fromEntries(['guide','achv','codex','way','stat','set'].map(k=>['menu_'+k,`setUI('menu');$('#mtabs [data-t=${k}]').click()`]))};
 /* 掃描目前畫面。min：按鈕最小尺寸 */
 export function scan(min){const out=[],W=innerWidth,H=innerHeight,name=e=>e.id?'#'+e.id:e.tagName.toLowerCase()+(e.className&&e.className.split?'.'+e.className.trim().split(/\s+/).join('.'):'')+(e.textContent?'「'+e.textContent.trim().slice(0,8)+'」':'');
+  // 視窗裡的內容超出外框，外框又不給捲：下面的東西永遠看不到
+  for(const b of document.querySelectorAll('.ov:not([hidden]) .board')){const c=getComputedStyle(b);if(b.clientHeight&&c.overflowY==='hidden'&&b.scrollHeight>b.clientHeight+6)out.push('捲不動 '+b.parentElement.id+' 內容 '+b.scrollHeight+'，只看得到 '+b.clientHeight)}
   const vis=e=>{if(!e.getClientRects().length)return false;for(let p=e;p&&p.nodeType===1;p=p.parentElement){const c=getComputedStyle(p);if(c.visibility==='hidden'||c.display==='none'||+c.opacity<.05)return false}return true};
   // 捲動容器裡看不到的部分不算
   const clip=e=>{const r=e.getBoundingClientRect();let b={l:r.left,t:r.top,r:r.right,b:r.bottom,scroll:false};for(let p=e.parentElement;p;p=p.parentElement){const c=getComputedStyle(p);if(/auto|scroll|hidden/.test(c.overflowY+c.overflowX)){const q=p.getBoundingClientRect();if(b.l<q.left-1||b.t<q.top-1||b.r>q.right+1||b.b>q.bottom+1)b.scroll=true;b={...b,l:Math.max(b.l,q.left),t:Math.max(b.t,q.top),r:Math.min(b.r,q.right),b:Math.min(b.b,q.bottom)}}}return b};

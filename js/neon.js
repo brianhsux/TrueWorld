@@ -2,7 +2,7 @@
 /* 畫中世界：霓虹未來城。棋盤街道，每棟樓都能進去、爬梯子上屋頂；空中有來往的飛車（只有畫面）。
    反重力光柱（GLIFT）站進去往上飄，蹲下往下；雷射（ncShots）是玩家的槍、無人機和機甲共用的。
    機甲守在太空港，三天出現一次（ST.nck） */
-const NCG=33,NCP=26,ncMap=new Map();let ncBoss=null,ncShots=[],ncMis=[],ncCars=null,ncGunT=0,ncFuel=4,ncJet=0;
+const NCG=33,NCP=26,ncMap=new Map();const NCFU=36.2;/* 噴射背包的燃料秒數；升到最快時不耗燃料，實際按住約 60 秒 */let ncBoss=null,ncShots=[],ncMis=[],ncCars=null,ncGunT=0,ncFuel=NCFU,ncJet=0,ncSoft=0;
 /* 每個街區：高度、樣式、霓虹顏色；碰到景點的街區空著當廣場 */
 function ncLot(i,j){const key=i*1000+j;let L=ncMap.get(key);if(L)return L;const cu=i*NCP+4+9,cw=j*NCP+4+9,r=Math.hypot(cu,cw),v=hash(i,4,j),q=hash(i,9,j);let k=1;if(r>134||ncT.all.some(m=>Math.hypot(cu-m.u,cw-m.w)<m.r+12))k=0;else if(q<.14)k=2;
   L={k,h:6*Math.round((10+v*v*34+Math.max(0,60-r)*.28)/6)+1,c:hash(i,2,j)*4|0,s:hash(i,7,j)*3|0};ncMap.set(key,L);return L}
@@ -53,7 +53,7 @@ const ncT=thmAdd({k:'neon',n:'霓虹未來城',sn:'城市通行證',d:'永遠亮
  loot:()=>[[IINGOT,4,9,.7],[GINGOT,2,6,.5],[GLOWDUST,2,6,.5],[EMERALD,3,8,.6],[PO_HEAL,1,1,.4],[NEOB,2,6,.4],[DIAMOND,1,3,.7,1],[DIAMOND,2,4,.9,2]],
  onStamp(n,N){if(n===N){achieve('ncall');if(survival())thmGive(JETPK,1),thmGive(DIAMOND,6);toast('城市通行證蓋滿了！得到噴射背包：在空中按住跳躍',true)}},
  sky(){const u=matO.uniforms;scene.background.setRGB(.1,.055,.2);scene.fog.color.setRGB(.17,.07,.26);scene.fog.near*=.6;u.day.value=Math.max(u.day.value,.5);u.tint.value.setRGB(.96,.94,1.14);hemi.intensity=Math.max(hemi.intensity,.5)},
- tick:ncTick,spawn:ncSpawn,clear(){if(ncBoss)$('#bossbar').hidden=true;ncBoss=null;ncMis=[];ncClr();ncCarOff();ncFuel=4},
+ tick:ncTick,spawn:ncSpawn,clear(){if(ncBoss)$('#bossbar').hidden=true;ncBoss=null;ncMis=[];ncClr();ncCarOff();ncFuel=NCFU},
  pic(g){const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};R('#1a0e34',0,0,120,72);R('#3a1450',0,30,120,42);const C=['#ff4fa0','#40e8ff','#ffe050','#60ff90'];for(let i=0;i<14;i++){const x=i*9-3,h=22+((i*37)%29),c=C[i%4];R('#0c0a1c',x,72-h,8,h);R(c,x,72-h,1,h);R(c,x+7,72-h,1,h);for(let y=72-h+3;y<70;y+=4)for(let k=0;k<2;k++)if((i*7+y*3+k)%5>1)R(['#ffd880','#70c8e8'][(i+y)&1],x+2+k*3,y,2,2)}R('#0c0a1c',54,8,12,64);R('#40e8ff',53,8,1,64);R('#40e8ff',66,8,1,64);R('#ff4fa0',59,1,2,8);for(let y=12;y<70;y+=4)R('#a0e8ff',57,y,6,2);for(const[x,y,c]of[[14,20,0],[84,14,1],[100,26,2],[34,12,1]]){R(C[c],x,y,8,2);R('#fff',x+8,y,2,2);R('#ff4040',x-1,y,1,2)}}});
 for(const m of ncT.marks)if(NCB[m.k])m.build=NCB[m.k];
 const ncEm=(m,c)=>{if(m.emissive)m.emissive.setHex(c);return m};
@@ -96,4 +96,4 @@ function ncTick(dt){if(!ncCars)ncCarOn();ncCarT(dt);for(let i=ncMis.length-1;i>=
 /* 反重力光柱和噴射背包 */
 {const f=physics;physics=function(dt){const ok=!P.fly&&!P.riding&&!dead&&!P.gliding&&!P.water&&!P.ladder;
   if(ok){const x=Math.floor(P.p.x),z=Math.floor(P.p.z),y=P.p.y;if(getBlock(x,Math.floor(y+.1),z)===GLIFT||getBlock(x,Math.floor(y+1),z)===GLIFT){const dn=sneaking();P.v.y=dn?(getBlock(x,Math.floor(y-9),z)===GLIFT?-22:-5):Math.min(getBlock(x,Math.floor(y+11),z)===GLIFT?22:8,Math.max(P.v.y,0)+dt*40);P.fallY=null;if(!dn)P.ground=false;if(Math.random()<dt*14)glowBurst(P.p.x+Math.random()-.5,y+Math.random()*1.8,P.p.z+Math.random()-.5,0x60e8ff,1,.3);f(dt);P.fallY=null;return}}
-  const j=armor[1]&&armor[1].id===JETPK;if(j&&ok){if(P.ground)ncFuel=Math.min(4,ncFuel+dt*3);if(!P.ground&&keys.Space&&P.v.y<5&&ncFuel>0){ncJet+=dt;if(ncJet>.12){ncFuel-=dt;P.v.y=Math.min(7,P.v.y+dt*46);P.fallY=null;achieve('ncjet');const sy=Math.sin(P.yaw)*.3,cy=Math.cos(P.yaw)*.3;for(const s of[-1,1])if(Math.random()<dt*40)glowBurst(P.p.x+sy+cy*s*.6,P.p.y+.7,P.p.z+cy-sy*s*.6,ncFuel<1?0xff4030:0x60c8ff,1,.4);if(ncFuel<=0){ncFuel=0;snd('tool')}}}else ncJet=0}f(dt)}}
+  const j=armor[1]&&armor[1].id===JETPK;if(j&&ok){if(P.ground){ncFuel=Math.min(NCFU,ncFuel+dt*18);ncSoft=0}else if(ncSoft&&P.v.y<-9){/* 噴過之後往下掉會自動減速，燃料用完也不會摔傷 */P.v.y=-9;P.fallY=null;if(Math.random()<dt*20)glowBurst(P.p.x,P.p.y+.5,P.p.z,0x60c8ff,1,.4)}if(!P.ground&&keys.Space&&P.v.y<5&&ncFuel>0){ncJet+=dt;if(ncJet>.12){ncSoft=1;ncFuel-=dt;P.v.y=Math.min(7,P.v.y+dt*46);P.fallY=null;achieve('ncjet');const sy=Math.sin(P.yaw)*.3,cy=Math.cos(P.yaw)*.3;for(const s of[-1,1])if(Math.random()<dt*40)glowBurst(P.p.x+sy+cy*s*.6,P.p.y+.7,P.p.z+cy-sy*s*.6,ncFuel<6?0xff4030:0x60c8ff,1,.4);if(ncFuel<=0){ncFuel=0;snd('tool')}}}else ncJet=0}f(dt)}}

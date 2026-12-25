@@ -53,6 +53,7 @@ try{
     // 直接開頁面，不等遊戲啟動；before 會在頁面的程式之前執行，用來模擬特殊環境
     pg.raw=async before=>{await S('Page.addScriptToEvaluateOnNewDocument',{source:before});await S('Page.navigate',{url:base})};
     pg.play=async()=>{await pg.eval(m=>{(m?$('#play'):$('#playdrag')).click()},mobile);await pg.until('ui===null','進入遊戲')};
+    pg.wheel=(x,y,deltaY)=>S('Input.dispatchMouseEvent',{type:'mouseWheel',x,y,deltaX:0,deltaY});
     // 點一下：按下和放開連著送出，電腦忙的時候才不會變成長按
     /* 自己標明按下和放開差 50 毫秒：電腦很忙時兩個事件會隔很久才送到，被當成長按 */
     pg.tap=p=>{const t=Date.now()/1000,pts=[{x:p[0],y:p[1]}];return Promise.all([S('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pts,timestamp:t-.05}),S('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[],timestamp:t})])};
