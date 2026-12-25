@@ -80,7 +80,7 @@ const RVNQ={
   // 台基：ㄇ字形，五座門
   const inn=(x,z)=>Math.abs(x)<=29&&z>=62&&z<=76||Math.abs(x)>=17&&Math.abs(x)<=29&&z>=62&&z<=89;for(let x=-29;x<=29;x++)for(let z=62;z<=89;z++)if(inn(x,z)){const X=Math.abs(x),g=z<=76&&(X<=2||X>=6&&X<=8)||X>=20&&X<=23&&z<=89;for(let y=1;y<=5;y++)p(x,y,z,g&&y<=(X<=2?4:3)?AIR:y===5?STONE:y===4?GR:S);if(!inn(x+1,z)||!inn(x-1,z)||!inn(x,z+1)||!inn(x,z-1))p(x,6,z,(x+z)&1?GR:Y)}
   // 五鳳樓：中間黃瓦，兩翼綠瓦
-  const cr={un:BXWD+9,c:rvnR,wall:rvnR};rvnTow(rvnV(p,0,5,69),0,[{a:12,b:6,h:4,s:1,ov:2,g:1},{a:9,b:3,h:2,ov:2}],{...cr,k:Y,r:rvnY,rh:3,roof:{g:7,ra:4,gb:rvnR},lift:[-8,-3]});for(const s of[-1,1]){rvnTow(rvnV(p,s*20,5,69),0,[{a:6,b:5,h:4,s:1,ov:1,g:1},{a:4,b:3,h:2,ov:2}],{...cr,k:GR,r:GR,rh:3,roof:{g:3,ra:3,gb:rvnR}});rvnTow(rvnV(p,s*23,5,83),0,[{a:5,b:5,h:4,s:1,ov:1,g:1},{a:3,b:3,h:2,ov:2}],{...cr,k:GR,r:GR,rh:3,roof:{pyr:1}})}
+  const cr={un:BXWD+9,c:rvnR,wall:rvnR};rvnTow(rvnV(p,0,5,69),0,[{a:12,b:6,h:4,s:1,ov:2,g:1},{a:9,b:3,h:2,ov:2}],{...cr,k:Y,r:rvnY,rh:2,roof:{g:7,ra:4,gb:rvnR,lift:1},lift:[-8,-3]});for(const s of[-1,1]){rvnTow(rvnV(p,s*20,5,69),0,[{a:6,b:5,h:4,s:1,ov:1,g:1},{a:4,b:3,h:2,ov:2}],{...cr,k:GR,r:GR,rh:2,roof:{g:3,ra:3,gb:rvnR,lift:1}});rvnTow(rvnV(p,s*23,5,83),0,[{a:5,b:5,h:4,s:1,ov:1,g:1},{a:3,b:3,h:2,ov:2}],{...cr,k:GR,r:GR,rh:2,roof:{g:2,ra:3,gb:rvnR,lift:1}})}
   for(const s of[-1,1]){rvnStep(rvnV(p,0,0,0),s*40,-s,63,66,5);p.box(Math.min(s*28,s*30),5,63,Math.max(s*28,s*30),5,66,S);p.box(Math.min(s*28,s*30),6,63,Math.max(s*28,s*30),8,66,AIR)}
   for(const[a,b]of[[-3,3],[-24,-19],[19,24]])for(let z=91;z<=112;z++)for(let x=a;x<=b;x++){p(x,0,z,STONE);p(x,-1,z,Math.abs(z-101)%4?AIR:S);if(x===a||x===b)p(x,1,z,z%4?BXWA+1:S);else for(let y=1;y<4;y++)p(x,y,z,AIR)}
   // 太液池和中道橋
