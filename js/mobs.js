@@ -560,7 +560,7 @@ function tickMobs(dt){
     const fb=getBlock(Math.floor(p.x),Math.floor(p.y+.3),Math.floor(p.z)),inW=fb===WATER||fb===LAVA;
     if(fb===LAVA&&!D.fire){mb.lavaT=(mb.lavaT||0)-dt;if(mb.lavaT<=0){mb.lavaT=.5;hurtMob(mb,4,null);burst(p.x-.5,p.y+.5,p.z-.5,FURNACE_LIT,4,.8)}}
     if(mb.flyY!=null&&(D.fly||(D.swim&&inW))){mb.v.y+=(mb.flyY-mb.v.y)*Math.min(1,dt*3)}
-    else if(inW){mb.v.y=Math.min(mb.v.y+18*dt,2.2)}else mb.v.y=Math.max(mb.v.y-26*dt,mb.type==='chicken'?-2.5:-40);
+    else if(inW){mb.v.y=Math.min(mb.v.y+18*dt,2.2)}else mb.v.y=Math.max(mb.v.y-26*moonG*dt,mb.type==='chicken'?-2.5:-40);
     // 與玩家、其他生物互相推開
     const minD=D.w/2+.3;if(dist<minD&&Math.abs(dy)<D.h){const l=dist||1;mb.v.x-=dx/l*4*dt*10;mb.v.z-=dz/l*4*dt*10}
     for(const o of mobs){if(o===mb||o.dead)continue;const ox=p.x-o.p.x,oz=p.z-o.p.z,od=Math.hypot(ox,oz),r=(D.w+o.D.w)/2*.8;if(od<r&&od>1e-3&&Math.abs(p.y-o.p.y)<1){mb.v.x+=ox/od*dt*20;mb.v.z+=oz/od*dt*20}}

@@ -24,7 +24,7 @@ function tickBgy(c,dt){const R=P.riding===c&&!dead,p=c.pos;let th=0,st=0,dr=fals
   if(c.gr||wet){if(th){if(th*s<0)s+=th*22*dt;else if(Math.abs(s)<(th>0?M:4.5))s+=th*(ice?4:c.bo>0?16:9)*(1.05-Math.abs(s)/(th>0?M:4.5))*dt}else s*=Math.max(0,1-dt*(R?.8:3));if(Math.abs(s)>M)s+=(Math.sign(s)*M-s)*Math.min(1,dt*2);
     const w=-st*2.3*clamp(Math.abs(s)/4.5,0,1)*(s<0?-1:1)/(1+Math.abs(s)/26)*(dr?1.35*clamp(1.25-Math.abs(l)/Math.max(1,Math.abs(s))*1.6,0,1):1)*dt;c.yaw+=w;if(R)P.yaw+=w;const vx=fx*s-fz*l,vz=fz*s+fx*l;fx=-Math.sin(c.yaw);fz=-Math.cos(c.yaw);s=vx*fx+vz*fz;l=vx*-fz+vz*fx;l*=Math.max(0,1-dt*(dr?2.1:ice?.8:8));
     if(dr&&Math.abs(l)>1.4&&s>4){c.df+=dt;if(Math.random()<dt*30)for(const k of[-.6,.6])glowBurst(p.x-fx*.8-fz*k,p.y+.15,p.z-fz*.8+fx*k,c.df>.8?0xffb040:0xd8d8d8,1,.5)}else if(c.df){if(c.df>.8&&R){c.bo=Math.min(1.5,c.df*.7);s+=3;snd('glide');achieve('bgydr')}c.df=0}}
-  c.vx=fx*s-fz*l;c.vz=fz*s+fx*l;c.vy=wet?Math.max(c.vy-8*dt,-2):Math.max(c.vy-22*dt,-32);c.up=Math.max(0,c.up-dt);c.vis*=Math.max(0,1-dt*13);
+  c.vx=fx*s-fz*l;c.vz=fz*s+fx*l;c.vy=wet?Math.max(c.vy-8*dt,-2):Math.max(c.vy-22*moonG*dt,-32);c.up=Math.max(0,c.up-dt);c.vis*=Math.max(0,1-dt*13);
   const sp=Math.hypot(c.vx,c.vz);let hit=0;const n=Math.max(1,Math.ceil(sp*dt/.35));for(let i=0;i<n;i++){if(bgyGo(c,0,c.vx*dt/n)){c.vx=0;hit=1}if(bgyGo(c,2,c.vz*dt/n)){c.vz=0;hit=1}}
   if(hit&&sp>5&&s>Math.hypot(c.vx,c.vz)+3){c.vx-=fx*s*.2;c.vz-=fz*s*.2;if(R){camShake=Math.max(camShake,.12);snd('break')}}
   const was=c.gr;c.gr=false;const vy=c.vy;if(collideMove(p,.68,1.3,1,c.vy*dt,null)){if(vy<0){c.gr=true;if(c.air>.5&&R)bgyLand(c)}c.vy=0}

@@ -32,7 +32,7 @@ function drops(b){b=rodDrop(b);if(b===STOCKF){const g=GIFTS[Math.random()*GIFTS.
     case TALLGRASS:{const r=Math.random();return r<.3?[[SEEDS,1]]:r<.34?[[TOMATO,1]]:r<.38?[[CORN,1]]:[]}
     case FARMLAND:return[[DIRT,1]];
     case DOOR:case DOOR_TOP:return[[DOOR,1]];
-    case DIAORE:return[[DIAMOND,1]];case AMBO:return[[AMBER,1+(Math.random()*3|0)]];
+    case DIAORE:return[[DIAMOND,1]];case HEL3:return[[MOONST,1+(Math.random()*2|0)]];case AMBO:return[[AMBER,1+(Math.random()*3|0)]];
     case SPAWNER:case BFIRE:return[];
     case RWART:return Math.random()<.12?[[RWART,1],[GLOWDUST,1]]:[[RWART,1]];
     case ICE:return[];
@@ -64,7 +64,7 @@ function drops(b){b=rodDrop(b);if(b===STOCKF){const g=GIFTS[Math.random()*GIFTS.
     case POTATO0:case POTATO0+1:case POTATO0+2:return[[POTATO,1]];
     case PINE:return Math.random()<.08?[[STICK,1]]:[];
     default:return[[b,1]]}}
-const XPORE={[COAL]:1,[DIAORE]:5,[AMBO]:3,[EMORE]:5,[SPAWNER]:18,[QORE]:3},FORTUNE=new Set([COAL,DIAORE,AMBO,EMORE,QORE,GLOW]);
+const XPORE={[COAL]:1,[DIAORE]:5,[AMBO]:3,[HEL3]:3,[EMORE]:5,[SPAWNER]:18,[QORE]:3},FORTUNE=new Set([COAL,DIAORE,AMBO,HEL3,EMORE,QORE,GLOW]);
 function breakBlock(h){
   const key=MK(h.x,h.y,h.z);ST.mined++;if(cropRipe(h.b))ST.harvN=(ST.harvN||0)+1;if(h.b===WAYST)wayBroken(h.x,h.y,h.z);if(h.b===BEENEST)angerBees(h.x+.5,h.y,h.z+.5,16);if(h.b===CAMPFIRE)campBroken(key,h.x,h.y,h.z);if(h.b===JUKEBOX)jukeBroken(key,h.x,h.y,h.z);
   if(h.b===CANNON)cnBroken(key,h);if(h.b===KEYPAD)kypBroken(key,h);if(h.b===COUNTR)delete kycSt()[key];if(h.b===GIFTB&&!copGuest())gftDrop(key,h.x,h.y,h.z);if(h.b===AUTOC)acBroken(key);if(pwgIs(h.b))pwgBroken(key,h);if(h.b===STALL)stlBroken(key);if(h.b===CHEST||h.b===BARREL||h.b===DISP||h.b===TROUGH||h.b===AUTOC||h.b===MILLB||h.b===STALL){const c=chests.get(key);if(c){for(const s of c.s)if(s)spawnItem(s.id,s.n,h.x+.5,h.y+.5,h.z+.5,undefined,undefined,undefined,s.d,s.e);chests.delete(key);if(curChest===c)setUI(null)}}
@@ -127,6 +127,7 @@ function useAction(){
   if(mh&&(!h||mh.t<h.t)&&!(copGuest()&&mh.mob.type!=='villager')){const mb=mh.mob;
     if(s&&s.id===PWING){useWings(mb);return}
     if(s&&s.id===NAMETAG&&!mb.D.free){openNameTag(mb);return}
+    if(mb.D.use&&mb.D.use(mb,s))return;
     if(mb.type==='villager'){openTrade(mb);return}if(mb.type==='mate'){useMate(mb,s);return}if(mb.tw){useBastion(mb);return}
     if(barter(mb,s))return;
     if(RIDE.has(mb.type)&&mb!==P.riding&&!mb.baby){if(s&&(useTack(mb,s)||feedHorse(mb,s)))return;mountHorse(mb);swing();return}

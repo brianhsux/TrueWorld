@@ -28,6 +28,7 @@ function move(a,d){if(!d)return false;const sx=P.p.x,sy=P.p.y,sz=P.p.z,hit=colli
       if(!collideMove(P.p,.3,1.8,a,d+Math.sign(d)*.15,null)){P.wexit=.5;P.v.y=Math.max(P.v.y,Math.sqrt(56*(up+.2)));break}}
     P.p.set(hx,sy,hz)}
   return hit}
+let grvK=1;// 重力倍率：月球 .3、月球靴 .6
 function physics(dt){
   if(P.riding){if(P.riding.balloon||P.riding.sub)return;if(P.riding.wings){if((keys.ShiftLeft||keys.ShiftRight)&&P.riding.ground)dismount();return}if(keys.Space){keys.Space=false;const mv=ridingHorse()&&(keys.KeyW||joy.y<-.3);if(!(mv&&horseJump(P.riding)))dismount()}return}
   // 空中再按一次跳躍：展開滑翔翼
@@ -43,7 +44,7 @@ function physics(dt){
   const wasGround=P.ground;
   if(P.fly){const u=(keys.Space?1:0)-(keys.KeyC?1:0);let ty=u*sp;if((P.broom||P.drg)&&fw>0)ty+=Math.sin(P.pitch)*sp*fw;P.v.y+=(ty-P.v.y)*Math.min(1,dt*8)}
   else if(P.water&&!(P.wexit>0)){P.v.y-=10*dt;if(keys.Space||P.wallSwim)P.v.y+=24*dt;P.v.y=clamp(P.v.y,-3.5,4)}
-  else{if(P.wexit>0)P.wexit-=dt;P.v.y-=28*dt;if(keys.Space&&P.ground){P.v.y=fxOn('jump')?11.6:8.7;P.exh+=P.sprint?.2:.05}P.v.y=Math.max(P.v.y,fxOn('slowfall')?-3:-55)}
+  else{if(P.wexit>0)P.wexit-=dt;P.v.y-=28*grvK*dt;if(keys.Space&&P.ground){P.v.y=fxOn('jump')?11.6:8.7;P.exh+=P.sprint?.2:.05}P.v.y=Math.max(P.v.y,fxOn('slowfall')?-3:-55)}
   // 梯子：往前推或按跳躍往上爬，否則慢慢滑下
   {const b1=getBlock(Math.floor(P.p.x),Math.floor(P.p.y+.1),Math.floor(P.p.z)),b2=getBlock(Math.floor(P.p.x),Math.floor(P.p.y+1),Math.floor(P.p.z));P.ladder=!P.fly&&(b1===LADDER||b2===LADDER||b1===VINE||b2===VINE||b1===SCAFF||b2===SCAFF)}
   P.web=!P.fly&&inWeb();if(P.web){P.v.y=clamp(P.v.y,-1.2,1.5);P.fallY=null}qsPhys();
@@ -60,7 +61,7 @@ function physics(dt){
   // 消耗：衝刺與游泳會更快餓
   const moved=Math.hypot(P.p.x-ox,P.p.z-oz);ST.walk+=moved;P.exh+=moved*(P.sprint?.1:P.water?.015:0);
   // 摔落傷害
-  if(P.ground&&!wasGround&&P.fallY!==null&&!P.fly&&!P.water){const d=P.fallY-P.p.y-(fxOn('jump')?3:0)-(fxOn('slowfall')?999:0)-(P.windS?8:0);P.windS=0;const onDrip=getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===DRIPU;if(onDrip&&d>1.2)damage(Math.max(2,Math.floor(d*2-2)),'摔在石筍上');else if(d>3.4)damage(Math.floor((d-3)*(1-.2*wornEnch(3,'feather'))),'從高處摔落')}
+  if(P.ground&&!wasGround&&P.fallY!==null&&!P.fly&&!P.water){const d=(P.fallY-P.p.y)*grvK-(fxOn('jump')?3:0)-(fxOn('slowfall')?999:0)-(P.windS?8:0);P.windS=0;const onDrip=getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.05),Math.floor(P.p.z))===DRIPU;if(onDrip&&d>1.2)damage(Math.max(2,Math.floor(d*2-2)),'摔在石筍上');else if(d>3.4)damage(Math.floor((d-3)*(1-.2*wornEnch(3,'feather'))),'從高處摔落')}
   if(P.fly||P.water||P.ladder)P.fallY=null;else if(P.ground)P.fallY=P.p.y;else if(P.fallY===null||P.p.y>P.fallY)P.fallY=P.p.y;
   if(P.p.y<-30){if(survival())damage(999,'掉出了世界');else{P.p.set(...P.spawn);toast('你掉出世界了，已傳送回出生點')}}}
 function unstick(){let n=0;while(n++<H&&(SOLID[getBlock(Math.floor(P.p.x),Math.floor(P.p.y),Math.floor(P.p.z))]||SOLID[getBlock(Math.floor(P.p.x),Math.floor(P.p.y+1),Math.floor(P.p.z))]))P.p.y=Math.floor(P.p.y)+1.01}
@@ -91,7 +92,8 @@ function survivalTick(dt){
   if(P.food<=0){P.starveT+=dt;if(P.starveT>=4){P.starveT=0;if(P.hp>1)damage(1,'餓死了')}}else P.starveT=0;
   P.exh+=dt*.012;
   // 氧氣
-  if(P.eyeWater&&!fxOn('breath')&&!hasTide()&&!inSub()){const old=Math.ceil(P.air);P.air-=dt*(armor[0]&&armor[0].id===TSHELL?.3:1)/(1+wornEnch(0,'breath')+.25*tal('lung')+(ST.kheart?.6:0));if(Math.ceil(P.air)!==old)statsDirty=true;
+  const vac=moonBreath(dt);if(vac&&!fxOn('breath')){const old=Math.ceil(P.air);P.air=Math.max(0,P.air-vac);if(Math.ceil(P.air)!==old)statsDirty=true;if(P.air<=0){P.drownT+=dt;if(P.drownT>=2){P.drownT=0;damage(1,'在真空裡缺氧了')}}}
+  else if(P.eyeWater&&!fxOn('breath')&&!hasTide()&&!inSub()){const old=Math.ceil(P.air);P.air-=dt*(armor[0]&&armor[0].id===TSHELL?.3:1)/(1+wornEnch(0,'breath')+.25*tal('lung')+(ST.kheart?.6:0));if(Math.ceil(P.air)!==old)statsDirty=true;
     if(P.air<=0){P.air=0;P.drownT+=dt;if(P.drownT>=1){P.drownT=0;damage(2,'溺水了')}}}
   else if(P.air<10){P.air=Math.min(10,P.air+dt*4);statsDirty=true;P.drownT=0}
   // 岩漿與著火：碰到岩漿會燒 8 秒，跳進水裡才會熄
@@ -125,7 +127,7 @@ function respawn(){
 let statsDirty=true,statsKey='';
 function drawStats(){
   const st=$('#stats');st.hidden=!survival();if(!survival())return;
-  const air=P.eyeWater&&!inSub()||P.air<10?Math.ceil(P.air):-1,ap=armorPts(),key=P.hp+'|'+P.food+'|'+air+'|'+ap;if(key===statsKey)return;statsKey=key;
+  const air=P.eyeWater&&!inSub()||P.air<10||!moonOx?Math.ceil(P.air):-1,ap=armorPts(),key=P.hp+'|'+P.food+'|'+air+'|'+ap;if(key===statsKey)return;statsKey=key;
   const row=(n,full,half,empty)=>{let s='';for(let i=0;i<10;i++){const v=n-i*2;s+=`<i style="background-image:url(${v>=2?full:v===1?half:empty})"></i>`}return s};
   $('#hearts').innerHTML=row(P.hp,STATIC.heart,STATIC.halfheart,STATIC.noheart);
   $('#armor').innerHTML=ap?row(ap,STATIC.armor,STATIC.halfarmor,STATIC.noarmor):'';
