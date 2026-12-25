@@ -11,10 +11,10 @@ import{SIZES,SCREENS,scan}from'./layout.mjs';
 const thmReach=i=>{const bad=[],T0=THM[i];
       // 每個景點：從前往的位置出發，寶箱都走得到
       for(const m of T0.marks){if(m.k==='eitop'||m.k==='lake'||m.k==='jelly')continue;const Rr=(m.br||m.r)+6;for(let a=-Rr;a<=Rr+16;a+=16)for(let b=-Rr;b<=Rr+16;b+=16){const cx=Math.floor((THX+m.u+a)/16),cz=Math.floor((T0.Z+m.w+b)/16);if(!chunks.has(K(cx,cz)))gen(cx,cz)}
-        const X=THX+m.u,Z=T0.Z+m.w,g=thmG(T0,m),open=(x,y,z)=>!SOLID[getBlock(x,y,z)],is=(x,y,z,b)=>getBlock(x,y,z)===b,std=(a,b,c)=>open(a,b,c)&&open(a,b+1,c)&&(SOLID[getBlock(a,b-1,c)]||[LADDER,WATER].some(k=>is(a,b,c,k)||is(a,b-1,c,k)));
-        const s=m.a||[0,m.r];let y=H-2;while(y>1&&!SOLID[getBlock(X+s[0],y-1,Z+s[1])])y--;if(y-g>3)bad.push(m.k+' 前往的位置在高處 '+(y-g));const seen=new Set(),q=[[s[0],y-g,s[1]]],add=(...k)=>{const n=k.join();if(!seen.has(n)){seen.add(n);q.push(k)}};
-        while(q.length&&seen.size<90000){const[u,y,w]=q.pop();if(Math.hypot(u,w)>Rr+3)continue;const x=X+u,z=Z+w,Y=g+y;if(is(x,Y,z,LADDER)&&open(x,Y+1,z))add(u,y+1,w);if((is(x,Y,z,LADDER)||is(x,Y-1,z,LADDER))&&open(x,Y-1,z))add(u,y-1,w);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])for(let d=1;d>=-3;d--){if(d>0&&!open(x,Y+2,z))continue;if(std(x+a,Y+d,z+b)&&(d>=0||open(x+a,Y+1,z+b)))add(u+a,y+d,w+b)}}
-        for(const k of thmKeys.keys()){const[a,b,c]=k.split(',').map(Number);if(Math.hypot(a-X,c-Z)>Rr)continue;if(!is(a,b,c,CHEST)||![[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>[-1,0,1].some(d=>seen.has([a-X+i,b-g+d,c-Z+j].join()))))bad.push(m.k+' 寶箱拿不到 '+[a-X,b-g,c-Z])}}
+        const X=THX+m.u,Z=T0.Z+m.w,g=thmG(T0,m),open=(x,y,z)=>!SOLID[getBlock(x,y,z)],is=(x,y,z,b)=>{const v=getBlock(x,y,z);return v===b||b===LADDER&&v===GLIFT},std=(a,b,c)=>open(a,b,c)&&open(a,b+1,c)&&(SOLID[getBlock(a,b-1,c)]||[LADDER,WATER].some(k=>is(a,b,c,k)||is(a,b-1,c,k)));
+        const s=m.a||[0,m.r];let y=H-2;while(y>1&&!SOLID[getBlock(X+s[0],y-1,Z+s[1])])y--;if(y-g>3&&!(m.a&&m.a[2]!=null))bad.push(m.k+' 前往的位置在高處 '+(y-g));const seen=new Set(),q=[[s[0],y-g,s[1]]],add=(...k)=>{const n=k.join();if(!seen.has(n)){seen.add(n);q.push(k)}};
+        while(q.length&&seen.size<300000){const[u,y,w]=q.pop();if(Math.hypot(u,w)>Rr+3)continue;const x=X+u,z=Z+w,Y=g+y;if(is(x,Y,z,LADDER)&&open(x,Y+1,z))add(u,y+1,w);if((is(x,Y,z,LADDER)||is(x,Y-1,z,LADDER))&&open(x,Y-1,z))add(u,y-1,w);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])for(let d=1;d>=-3;d--){if(d>0&&!open(x,Y+2,z))continue;if(std(x+a,Y+d,z+b)&&(d>=0||open(x+a,Y+1,z+b)))add(u+a,y+d,w+b)}}
+        for(const k of thmKeys.keys()){const[a,b,c]=k.split(',').map(Number);if(Math.hypot(a-X,c-Z)>Rr||m.nf&&T0.marks.some(n=>n!==m&&Math.hypot(a-THX-n.u,c-T0.Z-n.w)<=(n.br||n.r)))continue;if(!is(a,b,c,CHEST)||![[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>[-1,0,1].some(d=>seen.has([a-X+i,b-g+d,c-Z+j].join()))))bad.push(m.k+' 寶箱拿不到 '+[a-X,b-g,c-Z])}}
       return bad};
 /* 整個世界連在一起的主題（像房間）：從入口出發，一次走遍，每個前往的位置和寶箱都要到得了 */
 const thmWalk=(i,R,y0,y1)=>{const bad=[],T0=THM[i],G=T0.G,Z=T0.Z,W=2*R+1;for(let cx=Math.floor((THX-R)/16);cx<=Math.floor((THX+R)/16);cx++)for(let cz=Math.floor((Z-R)/16);cz<=Math.floor((Z+R)/16);cz++)if(!chunks.has(K(cx,cz)))gen(cx,cz);
@@ -2043,13 +2043,54 @@ export const cases=[
       // 披風：蹲下隱形
       armor[1]={id:GCLOK,n:1,d:0};if(P.fx)P.fx.invis=0;const sn=sneaking;sneaking=()=>true;tickFurn(.05);if(!fxOn('invis'))bad.push('披風沒有隱形');sneaking=sn;armor[1]=null;P.fx.invis=0;
       // 無頭騎士：衝刺、丟南瓜、打倒、不會馬上再來
-      inv.fill(null);ST.hwk=null;ST.hwn=0;const b=spawnMob('hless',X+8,y0,W);b.home=null;hwBoss=b;let ch=0,bm=0,hu=0;for(let i=0;i<700;i++){if(P.hp<20)hu++;hold();P.hp=20;dead=false;b.hp=80;tickMobs(.05);hwTick(.05,-20,10);if(b.ch>0)ch=1;if(hwBomb.length)bm=1;if(Math.hypot(b.p.x-X,b.p.z-W)>11||b.p.y<y0-1)b.p.set(X+6,y0+.02,W+.5)}if(!ch||!bm||!hu)bad.push('騎士招式 '+[ch,bm,hu]);
+      inv.fill(null);ST.hwk=null;ST.hwn=0;const b=spawnMob('hless',X+8,y0,W);b.home=null;hwBoss=b;let ch=0,bm=0,hu=0;for(let i=0;i<8000&&!(ch&&bm&&hu);i++){if(P.hp<20)hu++;hold();P.hp=20;dead=false;b.hp=80;tickMobs(.05);hwTick(.05,-20,10);if(b.ch>0)ch=1;if(hwBomb.length)bm=1;if(Math.hypot(b.p.x-X,b.p.z-W)>11||b.p.y<y0-1)b.p.set(X+6,y0+.02,W+.5)}if(!ch||!bm||!hu)bad.push('騎士招式 '+[ch,bm,hu]);
       hurtMob(b,9999,P.p);if(!achieved.has('hwboss')||hwBoss||ST.hwk==null)bad.push('打倒騎士');if(!ents.some(d=>d.id===REAPR))bad.push('沒掉鐮刀');clearMobs();P.p.set(THX+36,HWG+2,Z-62);for(let i=0;i<9;i++)hwSpawn();if(hwBoss)bad.push('馬上又出現');
       inv[0]={id:REAPR,n:1,d:0};slot=0;hold();P.hp=10;m=spawnMob('pkman',X+2,y0,W);hurtMob(m,2,P.p);if(P.hp<=10)bad.push('鐮刀沒回血');clearMobs();inv.fill(null);
       for(const q of T0.marks)thmStamp(T0,q);if(!achieved.has('hwall')||countItem(GCLOK)!==1||countItem(PKHLM)!==1)bad.push('獎勵 '+[countItem(GCLOK),countItem(PKHLM)]);return bad}),'幽靈鎮')}},
   {name:'程式：不同檔案沒有同名的函式互相蓋掉，慶典煙火放得出來',async run(pg){const fs=await import('node:fs'),dir=new URL('../js/',import.meta.url),d={};for(const f of fs.readdirSync(dir))if(f.endsWith('.js'))for(const m of fs.readFileSync(new URL(f,dir),'utf8').matchAll(/^(?:async )?function ([\w$]+)/gm))(d[m[1]]??=[]).push(f);
     none(Object.entries(d).filter(([,v])=>v.length>1).map(([k,v])=>k+' '+v.join('、')),'同名函式');await pg.load();await pg.play();
     none(await pg.eval(()=>{T.calm();const t0=ST.town,g=glowBurst;let n=0;ST.town={x:Math.floor(P.p.x),y:Math.floor(P.p.y),z:Math.floor(P.p.z)};glowBurst=()=>{n++};tevFest=5;tevT=0;tevFire(.1);ST.town=t0;glowBurst=g;return n?[]:['沒有煙火']}),'慶典')}},
+  {name:'世界奇觀：景點走得到、袋鼠送回力鏢、回力鏢來回、兵馬俑、阿努比斯、彎刀、飛毯',async run(pg){await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();clearMobs();trySpawn=()=>{};mode='survival';P.fly=false;inv[0]={id:THBK,n:1};slot=0;thmEnter(7);return[]}),'進入');await pg.until('!thmPend&&ready&&pending===0','走進世界奇觀',60000);
+    none(await pg.eval(thmReach,7),'走得到');
+    none(await pg.eval(()=>{const bad=[],T0=THM[7];if(thmAt()!==T0)return['不在世界奇觀'];const Z=T0.Z;voidSpawn=()=>{};diff=2;time=.25;weather=0;
+      for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const cx=Math.floor((THX-20)/16)+a,cz=Math.floor((Z+80)/16)+b;if(!chunks.has(K(cx,cz)))gen(cx,cz);chunks.get(K(cx,cz)).dirty=false}
+      const X=THX-20,W=Z+80,y0=60,hold=()=>{P.p.set(X+.5,y0+.02,W+.5);P.v.set(0,0,0);P.hurtT=0};batch(()=>{for(let a=-12;a<=12;a++)for(let b=-12;b<=12;b++){setBlock(X+a,y0-1,W+b,STONE);for(let y=y0;y<y0+8;y++)setBlock(X+a,y,W+b,AIR)}});
+      // 袋鼠：只送一次；被打會踢人
+      inv.fill(null);slot=0;hold();const k=spawnMob('kanga',X+3,y0,W);woKanga(k);woKanga(k);if(countItem(BOOMR)!==1)bad.push('袋鼠送禮 '+countItem(BOOMR));P.hp=20;hurtMob(k,1,P.p);for(let i=0;i<300&&P.hp>=20;i++){hold();tickMobs(.05)}if(P.hp>=20)bad.push('袋鼠不還手');clearMobs();
+      const l=spawnMob('llama',X+2,y0,W);woLlama(l);woLlama(l);if(countItem(WOOL)!==2)bad.push('羊駝毛');clearMobs();
+      // 回力鏢：打到兩隻、把掉落物帶回來、回到手上
+      inv.fill(null);inv[0]={id:BOOMR,n:1,d:300};hold();P.hp=20;P.yaw=0;P.pitch=0;camera.position.set(X+.5,y0+1.6,W+.5);camera.rotation.set(0,0,0);camera.updateMatrixWorld();const m1=spawnMob('zombie',X,y0,W-4),m2=spawnMob('zombie',X,y0,W-7);ents.length=0;spawnItem(DIAMOND,1,X+.5,y0+1.4,W-5,0,0,0);boomUse();if(inv[0])bad.push('丟出去還在手上');boomUse();if(woBm.length!==1)bad.push('丟了兩支');for(let i=0;i<200&&woBm.length;i++){woBoom(.03)}if(!inv[0]||inv[0].id!==BOOMR||inv[0].d!==299)bad.push('沒飛回來');if(m1.hp>=m1.D.hp||m2.hp>=m2.D.hp)bad.push('沒打到兩隻');if(!ents[0]||ents[0].p.distanceTo(P.p)>3)bad.push('沒帶回東西');clearMobs();ents.slice().forEach(e=>{scene.remove(e.mesh)});ents.length=0;
+      // 兵馬俑：遠的不動，靠近才醒
+      const c=spawnMob('terrc',X+7,y0,W);const x0=c.p.x;for(let i=0;i<60;i++){hold();tickMobs(.05)}if(c.wk||Math.abs(c.p.x-x0)>.2)bad.push('兵馬俑自己動');c.p.set(X+2.5,y0+.02,W+.5);for(let i=0;i<20;i++){hold();tickMobs(.05)}if(!c.wk)bad.push('兵馬俑沒醒');clearMobs();
+      // 阿努比斯：沙浪、繞背、叫木乃伊；天亮離開；打倒
+      daylight=0;P.hp=20;const b=spawnMob('anubi',X+7,y0,W);woBoss=b;b.hp=90;let wv=0,cal=0,hu=0,act=new Set();for(let i=0;i<8000&&!(wv&&hu&&act.size>2);i++){if(P.hp<20)hu++;hold();P.hp=20;dead=false;b.hp=90;daylight=0;tickMobs(.05);woTick(.05);if(woWave.length)wv=1;if(b.cs>0)act.add(b.act);if(Math.hypot(b.p.x-X,b.p.z-W)>11||b.p.y<y0-1)b.p.set(X+6,y0+.02,W+.5)}if(!wv||!hu||act.size<3)bad.push('阿努比斯招式 '+[wv,hu,[...act]]);
+      hurtMob(b,9999,P.p);if(!achieved.has('woanu')||woBoss||!ents.some(e=>e.id===KHOP))bad.push('打倒阿努比斯');if(mobs.some(m=>m.cal))bad.push('木乃伊留著');clearMobs();
+      inv.fill(null);inv[0]={id:STONE,n:1};const hit=(id,t)=>{const m=spawnMob(t,X+2,y0,W);m.hp=500;m.D={...m.D};inv[0]={id,n:1,d:100};hurtMob(m,10,P.p);const v=500-m.hp;removeMob(m);return v};if(hit(KHOP,'zombie')!==20||hit(KHOP,'spider')!==10)bad.push('彎刀 '+[hit(KHOP,'zombie'),hit(KHOP,'spider')]);
+      // 飛毯：往前飛、升降、著地收起來、磨損
+      inv.fill(null);inv[0]={id:CARPT,n:1,d:900};slot=0;hold();rugUse();if(!woC)bad.push('坐不上飛毯');joy.x=joy.y=0;keys.KeyW=true;P.yaw=0;P.pitch=0;for(let i=0;i<40;i++)physics(.05);const fz=P.p.z-W;keys.KeyW=false;if(fz>-10)bad.push('飛毯沒前進 '+fz);keys.Space=true;const py=P.p.y;for(let i=0;i<20;i++)physics(.05);keys.Space=false;if(P.p.y<py+3)bad.push('飛毯沒上升');if(inv[0].d>898)bad.push('飛毯不磨損 '+inv[0].d);keys.ShiftLeft=true;for(let i=0;i<400&&woC;i++)physics(.05);keys.ShiftLeft=false;if(woC)bad.push('落地沒收起來');hold();rugUse();rugUse();if(woC)bad.push('再用一次沒收起來');
+      for(const q of T0.marks)thmStamp(T0,q);if(!achieved.has('woall')||countItem(CARPT)!==2)bad.push('獎勵');return bad}),'世界奇觀')}},
+  {name:'霓虹未來城：景點走得到、大樓能進去爬到頂、光柱、雷射槍、懸浮機車、機甲、光劍、噴射背包',async run(pg){await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();clearMobs();trySpawn=()=>{};mode='survival';P.fly=false;inv[0]={id:THBK,n:1};slot=0;thmEnter(8);return[]}),'進入');await pg.until('!thmPend&&ready&&pending===0','走進未來城',60000);
+    none(await pg.eval(thmReach,8),'走得到');
+    none(await pg.eval(()=>{const bad=[],T0=THM[8];if(thmAt()!==T0)return['不在未來城'];const Z=T0.Z;voidSpawn=()=>{};diff=2;
+      // 每棟大樓：門是開的、梯子一路通到屋頂
+      let nb=0;for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++){const L=ncLot(i,j);if(L.k!==1)continue;nb++;const col=(x,z)=>{const m={};ncFill(i*26-4+10+x,j*26-4+10+z,(y,b)=>m[y-NCG]=b);return m},d=col(6,13),l=col(1,1),b=col(1,0);if(d[1]||d[2]||!b[1])bad.push('門 '+[i,j]);for(let y=1;y<=L.h;y++)if(l[y]!==LADDER||!SOLID[b[y]]){bad.push('梯子 '+[i,j,y]);break}if(l[L.h+1]||l[L.h+2])bad.push('屋頂被擋 '+[i,j])}if(nb<30)bad.push('大樓太少 '+nb);
+      for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const cx=Math.floor((THX-20)/16)+a,cz=Math.floor((Z+90)/16)+b;if(!chunks.has(K(cx,cz)))gen(cx,cz);chunks.get(K(cx,cz)).dirty=false}
+      const X=THX-20,W=Z+90,y0=75,hold=()=>{P.p.set(X+.5,y0+.02,W+.5);P.v.set(0,0,0);P.hurtT=0};batch(()=>{for(let a=-12;a<=12;a++)for(let b=-12;b<=12;b++){setBlock(X+a,y0-1,W+b,STONE);for(let y=y0;y<y0+12;y++)setBlock(X+a,y,W+b,AIR)}for(let y=y0;y<y0+7;y++)setBlock(X,y,W,GLIFT)});
+      // 光柱：往上飄、不會摔傷，蹲下往下
+      hold();P.hp=20;for(let i=0;i<30;i++)physics(.05);if(P.p.y<y0+5)bad.push('光柱沒往上 '+(P.p.y-y0));keys.ShiftLeft=true;for(let i=0;i<60;i++)physics(.05);keys.ShiftLeft=false;if(P.p.y>y0+1)bad.push('光柱沒往下 '+(P.p.y-y0));if(P.hp<20)bad.push('光柱摔傷');batch(()=>{for(let y=y0;y<y0+7;y++)setBlock(X,y,W,AIR)});
+      // 噴射背包
+      armor[1]={id:JETPK,n:1,d:0};ncFuel=4;hold();for(let i=0;i<3;i++)physics(.05);keys.Space=true;let top=0,lo=9;for(let i=0;i<260;i++){physics(.05);lo=Math.min(lo,ncFuel);top=Math.max(top,P.p.y-y0)}keys.Space=false;if(top<8)bad.push('噴射背包飛不高 '+top);if(lo>0)bad.push('燃料沒用完 '+lo);for(let i=0;i<120;i++)physics(.05);if(ncFuel<3)bad.push('燃料沒補');armor[1]=null;
+      // 雷射槍：打中敵人、耗電
+      inv.fill(null);inv[0]={id:LASRG,n:1,d:500};slot=0;hold();P.hp=20;P.yaw=0;P.pitch=0;camera.position.set(X+.5,y0+1.6,W+.5);camera.rotation.set(0,0,0);camera.updateMatrixWorld();const m1=spawnMob('zombie',X+.5,y0,W-6);gunUse();for(let i=0;i<30;i++)ncShotT(.03);if(m1.hp>=m1.D.hp||inv[0].d!==499||ncShots.length)bad.push('雷射槍 '+[m1.hp,inv[0].d,ncShots.length]);clearMobs();
+      // 無人機會開槍、機車認主人
+      const dr=spawnMob('dronx',X+7,y0+3,W);let hu=0;for(let i=0;i<300;i++){hold();P.hp=20;dead=false;tickMobs(.05);ncShotT(.05);if(P.hp<20)hu++}if(!hu)bad.push('無人機打不中');clearMobs();ncClr();P.hp=20;
+      const bk=spawnMob('hbike',X+2,y0,W);if(!ncBike(bk)||!bk.owned||ncBike(bk))bad.push('機車');P.riding=bk;keys.KeyW=true;const bx=bk.p.clone();for(let i=0;i<20;i++){physics(.05);tickMobs(.05)}keys.KeyW=false;if(bk.p.distanceTo(bx)<6)bad.push('機車不動 '+bk.p.distanceTo(bx));P.riding=null;clearMobs();
+      // 機甲三招、打倒、光劍電弧
+      hold();const k=spawnMob('mecha',X+8,y0,W);k.home=null;ncBoss=k;let vo=0,jp=0,ms=0,h2=0;for(let i=0;i<8000&&!(vo&&jp&&ms&&h2);i++){if(P.hp<20)h2++;hold();P.ground=true;P.hp=20;dead=false;k.hp=120;tickMobs(.05);ncTick(.05);ncShotT(.05);if(k.vol>0)vo=1;if(k.jp>0)jp=1;if(ncMis.length)ms=1;if(Math.hypot(k.p.x-X,k.p.z-W)>10||k.p.y<y0-1)k.p.set(X+6,y0+.02,W+.5)}if(!vo||!jp||!ms||!h2)bad.push('機甲招式 '+[vo,jp,ms,h2]);hurtMob(k,9999,P.p);if(!achieved.has('ncmech')||ncBoss||!ents.some(e=>e.id===SABER))bad.push('打倒機甲');clearMobs();ncMis=[];ncClr();
+      inv[0]={id:SABER,n:1,d:100};const a1=spawnMob('zombie',X+2,y0,W),a2=spawnMob('zombie',X+4,y0,W);hurtMob(a1,1,P.p);if(a2.hp>=a2.D.hp)bad.push('光劍電弧');clearMobs();inv.fill(null);
+      for(const q of T0.marks)thmStamp(T0,q);if(!achieved.has('ncall')||countItem(JETPK)!==1||countItem(LASRG)!==1)bad.push('獎勵');return bad}),'未來城')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

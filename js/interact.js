@@ -162,6 +162,9 @@ function useAction(){
   if(s&&s.id===MSEED){if(h)plantMoon(h);return}
   if(s&&s.id===THBK){useAlbum();return}
   if(s&&s.id===GUMI){gumUse();return}
+  if(s&&s.id===LASRG){gunUse();return}
+  if(s&&s.id===CARPT){rugUse();return}
+  if(s&&s.id===BOOMR){boomUse();return}
   if(!s&&h&&cdBite(h))return;
   if(s&&s.id===RKEY){useRealmKey();return}
   if(s&&s.id===MANASHARD){useManaShard();return}

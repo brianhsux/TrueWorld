@@ -1,6 +1,6 @@
 'use strict';
 /* 材質圖集、物品像素圖、圖示（全部程式繪製） */
-const AW=16,AH=32,atlas=document.createElement('canvas');atlas.width=AW*16;atlas.height=AH*16;
+const AW=16,AH=64,atlas=document.createElement('canvas');atlas.width=AW*16;atlas.height=AH*16;
 const actx=atlas.getContext('2d');
 function tile(i,fn){const r=rng(i*7919+3),img=actx.createImageData(16,16);
   for(let y=0;y<16;y++)for(let x=0;x<16;x++){const c=fn(x,y,r),o=(x+y*16)*4;img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=c.length>3?c[3]:255}
@@ -388,6 +388,12 @@ tile(498,(x,y,r)=>{const e=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));if(e>6.5||x
 tile(499,(x,y,r)=>{const k=(r()*26|0)-13;return r()<.1?[150+k,118+k,58]:[104+k,96+k,62+(k>>1)]});
 tile(500,(x,y,r)=>{const k=(r()*20|0)-10;return y<3+((x*7)%3)?[104+k,96+k,62+(k>>1)]:[122+k,86+k,58+k]});
 tile(501,(x,y,r)=>{const k=(r()*22|0)-11,s=x%4;if(s===0)return[70+k,84+k,34];if((x*3+y*5)%23<2)return[240,200,70];return s===1?[166+k,158+k,70]:[128+k,134+k,52]});
+tile(502,(x,y,r)=>{const k=(r()*20|0)-10,s=r()<.06?-22:0;return[108+k+s,184+k+s,160+k+s]});
+tile(503,(x,y,r)=>{const k=(r()*16|0)-8,b=Math.sin(y*.8+Math.sin(x*.4)*1.2)*16|0;return[206+k+b,122+k+b,88+k+(b>>1)]});
+[[255,79,160],[64,232,255],[255,224,80],[96,255,144]].forEach((c,k)=>tile(504+k,(x,y,r)=>{const e=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));return e>7?c.map(v=>v*.55|0):e>3.6&&e<5.2?[255,255,255]:c.map(v=>Math.min(255,v+20))}));
+tile(508,(x,y,r)=>{const X=x%8,Y=y%8,q=((x>>3)*5+(y>>3)*3);if(X===0||Y===0||X===7||Y===7)return[30,30,46];return q%4===0?[34,46,78]:q%4===3?[120,210,236]:[255,226,150]});
+tile(509,(x,y,r)=>{const s=(x*7+3)%16,o=(y+s*3)%16;return o<7&&x%3!==1?[96,232,255]:x%5===2&&(y+x)%4===0?[220,250,255]:[0,0,0,0]});
+tile(510,(x,y,r)=>{const k=(r()*8|0)-4;if(x===0||y===0)return[96+k,102+k,124+k];if(x===15||y===15)return[52,56,72];if((x===3||x===12)&&(y===3||y===12))return[132,138,160];return[74+k,78+k,98+k]});
 tile(426,(x,y,r)=>{if((x<2||x>13)&&y>1)return x===1||x===14?[232,98,58]:[190,70,40];if(y===3||y===9)return[250,244,230];if(y>3&&y<9)return x%2?[0,0,0,0]:[226,232,238];const d=Math.hypot(x-7.5,y-12);if(d<3.4)return x<6?[255,220,70]:x<9?[250,250,244]:[60,132,226];return[0,0,0,0]});
 tile(425,(x,y,r)=>{const d=Math.abs(x-7.5),e=(y-2)*.62;if(y<2||y>14||d>e+.4)return y===1&&x>6&&x<9?[122,90,58]:[0,0,0,0];if(y===14&&d>e-1)return[240,232,212];if(d<(y-5)*.34)return d<1?[64,40,30]:[96,58,38];return d>e-1.1?[246,168,92]:J([232,138,52],r,.05)});
 tile(424,(x,y,r)=>{const d=Math.hypot(x-7.5,y-7.5);return d<2.6?[255,206,58]:d<5?J([244,240,228],r,.03):d<7.4?J([216,64,46],r,.04):J([240,236,224],r,.03)});
@@ -654,6 +660,12 @@ function itemArt(id){
     case'reapr':for(let i=0;i<13;i++){px(3+i*.7|0,15-i,[74,56,70]);px(4+i*.7|0,15-i,[104,82,96])}for(let X=0;X<13;X++){const y=1+Math.round((12-X)**2/26);for(let j=0;j<(X<3?1:3);j++)px(X,y+j,j===2?[236,240,250]:[150,150,176])}break;
     case'ccorn':for(const[a,b]of[[1,1],[7,5]])for(let y=0;y<9;y++){const w=y<8?y*.45:2.6;for(let X=-4;X<=4;X++)if(Math.abs(X)<=w)px(a+4+X,b+y,y<3?[255,250,240]:y<6?[250,150,40]:[252,214,64])}break;
     case'gclok':for(let y=1;y<15;y++)for(let X=1;X<15;X++){const w=y<4?2.4:3+y*.27;if(Math.abs(X-7.5)<w&&!(y===14&&X%3===0))px(X,y,Math.abs(X-7.5)>w-1?[168,178,206]:X<7?[242,246,255]:[216,224,242])}for(const[a,b]of[[6,5],[9,5],[6,6],[9,6]])px(a,b,[50,40,74]);break;
+    case'carpt':for(let i=0;i<13;i++)for(let j=0;j<8;j++){const X=1+i,y=4+j+Math.round(Math.sin(i*.6)*1.4);px(X,y,j===0||j===7?[240,192,64]:i===0||i===12?[250,220,120]:(i+j)%5===2?[60,100,190]:[190,36,66])}break;
+    case'boomr':for(let i=0;i<11;i++)for(let j=0;j<3;j++){const c=i>8?[244,232,204]:j===2?[128,72,32]:[190,116,56];px(2+j,3+i,c);px(3+i,2+j,c)}break;
+    case'khop':for(let i=0;i<5;i++){px(2+i,14-i,[70,60,90]);px(3+i,14-i,[40,80,170])}for(let i=0;i<20;i++){const a=i/19*3.1-2.5,X=9.5+Math.cos(a)*4.6,y=6+Math.sin(a)*4.6;px(X|0,y|0,[250,214,96]);px((X|0)+1,y|0,[214,166,48])}for(let i=0;i<3;i++)px(6+i,10-i,[240,192,64]);break;
+    case'lasrg':for(let X=2;X<14;X++)for(let y=5;y<9;y++)px(X,y,y===5?[190,198,220]:y===8?[70,74,96]:X>9?[64,232,255]:[120,128,152]);for(let y=9;y<14;y++)for(let X=3;X<6;X++)px(X+(y>11?-1:0),y,[56,58,78]);px(7,9,[56,58,78]);px(7,10,[56,58,78]);px(14,6,[200,255,255]);px(14,7,[200,255,255]);for(let X=5;X<9;X++)px(X,4,[255,79,160]);break;
+    case'saber':for(let i=0;i<10;i++){px(5+i,10-i,[230,255,234]);px(4+i,10-i,[96,255,144]);px(5+i,11-i,[96,255,144])}for(let i=0;i<4;i++){px(1+i,14-i,[150,156,178]);px(2+i,14-i,[80,84,106])}px(3,12,[255,79,79]);break;
+    case'jetpk':for(const s of[2,9])for(let y=2;y<12;y++)for(let X=0;X<5;X++)px(s+X,y,y<4?[216,60,80]:X===0?[196,204,224]:X===4?[90,96,120]:[146,154,178]);for(let X=7;X<9;X++)for(let y=5;y<9;y++)px(X,y,[70,74,96]);for(const s of[3,10])for(let y=12;y<16;y++)for(let X=(y>13?1:0);X<(y>13?2:3);X++)px(s+X,y,y<14?[255,220,90]:[255,130,40]);break;
     case'kheart':for(let y=2;y<=13;y++)for(let X=2;X<=13;X++){const a=(X-7.5)/5.6,b=(8.4-y)/5.6,k=a*a+b*b-.75;if(k*k*k-a*a*b*b*b>0)continue;px(X,y,X+y<11?[255,160,196]:X+y>18?[110,30,70]:[206,70,122])}px(5,5,[255,226,238]);px(9,8,[90,230,220]);px(8,10,[90,230,220]);px(10,6,[90,230,220]);break;
     case'spear':line(1,14,10,5,HL);line(2,14,10,6,HD);line(9,3,12,6,md);line(10,3,13,6,md);for(const[a,b]of[[11,4],[12,3],[13,2],[12,4],[11,3],[13,3],[12,2],[14,1]])px(a,b,a+b<15?ml:m);px(8,8,[190,60,50]);px(7,8,[190,60,50]);px(8,9,[150,40,34]);break;
     case'dagger':line(7,8,12,3,m);line(8,8,12,4,md);line(7,7,11,3,ml);px(13,2,ml);line(4,8,8,12,[196,154,70]);line(5,8,8,11,[236,200,110]);line(3,13,5,11,HD);line(3,12,5,10,HL);px(2,14,[196,154,70]);break;
