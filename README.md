@@ -46,4 +46,4 @@ node test/run.mjs
 
 - 鐵力士山與少女峰的地形：瑞士聯邦地形測量局 swisstopo 公開高程資料。
 - 玉山的地形：Terrain Tiles（AWS Open Data，底圖為 NASA SRTM）。
-- 玉山的步道路線，以及台灣、德國部分建築的輪廓：© OpenStreetMap contributors（ODbL），https://www.openstreetmap.org/copyright
+- 玉山的步道路線，以及台灣、德國、中美洲與加勒比海部分建築的輪廓：© OpenStreetMap contributors（ODbL），https://www.openstreetmap.org/copyright
