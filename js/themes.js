@@ -6,13 +6,17 @@
    地標 {k,n,h 提示,u,w,r 半徑,g 地面高度,build(p) 蓋法（座標相對地標中心、y=0 是地面）,a 前往時站的位置,s 走到多近算到過}
    ST.thm={主題:{地標:1}}，ST.thf 是進去之前站的位置 */
 const THM=[],THX=-60000,THZ=i=>-12000-i*4000,thmKeys=new Map();let thmPend=null,thmDone='',thmT=0,thmWarn=0;
-const thmIdx=(x,z)=>x<=-40000&&z<=-10000?Math.round((-z-12000)/4000):-1,thmAt=(x=P.p.x,z=P.p.z)=>THM[thmIdx(x,z)]||null;
-function thmAdd(T){T.i=THM.length;T.Z=THZ(T.i);T.B=new Map();T.marks=T.marks||[];T.all=[...T.marks];if(T.fr!==0){const f=T.fr||[T.sp[0]+5,T.sp[1]+1];T.all.push({k:'_f',u:f[0],w:f[1],r:4,g:T.fg||T.G,build:p=>{p.box(-3,1,-2,3,6,3,AIR);thmFrame(p,0,1,0,T.fb||BXCO+6)}})}for(const m of T.all){m.T=T;m.done=0}THM.push(T);return T}
+const thmIdx=(x,z)=>x<=-40000&&z<=-10000?Math.round((-z-12000)/4000):-1,thmAt=(x=P.p.x,z=P.p.z)=>thmSl.get(thmIdx(x,z))||null;
+/* 真實比例世界的固定位置：玩家蓋的東西記在世界座標上，號碼上線後不能改 */
+const thmSl=new Map(),THSLOT={paris1:20,versailles1:21,london1:22,stonehenge1:23,rome1:24,greece1:25,taipei1:26,formosa1:27,usa1:28,latin1:29,egypt1:30,taj1:31,china1:32,seasia1:33,germany1:34,iberia1:35,sydney1:36,pacific1:37};
+function thmAdd(T){T.i=THM.length;T.sl=THSLOT[T.k]??T.i;thmSl.set(T.sl,T);T.Z=THZ(T.sl);T.B=new Map();T.marks=T.marks||[];T.all=[...T.marks];if(T.fr!==0){const f=T.fr||[T.sp[0]+5,T.sp[1]+1];T.all.push({k:'_f',u:f[0],w:f[1],r:4,g:T.fg||T.G,build:p=>{p.box(-3,1,-2,3,6,3,AIR);thmFrame(p,0,1,0,T.fb||BXCO+6)}})}for(const m of T.all){m.T=T;m.done=0}THM.push(T);return T}
 const thmGot=T=>(ST.thm&&ST.thm[T.k])||{},thmCount=T=>{const g=thmGot(T);return T.marks.reduce((n,m)=>n+(g[m.k]?1:0),0)};
+/* 這個區塊有多高：主題可以用 H 指定（最高 HX） */
+const thmH=(cx,cz)=>{const T=thmAt(cx*CS+8,cz*CS+8);return T&&T.H||H};
 /* 地標只蓋一次，按區塊分好；之後區塊生成時直接抄 */
 const thmG=(T,m)=>m.g==null?T.G:m.g;
-function thmBuild(T,m){m.done=1;const G=thmG(T,m),mid=T.B;
-  const p=(u,y,w,b,me)=>{const x=THX+m.u+Math.round(u),z=T.Z+m.w+Math.round(w),Y=G+Math.round(y);if(Y<1||Y>=H)return;const k=K(x>>4,z>>4);let L=mid.get(k);if(!L)mid.set(k,L=new Map());L.set((x&15)+(z&15)*CS+Y*CSCS,me==null?b:[b,me])};
+function thmBuild(T,m){m.done=1;const G=thmG(T,m),mid=T.B,TH=T.H||H;let ck=NaN,cj=NaN,L=null;
+  const p=(u,y,w,b,me)=>{const x=THX+m.u+Math.round(u),z=T.Z+m.w+Math.round(w),Y=G+Math.round(y);if(Y<1||Y>=TH)return;const a=x>>4,c=z>>4;if(a!==ck||c!==cj){ck=a;cj=c;const k=K(a,c);L=mid.get(k);if(!L)mid.set(k,L={s:[],m:new Map()})}const q=Y>>4,S=L.s[q]||(L.s[q]=new Uint16Array(4096).fill(65535)),i=(x&15)+(z&15)*CS;S[i+(Y&15)*CSCS]=b;if(me!=null)L.m.set(i+Y*CSCS,me);else if(L.m.size)L.m.delete(i+Y*CSCS)};
   p.box=(a,b,c,d,e,f,k)=>{for(let y=b;y<=e;y++)for(let w=c;w<=f;w++)for(let u=a;u<=d;u++)p(u,y,w,k)};
   // 空心的牆：四面有牆、中間清空
   p.room=(a,b,c,d,e,f,k)=>{for(let y=b;y<=e;y++)for(let w=c;w<=f;w++)for(let u=a;u<=d;u++)p(u,y,w,u===a||u===d||w===c||w===f?(typeof k==='function'?k(u,y,w):k):AIR)};
@@ -24,16 +28,16 @@ function thmBuild(T,m){m.done=1;const G=thmG(T,m),mid=T.B;
 const thmR=m=>(m.br||m.r)+4;
 function thmFill(ch){const X0=ch.cx*CS,Z0=ch.cz*CS,T=thmAt(X0+8,Z0+8);if(!T)return;const d=ch.data,u0=X0-THX,w0=Z0-T.Z;
   if(Math.hypot(Math.max(0,Math.abs(u0+8)-8),Math.max(0,Math.abs(w0+8)-8))>T.R+130)return;
-  for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){const o=x+z*CS;T.col(u0+x,w0+z,(y,b)=>{if(y>0&&y<H)d[o+y*CSCS]=b})}
-  const put=(u,y,w,b,f)=>{const x=u-u0,z=w-w0;if(x<0||z<0||x>=CS||z>=CS||y<1||y>=H)return;const i=x+z*CS+y*CSCS;if(f||d[i]===AIR)d[i]=b};
+  for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){const o=x+z*CS;T.col(u0+x,w0+z,(y,b)=>{if(y>0&&y<ch.H)d[o+y*CSCS]=b})}
+  const put=(u,y,w,b,f)=>{const x=u-u0,z=w-w0;if(x<0||z<0||x>=CS||z>=CS||y<1||y>=ch.H)return;const i=x+z*CS+y*CSCS;if(f||d[i]===AIR)d[i]=b};
   const Q=T.pad==null?4:T.pad;if(T.trees)for(let w=w0-Q;w<w0+CS+Q;w++)for(let u=u0-Q;u<u0+CS+Q;u++)T.trees(u,w,put);
   for(const m of T.all)if(!m.done&&m.build){const r=thmR(m)+(m.br?0:12);if(m.u+r>=u0&&m.u-r<=u0+CS&&m.w+r>=w0&&m.w-r<=w0+CS)thmBuild(T,m)}
-  const L=T.B.get(K(ch.cx,ch.cz));if(L)for(const[i,v]of L){if(typeof v==='number'){d[i]=v;continue}d[i]=v[0];const k=MK(X0+i%CS,i/CSCS|0,Z0+(i/CS|0)%CS);if(!meta.has(k))meta.set(k,v[1])}}
+  const L=T.B.get(K(ch.cx,ch.cz));if(L){L.s.forEach((S,q)=>{const o=q*4096;for(let i=0;i<4096;i++)if(S[i]!==65535)d[o+i]=S[i]});for(const[i,v]of L.m){const k=MK(X0+i%CS,i/CSCS|0,Z0+(i/CS|0)%CS);if(!meta.has(k))meta.set(k,v)}}}
 /* 地標附近的地面整平：回傳混合後的高度 */
 function thmFlat(T,u,w,h,ex=16){for(const m of T.all)if(!m.nf&&Math.hypot(u-m.u,w-m.w)<=m.r)return thmG(T,m);for(const m of T.all){if(m.nf)continue;const d=Math.hypot(u-m.u,w-m.w),r=m.r;if(d>r+ex)continue;const G=thmG(T,m),k=d<=r?1:sm(0,1,1-(d-r)/ex);h=h+(G-h)*k}return h}
 const thmNear=(T,u,w,e=2)=>T.all.some(m=>Math.hypot(u-m.u,w-m.w)<=m.r+e);
 /* 進出 */
-function thmMove(x,y,z,yaw,pitch,msg){for(const m of[...mobs])if(!m.tame&&!m.owned&&!m.label&&!m.D.free)removeMob(m);clearArrows();thmPend={x,y,z,yaw,pitch,msg};P.p.set(x,y==null?H-4:y,z);P.v.set(0,0,0);P.fallY=null;P.fire=0;P.gliding=false;ready=false;tkey='';snd('portal')}
+function thmMove(x,y,z,yaw,pitch,msg){for(const m of[...mobs])if(!m.tame&&!m.owned&&!m.label&&!m.D.free)removeMob(m);clearArrows();thmPend={x,y,z,yaw,pitch,msg};P.p.set(x,y==null?thmH(Math.floor(x)>>4,Math.floor(z)>>4)-4:y,z);P.v.set(0,0,0);P.fallY=null;P.fire=0;P.gliding=false;ready=false;tkey='';snd('portal')}
 function thmCan(){if(P.riding){toast('先從坐騎下來，才能走進畫裡');return false}if(dead||thmPend||typeof tower!=='undefined'&&(tower||towerPend)||inTower())return false;return true}
 function thmEnter(i,mk){const T=THM[i];if(!T||!thmCan())return;const cur=thmAt();if(!cur){ST.thf=[P.p.x,P.p.y,P.p.z];dirtySave=true}
   for(let q=0;q<20;q++)glowBurst(P.p.x,P.p.y+q*.1,P.p.z,[0xffd070,0xff90b0,0x80d8ff][q%3],3,1.2);
@@ -41,7 +45,7 @@ function thmEnter(i,mk){const T=THM[i];if(!T||!thmCan())return;const cur=thmAt()
 function thmLeave(){if(!thmAt()||!thmCan())return;const f=ST.thf&&!thmAt(ST.thf[0],ST.thf[2])?ST.thf:null;for(let q=0;q<12;q++)glowBurst(P.p.x,P.p.y+q*.15,P.p.z,0xffe0a0,3,1.2);
   if(f)thmMove(f[0],f[1],f[2],null,null,'從畫裡走出來了');else thmMove(P.spawn[0]+.5,null,P.spawn[2]+.5,null,null,'從畫裡走出來了')}
 function thmArrive(){const q=thmPend;thmPend=null;const X=Math.floor(q.x),Z=Math.floor(q.z);let y=q.y;const free=Y=>!SOLID[getBlock(X,Math.floor(Y),Z)]&&!SOLID[getBlock(X,Math.floor(Y)+1,Z)];
-  if(y==null||!free(y+.02)){y=H-2;while(y>1&&!SOLID[getBlock(X,y-1,Z)])y--;y+=.01}
+  if(y==null||!free(y+.02)){y=thmH(X>>4,Z>>4)-2;while(y>1&&!SOLID[getBlock(X,y-1,Z)])y--;y+=.01}
   P.p.set(q.x,y,q.z);P.v.set(0,0,0);P.fallY=null;P.portalCD=3;if(q.yaw!=null){P.yaw=q.yaw;P.pitch=q.pitch}for(const m of mobs)if(m.tame&&!m.sit)m.p.set(q.x,y+.1,q.z+1);
   const T=thmAt();if(T){achieve('thmin');if(T.enter)T.enter()}toast(q.msg,!!T)}
 /* 到過的地標蓋章 */
@@ -51,7 +55,7 @@ function thmStamp(T,m){const V=ST.thm||(ST.thm={}),g=V[T.k]||(V[T.k]={});if(g[m.
 function thmGive(id,n){const s=mkStack(id,1),r=addItem(id,n,s.d);if(r>0)spawnItem(id,r,P.p.x,P.p.y+1,P.p.z)}
 function tickThemes(dt){if(thmPend){if(ready)thmArrive();return}const T=thmAt();if(!T){thmDay=0;return}
   const u=P.p.x-THX,w=P.p.z-T.Z,r=Math.hypot(u,w);if(r>T.R){const k=(T.R-.2)/r;P.p.x=THX+u*k;P.p.z=T.Z+w*k;if(performance.now()-thmWarn>6000){thmWarn=performance.now();toast('再過去就是畫框了')}}
-  if(T.fall&&P.p.y<T.fall&&!dead&&!P.fly){const s=T.safe||T.sp;P.p.set(THX+s[0]+.5,s.y||H-4,T.Z+s[1]+.5);P.v.set(0,0,0);P.fallY=null}
+  if(T.fall&&P.p.y<T.fall&&!dead&&!P.fly){const s=T.safe||T.sp;P.p.set(THX+s[0]+.5,s.y||(T.H||H)-4,T.Z+s[1]+.5);P.v.set(0,0,0);P.fallY=null}
   if(T.tick)T.tick(dt,u,w);if((thmT-=dt)>0)return;thmT=.4;if(dead)return;const g=thmGot(T);
   for(const m of T.marks)if(!g[m.k]&&Math.hypot(u-m.u,w-m.w)<(m.s||m.r)&&(m.y==null||P.p.y>=thmG(T,m)+m.y)&&(m.yb==null||P.p.y<=thmG(T,m)+m.yb)){thmStamp(T,m);break}}
 /* 目前踩在哪個地標：給畫面上的地名用 */

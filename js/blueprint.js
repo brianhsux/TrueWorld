@@ -24,7 +24,7 @@ const bpAt=(o,c)=>[o.x+o.r[0]*c[0]+o.f[0]*c[2],o.y+c[1],o.z+o.r[1]*c[0]+o.f[1]*c
 const bpFace=o=>o.f[1]===-1?0:o.f[0]===1?1:o.f[1]===1?2:3;
 const bpSide=(o,s)=>{const v=s==='f'?[-o.f[0],-o.f[1]]:s==='b'?o.f:s==='r'?o.r:[-o.r[0],-o.r[1]];return v[1]===-1?0:v[0]===1?1:v[1]===1?2:3};
 /* 不能蓋的原因；可以蓋就回傳空字串 */
-function bpWhy(o,D){for(const c of D.c){const[x,y,z]=bpAt(o,c);if(y<2||y>=H)return'太高或太低了';if(!loadedAt(x,z))return'那邊還沒載入，走近一點';const b=getBlock(x,y,z);
+function bpWhy(o,D){for(const c of D.c){const[x,y,z]=bpAt(o,c);if(y<2||y>=thmH(x>>4,z>>4))return'太高或太低了';if(!loadedAt(x,z))return'那邊還沒載入，走近一點';const b=getBlock(x,y,z);
     if(b!==AIR){const e=edits.get(K(x>>4,z>>4)),mine=e&&e.has((x&15)+(z&15)*CS+y*CSCS);if(mine?!(BPSOFT.has(b)||isPlant(b)&&!isCrop(b)&&b!==TORCH):!(BPNAT.has(b)||isPlant(b)&&b!==TORCH))return'範圍裡有別的建築或物品'}
     if((SOLID[c[3]]||c[3]===DOOR)&&x+1>P.p.x-.35&&x<P.p.x+.35&&z+1>P.p.z-.35&&z<P.p.z+.35&&y+1>P.p.y+.01&&y<P.p.y+1.8)return'你站在範圍裡，退後一點';
     if(decor.some(d=>d.x===x&&d.y===y&&d.z===z))return'範圍裡有裝飾品'}return''}

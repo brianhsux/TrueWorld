@@ -33,8 +33,8 @@ function cave(x,y,z,h){
 
 const chunks=new Map(),edits=new Map();
 function gen(cx,cz){
-  const ch={cx,cz,data:new Uint16Array(VOL),hmap:new Uint8Array(CSCS),srcs:new Set(),m:null,wm:null,dirty:true};
-  const d=ch.data,X0=cx*CS,Z0=cz*CS;
+  const ch={cx,cz,H:thmH(cx,cz),top:0,data:null,hmap:new Uint16Array(CSCS),srcs:new Set(),m:null,wm:null,dirty:true};
+  const d=ch.data=new Uint16Array(CSCS*ch.H),X0=cx*CS,Z0=cz*CS;
   if(inVoid(X0))voidFill(ch);else if(inMagic(X0))magicFill(ch);else if(inNether(X0)){netherFill(ch);netherDress(ch);fortress(ch)}else if(ST.wt===2)skwFill(ch);else{
   for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){
     const wx=X0+x,wz=Z0+z,c=column(wx,wz),h=c.h;let top=GRASS,fill=DIRT;
@@ -124,8 +124,8 @@ function gen(cx,cz){
   }
   geode(ch);dungeon(ch);village(ch);treasure(ch);temple(ch);stronghold(ch);shipwreck(ch);mineshaft(ch);skyIsland(ch);oceanRuin(ch);hotSpring(ch);treehouse(ch);igloo(ch);outpost(ch);sussand(ch);lushCave(ch);caveDress(ch);krakenGen(ch);volcano(ch);shroomIsle(ch);lighthouse(ch);witchHut(ch);windmill(ch);statue(ch);quicksand(ch);geyserGen(ch);arcRuin(ch);trialRoom(ch);mazeGen(ch);pzlGen(ch);frcGen(ch);qzlGen(ch)}
   const e=edits.get(K(cx,cz));if(e)for(const[i,b]of e)d[i]=b;
-  for(let i=0;i<VOL;i++)if(LIGHT[d[i]])ch.srcs.add(i);
-  for(let i=0;i<CSCS;i++){let hh=0;for(let y=H-1;y>=0;y--)if(!TRANSP[d[i+y*CSCS]]){hh=y+1;break}ch.hmap[i]=hh}
+  for(let i=0;i<d.length;i++)if(d[i]){ch.top=i;if(LIGHT[d[i]])ch.srcs.add(i)}ch.top=ch.top/CSCS|0;
+  for(let i=0;i<CSCS;i++){let hh=0;for(let y=ch.top;y>=0;y--)if(!TRANSP[d[i+y*CSCS]]){hh=y+1;break}ch.hmap[i]=hh}
   chunks.set(K(cx,cz),ch);return ch}
 /* 地下遺跡：鵝卵石小房間，中間有怪物生成籠，牆邊放寶箱 */
 const lootKeys=new Set();
@@ -146,7 +146,7 @@ function dungeon(ch){
 /* 第一次打開遺跡寶箱時放進戰利品 */
 const LOOT=[[MAP,1,1,.3],[DISC0,1,1,.15],[DISC0+1,1,1,.15],[BREAD,1,3,.5],[IINGOT,1,4,.55],[GINGOT,1,3,.3],[DIAMOND,1,2,.15],[ARROW,4,12,.4],[STRING,1,4,.4],[COALI,2,8,.5],[BUCKET,1,1,.25],[APPLE,1,3,.35],[CARROT,1,4,.3],[POTATO,1,4,.3],[WHEATI,1,4,.3],[SEEDS,2,5,.3],[ROTTEN,1,4,.4],[OBSIDIAN,1,3,.12]];
 function fillLoot(c){for(const[id,a,b,p]of LOOT)if(Math.random()<p){let i;do i=Math.random()*27|0;while(c.s[i]);c.s[i]={id,n:a+Math.floor(Math.random()*(b-a+1))}}}
-function getBlock(x,y,z){if(y<0)return BEDROCK;if(y>=H)return AIR;const ch=chunks.get(K(x>>4,z>>4));return ch?ch.data[(x&15)+(z&15)*CS+y*CSCS]:AIR}
+function getBlock(x,y,z){if(y<0)return BEDROCK;if(y>=HX)return AIR;const ch=chunks.get(K(x>>4,z>>4));return ch&&y<ch.H?ch.data[(x&15)+(z&15)*CS+y*CSCS]:AIR}
 /* 方塊附加資料（例如熔爐朝向），鍵為世界座標 */
 const meta=new Map();
 const MK=(x,y,z)=>x+','+y+','+z;
@@ -174,11 +174,11 @@ function collideMove(p,hw,h,a,d,onGround){
   else p.z=d>0?best-hw-1e-3:best+hw+1e-3;
   return true}
 function setBlock(x,y,z,b){
-  if(y<1||y>=H)return false;const cx=x>>4,cz=z>>4,ch=chunks.get(K(cx,cz));if(!ch)return false;
+  if(y<1||y>=HX)return false;const cx=x>>4,cz=z>>4,ch=chunks.get(K(cx,cz));if(!ch||y>=ch.H)return false;
   const lx=x&15,lz=z&15,i=lx+lz*CS+y*CSCS,old=ch.data[i];ch.data[i]=b;if(typeof obsNotify==='function')obsNotify(x,y,z);
   let e=edits.get(K(cx,cz));if(!e)edits.set(K(cx,cz),e=new Map());e.set(i,b);
   if(LIGHT[b])ch.srcs.add(i);else ch.srcs.delete(i);
-  let hh=0;for(let yy=H-1;yy>=0;yy--)if(!TRANSP[ch.data[lx+lz*CS+yy*CSCS]]){hh=yy+1;break}const h0=ch.hmap[lx+lz*CS];ch.hmap[lx+lz*CS]=hh;
+  if(b&&y>ch.top)ch.top=y;let hh=0;for(let yy=ch.top;yy>=0;yy--)if(!TRANSP[ch.data[lx+lz*CS+yy*CSCS]]){hh=yy+1;break}const h0=ch.hmap[lx+lz*CS];ch.hmap[lx+lz*CS]=hh;
   // 光每走一格少一級：算出這一格最多有多亮（wide），鄰近區塊在這個距離內才需要重建
   let wide=Math.max(LIGHT[b],LIGHT[old]);
   if(!!TRANSP[b]!==!!TRANSP[old]||wide)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const c=chunks.get(K(cx+dx,cz+dz));if(!c||!c.srcs.size)continue;
@@ -223,13 +223,13 @@ const matW=new THREE.MeshLambertMaterial({map:tex,vertexColors:true,transparent:
 
 /* 方塊光：在區塊周圍 14 格範圍內做廣度優先擴散 */
 const LFALL=[];for(let l=0;l<=15;l++)LFALL[l]=l?Math.pow(.78,14-l):0;
-const LM=14,RW=CS+2*LM,lbuf=new Uint8Array(RW*RW*H),lq=new Int32Array(RW*RW*H);
+const LM=14,RW=CS+2*LM,LVOL=[RW*RW*H];let lbuf=new Uint8Array(LVOL[0]),lq=new Int32Array(LVOL[0]);
 function blockLight(ch,ns,g){
-  const X0=ch.cx*CS,Z0=ch.cz*CS;let qh=0,qt=0,any=false;
+  const X0=ch.cx*CS,Z0=ch.cz*CS,H=ch.H;let qh=0,qt=0,any=false;if(RW*RW*H>lbuf.length){lbuf=new Uint8Array(RW*RW*H);lq=new Int32Array(RW*RW*H)}
   for(const n of ns){if(!n||!n.srcs.size)continue;
     for(const i of n.srcs){const lx=i%CS,lz=(i/CS|0)%CS,y=i/CSCS|0,rx=n.cx*CS+lx-X0+LM,rz=n.cz*CS+lz-Z0+LM;
       if(rx<0||rz<0||rx>=RW||rz>=RW)continue;
-      if(!any){lbuf.fill(0);any=true}
+      if(!any){lbuf.fill(0,0,RW*RW*H);any=true}if(y>=H)continue;
       const lv=LIGHT[n.data[i]],k=rx+rz*RW+y*RW*RW;if(lbuf[k]<lv){lbuf[k]=lv;lq[qt++]=k}}}
   if(!any)return null;
   const RR=RW*RW;
@@ -241,9 +241,9 @@ function blockLight(ch,ns,g){
   return(x,y,z)=>y<0||y>=H?0:lbuf[(x+LM)+(z+LM)*RW+y*RR]}
 
 function build(ch){
-  const ns=[];for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)ns.push(chunks.get(K(ch.cx+dx,ch.cz+dz)));
+  const H=ch.H,ns=[];for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)ns.push(chunks.get(K(ch.cx+dx,ch.cz+dz)));
   const loc=(x,z)=>{let i=4;if(x<0){x+=CS;i--}else if(x>=CS){x-=CS;i++}if(z<0){z+=CS;i-=3}else if(z>=CS){z-=CS;i+=3}return[ns[i],x+z*CS]};
-  const g=(x,y,z)=>{if(y<0)return BEDROCK;if(y>=H)return AIR;const[c,i]=loc(x,z);return c?c.data[i+y*CSCS]:AIR};
+  const g=(x,y,z)=>{if(y<0)return BEDROCK;if(y>=H)return AIR;const[c,i]=loc(x,z);return c&&y<c.H?c.data[i+y*CSCS]:AIR};
   const hm=(x,z)=>{const[c,i]=loc(x,z);return c?c.hmap[i]:0};
   const bl=blockLight(ch,ns,g);
   const skyAt=(x,y,z)=>{if(y>=hm(x,z))return 1;
@@ -251,7 +251,7 @@ function build(ch){
     if(y>=hm(x-2,z)||y>=hm(x+2,z)||y>=hm(x,z-2)||y>=hm(x,z+2)||y>=hm(x-1,z-1)||y>=hm(x+1,z+1)||y>=hm(x-1,z+1)||y>=hm(x+1,z-1))return .48;
     return .22};
   const O={p:[],u:[],a:[],s:[],l:[],i:[]},W={p:[],n:[],u:[],c:[],i:[]},d=ch.data,X0=ch.cx*CS,Z0=ch.cz*CS;
-  for(let y=0;y<H;y++)for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){
+  for(let y=0;y<=ch.top;y++)for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){
     const b=d[x+z*CS+y*CSCS];if(!b)continue;
     if(b===TORCH){torchGeo(O,x,y,z);continue}
     const shp=BL[b].shape;if(shp==='rail'){railGeo(O,x,y,z,b,railShape(X0+x,y,Z0+z),skyAt(x,y,z),bl?LFALL[bl(x,y,z)]:0,b===DRAIL&&(meta.get(MK(X0+x,y,Z0+z))|0)&1);continue}

@@ -162,6 +162,11 @@ function useAction(){
   if(s&&s.id===MSEED){if(h)plantMoon(h);return}
   if(s&&s.id===THBK){useAlbum();return}
   if(s&&s.id===GUMI){gumUse();return}
+  if(s&&s.id===RVLVR){rvlUse();return}
+  if(s&&s.id===LASSO){lasUse();return}
+  if(s&&s.id===DYNM){dynUse();return}
+  if(s&&s.id===KATNA){katUse();return}
+  if(s&&s.id===SHURI){shuUse();return}
   if(s&&s.id===LASRG){gunUse();return}
   if(s&&s.id===CARPT){rugUse();return}
   if(s&&s.id===BOOMR){boomUse();return}

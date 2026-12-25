@@ -1,0 +1,53 @@
+/* 排版掃描：在各種手機尺寸打開每個畫面，找出按不到、太小、超出螢幕、互相重疊的東西 */
+export const SIZES=[[673,711],[673,841],[317,700],[841,540],[916,330],[1024,700],[375,812],[320,568],[390,664],[430,932],[812,375],[667,375],[568,320],[812,320],[768,1024],[1024,768],
+  // iPhone 的瀏海與底部橫條：[寬, 高, [上, 右, 下, 左]]。Safari 橫拿、加入主畫面後直拿與橫拿
+  [852,310,[0,59,21,59]],[393,852,[59,0,34,0]],[852,393,[0,59,21,59]]];
+/* 每個畫面怎麼打開。在頁面裡執行 */
+export const SCREENS={
+  play:()=>{},
+  playFull:()=>{inv[0]={id:+Object.keys(SPELLS)[0],n:1};slot=0;refreshHUD();$('#bossbar').hidden=false;P.lvl=128;drawXP()},
+  big:()=>{tcSet({size:1.4});inv[0]={id:+Object.keys(SPELLS)[0],n:1};slot=0;refreshHUD()},
+  lefty:()=>{tcSet({lefty:true});inv[0]={id:+Object.keys(SPELLS)[0],n:1};slot=0;refreshHUD()},
+  ...Object.fromEntries([0,2,4].map(i=>['coach'+i,`coachStart(true);coachShow(${i})`])),
+  creative:()=>{mode='creative';P.fly=true;touchUI();refreshHUD()},
+  wheel:()=>{Object.keys(SPELLS).map(Number).slice(0,9).forEach((id,i)=>inv[i]={id,n:1});refreshHUD();swOpenWheel();swEl.classList.add('tap')},
+  bag:()=>{openInv(2);if(bookOn)$('#bookbtn').click()},bench:()=>{openInv(3);if(bookOn)$('#bookbtn').click()},bagBook:()=>{openInv(2);if(!bookOn)$('#bookbtn').click()},
+  book:()=>{openInv(3);if(!bookOn)$('#bookbtn').click()},
+  bookSel:()=>{inv[0]={id:LOG,n:20};openInv(3);if(!bookOn)$('#bookbtn').click();useRecipe(RECIPES.findIndex(r=>iname(r.out)==='木板'))},
+  bookMany:()=>{openInv(3);if(!bookOn)$('#bookbtn').click();useRecipe(RECIPES.reduce((b,r,i)=>needOf(r).size>needOf(RECIPES[b]).size?i:b,0))},
+  bagCreative:()=>{mode='creative';openInv(2)},
+  chest:()=>openInv(2,null,'1,1,1'),furnace:()=>openInv(2,'2,2,2'),furnaceFull:()=>{[COBBLE,SAND,LOG,COALI,PLANKS,STICK,PORK,FISH,IRON,GOLD,CACTUS].forEach((id,i)=>inv[i]={id,n:20});openInv(2,'2,2,2')},
+  enchant:()=>{P.lvl=30;curEnch=true;enchPos=[P.p.x|0,P.p.y|0,P.p.z|0];openInv(2)},
+  enchantFull:()=>{P.lvl=8;[257,260,263,266].forEach((id,i)=>inv[i]={id,n:1,d:30});curEnch=true;enchPos=[P.p.x|0,P.p.y|0,P.p.z|0];openInv(2);$('#invtitle').textContent='附魔台';eqPut(0)},
+  tradeCan:()=>{inv[0]={id:EMERALD,n:9};const m=spawnMob('villager',P.p.x+2,P.p.y,P.p.z);m.prof=Object.keys(PROF)[1];openTrade(m)},
+  trade:()=>{const m=spawnMob('villager',P.p.x+2,P.p.y,P.p.z);m.prof=Object.keys(PROF)[0];openTrade(m)},
+  cook:()=>{[[TOMATO,5],[EGG,2],[CORN,9],[MILK,1],[BEEF,3]].forEach(([id,n],i)=>inv[i]={id,n});ST.cooked={[D_EGG]:2};openCook()},
+  map:()=>openWorldMap(),photo:()=>openPhoto(),
+  sign:()=>setUI('sign'),name:()=>setUI('name'),letter:()=>{$('#lettertext').textContent='你好，陌生人。\n如果你撿到這封信，代表海流還記得我。';setUI('letter')},
+  death:()=>{$('#deathwhy').textContent='你摔死了。\n東西掉在原地，已插上灰色路標。\n5 分鐘內回去撿，不然會消失。';setUI('death')},win:()=>setUI('win'),
+  menu_backup:()=>{ST.play=1e5;localStorage.removeItem('kssnooze');localStorage.removeItem('ksbackup');setUI('menu');ST.play=0},
+  ...Object.fromEntries(['guide','achv','codex','way','stat','set'].map(k=>['menu_'+k,`setUI('menu');$('#mtabs [data-t=${k}]').click()`]))};
+/* 掃描目前畫面。min：按鈕最小尺寸 */
+export function scan(min){const out=[],W=innerWidth,H=innerHeight,name=e=>e.id?'#'+e.id:e.tagName.toLowerCase()+(e.className&&e.className.split?'.'+e.className.trim().split(/\s+/).join('.'):'')+(e.textContent?'「'+e.textContent.trim().slice(0,8)+'」':'');
+  const vis=e=>{if(!e.getClientRects().length)return false;for(let p=e;p&&p.nodeType===1;p=p.parentElement){const c=getComputedStyle(p);if(c.visibility==='hidden'||c.display==='none'||+c.opacity<.05)return false}return true};
+  // 捲動容器裡看不到的部分不算
+  const clip=e=>{const r=e.getBoundingClientRect();let b={l:r.left,t:r.top,r:r.right,b:r.bottom,scroll:false};for(let p=e.parentElement;p;p=p.parentElement){const c=getComputedStyle(p);if(/auto|scroll|hidden/.test(c.overflowY+c.overflowX)){const q=p.getBoundingClientRect();if(b.l<q.left-1||b.t<q.top-1||b.r>q.right+1||b.b>q.bottom+1)b.scroll=true;b={...b,l:Math.max(b.l,q.left),t:Math.max(b.t,q.top),r:Math.min(b.r,q.right),b:Math.min(b.b,q.bottom)}}}return b};
+  const tap=[...document.querySelectorAll('button,input:not([type=file]),select,textarea,a[href],summary,.cell,.slot,#map,#stick,.swi,.trow,.enop')].filter(e=>vis(e)&&(ui===null||ui==='photo'||!e.closest('#hud,#tc,#hudcards')||e.closest('#wmap,#win')));
+  for(const e of tap){const b=clip(e),w=b.r-b.l,h=b.b-b.t;if(b.scroll&&(w<8||h<8))continue;const r=e.getBoundingClientRect();
+    if(!b.scroll&&(r.left<-1||r.top<-1||r.right>W+1||r.bottom>H+1))out.push(name(e)+' 超出螢幕 '+[r.left,r.top,r.right,r.bottom].map(Math.round));
+    if(b.scroll)continue;
+    const t=document.elementFromPoint((b.l+b.r)/2,(b.t+b.b)/2);if(t&&t!==e&&!e.contains(t)&&!t.contains(e)&&!(e.closest('label')||{contains(){}}).contains(t))out.push(name(e)+' 被 '+name(t)+' 蓋住');
+    const box=e.type==='checkbox'||e.type==='range'?(e.closest('label')||e).getBoundingClientRect():r;
+    if(e.matches('.cell')&&box.width<24)out.push(name(e)+' 格子太小 '+Math.round(box.width));
+    if(!e.matches('.cell,.slot,.swi')&&(box.width<min||box.height<min))out.push(name(e)+' 太小 '+Math.round(box.width)+'×'+Math.round(box.height))}
+  for(const e of tap)if(e.tagName==='BUTTON'&&e.scrollWidth>e.clientWidth+1&&!clip(e).scroll&&parseFloat(getComputedStyle(e).fontSize))out.push(name(e)+' 的字超出按鈕 '+(e.scrollWidth-e.clientWidth));
+  const hud=['#map','#mapxy','#hearts','#food','#mana','#armor','#air','#xp','#xplvl','#spellhud','#bossbar','#cbar','#quest','#starter','#daily','#bar','#stick','#bjump','#bmode','#bfly','#bdown','#bsneak','#bdrop','#binv','#bmenu','#bwand','#boc','#fx','#phtip','#coach','#invtitle','#invinfo'].map(s=>document.querySelector(s)).filter(e=>e&&vis(e)&&e.getBoundingClientRect().width>2);
+  if(ui===null||ui==='photo')for(let i=0;i<hud.length;i++)for(let j=i+1;j<hud.length;j++){const A=hud[i],B=hud[j];if(A.contains(B)||B.contains(A))continue;const a=A.getBoundingClientRect(),b=B.getBoundingClientRect(),x=Math.min(a.right,b.right)-Math.max(a.left,b.left),y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(x>3&&y>3)out.push(name(A)+' 和 '+name(B)+' 重疊 '+Math.round(x)+'×'+Math.round(y))}
+  if(ui===null){const c=document.elementsFromPoint(W/2,H/2).find(e=>e.closest('#coach,#hudcards,#tc button,#bossbar,#bar'));if(c)out.push('準星被 '+name(c)+' 蓋住');const k=document.querySelector('#coach');if(k&&vis(k)){const r=k.getBoundingClientRect();if(r.top<H/2+14&&r.bottom>H/2-14&&r.left<W/2&&r.right>W/2)out.push('準星被教學卡片蓋住')}}
+  if(ui==='inv'){const r=$('#inhot').getBoundingClientRect(),b=$('#inv .board').getBoundingClientRect();if(!r.height||r.bottom>b.bottom+2)out.push('背包的快捷欄要捲動才看得到 '+Math.round(r.bottom-b.bottom))}
+  if(window.__inset){const[it,ir,ib,il]=__inset,bad=e=>{const r=e.getBoundingClientRect(),d=[it-r.top,r.right-(W-ir),r.bottom-(H-ib)-8,il-r.left].map(Math.round),i=d.findIndex(v=>v>2);return i<0?'':['上','右','下','左'][i]+' '+d[i]};
+    for(const e of new Set([...tap.filter(e=>!clip(e).scroll),...(ui===null||ui==='photo'?hud:hud.filter(e=>e.closest('#inv')))])){const b=bad(e);if(b)out.push(name(e)+' 伸進瀏海或底部橫條 '+b)}}
+  const seen=new Set();const tw=document.createTreeWalker(document.body,4);for(let n;n=tw.nextNode();){const e=n.parentElement;if(!n.data.trim()||seen.has(e)||!vis(e))continue;seen.add(e);const f=parseFloat(getComputedStyle(e).fontSize);if(f>0&&f<11)out.push(name(e)+' 字太小 '+f);
+    if(e.scrollWidth>e.clientWidth+2&&e.clientWidth>0&&getComputedStyle(e).overflowX==='hidden'&&getComputedStyle(e).textOverflow!=='ellipsis')out.push(name(e)+' 文字被切掉')}
+  const de=document.documentElement;if(de.scrollWidth>W+1)out.push('整頁可以左右捲動');
+  return[...new Set(out)]}

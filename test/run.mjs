@@ -18,7 +18,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const port=server.address()
 const chrome=[process.env.CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium'].find(p=>p&&existsSync(p));
 if(!chrome){console.error('找不到 Chrome，請用環境變數 CHROME 指定路徑');process.exit(2)}
 const prof=await mkdtemp(join(tmpdir(),'blockwild-test-'));
-const proc=spawn(chrome,['--headless=new','--remote-debugging-port=0','--user-data-dir='+prof,'--no-first-run','--mute-audio','--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-background-timer-throttling','--enable-unsafe-swiftshader','about:blank'],{stdio:['ignore','ignore','pipe']});
+const proc=spawn(chrome,[...(process.getuid&&process.getuid()===0?['--no-sandbox']:[]),'--headless=new','--remote-debugging-port=0','--user-data-dir='+prof,'--no-first-run','--mute-audio','--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-background-timer-throttling','--enable-unsafe-swiftshader','about:blank'],{stdio:['ignore','ignore','pipe']});
 let ws,fails=0,loads=0;
 for(const g of ['SIGINT','SIGTERM'])process.once(g,async()=>{await cleanup();process.exit(130)});
 async function cleanup(){try{ws&&ws.close()}catch{}const gone=proc.exitCode!==null?0:new Promise(r=>proc.once('exit',r));proc.kill();await Promise.race([gone,sleep(5000)]);server.close();server.closeAllConnections();await rm(prof,{recursive:true,force:true,maxRetries:5}).catch(()=>{})}

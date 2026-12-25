@@ -11,7 +11,7 @@ const edDim=()=>edA&&edB?{x0:Math.min(edA[0],edB[0]),x1:Math.max(edA[0],edB[0]),
 const edSize=r=>[r.x1-r.x0+1,r.z1-r.z0+1,r.y1-r.y0+1],edVol=r=>edSize(r).reduce((a,b)=>a*b,1);
 function edEach(r,fn){for(let y=r.y0;y<=r.y1;y++)for(let z=r.z0;z<=r.z1;z++)for(let x=r.x0;x<=r.x1;x++)fn(x,y,z)}
 /* 這個範圍現在能不能動；可以就回傳空字串 */
-function edWhy(r){if(!r)return'先選好兩個角';const s=edSize(r);if(Math.max(...s)>EDLEN)return'一邊最多 '+EDLEN+' 格';if(edVol(r)>EDMAX)return'範圍太大了，最多 '+EDMAX+' 格';if(r.y0<1||r.y1>=H)return'太高或太低了';
+function edWhy(r){if(!r)return'先選好兩個角';const s=edSize(r);if(Math.max(...s)>EDLEN)return'一邊最多 '+EDLEN+' 格';if(edVol(r)>EDMAX)return'範圍太大了，最多 '+EDMAX+' 格';if(r.y0<1||r.y1>=thmH(r.x0>>4,r.z0>>4))return'太高或太低了';
   for(let x=r.x0>>4;x<=r.x1>>4;x++)for(let z=r.z0>>4;z<=r.z1>>4;z++)if(!loadedAt(x*CS,z*CS))return'那邊還沒載入，走近一點';return''}
 /* 不能蓋掉的格子：特殊方塊、裝著東西或還沒打開過的箱子、被範圍切成一半的門、掛著裝飾的格子 */
 function edLocked(x,y,z,b,r,deco){if(EDNEVER.has(b))return true;const k=MK(x,y,z);if(deco.has(k))return true;
@@ -29,7 +29,7 @@ function edPut(n){if(!edQ.length)return;const touched=[];batch(()=>{for(let i=0;
   if(edQ.length)return;const J=edJob;edJob=null;dirtySave=true;snd('place');
   if(J.undoing===1)edRe.push(J.rec);else{edUn.push(J.rec);if(edUn.length>EDUNDO)edUn.shift();if(!J.undoing)edRe=[]}
   // 自己被埋住就往上移到有空間的地方
-  const px=Math.floor(P.p.x),pz=Math.floor(P.p.z);let y=Math.floor(P.p.y+.01);if(SOLID[getBlock(px,y,pz)]||SOLID[getBlock(px,y+1,pz)]){while(y<H&&(SOLID[getBlock(px,y,pz)]||SOLID[getBlock(px,y+1,pz)]))y++;P.p.y=y+.01;P.v.y=0;P.fallY=null}
+  const px=Math.floor(P.p.x),pz=Math.floor(P.p.z);let y=Math.floor(P.p.y+.01);if(SOLID[getBlock(px,y,pz)]||SOLID[getBlock(px,y+1,pz)]){while(y<HX&&(SOLID[getBlock(px,y,pz)]||SOLID[getBlock(px,y+1,pz)]))y++;P.p.y=y+.01;P.v.y=0;P.fallY=null}
   edTell(J.name+'好了，改了 '+J.n+' 格'+(J.kept?'；有 '+J.kept+' 格不能動，留著沒改':''))}
 /* 轉向 90 度（從上面看順時針）：每種方塊記朝向的方式不一樣 */
 const EDFACE={0:4,4:1,1:5,5:0,2:2,3:3},EDSTAIR={0:2,2:1,1:3,3:0};
@@ -61,11 +61,11 @@ function edDo(a){if(edQ.length){edTell('還在做，等一下');return}edMsg='';
   if(a==='swap'&&edFrom==null){edTell('先在「範圍裡有」點一種要換掉的方塊');return}
   const O=EDOPS[a];if(O)edRun(O[0],O[1](r,edBlk),r)}
 /* 往外推或往內縮：上面、下面、四周 */
-function edGrow(d,n){const r=edDim();if(!r)return;if(d==='up')r.y1=Math.max(r.y0,Math.min(H-1,r.y1+n));else if(d==='down')r.y0=Math.min(r.y1,Math.max(1,r.y0-n));else{if(n<0&&(r.x1-r.x0<2||r.z1-r.z0<2))return;r.x0-=n;r.x1+=n;r.z0-=n;r.z1+=n}edA=[r.x0,r.y0,r.z0];edB=[r.x1,r.y1,r.z1];edTag='';edMsg='';renderEd()}
+function edGrow(d,n){const r=edDim();if(!r)return;if(d==='up')r.y1=Math.max(r.y0,Math.min(thmH(Math.floor(P.p.x)>>4,Math.floor(P.p.z)>>4)-1,r.y1+n));else if(d==='down')r.y0=Math.min(r.y1,Math.max(1,r.y0-n));else{if(n<0&&(r.x1-r.x0<2||r.z1-r.z0<2))return;r.x0-=n;r.x1+=n;r.z0-=n;r.z1+=n}edA=[r.x0,r.y0,r.z0];edB=[r.x1,r.y1,r.z1];edTag='';edMsg='';renderEd()}
 /* 使用鍵：第一下、第二下選角，之後打開選單；貼上時就貼 */
 function useEditor(){if(survival()){toast('建造魔杖只有創造模式能用');return}if(inTower()){toast('塔裡不能放東西');return}const t=performance.now();if(t-edLast<250)return;edLast=t;swing();if(edQ.length){toast('還在做，等一下');return}
   if(sneaking()){setUI('ed');return}if(edPaste&&edClip){const r=edSpot(),w=edWhy(r);if(w){toast(w);snd('click');return}edRun('貼上',edAt(r,edAir),r);return}
-  if(edA&&edB){setUI('ed');return}const h=edAim(),p=[h.x,Math.max(1,Math.min(H-1,h.y)),h.z];snd('click');edTag='';if(!edA){edA=p;toast('第一個角選好了，再對著對角按一次');return}edB=p;const w=edWhy(edDim());if(w){edB=null;toast(w);return}setUI('ed')}
+  if(edA&&edB){setUI('ed');return}const h=edAim(),p=[h.x,Math.max(1,Math.min(thmH(Math.floor(P.p.x)>>4,Math.floor(P.p.z)>>4)-1,h.y)),h.z];snd('click');edTag='';if(!edA){edA=p;toast('第一個角選好了，再對著對角按一次');return}edB=p;const w=edWhy(edDim());if(w){edB=null;toast(w);return}setUI('ed')}
 /* 畫面上的框和貼上預覽 */
 const edBox=(()=>{const g=new THREE.Group(),b=new THREE.BoxGeometry(1,1,1),l=new THREE.LineSegments(new THREE.EdgesGeometry(b),new THREE.LineBasicMaterial({color:0xffd45a})),f=new THREE.Mesh(b,new THREE.MeshBasicMaterial({color:0xffd45a,transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide}));g.add(l,f);g.visible=false;g.renderOrder=6;scene.add(g);return g})();
 let edGhost=null;function edHide(){edBox.visible=false;edTag='';if(edGhost){scene.remove(edGhost);edGhost.dispose();edGhost=null}}

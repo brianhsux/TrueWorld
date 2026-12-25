@@ -55,7 +55,7 @@ function copGotMsg(m){copAge=performance.now();const H=copRole==='host';
   else if(m.k==='dmg'){if(!copNum(m.n,0,60)||dead)return;if(m.r&&copXYZ(m.r)&&shieldBlock(m.r[0],m.r[2]))return;damage(armorHit(m.n),String(m.y||'').slice(0,30));if(m.q)poisonP(Math.min(20,+m.q||0))}}
 const copSpawnIt=(s,p)=>{copIn=true;try{spawnItem(s.id,s.n,...p,undefined,undefined,undefined,s.d,s.e)}finally{copIn=false}};
 /* ---- 方塊 ---- */
-function copBlocks(L){const after=[];copIn=true;try{batch(()=>{for(const q of L.slice(0,4000)){const[x,y,z,b,m,p]=q;if(![x,y,z,b].every(Number.isInteger)||y<1||y>=H||b<0||b&&!isBlock(b))continue;const k=MK(x,y,z);if(copNum(m,0,4095))meta.set(k,m);else meta.delete(k);if(p)plants.set(k,1);else plants.delete(k);const o=getBlock(x,y,z);
+function copBlocks(L){const after=[];copIn=true;try{batch(()=>{for(const q of L.slice(0,4000)){const[x,y,z,b,m,p]=q;if(![x,y,z,b].every(Number.isInteger)||y<1||y>=HX||b<0||b&&!isBlock(b))continue;const k=MK(x,y,z);if(copNum(m,0,4095))meta.set(k,m);else meta.delete(k);if(p)plants.set(k,1);else plants.delete(k);const o=getBlock(x,y,z);
     if(!setBlock(x,y,z,b)){const c=K(x>>4,z>>4);let e=edits.get(c);if(!e)edits.set(c,e=new Map());e.set((x&15)+(z&15)*CS+y*CSCS,b);continue}
     if(b===AIR&&o&&Math.hypot(x-P.p.x,z-P.p.z)<24&&L.length<30)burst(x,y,z,isLiq(o)?GLASS:o,6);if(copRole==='host')after.push([x,y,z,b,o,k])}})}finally{copIn=false}dirtySave=true;
   // 連帶的變化（水流、掉落的沙子、電路）只由主人算，算出來的方塊會照常送給客人

@@ -8,12 +8,12 @@ const eq=(a,b,m)=>assert.deepEqual(a,b,`${m}：應該是 ${JSON.stringify(b)}，
 const none=(bad,what)=>ok(!bad.length,`${what}有 ${bad.length} 個出錯：\n`+bad.slice(0,process.env.ALL?999:8).join('\n'));
 import{SIZES,SCREENS,scan}from'./layout.mjs';
 /* 畫中世界的地點：從「前往」的位置走路或爬梯子，寶箱都要拿得到 */
-const thmReach=i=>{const bad=[],T0=THM[i];
+const thmReach=(i,only=-1)=>{const bad=[],T0=THM[i];
       // 每個景點：從前往的位置出發，寶箱都走得到
-      for(const m of T0.marks){if(m.k==='eitop'||m.k==='lake'||m.k==='jelly')continue;const Rr=(m.br||m.r)+6;for(let a=-Rr;a<=Rr+16;a+=16)for(let b=-Rr;b<=Rr+16;b+=16){const cx=Math.floor((THX+m.u+a)/16),cz=Math.floor((T0.Z+m.w+b)/16);if(!chunks.has(K(cx,cz)))gen(cx,cz)}
+      for(const m of T0.marks){if(only>=0&&m!==T0.marks[only]||m.k==='eitop'||m.k==='lake'||m.k==='jelly')continue;const Rr=(m.br||m.r)+6;for(let a=-Rr;a<=Rr+16;a+=16)for(let b=-Rr;b<=Rr+16;b+=16){const cx=Math.floor((THX+m.u+a)/16),cz=Math.floor((T0.Z+m.w+b)/16);if(!chunks.has(K(cx,cz)))gen(cx,cz)}
         const X=THX+m.u,Z=T0.Z+m.w,g=thmG(T0,m),open=(x,y,z)=>!SOLID[getBlock(x,y,z)],is=(x,y,z,b)=>{const v=getBlock(x,y,z);return v===b||b===LADDER&&v===GLIFT},std=(a,b,c)=>open(a,b,c)&&open(a,b+1,c)&&(SOLID[getBlock(a,b-1,c)]||[LADDER,WATER].some(k=>is(a,b,c,k)||is(a,b-1,c,k)));
-        const s=m.a||[0,m.r];let y=H-2;while(y>1&&!SOLID[getBlock(X+s[0],y-1,Z+s[1])])y--;if(y-g>3&&!(m.a&&m.a[2]!=null))bad.push(m.k+' 前往的位置在高處 '+(y-g));const seen=new Set(),q=[[s[0],y-g,s[1]]],add=(...k)=>{const n=k.join();if(!seen.has(n)){seen.add(n);q.push(k)}};
-        while(q.length&&seen.size<300000){const[u,y,w]=q.pop();if(Math.hypot(u,w)>Rr+3)continue;const x=X+u,z=Z+w,Y=g+y;if(is(x,Y,z,LADDER)&&open(x,Y+1,z))add(u,y+1,w);if((is(x,Y,z,LADDER)||is(x,Y-1,z,LADDER))&&open(x,Y-1,z))add(u,y-1,w);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])for(let d=1;d>=-3;d--){if(d>0&&!open(x,Y+2,z))continue;if(std(x+a,Y+d,z+b)&&(d>=0||open(x+a,Y+1,z+b)))add(u+a,y+d,w+b)}}
+        const s=m.a||[0,m.r];let y=(T0.H||H)-2;while(y>1&&!SOLID[getBlock(X+s[0],y-1,Z+s[1])])y--;if(y-g>3&&!(m.a&&m.a[2]!=null))bad.push(m.k+' 前往的位置在高處 '+(y-g));const seen=new Set(),q=[[s[0],y-g,s[1]]],add=(...k)=>{const n=k.join();if(!seen.has(n)){seen.add(n);q.push(k)}};
+        while(q.length&&seen.size<900000){const[u,y,w]=q.pop();if(Math.hypot(u,w)>Rr+3)continue;const x=X+u,z=Z+w,Y=g+y;if(is(x,Y,z,LADDER)&&open(x,Y+1,z))add(u,y+1,w);if((is(x,Y,z,LADDER)||is(x,Y-1,z,LADDER))&&open(x,Y-1,z))add(u,y-1,w);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])for(let d=1;d>=-3;d--){if(d>0&&!open(x,Y+2,z))continue;if(std(x+a,Y+d,z+b)&&(d>=0||open(x+a,Y+1,z+b)))add(u+a,y+d,w+b)}}
         for(const k of thmKeys.keys()){const[a,b,c]=k.split(',').map(Number);if(Math.hypot(a-X,c-Z)>Rr||m.nf&&T0.marks.some(n=>n!==m&&Math.hypot(a-THX-n.u,c-T0.Z-n.w)<=(n.br||n.r)))continue;if(!is(a,b,c,CHEST)||![[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>[-1,0,1].some(d=>seen.has([a-X+i,b-g+d,c-Z+j].join()))))bad.push(m.k+' 寶箱拿不到 '+[a-X,b-g,c-Z])}}
       return bad};
 /* 整個世界連在一起的主題（像房間）：從入口出發，一次走遍，每個前往的位置和寶箱都要到得了 */
@@ -24,6 +24,15 @@ const thmWalk=(i,R,y0,y1)=>{const bad=[],T0=THM[i],G=T0.G,Z=T0.Z,W=2*R+1;for(let
       while(q.length){const w=q.pop(),y=q.pop(),u=q.pop(),l=at(u,y,w)===LADDER||at(u,y,w)===WATER,b=at(u,y-1,w);if(l&&open(u,y+1,w)&&open(u,y+2,w))add(u,y+1,w);if((l||b===LADDER||b===WATER)&&open(u,y-1,w))add(u,y-1,w);for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]])for(let d=1;d>=-3;d--){if(d>0&&!open(u,y+2,w)||y+d<y0||Math.abs(u+a)>=R||Math.abs(w+c)>=R)continue;if(std(u+a,y+d,w+c)&&(d>=0||open(u+a,y+1,w+c)))add(u+a,y+d,w+c)}}
       for(const m of T0.marks){const a=m.a||[0,m.r],y=(a[2]==null?1:a[2]);if(!seen[ix(m.u+a[0],y,m.w+a[1])])bad.push(m.k+' 前往的位置走不到')}let n=0;
       for(const k of thmKeys.keys()){const[a,b,c]=k.split(',').map(Number),u=a-THX,y=b-G,w=c-Z;if(Math.abs(u)>=R||Math.abs(w)>=R)continue;n++;if(at(u,y,w)!==CHEST||![[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>[-1,0,1].some(d=>seen[ix(u+i,y+d,w+j)])))bad.push('寶箱拿不到 '+[u,y,w])}if(n<T0.marks.length/2)bad.push('寶箱太少 '+n);return bad};
+/* 真實比例的世界：從檔名自動出題，每個檔案一題（名稱裡有檔名，--only=realparis 就只跑那個） */
+import{readdirSync,readFileSync}from'node:fs';
+const REALS=readdirSync(new URL('../js/',import.meta.url)).filter(f=>/^real[a-z0-9]+\.js$/.test(f)).map(f=>f.slice(0,-3)).filter(f=>readFileSync(new URL('../index.html',import.meta.url),'utf8').includes('js/'+f+'.js'));
+const realCase=f=>({name:'真實比例：'+f+' 每個地標走得到、寶箱拿得到、沒有超出高度',async run(pg){await pg.load();await pg.play();
+    const ks=[...readFileSync(new URL('../js/'+f+'.js',import.meta.url),'utf8').matchAll(/thmAdd\(\{k:'([a-z0-9]+)'/g)].map(m=>m[1]);ok(ks.length,'檔案裡沒有 thmAdd({k:');
+    for(const k of ks){const i=await pg.eval(k=>{T.calm();clearMobs();trySpawn=()=>{};mode='survival';P.fly=false;dead=false;const i=THM.findIndex(t=>t.k===k);thmEnter(i);return i},k);await pg.until('!thmPend&&ready&&pending===0','走進 '+k,90000);
+      none(await pg.eval(i=>{const T0=THM[i],bad=[],y=P.p.y;if(thmAt()!==T0)bad.push('沒有進到世界');if(!T0.real)bad.push('少了 real:1');if(!(T0.H%16===0&&T0.H<=HX))bad.push('H 要是 16 的倍數，不能超過 '+HX);if(!SOLID[getBlock(Math.floor(P.p.x),Math.floor(y-.1),Math.floor(P.p.z))])bad.push('出生點不在地上');if(T0.sl<20)bad.push('themes.js 的 THSLOT 沒有這個世界的號碼（合併時由主 session 加上）');const n=new Set(T0.marks.map(m=>m.k));if(n.size!==T0.marks.length)bad.push('地標代號重複');for(const m of T0.marks)if(Math.hypot(m.u,m.w)+(m.a?Math.hypot(m.a[0],m.a[1]):m.r)>T0.R)bad.push(m.k+' 前往的位置超出世界');return bad},i),k);
+      for(let j=0,N=await pg.eval(i=>THM[i].marks.length,i);j<N;j++)none(await pg.eval(thmReach,i,j),k+' 走得到');
+      none(await pg.eval(i=>{const T0=THM[i],bad=[];for(let q=0;q<200;q++){tickThemes(.05);if(T0.spawn&&q%4===0)T0.spawn()}for(const m of T0.marks)thmStamp(T0,m);if(thmCount(T0)!==T0.marks.length)bad.push('蓋章');clearMobs();thmPend=null;return bad},i),k+' 蓋章')}}});
 export const cases=[
 {name:'啟動並進入遊戲',quick:true,async run(pg){await pg.load(true);await pg.play();const r=await pg.eval(()=>{T.step(30);return{hp:P.hp,chunks:chunks.size,calls:renderer.info.render.calls}});ok(r.hp>0&&r.chunks>0&&r.calls>0,'沒有畫出世界 '+JSON.stringify(r))}},
 {name:'只開過首頁的人仍看到「開始遊玩」，玩過才是「繼續遊玩」',async run(pg){
@@ -2091,6 +2100,47 @@ export const cases=[
       hold();const k=spawnMob('mecha',X+8,y0,W);k.home=null;ncBoss=k;let vo=0,jp=0,ms=0,h2=0;for(let i=0;i<8000&&!(vo&&jp&&ms&&h2);i++){if(P.hp<20)h2++;hold();P.ground=true;P.hp=20;dead=false;k.hp=120;tickMobs(.05);ncTick(.05);ncShotT(.05);if(k.vol>0)vo=1;if(k.jp>0)jp=1;if(ncMis.length)ms=1;if(Math.hypot(k.p.x-X,k.p.z-W)>10||k.p.y<y0-1)k.p.set(X+6,y0+.02,W+.5)}if(!vo||!jp||!ms||!h2)bad.push('機甲招式 '+[vo,jp,ms,h2]);hurtMob(k,9999,P.p);if(!achieved.has('ncmech')||ncBoss||!ents.some(e=>e.id===SABER))bad.push('打倒機甲');clearMobs();ncMis=[];ncClr();
       inv[0]={id:SABER,n:1,d:100};const a1=spawnMob('zombie',X+2,y0,W),a2=spawnMob('zombie',X+4,y0,W);hurtMob(a1,1,P.p);if(a2.hp>=a2.D.hp)bad.push('光劍電弧');clearMobs();inv.fill(null);
       for(const q of T0.marks)thmStamp(T0,q);if(!achieved.has('ncall')||countItem(JETPK)!==1||countItem(LASRG)!==1)bad.push('獎勵');return bad}),'未來城')}},
+  {name:'日本名勝：景點走得到、柴犬、河童鞠躬、手裡劍、忍者、天狗、武士刀突進、二段跳、溫泉',async run(pg){await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();clearMobs();trySpawn=()=>{};mode='survival';P.fly=false;inv[0]={id:THBK,n:1};slot=0;thmEnter(9);return[]}),'進入');await pg.until('!thmPend&&ready&&pending===0','走進日本',60000);
+    none(await pg.eval(thmReach,9),'走得到');
+    none(await pg.eval(()=>{const bad=[],T0=THM[9];if(thmAt()!==T0)return['不在日本'];const Z=T0.Z;voidSpawn=()=>{};diff=2;time=.75;weather=0;
+      for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const cx=Math.floor((THX-20)/16)+a,cz=Math.floor((Z+100)/16)+b;if(!chunks.has(K(cx,cz)))gen(cx,cz);chunks.get(K(cx,cz)).dirty=false}
+      const X=THX-20,W=Z+100,y0=60,hold=()=>{P.p.set(X+.5,y0+.02,W+.5);P.v.set(0,0,0);P.hurtT=0};batch(()=>{for(let a=-12;a<=12;a++)for(let b=-12;b<=12;b++){setBlock(X+a,y0-1,W+b,STONE);for(let y=y0;y<y0+16;y++)setBlock(X+a,y,W+b,AIR)}});
+      // 柴犬一天一次；河童：站著會追，蹲下鞠躬變朋友
+      inv.fill(null);slot=0;hold();jaPet=0;const s1=spawnMob('shiba',X+2,y0,W);jaShiba(s1);const n1=inv.filter(Boolean).length;jaShiba(s1);if(n1!==1||inv.filter(Boolean).length!==1)bad.push('柴犬');clearMobs();inv.fill(null);
+      const kp=spawnMob('kappa',X+3,y0,W);P.hp=20;for(let i=0;i<200&&P.hp>=20;i++){hold();tickMobs(.05)}if(P.hp>=20)bad.push('河童不會打人');kp.p.set(X+3,y0+.02,W+.5);keys.ShiftLeft=true;for(let i=0;i<60;i++){hold();tickMobs(.05)}keys.ShiftLeft=false;if(!kp.bow)bad.push('河童沒鞠躬');P.hp=20;jaKappa(kp);if(countItem(SUSHI)!==3)bad.push('河童壽司');for(let i=0;i<200;i++){hold();tickMobs(.05)}if(P.hp<20)bad.push('朋友還打人');clearMobs();inv.fill(null);
+      // 手裡劍
+      inv[0]={id:SHURI,n:5};hold();P.yaw=0;P.pitch=0;camera.position.set(X+.5,y0+1.6,W+.5);camera.rotation.set(0,0,0);camera.updateMatrixWorld();const m1=spawnMob('zombie',X+.5,y0,W-5);jaDC=0;shuUse();for(let i=0;i<40;i++)jaShuT(.03);if(m1.hp>=m1.D.hp||countItem(SHURI)!==4)bad.push('手裡劍 '+[m1.hp,countItem(SHURI)]);clearMobs();
+      const nj=spawnMob('njman',X+7,y0,W);let hu=0;for(let i=0;i<4000&&!hu;i++){hold();P.hp=20;dead=false;tickMobs(.05);jaShuT(.05);if(P.hp<20)hu=1}if(!hu)bad.push('忍者打不中');clearMobs();
+      // 武士刀：突進穿過兩隻
+      inv.fill(null);inv[0]={id:KATNA,n:1,d:100};hold();P.yaw=0;jaDC=0;const a1=spawnMob('zombie',X,y0,W-2),a2=spawnMob('zombie',X,y0,W-4);katUse();for(let i=0;i<8;i++)physics(.05);if(a1.hp>=a1.D.hp||a2.hp>=a2.D.hp||P.p.z>W-3||inv[0].d!==98)bad.push('突進 '+[a1.hp,a2.hp,P.p.z-W,inv[0].d]);clearMobs();inv.fill(null);
+      // 二段跳：按住不放不會觸發，放開再按才會，落地前只有一次
+      const jump=hd=>{armor[0]=hd?{id:NHOOD,n:1,d:0}:null;hold();for(let i=0;i<4;i++)physics(.05);let top=0;for(let i=0;i<60;i++){keys.Space=i<4||i>=7&&i<9||i>=12&&i<14;physics(.05);top=Math.max(top,P.p.y-y0)}keys.Space=false;return top};const j0=jump(0),j1=jump(1);if(!(j1>j0+1&&j1<6))bad.push('二段跳 '+[j0,j1]);armor[0]=null;
+      // 天狗
+      hold();const k=spawnMob('tengu',X+8,y0,W);k.home=null;jaBoss=k;let g=0,dv=0,h2=0;for(let i=0;i<8000&&!(g&&dv&&h2);i++){if(P.hp<20)h2++;hold();P.hp=20;dead=false;k.hp=100;daylight=0;tickMobs(.05);daylight=0;jaTick(.05,-20,100);if(jaGust.length)g=1;if(k.dv===2)dv=1;if(Math.hypot(k.p.x-X,k.p.z-W)>10||k.p.y<y0-1)k.p.set(X+6,y0+.02,W+.5)}if(!g||!dv||!h2)bad.push('天狗招式 '+[g,dv,h2]);hurtMob(k,9999,P.p);if(!achieved.has('jaten')||jaBoss||!ents.some(e=>e.id===KATNA))bad.push('打倒天狗');clearMobs();
+      // 溫泉
+      P.p.set(THX+94+.5,JAG+.1,Z-427+.5);P.water=true;P.hp=10;for(let i=0;i<40;i++){P.water=true;jaTick(.1,94,-427)}if(P.hp<12)bad.push('溫泉不回血 '+P.hp);P.hp=20;
+      inv.fill(null);for(const q of T0.marks)thmStamp(T0,q);if(!achieved.has('jaall')||countItem(NHOOD)!==1||countItem(SHURI)!==16)bad.push('獎勵');return bad}),'日本')}},
+  {name:'狂野西部：景點走得到、套索馴服、左輪、炸藥、響尾蛇、犰狳、野牛、強盜、黑帽傑克、牛仔帽',async run(pg){await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();clearMobs();trySpawn=()=>{};mode='survival';P.fly=false;inv[0]={id:THBK,n:1};slot=0;thmEnter(10);return[]}),'進入');await pg.until('!thmPend&&ready&&pending===0','走進西部',60000);
+    none(await pg.eval(thmReach,10),'走得到');
+    none(await pg.eval(()=>{const bad=[],T0=THM[10];if(thmAt()!==T0)return['不在西部'];const Z=T0.Z;voidSpawn=()=>{};diff=2;time=.3;weather=0;
+      for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const cx=Math.floor((THX+30)/16)+a,cz=Math.floor((Z+100)/16)+b;if(!chunks.has(K(cx,cz)))gen(cx,cz);chunks.get(K(cx,cz)).dirty=false}
+      const X=THX+30,W=Z+100,y0=60,hold=()=>{P.p.set(X+.5,y0+.02,W+.5);P.v.set(0,0,0);P.hurtT=0;P.riding=null},look=()=>{P.yaw=0;P.pitch=0;camera.position.set(X+.5,y0+1.6,W+.5);camera.rotation.set(0,0,0);camera.updateMatrixWorld()};batch(()=>{for(let a=-12;a<=12;a++)for(let b=-12;b<=12;b++){setBlock(X+a,y0-1,W+b,STONE);for(let y=y0;y<y0+16;y++)setBlock(X+a,y,W+b,AIR)}});
+      inv.fill(null);slot=0;hold();const cw=spawnMob('cowby',X+2,y0,W);fnCow(cw);fnCow(cw);if(countItem(BEANS)!==3||countItem(DYNM)!==2)bad.push('牛仔禮物');clearMobs();
+      // 套索：拉野牛過來就馴服，之後不會撞人，騎乘時牛仔帽加速
+      inv.fill(null);inv[0]={id:LASSO,n:1,d:50};look();const bi=spawnMob('bison',X+.5,y0,W-8);fnGunT=0;lasUse();if(!fnLas)bad.push('套索沒套住');for(let i=0;i<80&&fnLas;i++){hold();tickMobs(.05);fnLasT(.05)}if(!bi.owned||bi.D.name!=='你的野牛'||inv[0].d!==49)bad.push('野牛沒馴服 '+[bi.owned,bi.p.z-W]);keys.KeyW=true;armor[0]=null;const v0=rideSteer(bi,.05)[1];armor[0]={id:CWHAT,n:1,d:0};const v1=rideSteer(bi,.05)[1];keys.KeyW=false;armor[0]=null;if(!(v1>v0*1.2))bad.push('牛仔帽沒加速 '+[v0,v1]);clearMobs();
+      const b2=spawnMob('bison',X+6,y0,W);let hu=0;hurtMob(b2,2,P.p);for(let i=0;i<4000&&!hu;i++){hold();P.hp=20;dead=false;tickMobs(.05);if(P.hp<20)hu=1;if(Math.hypot(b2.p.x-X,b2.p.z-W)>11)b2.p.set(X+6,y0+.02,W+.5);b2.mad=5}if(!hu)bad.push('野牛撞不到');clearMobs();
+      // 左輪六發一輪、炸藥不傷方塊
+      inv.fill(null);inv[0]={id:RVLVR,n:1,d:100};hold();look();const z1=spawnMob('zombie',X+.5,y0,W-6);fnGunT=0;fnAmmo=6;rvlUse();for(let i=0;i<20;i++)ncShotT(.02);if(z1.hp>=z1.D.hp)bad.push('左輪打不中');for(let i=0;i<5;i++){fnGunT=0;rvlUse()}if(fnGunT<1||fnAmmo!==6||inv[0].d!==94)bad.push('裝子彈 '+[fnGunT,fnAmmo,inv[0].d]);clearMobs();for(let i=0;i<60;i++)ncShotT(.05);
+      inv[0]={id:DYNM,n:3};const z2=spawnMob('zombie',X+.5,y0,W-7);z2.hp=z2.D.hp;fnGunT=0;dynUse();for(let i=0;i<50;i++){z2.p.set(X+.5,y0+.02,W-7);fnDynT(.05)}if(z2.hp>=z2.D.hp||fnDyn.length||countItem(DYNM)!==2||getBlock(X,y0-1,W-7)!==STONE)bad.push('炸藥 '+[z2.hp,fnDyn.length]);clearMobs();inv.fill(null);
+      // 響尾蛇站遠一點不咬、靠近才咬；犰狳縮成球打不傷
+      const rs=spawnMob('rattl',X+4,y0,W);P.hp=20;for(let i=0;i<100;i++){hold();rs.p.set(X+4,y0+.02,W+.5);tickMobs(.05)}if(P.hp<20)bad.push('蛇太早咬');for(let i=0;i<100&&P.hp>=20;i++){hold();rs.p.set(X+1.8,y0+.02,W+.5);tickMobs(.05)}if(P.hp>=20)bad.push('蛇不咬人');clearMobs();P.hp=20;
+      const am=spawnMob('armdl',X+3,y0,W);hurtMob(am,3,P.p);hold();tickMobs(.05);const h0=am.hp;hurtMob(am,5,P.p);if(!(h0<am.D.hp)||am.hp!==h0||!(am.rl>0))bad.push('犰狳 '+[h0,am.hp,am.rl]);clearMobs();
+      const bd=spawnMob('bandt',X+9,y0,W);hu=0;for(let i=0;i<6000&&!hu;i++){hold();P.hp=20;dead=false;tickMobs(.05);ncShotT(.05);if(P.hp<20)hu=1;if(Math.hypot(bd.p.x-X,bd.p.z-W)>11)bd.p.set(X+8,y0+.02,W+.5)}if(!hu)bad.push('強盜打不中');clearMobs();
+      hold();const k=spawnMob('bjack',X+8,y0,W);k.home=null;fnBoss=k;let g=0,dy=0,rl=0,cl=0;for(let i=0;i<9000&&!(g&&dy&&rl&&cl);i++){hold();P.hp=20;dead=false;if(k.hp>100&&g&&dy&&rl)k.hp=100;tickMobs(.05);ncShotT(.05);fnDynT(.05);if(k.am>0)g=1;if(k.rd>0)rl=1;if(fnDyn.length)dy=1;if(mobs.some(m=>m.type==='bandt'))cl=1;if(Math.hypot(k.p.x-X,k.p.z-W)>10||k.p.y<y0-1)k.p.set(X+6,y0+.02,W+.5)}if(!g||!dy||!rl||!cl)bad.push('傑克招式 '+[g,dy,rl,cl]);hurtMob(k,9999,P.p);if(!achieved.has('fnjac')||fnBoss||!ents.some(e=>e.id===RVLVR))bad.push('打倒傑克');clearMobs();
+      for(let i=0;i<600;i++)fnTick(.05,30,100);inv.fill(null);for(const q of T0.marks)thmStamp(T0,q);if(!achieved.has('fnall')||countItem(CWHAT)!==1)bad.push('獎勵');return bad}),'西部')}},
+  ...REALS.map(realCase),
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
