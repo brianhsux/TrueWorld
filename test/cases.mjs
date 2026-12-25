@@ -16,6 +16,14 @@ const thmReach=i=>{const bad=[],T0=THM[i];
         while(q.length&&seen.size<90000){const[u,y,w]=q.pop();if(Math.hypot(u,w)>Rr+3)continue;const x=X+u,z=Z+w,Y=g+y;if(is(x,Y,z,LADDER)&&open(x,Y+1,z))add(u,y+1,w);if((is(x,Y,z,LADDER)||is(x,Y-1,z,LADDER))&&open(x,Y-1,z))add(u,y-1,w);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])for(let d=1;d>=-3;d--){if(d>0&&!open(x,Y+2,z))continue;if(std(x+a,Y+d,z+b)&&(d>=0||open(x+a,Y+1,z+b)))add(u+a,y+d,w+b)}}
         for(const k of thmKeys.keys()){const[a,b,c]=k.split(',').map(Number);if(Math.hypot(a-X,c-Z)>Rr)continue;if(!is(a,b,c,CHEST)||![[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>[-1,0,1].some(d=>seen.has([a-X+i,b-g+d,c-Z+j].join()))))bad.push(m.k+' 寶箱拿不到 '+[a-X,b-g,c-Z])}}
       return bad};
+/* 整個世界連在一起的主題（像房間）：從入口出發，一次走遍，每個前往的位置和寶箱都要到得了 */
+const thmWalk=(i,R,y0,y1)=>{const bad=[],T0=THM[i],G=T0.G,Z=T0.Z,W=2*R+1;for(let cx=Math.floor((THX-R)/16);cx<=Math.floor((THX+R)/16);cx++)for(let cz=Math.floor((Z-R)/16);cz<=Math.floor((Z+R)/16);cz++)if(!chunks.has(K(cx,cz)))gen(cx,cz);
+      const N=y1-y0+4,g=new Int16Array(W*W*N),ix=(u,y,w)=>((u+R)*W+w+R)*N+y-y0+1;for(let u=-R;u<=R;u++)for(let w=-R;w<=R;w++)for(let y=y0-1;y<=y1+2;y++)g[ix(u,y,w)]=getBlock(THX+u,G+y,Z+w);
+      const at=(u,y,w)=>g[ix(u,y,w)],open=(u,y,w)=>!SOLID[at(u,y,w)],std=(u,y,w)=>{if(!open(u,y,w)||!open(u,y+1,w))return false;const a=at(u,y,w),b=at(u,y-1,w);return SOLID[b]||a===LADDER||b===LADDER||a===WATER||b===WATER};
+      const seen=new Uint8Array(W*W*N),q=[],add=(u,y,w)=>{if(Math.abs(u)>=R||Math.abs(w)>=R||y<y0||y>y1)return;const k=ix(u,y,w);if(!seen[k]){seen[k]=1;q.push(u,y,w)}};add(T0.sp[0],1,T0.sp[1]);
+      while(q.length){const w=q.pop(),y=q.pop(),u=q.pop(),l=at(u,y,w)===LADDER||at(u,y,w)===WATER,b=at(u,y-1,w);if(l&&open(u,y+1,w)&&open(u,y+2,w))add(u,y+1,w);if((l||b===LADDER||b===WATER)&&open(u,y-1,w))add(u,y-1,w);for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]])for(let d=1;d>=-3;d--){if(d>0&&!open(u,y+2,w)||y+d<y0||Math.abs(u+a)>=R||Math.abs(w+c)>=R)continue;if(std(u+a,y+d,w+c)&&(d>=0||open(u+a,y+1,w+c)))add(u+a,y+d,w+c)}}
+      for(const m of T0.marks){const a=m.a||[0,m.r],y=(a[2]==null?1:a[2]);if(!seen[ix(m.u+a[0],y,m.w+a[1])])bad.push(m.k+' 前往的位置走不到')}let n=0;
+      for(const k of thmKeys.keys()){const[a,b,c]=k.split(',').map(Number),u=a-THX,y=b-G,w=c-Z;if(Math.abs(u)>=R||Math.abs(w)>=R)continue;n++;if(at(u,y,w)!==CHEST||![[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>[-1,0,1].some(d=>seen[ix(u+i,y+d,w+j)])))bad.push('寶箱拿不到 '+[u,y,w])}if(n<T0.marks.length/2)bad.push('寶箱太少 '+n);return bad};
 export const cases=[
 {name:'啟動並進入遊戲',quick:true,async run(pg){await pg.load(true);await pg.play();const r=await pg.eval(()=>{T.step(30);return{hp:P.hp,chunks:chunks.size,calls:renderer.info.render.calls}});ok(r.hp>0&&r.chunks>0&&r.calls>0,'沒有畫出世界 '+JSON.stringify(r))}},
 {name:'只開過首頁的人仍看到「開始遊玩」，玩過才是「繼續遊玩」',async run(pg){
@@ -1975,6 +1983,19 @@ export const cases=[
       clearMobs();P.hp=20;const al=spawnMob('alien',THX+21.5,y,T0.Z+134.5);inv[1]={id:BREAD,n:2};slot=1;const e0=ents.length;alienUse(al,inv[1]);if(inv[1].n!==1||ents.length<=e0||!achieved.has('mnalien'))bad.push('外星人');const rb=spawnMob('mrabb',THX+22.5,y,T0.Z+134.5);rabUse(rb);rabUse(rb);if(countItem(MOONCAKE)!==2)bad.push('月餅 '+countItem(MOONCAKE));
       for(const m of T0.marks)thmStamp(T0,m);if(countItem(MBOOT)!==1||countItem(BUGGY)!==1||!HEL)bad.push('獎勵 '+[countItem(MBOOT),countItem(BUGGY),countItem(SPHEL),mode,dead,JSON.stringify(ST.thm)]);if(repairMat(MBOOT)!==MOONST)bad.push('修理');thmLeave();return bad}),'月球');await pg.until('!thmPend&&ready&&pending===0','離開',60000);
     none(await pg.eval(()=>{const bad=[];tickMaze(.05);sky(.02);if(moonE.visible||grvK!==1||moonG!==1)bad.push('沒恢復 '+grvK);armor[3]={id:MBOOT,n:1,d:500};tickMaze(.05);const j=JUMP();if(j<J0*1.4||j>J0*2)bad.push('月球靴 '+j);armor[3]=null;tickMaze(.05);if(grvK!==1)bad.push('脫掉沒恢復');P.air=10;moonOx=1;survivalTick(1);if(P.air<10)bad.push('地面缺氧');return bad}),'離開')}},
+  {name:'巨人的房間：每個高處都爬得到、大貓會追人也能當朋友騎、小老鼠換東西、蟑螂和毛屑怪',async run(pg){await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();clearMobs();trySpawn=()=>{};mode='survival';P.fly=false;inv[0]={id:THBK,n:1};slot=0;thmEnter(3);return[]}),'進入');await pg.until('!thmPend&&ready&&pending===0','走進房間',60000);
+    none(await pg.eval(thmWalk,3,124,-12,72),'走得到');
+    none(await pg.eval(()=>{const bad=[],T0=THM[3];if(thmAt()!==T0)return['不在房間'];const Z=T0.Z,G=T0.G;diff=2;
+      for(let cx=Math.floor((THX-120)/16);cx<=Math.floor((THX+120)/16);cx++)for(let cz=Math.floor((Z-104)/16);cz<=Math.floor((Z+104)/16);cz++){if(!chunks.has(K(cx,cz)))gen(cx,cz);chunks.get(K(cx,cz)).dirty=false}
+      for(const[t,u,w,y]of[['gcat',0,60,1],['mousy',96,-20,-9],['fish',90,30,1],['dustb',-78,-30,1],['roach',0,-10,1]]){clearMobs();P.p.set(THX+u,G+y,Z+w);for(let i=0;i<150&&!mobs.some(m=>m.type===t);i++)gtSpawn();if(!mobs.some(m=>m.type===t))bad.push('沒出現 '+t)}
+      voidSpawn=()=>{};clearMobs();const X=THX+.5,W=Z+66.5;const c=spawnMob('gcat',X,G+1.05,W-14);c.st='walk';c.sT=20;P.hp=20;P.fly=false;P.v.set(0,0,0);let hunt=0;for(let i=0;i<260&&P.hp>=20;i++){P.hurtT=0;P.p.set(X,G+1.02,W);tickMobs(.05);if(c.st==='hunt')hunt=1}if(!hunt||P.hp>=20)bad.push('大貓不追人 '+hunt+' '+P.hp+' '+c.p.distanceTo(P.p));
+      // 蹲著不會被發現
+      P.hp=20;c.st='walk';c.sT=20;c.cd=0;c.p.set(X,G+1.05,W-12);keys.ShiftLeft=1;for(let i=0;i<60;i++){P.p.set(X,G+1.02,W);tickMobs(.05);if(c.st==='hunt')hunt=2}keys.ShiftLeft=0;if(hunt===2)bad.push('蹲著也被發現');
+      c.p.set(X,G+1.05,W-6);c.cd=20;inv[1]={id:FISH,n:3};slot=1;for(let i=0;i<3;i++)gcatUse(c,inv[1]);if(!c.owned||!achieved.has('gtcat')||inv[1]&&inv[1].n)bad.push('沒變朋友');mountHorse(c);if(P.riding!==c)bad.push('騎不上去');keys.KeyW=1;P.yaw=0;let v=0;for(let i=0;i<20;i++){tickMobs(.05);v=Math.max(v,Math.hypot(c.v.x,c.v.z))}keys.KeyW=0;rideSync();if(v<6||P.p.y-c.p.y<4)bad.push('騎乘 '+v);dismount();
+      const m=spawnMob('mousy',X,G+1.05,W);inv[1]={id:CHEESE,n:2};mouseUse(m,inv[1]);mouseUse(m,inv[1]);if(countItem(CHEESE)!==1||countItem(EMERALD)!==3)bad.push('換東西');
+      for(const t of['roach','dustb']){clearMobs();P.hp=20;P.p.set(X,G+1.02,W);spawnMob(t,X+4,G+1.05,W);for(let i=0;i<240&&P.hp>=20;i++){P.hurtT=0;P.p.set(X,G+1.02,W);P.v.set(0,0,0);tickMobs(.05)}if(P.hp>=20)bad.push('不攻擊 '+t)}
+      P.hp=20;dead=false;for(const q of T0.marks)thmStamp(T0,q);if(countItem(NEEDLE)!==1||!achieved.has('gtall'))bad.push('獎勵');if(LEGOB+3!==1289||!RECIPES.some(r=>r.out===LEGOB+2))bad.push('積木');return bad}),'房間')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
