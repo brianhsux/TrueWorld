@@ -161,6 +161,8 @@ function useAction(){
   if(s&&s.id===FBOTTLE){usePixie();return}
   if(s&&s.id===MSEED){if(h)plantMoon(h);return}
   if(s&&s.id===THBK){useAlbum();return}
+  if(s&&s.id===GUMI){gumUse();return}
+  if(!s&&h&&cdBite(h))return;
   if(s&&s.id===RKEY){useRealmKey();return}
   if(s&&s.id===MANASHARD){useManaShard();return}
   if(s&&s.id===MTOME){useManaTome();return}

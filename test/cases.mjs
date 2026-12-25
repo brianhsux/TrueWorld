@@ -10,7 +10,7 @@ import{SIZES,SCREENS,scan}from'./layout.mjs';
 /* 畫中世界的地點：從「前往」的位置走路或爬梯子，寶箱都要拿得到 */
 const thmReach=i=>{const bad=[],T0=THM[i];
       // 每個景點：從前往的位置出發，寶箱都走得到
-      for(const m of T0.marks){if(m.k==='eitop'||m.k==='lake')continue;const Rr=(m.br||m.r)+6;for(let a=-Rr;a<=Rr+16;a+=16)for(let b=-Rr;b<=Rr+16;b+=16){const cx=Math.floor((THX+m.u+a)/16),cz=Math.floor((T0.Z+m.w+b)/16);if(!chunks.has(K(cx,cz)))gen(cx,cz)}
+      for(const m of T0.marks){if(m.k==='eitop'||m.k==='lake'||m.k==='jelly')continue;const Rr=(m.br||m.r)+6;for(let a=-Rr;a<=Rr+16;a+=16)for(let b=-Rr;b<=Rr+16;b+=16){const cx=Math.floor((THX+m.u+a)/16),cz=Math.floor((T0.Z+m.w+b)/16);if(!chunks.has(K(cx,cz)))gen(cx,cz)}
         const X=THX+m.u,Z=T0.Z+m.w,g=thmG(T0,m),open=(x,y,z)=>!SOLID[getBlock(x,y,z)],is=(x,y,z,b)=>getBlock(x,y,z)===b,std=(a,b,c)=>open(a,b,c)&&open(a,b+1,c)&&(SOLID[getBlock(a,b-1,c)]||[LADDER,WATER].some(k=>is(a,b,c,k)||is(a,b-1,c,k)));
         const s=m.a||[0,m.r];let y=H-2;while(y>1&&!SOLID[getBlock(X+s[0],y-1,Z+s[1])])y--;if(y-g>3)bad.push(m.k+' 前往的位置在高處 '+(y-g));const seen=new Set(),q=[[s[0],y-g,s[1]]],add=(...k)=>{const n=k.join();if(!seen.has(n)){seen.add(n);q.push(k)}};
         while(q.length&&seen.size<90000){const[u,y,w]=q.pop();if(Math.hypot(u,w)>Rr+3)continue;const x=X+u,z=Z+w,Y=g+y;if(is(x,Y,z,LADDER)&&open(x,Y+1,z))add(u,y+1,w);if((is(x,Y,z,LADDER)||is(x,Y-1,z,LADDER))&&open(x,Y-1,z))add(u,y-1,w);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])for(let d=1;d>=-3;d--){if(d>0&&!open(x,Y+2,z))continue;if(std(x+a,Y+d,z+b)&&(d>=0||open(x+a,Y+1,z+b)))add(u+a,y+d,w+b)}}
@@ -1996,6 +1996,20 @@ export const cases=[
       const m=spawnMob('mousy',X,G+1.05,W);inv[1]={id:CHEESE,n:2};mouseUse(m,inv[1]);mouseUse(m,inv[1]);if(countItem(CHEESE)!==1||countItem(EMERALD)!==3)bad.push('換東西');
       for(const t of['roach','dustb']){clearMobs();P.hp=20;P.p.set(X,G+1.02,W);spawnMob(t,X+4,G+1.05,W);for(let i=0;i<240&&P.hp>=20;i++){P.hurtT=0;P.p.set(X,G+1.02,W);P.v.set(0,0,0);tickMobs(.05)}if(P.hp>=20)bad.push('不攻擊 '+t)}
       P.hp=20;dead=false;for(const q of T0.marks)thmStamp(T0,q);if(countItem(NEEDLE)!==1||!achieved.has('gtall'))bad.push('獎勵');if(LEGOB+3!==1289||!RECIPES.some(r=>r.out===LEGOB+2))bad.push('積木');return bad}),'房間')}},
+  {name:'糖果王國：果凍一層層彈到頂、咬方塊補飽、泡泡糖飄起來、薑餅人送點心、蛀牙大王',async run(pg){await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();clearMobs();trySpawn=()=>{};mode='survival';P.fly=false;inv[0]={id:THBK,n:1};slot=0;thmEnter(4);return[]}),'進入');await pg.until('!thmPend&&ready&&pending===0','走進糖果王國',60000);
+    none(await pg.eval(thmReach,4),'走得到');
+    none(await pg.eval(()=>{const bad=[],T0=THM[4];if(thmAt()!==T0)return['不在糖果王國'];const Z=T0.Z,G=T0.G;diff=2;const go=(u,w,r=2)=>{for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const cx=Math.floor((THX+u)/16)+a,cz=Math.floor((Z+w)/16)+b;if(!chunks.has(K(cx,cz)))gen(cx,cz);chunks.get(K(cx,cz)).dirty=false}};
+      // 果凍山谷：按住跳躍原地彈，每一階都要高過下一階
+      go(92,-84);const J=[[0,14,1],[7,8,8],[10,-1,15],[4,-9,22],[-6,-9,29],[-13,-2,35]];P.riding=null;for(let i=0;i<J.length-1;i++){const[a,c,y]=J[i];P.p.set(THX+92+a+.5,G+y+1.02,Z-84+c+.5);P.v.set(0,0,0);P.hp=20;P.fallY=null;keys.Space=1;let top=0;for(let k=0;k<700;k++){P.p.x=THX+92+a+.5;P.p.z=Z-84+c+.5;P.v.x=P.v.z=0;physics(1/60);top=Math.max(top,P.p.y)}keys.Space=0;if(top<G+J[i+1][2]+1.1)bad.push('彈不到第 '+(i+1)+' 階 '+(top-G).toFixed(1)+'/'+(J[i+1][2]+1));if(P.hp<20)bad.push('彈跳受傷')}
+      // 棉花糖磚不會摔傷
+      P.p.set(THX+92-13+.5,G+36+25,Z-84+1.5);P.v.set(0,0,0);P.hp=20;P.fallY=null;for(let k=0;k<240;k++)physics(1/60);if(P.hp<20||!P.ground)bad.push('棉花糖磚 '+P.hp);
+      go(0,58);const X=THX,y0=G+1,W=Z+74;P.p.set(X+.5,y0+.02,W+.5);P.v.set(0,0,0);P.food=10;inv.fill(null);slot=0;setBlock(X+2,y0,W,CHOCO);if(!cdBite({x:X+2,y:y0,z:W,b:CHOCO})||P.food!==12||getBlock(X+2,y0,W)!==AIR)bad.push('咬一口');P.food=20;if(cdBite({x:X+2,y:y0-1,z:W,b:CHOCO}))bad.push('飽了還能咬');
+      inv[0]={id:GUMI,n:2};gumUse();for(let k=0;k<330;k++)physics(1/60);const up=P.p.y-y0;if(up<14||up>28)bad.push('泡泡糖高度 '+up);P.hp=20;for(let k=0;k<900&&!P.ground;k++)physics(1/60);if(P.hp<20)bad.push('泡泡糖落地受傷');if(!achieved.has('cdgum')||countItem(GUMI)!==1)bad.push('泡泡糖');
+      inv.fill(null);ST.cdg=null;const g=spawnMob('gingm',X+1,y0,W);cdGing(g);const n=inv.filter(Boolean).length;cdGing(g);if(n!==1||inv.filter(Boolean).length!==1)bad.push('點心 '+n);const s=spawnMob('cshp',X+1,y0,W);cdSheep(s);cdSheep(s);if(countItem(MARSH)!==2)bad.push('棉花糖羊');clearMobs();
+      P.hp=20;P.p.set(X+.5,y0+.02,W+.5);spawnMob('gbear',X+5,y0,W);for(let i=0;i<300&&P.hp>=20;i++){P.hurtT=0;P.p.set(X+.5,y0+.02,W+.5);P.v.set(0,0,0);tickMobs(.05)}if(P.hp>=20)bad.push('橡皮熊不攻擊');clearMobs();
+      go(-126,-22);P.p.set(THX-125.5,y0+.02,Z-8);for(let i=0;i<20&&!cdKing;i++)cdSpawn();const k=cdKing;if(!k)return[...bad,'沒有蛀牙大王'];P.hp=20;let j=0,c=0;k.hp=100;for(let i=0;i<900;i++){P.hurtT=0;if(P.hp<10)P.hp=20;P.p.set(THX-125.5,y0+.02,Z-14);P.v.set(0,0,0);P.ground=true;tickMobs(.05);if(k.jump)j=1;if(k.ch>0)c=1}if(!j||!c)bad.push('大王招式 '+j+c);dead=false;P.hp=20;hurtMob(k,999,P.p);if(!achieved.has('cdking')||cdKing||ST.cdk==null)bad.push('打倒大王');clearMobs();cdSpawn();if(cdKing)bad.push('馬上又出現');
+      for(const q of T0.marks)thmStamp(T0,q);if(!achieved.has('cdall')||countItem(GUMI)<8)bad.push('獎勵');return bad}),'糖果')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
