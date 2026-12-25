@@ -123,6 +123,7 @@ const IDEAS=[
   ['bottle','漂流瓶與時鐘',BOTTLEMSG,'找漂流瓶','沿著海邊走，瓶子裡有信',()=>idaBio('beach'),2],
   ['frcin','冰封城堡',FHRT,'找冰封城堡','雪原上有白色的高塔，帶火把和熱可可再進去',()=>idaBio('taiga','icespike')&&idaDone('iron')&&idaH(TORCH),2],
   ['qzlin','羽蛇神廟',QFTH,'找羽蛇神廟','叢林裡有一座石頭金字塔，入口在最頂端',()=>idaBio('jungle')&&idaDone('iron'),2],
+  ['thmin','魔法畫冊',THBK,'做一本魔法畫冊','紅、黃、藍三朵花加一本書，就能走進畫裡的歐洲',()=>idaDone('table'),3],
   ['archae','考古',BRUSH,'用刷子挖寶','沙漠裡有顏色怪怪的沙子，用刷子慢慢刷',()=>idaBio('desert'),2],
   ['treehouse','叢林樹屋',CHEST,'找樹屋','叢林的大樹上有人住過，留下一個寶箱',()=>idaBio('jungle'),2],
   ['hut','女巫小屋',CAUL,'找女巫的小屋','沼澤裡架高的木屋，小心屋主',()=>idaBio('swamp'),2],

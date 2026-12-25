@@ -15,7 +15,7 @@ addEventListener('load',()=>{const wrap=document.createElement('div');wrap.id='c
       if(k%3===0){const main=k%6===0;g.globalAlpha=fade;g.fillStyle=k===0?'#ff8a70':main?'#fff3d6':'rgba(255,243,214,.7)';g.font=(main?'700 14px':'600 11px')+' system-ui,sans-serif';g.fillText(NAMES[k/3],x,H/2-1)}
       else{g.globalAlpha=fade*.6;g.fillStyle='#fff3d6';g.fillRect(x-.5,H/2-4,1,8)}}
     // 路標：畫成小菱形，超出視野的貼在邊緣
-    for(const w of wps){if(inNether(w.x)!==inNether(P.p.x)||inMagic(w.x)!==inMagic(P.p.x))continue;const dx=w.x-P.p.x,dz=w.z-P.p.z;if(dx*dx+dz*dz<9)continue;
+    for(const w of wps.concat(thmWps())){if(inVoid(w.x)!==inVoid(P.p.x)||inNether(w.x)!==inNether(P.p.x)||inMagic(w.x)!==inMagic(P.p.x))continue;const dx=w.x-P.p.x,dz=w.z-P.p.z;if(dx*dx+dz*dz<9)continue;
       let d=wrapA(Math.atan2(dx,-dz)-b);const out=Math.abs(d)>SPAN/2;d=Math.max(-SPAN/2,Math.min(SPAN/2,d));const x=Math.max(6,Math.min(W-6,X(d))),y=H-6;
       g.globalAlpha=out?.55:1;g.fillStyle=w.c;g.strokeStyle='#1a1008';g.lineWidth=1;g.beginPath();g.moveTo(x,y-5);g.lineTo(x+4,y);g.lineTo(x,y+5);g.lineTo(x-4,y);g.closePath();g.fill();g.stroke()}
     g.globalAlpha=1;g.fillStyle='#ffd85a';g.beginPath();g.moveTo(W/2-4,0);g.lineTo(W/2+4,0);g.lineTo(W/2,5);g.closePath();g.fill();

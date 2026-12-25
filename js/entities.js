@@ -14,7 +14,7 @@ function itemTex(id){
   if(entTex.has(id))return entTex.get(id);
   const t=new THREE.CanvasTexture(itemArt(id));t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;entTex.set(id,t);return t}
 function spawnItem(id,n,x,y,z,vx,vy,vz,d,ench){
-  if(!id||n<=0)return;
+  if(!id||n<=0||!IT[id]&&!isBlock(id))return;
   if(ents.length>220){const o=ents.shift();scene.remove(o.mesh)}
   let mesh;
   if(isBlock(id)&&!isPlant(id))mesh=new THREE.Mesh(blockGeo(id),entMat);

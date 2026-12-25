@@ -97,7 +97,7 @@ function snd(type){if(!ac)return;try{
 }catch(e){}}
 
 /* ---------- 日夜 ---------- */
-let time=.08,fast=false;
+let time=.08,fast=false,thmDay=0;
 const DAYC=new THREE.Color(0x8fc8f5),NIGHT=new THREE.Color(0x0a1028),DUSK=new THREE.Color(0xf09a68),WATERC=new THREE.Color(0x123a6b),WHITE=new THREE.Color(1,1,1),skyCol=new THREE.Color(),sunDir=new THREE.Vector3();
 const NIGHTTINT=new THREE.Color(.55,.65,1),BLOODTINT=new THREE.Color(1,.42,.38);
 const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -111,7 +111,7 @@ function sky(dt,eyeWater,eyeLava){
   const ra=typeof rainAmt==='number'?rainAmt:0,fl=typeof flash==='number'?flash:0;
   skyCol.lerp(GRAYC.clone().multiplyScalar(.25+.75*day),ra*.75);if(fl)skyCol.lerp(WHITE,fl*.8);
   const far=R*16*.92*(1-ra*.4);
-  if(inVoid(P.p.x)&&!eyeLava&&!eyeWater){scene.background.copy(VOIDC);scene.fog.color.copy(VOIDC);scene.fog.near=30;scene.fog.far=Math.min(far,140);
+  if(inVoid(P.p.x)&&!thmDay&&!eyeLava&&!eyeWater){scene.background.copy(VOIDC);scene.fog.color.copy(VOIDC);scene.fog.near=30;scene.fog.far=Math.min(far,140);
     hemi.intensity=.45;matO.uniforms.day.value=1.15;matO.uniforms.tint.value.setRGB(.86,.78,1);sun.visible=moon.visible=clouds.visible=false;stars.visible=true;return}
   if(typeof inMagic==='function'&&inMagic(P.p.x)&&!eyeLava&&!eyeWater){MAGICC.setRGB(.2+.16*day,.12+.14*day,.36+.24*day);if(typeof tideSky==='function')tideSky(MAGICC);scene.background.copy(MAGICC);scene.fog.color.copy(MAGICC);scene.fog.near=far*.4;scene.fog.far=far;
     hemi.intensity=.55;matO.uniforms.day.value=.75+.45*day;matO.uniforms.tint.value.setRGB(.9,.82,1.1);sun.visible=clouds.visible=false;moon.visible=stars.visible=true;return}

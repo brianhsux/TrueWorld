@@ -7,6 +7,15 @@ const eq=(a,b,m)=>assert.deepEqual(a,b,`${m}：應該是 ${JSON.stringify(b)}，
 /* 收集一批項目各自的錯誤，一次列出來 */
 const none=(bad,what)=>ok(!bad.length,`${what}有 ${bad.length} 個出錯：\n`+bad.slice(0,process.env.ALL?999:8).join('\n'));
 import{SIZES,SCREENS,scan}from'./layout.mjs';
+/* 畫中世界的地點：從「前往」的位置走路或爬梯子，寶箱都要拿得到 */
+const thmReach=i=>{const bad=[],T0=THM[i];
+      // 每個景點：從前往的位置出發，寶箱都走得到
+      for(const m of T0.marks){if(m.k==='eitop'||m.k==='lake')continue;const Rr=(m.br||m.r)+6;for(let a=-Rr;a<=Rr+16;a+=16)for(let b=-Rr;b<=Rr+16;b+=16){const cx=Math.floor((THX+m.u+a)/16),cz=Math.floor((T0.Z+m.w+b)/16);if(!chunks.has(K(cx,cz)))gen(cx,cz)}
+        const X=THX+m.u,Z=T0.Z+m.w,g=thmG(T0,m),open=(x,y,z)=>!SOLID[getBlock(x,y,z)],is=(x,y,z,b)=>getBlock(x,y,z)===b,std=(a,b,c)=>open(a,b,c)&&open(a,b+1,c)&&(SOLID[getBlock(a,b-1,c)]||[LADDER,WATER].some(k=>is(a,b,c,k)||is(a,b-1,c,k)));
+        const s=m.a||[0,m.r];let y=H-2;while(y>1&&!SOLID[getBlock(X+s[0],y-1,Z+s[1])])y--;if(y-g>3)bad.push(m.k+' 前往的位置在高處 '+(y-g));const seen=new Set(),q=[[s[0],y-g,s[1]]],add=(...k)=>{const n=k.join();if(!seen.has(n)){seen.add(n);q.push(k)}};
+        while(q.length&&seen.size<90000){const[u,y,w]=q.pop();if(Math.hypot(u,w)>Rr+3)continue;const x=X+u,z=Z+w,Y=g+y;if(is(x,Y,z,LADDER)&&open(x,Y+1,z))add(u,y+1,w);if((is(x,Y,z,LADDER)||is(x,Y-1,z,LADDER))&&open(x,Y-1,z))add(u,y-1,w);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])for(let d=1;d>=-3;d--){if(d>0&&!open(x,Y+2,z))continue;if(std(x+a,Y+d,z+b)&&(d>=0||open(x+a,Y+1,z+b)))add(u+a,y+d,w+b)}}
+        for(const k of thmKeys.keys()){const[a,b,c]=k.split(',').map(Number);if(Math.hypot(a-X,c-Z)>Rr)continue;if(!is(a,b,c,CHEST)||![[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>[-1,0,1].some(d=>seen.has([a-X+i,b-g+d,c-Z+j].join()))))bad.push(m.k+' 寶箱拿不到 '+[a-X,b-g,c-Z])}}
+      return bad};
 export const cases=[
 {name:'啟動並進入遊戲',quick:true,async run(pg){await pg.load(true);await pg.play();const r=await pg.eval(()=>{T.step(30);return{hp:P.hp,chunks:chunks.size,calls:renderer.info.render.calls}});ok(r.hp>0&&r.chunks>0&&r.calls>0,'沒有畫出世界 '+JSON.stringify(r))}},
 {name:'只開過首頁的人仍看到「開始遊玩」，玩過才是「繼續遊玩」',async run(pg){
@@ -1062,7 +1071,7 @@ export const cases=[
     mode='creative';renderIdeas();ck($('#ideas').hidden,'創造模式不出現');mode='survival';return bad}),'推薦')}},
 {name:'建材：新編號、合成、階梯轉角與倒放、台階合併、矮牆玻璃片、存檔',async run(pg){await pg.load();await pg.play();
   const p0=await pg.eval(()=>{T.calm();trySpawn=()=>{};tickDiary=()=>{};inv.fill(null);slot=0;return T.pad()});
-  none(await pg.eval(async([x,y,z])=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};const N=BL.map((d,i)=>i).filter(i=>i>=1024&&BL[i]&&rodDrop(i)===i);ck(N.length>=40,'數量 '+N.length);for(const i of N){ck(isBlock(i)&&PAL.includes(i)&&iconURL(i,32).length>100,'方塊 '+i);ck(isMapleLeaf(i)||isWFlower(i)||i===STOCKF||i===VASE||i===WRUG||RECIPES.some(r=>r.out===i||r.id===i||JSON.stringify(r).includes(String(i))),'沒有配方 '+iname(i))}ck(!isBlock(300)&&!isBlock(566)&&!SOLID[300],'物品不是方塊');
+  none(await pg.eval(async([x,y,z])=>{const bad=[],ck=(c,m)=>{if(!c)bad.push(m)};const N=BL.map((d,i)=>i).filter(i=>i>=1024&&BL[i]&&rodDrop(i)===i);ck(N.length>=40,'數量 '+N.length);for(const i of N){ck(isBlock(i)&&PAL.includes(i)&&iconURL(i,32).length>100,'方塊 '+i);ck(WKX[i]||isMapleLeaf(i)||isWFlower(i)||i===STOCKF||i===VASE||i===WRUG||RECIPES.some(r=>r.out===i||r.id===i||JSON.stringify(r).includes(String(i))),'沒有配方 '+iname(i))}ck(!isBlock(300)&&!isBlock(566)&&!SOLID[300],'物品不是方塊');
     batch(()=>{for(let a=-6;a<=6;a++)for(let b=-6;b<=6;b++){setBlock(x+a,y-1,z+b,STONE);for(let c=0;c<5;c++)setBlock(x+a,y+c,z+b,AIR)}});
     const put=(a,b,c,id,m)=>{meta.set(MK(x+a,y+b,z+c),m);setBlock(x+a,y+b,z+c,id)},vol=(a,b,c)=>shapeParts(x+a,y+b,z+c,getBlock(x+a,y+b,z+c)).slice(1).reduce((s,q)=>s+(q[3]-q[0])*(q[4]-q[1])*(q[5]-q[2]),0);
     // 一圈屋簷往中間上升：四個角都是外角；反過來一圈往外上升是內角
@@ -1919,6 +1928,39 @@ export const cases=[
       // 塌掉的時候存檔，讀檔後要長回來
       ST.qzc=[[cr[0],cr[1],cr[2],5]];setBlock(...cr,AIR);P.p.set(X+.5,g+13.05,Z+2.5);inv.fill(null);P.hp=20;P.fx={};dirtySave=true;save(true);return bad},at),'機關和首領');
     await pg.load();await pg.play();await pg.until('ready&&pending===0','讀檔',40000);none(await pg.eval(([X,g,Z,k])=>{const bad=[];T.calm();if(ST.qzq==null||ST.qzq[k]==null)bad.push('打倒的紀錄不見了');if(getBlock(X,g-18,Z-11)!==AIR)bad.push('捷徑又關起來了');for(let i=0;i<120;i++){qzlT=9;tickQzl(.05)}if(getBlock(X-5,g,Z+4)!==QZCR)bad.push('讀檔後石板沒長回來');return bad},at),'讀檔')}},
+  {name:'畫中世界：畫冊進出、歐洲二十個地點走得到、寶箱拿得到、蓋章、回到原位、恢復原狀',async run(pg){await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();clearMobs();trySpawn=voidSpawn=()=>{};const bad=[],T0=THM[0];mode='survival';P.fly=false;globalThis.HOME=[P.p.x,P.p.y,P.p.z];inv[0]={id:THBK,n:1};slot=0;refreshHUD();
+      if(!RECIPES.some(r=>r.out===THBK))bad.push('畫冊沒有配方');useAlbum();if(ui!=='thm'||$('#thmbox').hidden)bad.push('畫冊打不開');if(document.querySelectorAll('[data-ti]').length!==THM.length)bad.push('畫的數量不對');document.querySelector('[data-ti="0"]').click();if(ui!==null||!thmPend)bad.push('點了沒進去');return bad}),'進入');
+    await pg.until('!thmPend&&ready&&pending===0','走進歐洲',60000);
+    none(await pg.eval(()=>{const bad=[],T0=THM[0];if(thmAt()!==T0)return['不在歐洲'];if(P.p.y>40||!SOLID[getBlock(Math.floor(P.p.x),Math.floor(P.p.y-.1),Math.floor(P.p.z))])bad.push('出生點不對 '+P.p.y);if(!thmDay||scene.background.r<.2&&daylight>.8)bad.push('天空是黑的');if(areaName()!=='法國')bad.push(areaName());if(thmWps().length!==20)bad.push('羅盤記號 '+thmWps().length);
+      for(const m of T0.marks){if(!m.build)bad.push('沒有蓋 '+m.k);P.p.set(THX+m.u,thmG(T0,m)+(m.y||0)+1,T0.Z+m.w);thmT=0;tickThemes(.1);thmT=0;tickThemes(.1)}if(thmCount(T0)!==20||!achieved.has('euall'))bad.push('蓋章 '+thmCount(T0));for(const id of[ESV,ESV+1,ESV+2,ESV+3,BERET])if(countItem(id)!==1)bad.push('沒拿到 '+iname(id));
+      P.p.set(THX+500,40,T0.Z);tickThemes(.1);if(Math.hypot(P.p.x-THX,P.p.z-T0.Z)>T0.R)bad.push('走出畫框了');
+      return bad}),'歐洲');none(await pg.eval(thmReach,0),'走得到');none(await pg.eval(()=>{const bad=[],T0=THM[0];
+      if(thmKeys.size<14)bad.push('寶箱太少 '+thmKeys.size);const c=getChest([...thmKeys.keys()][0]);if(!c||!c.s.some(Boolean))bad.push('寶箱是空的');
+      const m=T0.marks[0],x=THX+m.u,z=T0.Z+m.w;setBlock(x,thmG(T0,m)+1,z,GOLD);setUI('thm');if(document.querySelectorAll('[data-tm].got').length!==20)bad.push('地點清單不對');$('#thmhome').click();return bad}),'歐洲');
+    await pg.until('!thmPend&&ready&&pending===0','回到原位',60000);
+    none(await pg.eval(()=>{const bad=[],T0=THM[0];if(Math.hypot(P.p.x-HOME[0],P.p.z-HOME[2])>.6||Math.abs(P.p.y-HOME[1])>1.5)bad.push('沒回到原位 '+P.p.toArray()+' / '+HOME);if(thmDay)tickThemes(.1);if(thmDay)bad.push('天空沒換回來');const n=()=>[...edits.keys()].filter(k=>k.split(',')[0]*CS<-40000).length;if(!n())bad.push('沒記下改過的方塊');setUI('thm');const b=()=>document.querySelector('[data-tr="0"]');b().click();if(!n())bad.push('按一次就清掉了');b().click();if(n())bad.push('沒有恢復原狀');setUI(null);thmEnter(0,'neus');return bad}),'回程');
+    await pg.until('!thmPend&&ready&&pending===0','直接前往',60000);none(await pg.eval(()=>{const m=THM[0].marks.find(m=>m.k==='neus');return Math.hypot(P.p.x-THX-m.u,P.p.z-THM[0].Z-m.w)>m.r+3?['沒到新天鵝堡']:[]}),'前往')}},
+  {name:'恐龍谷：地點走得到、暴龍陷瀝青傷害加倍、孵蛋騎迅龍、三天後再出現、離開會收乾淨',async run(pg){await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();clearMobs();trySpawn=()=>{};mode='survival';P.fly=false;inv[0]={id:THBK,n:1};slot=0;thmEnter(1);return[]}),'進入');await pg.until('!thmPend&&ready&&pending===0','走進恐龍谷',60000);
+    none(await pg.eval(thmReach,1),'走得到');
+    none(await pg.eval(()=>{const bad=[],T0=THM[1];if(thmAt()!==T0)return['不在恐龍谷'];const vs=voidSpawn;diff=2;
+      // 生怪：草原、湖邊、叢林、峭壁
+      const at=(u,w)=>{P.p.set(THX+u+.5,T0.G+30,T0.Z+w+.5);P.fly=true;for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const cx=Math.floor(P.p.x/16)+a,cz=Math.floor(P.p.z/16)+b;if(!chunks.has(K(cx,cz)))gen(cx,cz);chunks.get(K(cx,cz)).dirty=false}};
+      for(const[t,u,w]of[['trike',50,70],['bronto',8,20],['raptor',-100,40],['ptero',116,-30],['trex',112,60]]){clearMobs();dnRex=null;at(u,w);for(let i=0;i<150&&!mobs.some(m=>m.type===t);i++)dnSpawn();if(!mobs.some(m=>m.type===t))bad.push('沒出現 '+t)}
+      // 暴龍
+      const m=dnRex;if(!m)return[...bad,'沒有暴龍'];for(const o of[...mobs])if(o!==m)removeMob(o);voidSpawn=()=>{};P.fly=false;const X=THX+99,Z=T0.Z+30,g=thmG(T0,T0.marks.find(q=>q.k==='tar'));for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)setBlock(X+a,g,Z+b,TARB);
+      P.p.set(X+12,g+1.1,Z);m.p.set(X+.5,g+.1,Z+.5);m.v.set(0,0,0);const h0=m.hp;hurtMob(m,10,null);const n1=h0-m.hp;for(let i=0;i<30&&!(m.tarT>0);i++){m.p.set(X+.5,g+.1,Z+.5);tickMobs(.05)}if(!(m.tarT>0))bad.push('沒陷住');if(!achieved.has('dntar'))bad.push('沒有成就');m.hurtT=0;const h1=m.hp;hurtMob(m,10,null);const n2=h1-m.hp;if(n2<n1*1.8)bad.push('沒有加倍 '+n1+' '+n2);
+      const x0=m.p.x;for(let i=0;i<20;i++)tickMobs(.05);if(Math.abs(m.p.x-x0)>1)bad.push('陷住還會走');for(let i=0;i<120&&m.tarT>0;i++)tickMobs(.05);if(m.tarT>0)bad.push('出不來');
+      m.tarT=0;m.esc=0;P.hp=20;P.hurtT=0;m.atkT=0;m.rt=9;m.ro=0;m.p.set(P.p.x+2,P.p.y,P.p.z);for(let i=0;i<40&&P.hp>=20;i++){P.hurtT=0;tickMobs(.05)}if(P.hp>=20)bad.push('暴龍不咬人 '+[P.p.distanceTo(m.p),m.atkT,m.ro,m.esc,m.tarT,m.dead,mobs.includes(m),diff,P.fly,dead,mode]);P.hp=20;dead=false;
+      m.hurtT=0;m.hp=1;hurtMob(m,50,null);tickMobs(.05);if(!achieved.has('trex')||ST.rxd==null)bad.push('打倒沒記下');clearMobs();dnRex=null;for(let i=0;i<40;i++){P.p.set(THX+112,T0.G+20,T0.Z+50);dnSpawn()}if(mobs.some(q=>q.type==='trex'))bad.push('馬上又出現');ST.days=(ST.days||0)+3;for(let i=0;i<40&&!dnRex;i++)dnSpawn();if(!dnRex)bad.push('三天後沒出現');
+      // 三角龍被打才生氣；迅龍會撲
+      clearMobs();dnRex=null;const U=X+30,W=Z+8;let y=H-2;while(!SOLID[getBlock(U,y-1,W)])y--;for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++)for(let c=-1;c<5;c++)setBlock(U+a,y+c,W+b,c<0?STONE:AIR);P.p.set(U+.5,y+.05,W+.5);P.hp=20;const t=spawnMob('trike',U+3.5,y+.05,W+.5);for(let i=0;i<40;i++){P.hurtT=0;tickMobs(.05)}if(P.hp<20)bad.push('三角龍先動手');t.p.set(U+3.5,y+.05,W+.5);hurtMob(t,1,P.p);for(let i=0;i<80&&P.hp>=20;i++){P.hurtT=0;tickMobs(.05)}if(P.hp>=20)bad.push('三角龍不反擊');
+      clearMobs();P.p.set(U+.5,y+.05,W+.5);P.v.set(0,0,0);P.hp=20;spawnMob('raptor',U+4.5,y+.05,W+.5);for(let i=0;i<200&&P.hp>=20;i++){P.hurtT=0;P.p.set(U+.5,y+.05,W+.5);tickMobs(.05)}if(P.hp>=20)bad.push('迅龍不攻擊');
+      // 孵蛋、長大、騎、存檔
+      clearMobs();P.hp=20;setBlock(U+1,y,W,DNEGG);tickDnEgg(2);if(dnEgg.size)bad.push('沒火也孵');setBlock(U+2,y,W,CAMPFIRE);for(let i=0;i<45;i++)tickDnEgg(1.1);const r=mobs.find(q=>q.type==='raptm');if(!r||!r.owned||!(r.baby>0))return[...bad,'沒孵出來'];r.baby=0;mountHorse(r);if(P.riding!==r)bad.push('騎不上去');keys.KeyW=1;const z0=r.p.x+r.p.z;let v=0;for(let i=0;i<20;i++){tickMobs(.05);v=Math.max(v,Math.hypot(r.v.x,r.v.z))}keys.KeyW=0;if(v<8)bad.push('跑不快 '+v);dismount();if(repairMat(TRXH)!==BONE||!RECIPES.some(q=>q.out===DTSW))bad.push('裝備');
+      P.v.set(0,0,0);if(!ST.thf)bad.push('沒記位置');spawnMob('trike',P.p.x+4,P.p.y,P.p.z);thmLeave();return bad}),'恐龍');await pg.until('!thmPend&&ready&&pending===0','離開',60000);
+    none(await pg.eval(()=>{const bad=[];if(mobs.some(m=>m.type==='trike'||m.type==='trex'))bad.push('恐龍跟出來了');if(thmAt()||dnRex)bad.push('沒離開');return bad}),'離開')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);

@@ -4,13 +4,13 @@
    星界碎片可以做星界劍、星界鎬和星之翼；幽光果吃下去會瞬間移動一小段 */
 const OGX=VX,OGZ=VZ+34,OAX=VX,OAZ=VZ+460,vtKeys=new Set();
 /* 這個位置有多「厚」：0 以下沒有島 */
-function outerAt(x,z){if(x>-40300||z>9000)return 0;const d=Math.hypot(x-VX,z-VZ);if(d<170)return 0;let v=N.c.n2(x/47+9,z/47)*.72+N.d.n2(x/18,z/18+5)*.28-.2;const a=Math.hypot(x-OAX,z-OAZ);if(a<26)v=Math.max(v,(1-a/26)*.6);return Math.min(v,.75)}
+function outerAt(x,z){if(x>-40300||z>9000||z<-9000)return 0;const d=Math.hypot(x-VX,z-VZ);if(d<170)return 0;let v=N.c.n2(x/47+9,z/47)*.72+N.d.n2(x/18,z/18+5)*.28-.2;const a=Math.hypot(x-OAX,z-OAZ);if(a<26)v=Math.max(v,(1-a/26)*.6);return Math.min(v,.75)}
 function outerTop(x,z){const a=clamp((Math.hypot(x-OAX,z-OAZ)-10)/24,0,1);return VTOP+Math.round(N.c.n2(x/130,z/130)*9*a)}
 /* 門：3×3 黑曜石底座，兩根柱子夾著兩格高的傳送門 */
 function gateBlocks(x,y,z){const L=[];for(let a=-2;a<=2;a++)for(let c=-2;c<=2;c++){L.push([x+a,y,z+c,Math.abs(a)===2||Math.abs(c)===2?VBRICK:OBSIDIAN]);for(let h=1;h<=5;h++)L.push([x+a,y+h,z+c,AIR])}
   for(let h=1;h<=3;h++)L.push([x-1,y+h,z,VBRICK],[x+1,y+h,z,VBRICK]);L.push([x,y+1,z,VPORTAL],[x,y+2,z,VPORTAL],[x,y+3,z,VBRICK],[x-1,y+4,z,VORE],[x+1,y+4,z,VORE]);return L}
 const VTR=7,VTH=20;
-function vtChunk(cx,cz){const X=cx*CS,Z=cz*CS;if(!inVoid(X)||Z>8900)return null;const rx=Math.floor(cx/VTR),rz=Math.floor(cz/VTR);if(hash(rx,901,rz)>=.7)return null;
+function vtChunk(cx,cz){const X=cx*CS,Z=cz*CS;if(!inVoid(X)||Z>8900||Z<-9000)return null;const rx=Math.floor(cx/VTR),rz=Math.floor(cz/VTR);if(hash(rx,901,rz)>=.7)return null;
   if(cx!==rx*VTR+1+Math.floor(hash(rx,902,rz)*(VTR-2))||cz!==rz*VTR+1+Math.floor(hash(rx,903,rz)*(VTR-2)))return null;if(Math.hypot(X+7-OAX,Z+7-OAZ)<40)return null;
   let lo=99;for(const[a,b]of[[3,3],[11,3],[3,11],[11,11],[7,7]]){if(outerAt(X+a,Z+b)<.07)return null;lo=Math.min(lo,outerTop(X+a,Z+b))}return lo}
 function outerFill(ch){const d=ch.data,X0=ch.cx*CS,Z0=ch.cz*CS;if(Z0>=10000)return;const S=(x,y,z,b)=>{if(x>=0&&x<CS&&z>=0&&z<CS&&y>0&&y<H)d[x+z*CS+y*CSCS]=b};

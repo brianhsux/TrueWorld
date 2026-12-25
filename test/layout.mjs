@@ -93,6 +93,7 @@ export const SCREENS={
   fwk:()=>{const x=Math.floor(P.p.x)+2,y=Math.floor(P.p.y),z=Math.floor(P.p.z);setBlock(x,y,z,FWBOX);meta.set(MK(x,y,z),2|6<<3|128);fwkUse({x,y,z,b:FWBOX})},
   bnt:()=>{ST.bntN=9;ST.bntK={bak:2};ST.bnt=['moya',900,900,3,0,-1];ST.bntD=[ST.days||0,2];setUI('bnt')},
   stl:()=>{ST.stallN=70;const k='0,90,0';getChest(k).s.splice(0,5,{id:PEACH,n:40},{id:D_FEAST,n:3},{id:F_TUNA,n:2},{id:BREAD,n:64},{id:COBBLE,n:4});stlK=k;stl(k).m=1234;setUI('stl')},
+  thm:()=>{ST.thm={europe:{eiffel:1,arc:1}};setUI('thm')},thmIn:()=>{P.p.set(THX+.5,60,THM[0].Z+.5);ST.thm={europe:{eiffel:1,arc:1,venice:1}};setUI('thm')},
   arn:()=>{for(const k of['boss','lich','yeti','pharaoh'])achieved.add(k);ST.arn={golem:{s:2,t:{1:62.5,2:128},d:0},lich:{s:3,t:{1:80,2:150,3:240},d:0}};setUI('arn')},
   mus:()=>{ST.mus={n:9};for(const i of[COALI,IINGOT,CINGOT,GINGOT,DIAMOND,EMERALD,SHARD,FISH,INK])ST.mus[i]=1;inv[0]={id:BONE,n:2};inv[1]={id:STRING,n:3};setUI('mus')},
   look:()=>{setUI('look')},
