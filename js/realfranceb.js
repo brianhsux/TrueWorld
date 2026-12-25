@@ -252,7 +252,7 @@ function rfbsCol(u,w,set){const G=RFBSG;set(0,BEDROCK);const h=G+rfbsH(u,w);for(
   const x=u-RFBSC[0],z=w-RFBSC[1];if(Math.abs(x)<150&&Math.abs(z)<140){if(rfbsCham(x,z,G,set))return;// 護城河
     const X=Math.abs(x),e=Math.max(X-78,-z-60,z-62);if(e>10&&e<=24&&!(X<=5)){for(let y=G-4;y<G-1;y++)set(y,WATER);set(G-1,e>22||e<13&&e>10?SANDSTONE:WATER);set(G,AIR);return}if(e<=10||X<=5&&e<=25){set(G,X<=5||e<3?SANDSTONE:PALE);if(X<=5&&e>10&&e<25&&X===5)set(G+1,BXWA+3);return}
     if(z>86&&X>8&&X<130){const b=rfbBro(x,z);set(G,b===0?SANDSTONE:b===2?DIRT:GRASS);if(b===2)set(G+1,LEAVES);if(b>2)set(G+1,b===3?FLOWER_R:FLOWER_Y);return}}
-  if(rfbsNear(u,w)){const d=rfbsRg(u,w);if(d<=19){if(d>-7&&rfbsWall(u,w,h,set))return;if(Math.abs(w-RFBSK[1])<=3){set(h,rfbM(u,6)?COBBLE:PALE);return}if(d<-13&&rfbsHouse(u,w,-700,Math.abs(w-RFBSK[1])>3&&w>RFBSK[1]?434:276,h,set))return;set(h,COBBLE);return}}
+  if(rfbsNear(u,w)){const d=rfbsRg(u,w);if(d<=19){if(d>-7&&rfbsWall(u,w,h,set))return;if(Math.abs(w-RFBSK[1])<=3){set(h,rfbM(u,6)?COBBLE:PALE);return}if(u>-680&&u<-600&&w>382&&w<478||u>-540&&u<-460&&w>484&&w<536){set(h,hash(u,8,w)<.4?SANDSTONE:COBBLE);return}if(d<-13&&rfbsHouse(u,w,-700,Math.abs(w-RFBSK[1])>3&&w>RFBSK[1]?434:276,h,set))return;set(h,COBBLE);return}}
   // 亞維儂：河邊的城牆和城裡的房子
   if(u>330&&u<640&&w>110&&w<270){const m=rfbM(u-470,44),t=Math.min(m,44-m);if(w>=118&&w<=121||t<=4&&w>=114&&w<=121){const H=t<=4?15:9;for(let y=1;y<=H;y++)set(h+y,t<4&&w>115&&w<121&&y!==8?AIR:y===H-2&&hash(u,y,w)<.9?PALE:hash(u,y,w)<.7?SANDSTONE:PALE);set(h,SANDSTONE);if((u+w)&1)set(h+H+1,SANDSTONE);return}if(w>124&&rfbsHouse(u,w,331,124,h,set))return;set(h,w>121?COBBLE:rfbM(w,3)?GRASS:SANDSTONE);return}
   if(Math.abs(u+60)<=3&&w>-340&&w<290){if(r>-9){rfbsBr(u,w,set);return}set(h,Math.abs(u+60)<3?SANDSTONE:GRASS);return}
@@ -350,12 +350,42 @@ RFBS.carca=p=>{// 原點在東邊城門 (-228,430)，城裡在西
   for(let x=-1;x<=34;x++)for(let z=-3;z<=3;z++){p(x,0,z,Math.abs(z)===3?PALE:COBBLE);for(let y=1;y<=4;y++)if(Math.abs(z)<3)p(x,y,z,x>=8&&x<=17&&y===4&&Math.abs(z)===2?PALE:AIR);if(x>17){for(let y=-22;y<0;y++)p(x,y,z,S(x,y,z));if(Math.abs(z)===3)p(x,1,z,BXWA+3)}}
   for(let i=0;i<20;i++)for(let z=-3;z<=3;z++){const x=35+i;if(-i>-21){for(let y=-22;y<-i;y++)p(x,y,z,S(x,y,z));p(x,-i,z,BXST+3,1);for(let y=1-i;y<=4-i;y++)p(x,y,z,AIR);if(Math.abs(z)===3)p(x,1-i,z,BXWA+3)}}
   for(const s of[-1,1]){p(6,1,s*4,LPOST);p(6,2,s*4,LPOST);p(6,3,s*4,LANTERN)}p.disc(-32,0,0,6,PALE);p.disc(-32,1,0,2,BXWA+1,1);p.disc(-32,0,0,1,WATER);p.box(-34,2,0,-34,4,0,LOG);p.box(-30,2,0,-30,4,0,LOG);p.box(-34,5,0,-30,5,0,BXWD+9);p.chest(-4,9,-13,4,2);p.chest(-4,1,13,5,1)};
+/* ---------- 伯爵城堡 ---------- 靠著西邊內牆，約 80×48（查不到官方尺寸），東面有乾壕溝、石橋和木造戰樓 */
+RFBS.comtal=p=>{const S=(x,y,z)=>{const h=hash(x,y,z);return h<.6?SANDSTONE:h<.85?PALE:SBRICK},op=(x,y,z)=>(x+z)&1?PALE:AIR;
+  for(let x=-24;x<=24;x++)for(let z=-40;z<=40;z++){const e=Math.min(x+24,24-x,z+40,40-z);p(x,0,z,e<2?PALE:x<-8||z>24?BXWD+1:hash(x,0,z)<.5?COBBLE:SANDSTONE);if(e<2)for(let y=1;y<=(e?11:13);y++)p(x,y,z,e===0&&y===13?op(x,y,z):e===0&&y===6&&rfbM(x+z,6)===0?AIR:S(x,y,z))}
+  // 西棟和南棟：三層樓的主屋，紅瓦屋頂
+  const hall=(x0,z0,x1,z1)=>{for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){const e=x===x0||x===x1||z===z0||z===z1,t=x===x0||x===x1?z:x,m=rfbM(t,6);for(let y=1;y<=15;y++){const f=(y-1)%5;p(x,y,z,e?(m===3&&f===0||m===3&&f===1&&y<4)&&y<4?AIR:(m===3||m===4&&y>5)&&f>0&&f<4?GLASS:S(x,y,z):f===4?BXWD+9:f===3&&rfbM(x,8)===4&&rfbM(z,8)===4?LANTERN:AIR)}const lx=x1-x0>z1-z0,q=lx?Math.min(z-z0,z1-z):Math.min(x-x0,x1-x),h=16+Math.floor(q*.7);for(let y=16;y<h;y++)p(x,y,z,e?S(x,y,z):AIR);p(x,h,z,TERRA+2)}};
+  hall(-23,-38,-9,22);hall(-23,24,8,39);p.lad(-10,1,15,18,1);
+  const tw=(x,z,r,H,rf)=>{for(let y=-6;y<=H;y++)p.disc(x,y,z,r,(a,c)=>{const d=Math.hypot(a,c);return d>r-1.3?(y===H?PALE:y>2&&y%6===4&&(a===0||c===0)?AIR:S(a+x,y,c+z)):y<=0||y%6===0?BXWD+9:AIR});if(rf)p.cone(x,H+1,z,r+1,9,KWARA);else p.disc(x,H+1,z,r,(a,c)=>Math.hypot(a,c)>r-1&&(a+c)&1?PALE:AIR)};
+  for(const z of[-38,-20,20,38])tw(24,z,4.5,19,1);for(const z of[-7,7])tw(25,z,4,20,1);tw(-24,-38,4.5,17,1);tw(-24,38,4.5,17,1);
+  // 門樓、木造戰樓、壕溝和橋
+  for(let x=20;x<=27;x++)for(let z=-4;z<=4;z++)for(let y=0;y<=16;y++)p(x,y,z,y===0?COBBLE:Math.abs(z)<=2&&rfbAr(z,y,2,3)?AIR:y===16?op(x,y,z):x===20||x===27||y===8?S(x,y,z):AIR);
+  for(let z=-34;z<=34;z++){if(Math.abs(z)<11||Math.abs(Math.abs(z)-20)<5)continue;for(let x=25;x<=26;x++){p(x,11,z,BXWD+9);p(x,14,z,BXWD+9);p(x,15,z,x===25?TERRA+2:AIR)}for(let y=12;y<=13;y++)p(26,y,z,rfbM(z,4)===0&&y===13?AIR:BXWD+1);if(z%4===0)p(25,10,z,BXWD+9)}
+  for(let x=30;x<=37;x++)for(let z=-44;z<=44;z++){const b=Math.abs(z)<=2;p(x,0,z,b?COBBLE:AIR);for(let y=-4;y<0;y++)p(x,y,z,b&&!(y<-1&&Math.abs(x-33.5)<2.5)?S(x,y,z):AIR);p(x,-5,z,GRASS);if(Math.abs(z)===2)p(x,1,z,BXWA+3);else if(!b&&(z===-44||z===44))for(let y=-5;y<0;y++)p(x,y,z,S(x,y,z))}for(let i=0;i<5;i++)for(let z=39;z<=40;z++){p(31+i,-4+i,z,PALE);for(let y=-5;y<-4+i;y++)p(31+i,y,z,PALE)}
+  for(let z=-9;z<=9;z++)for(let x=39;x<=44;x++)if(x===44||Math.abs(z)===9)for(let y=1;y<=5;y++)p(x,y,z,Math.abs(z)<=2&&y<5?AIR:y===5?op(x,y,z):S(x,y,z));
+  // 瘦高的方形瞭望塔（平特塔）
+  for(let y=1;y<=30;y++)for(let a=-3;a<=3;a++)for(let c=-3;c<=3;c++){const e=Math.max(Math.abs(a),Math.abs(c))===3;p(-5+a,y,30+c,e?(y===30?op(a,y,c):y%7===4&&a===0?AIR:c===-3&&a===0&&y<3?AIR:S(a,y,c)):y===28?BXWD+9:AIR)}p.lad(-3,1,28,30,1);p.disc(8,1,0,2,BXWA+1,1);p(8,1,0,WATER);for(const z of[-24,8]){p.box(6,1,z,6,4,z,LOG);p.disc(6,5,z,3,LEAVES);p.disc(6,6,z,2,LEAVES)}
+  p.chest(-14,1,-30,1,2);p.chest(-5,29,32,4,2);p.chest(18,1,-30,0,1)};
+/* ---------- 聖納澤爾教堂 ---------- 內部長 59、中殿寬 16、橫廳長 36；西半是羅曼式，東半是哥德式彩窗 */
+RFBS.nazaire=p=>{// 祭壇在東
+  const S=(x,y,z)=>hash(x,y,z)<.75?SANDSTONE:PALE,In=(x,z)=>{const Z=Math.abs(z);return x>=-31&&x<9&&Z<=9||x>=9&&x<=20&&Z<=19||x>20&&x<=24&&Z<=6||x>24&&Math.hypot(x-24,z)<=6.4};
+  for(let x=-31;x<=31;x++)for(let z=-19;z<=19;z++){if(!In(x,z))continue;const Z=Math.abs(z),e=!In(x-1,z)||!In(x+1,z)||!In(x,z-1)||!In(x,z+1),g=x>=9,t=!In(x,z-1)||!In(x,z+1)?x:z,m=rfbM(t,g?4:8),H=g?20:16;p(x,0,z,e?PALE:(x+z)&1?PALE:SANDSTONE);
+    for(let y=1;y<=H;y++){let k=AIR;if(e)k=g?(m>0&&y>4&&y<18?((y*3+t)%7<5?SGLASS+[0,2,2,3,1][(hash(t,y,1)*5)|0]:BXPN):S(x,y,z)):m===4&&y>6&&y<12?GLASS:y===13?PALE:S(x,y,z);else if(!g&&Z===4&&rfbM(x,6)===0)k=y===1||y===11?PALE:y<11?S(x,y,z):AIR;else if(!g&&Z===4&&y>=12)k=S(x,y,z);p(x,y,z,k)}
+    const r=x<9?Math.round((9-Z)*.7):x<=20?Math.round(Math.min(x-9,20-x)*.9):Math.round(Math.max(0,6-Math.hypot(Math.max(0,x-24),z))*.7);p(x,H+1+r,z,g?KWARA:TERRA+2);p(x,H+r,z,S(x,1,z));if(e){for(let y=H;y<H+r;y++)p(x,y,z,S(x,y,z))}if(e&&g)p(x,H+1,z,rfbM(t,2)?PALE:BXWA+3)}
+  // 玫瑰窗、北門、西端的防禦塔、扶壁
+  for(const s of[-1,1])for(let a=-5;a<=5;a++)for(let y=7;y<=17;y++){const d=Math.hypot(a,y-12);if(d<=5)p(14+a,y,s*19,d>4.2?PALE:d<1?SGLASS+1:rfbM(Math.round(Math.atan2(y-12,a)*4),3)===0?PALE:SGLASS+(s<0?2:0))}
+  for(let y=1;y<=4;y++)for(let x=-12;x<=-10;x++)for(const z of[-9,-10])p(x,y,z,rfbAr(x+11,y,1,3)?AIR:PALE);for(const x of[-13,-9])p.box(x,1,-10,x,5,-10,PALE);p.box(-13,5,-10,-9,5,-10,PALE);
+  for(let y=1;y<=24;y++)for(let z=-9;z<=9;z++)for(let x=-35;x<=-31;x++){const e=x===-35||x===-31||Math.abs(z)===9;p(x,y,z,e?(y===24?((x+z)&1?PALE:AIR):x===-31&&Math.abs(z)<2&&y<4?AIR:S(x,y,z)):y===22?BXWD+9:AIR)}p.lad(-34,1,22,0,3);
+  for(let x=-25;x<=3;x+=7)for(const s of[-1,1])if(!(s<0&&Math.abs(x+11)<3))p.box(x,1,s*10,x,10,s*10,PALE);for(const x of[9,20])for(const s of[-1,1]){p.box(x,1,s*20,x,20,s*20,PALE);p(x,21,s*20,BXWA+3)}
+  p.box(24,1,-2,25,1,2,PALE);p(25,2,0,GOLDL);p(25,2,-2,CANDLE+2);p(25,2,2,CANDLE+2);for(let x=-24;x<=4;x+=3)for(const s of[-1,1])p.box(x,1,s*2,x,1,s*2+(s>0?1:0),BXWD+2);for(const x of[-22,-8,6])p(x,10,0,LANTERN);p(15,14,0,LANTERN);p.chest(-28,1,7,4,1);p.chest(-33,23,5,4,2)};
 const RFBSM=[
  {k:'chamb',n:'香波堡',h:'正中間的雙螺旋樓梯直通屋頂，兩道樓梯永遠碰不到面',u:0,w:-480,r:60,br:98,lod:2,a:[0,72]},
  {k:'chenon',n:'雪儂梭堡',h:'60 公尺長的廊橋跨過謝爾河，從頭走到尾就到對岸',u:-380,w:0,r:40,br:86,lod:2,a:[0,-50]},
  {k:'gard',n:'嘉德水道橋',h:'三層拱、48 公尺高；最上層的水渠從兩邊山坡走進去',u:120,w:470,r:60,br:150,lod:2,a:[28,-30]},
  {k:'avig',n:'亞維儂斷橋',h:'從城牆邊的門樓上橋，走到第四個拱就斷了',u:470,w:110,r:30,br:156,lod:2,a:[0,-9,10]},
- {k:'carca',n:'卡爾卡松雙層城牆',h:'山丘上的納博訥門，兩圈城牆加起來 2.6 公里，走道從門樓的梯子上去',u:-228,w:430,g:RFBSG+20,r:36,br:60,lod:2,a:[24,0]}];
+ {k:'carca',n:'卡爾卡松雙層城牆',h:'山丘上的納博訥門，兩圈城牆加起來 2.6 公里，走道從門樓的梯子上去',u:-228,w:430,g:RFBSG+20,r:36,br:60,lod:2,a:[24,0]},
+ {k:'comtal',n:'伯爵城堡',h:'從納博訥門沿著大街往西走到底，過橋就是',u:-652,w:430,g:RFBSG+20,r:26,br:58,lod:2,a:[47,0]},
+ {k:'nazaire',n:'聖納澤爾教堂',h:'卡爾卡松城內南邊，門開在北面',u:-500,w:510,g:RFBSG+20,r:20,br:42,lod:2,a:[-11,-14]}];
 const rfbsT=thmAdd({k:'loire1',real:1,H:96,n:'真實比例・羅亞爾河城堡與南法古橋',sn:'城堡通行證',d:'1 格就是 1 公尺：香波堡、跨河的雪儂梭堡、卡爾卡松、嘉德水道橋和亞維儂斷橋',in:'前面就是香波堡，屋頂像一座小城市',R:880,G:RFBSG,sp:[0,-352,0,.06],fr:[14,-350],fb:BXCO+9,pad:4,col:rfbsCol,trees:rfbsTrees,marks:RFBSM.filter(m=>RFBS[m.k]),
  zone:(u,w)=>rfbsR(u,w)>0?(u>250?'隆河上':w>90?'加爾東河':'謝爾河上'):rfbsNear(u,w)&&rfbsRg(u,w)<20?(rfbsD<0?'卡爾卡松城內':'兩道城牆之間'):u>330&&u<640&&w>112&&w<270?'亞維儂':Math.abs(u)<150&&Math.abs(w+480)<140?'香波堡':w<-150?'索隆森林':w>300&&Math.abs(u-120)<250?'加爾東河谷':'葡萄園鄉間',
  loot:rfbLoot,spawn(){rfbSpw(rfbsT,(u,w,b,y)=>y>RFBSG+rfbsH(u,w)+2?null:(rfbsNear(u,w)&&rfbsRg(u,w)<20||u>330&&u<640&&w>112||Math.abs(u)<80&&Math.abs(w+480)<62)?'villager':b===GRASS?(Math.random()<.45?'sheep':Math.random()<.6?'cow':'rfbpea'):null)},
