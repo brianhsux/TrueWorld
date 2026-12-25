@@ -13,11 +13,11 @@ function rocLand(u,w){const n=Math.sin(u/47)*5+Math.sin(u/19)*2;
   return Math.round(22*rocS(-206,-236,u)*rocS(90,170,w)+23*rocS(-286,-326,u)*rocS(215,335,w))}
 const rocRoad=(u,w)=>Math.abs(u+140)<6&&w>84||Math.abs(w-376)<6&&u>-190||Math.abs(u+258)<5&&w>150||Math.abs(u-104)<5&&w>130||Math.abs(w-470)<5&&u>-190||Math.abs(u)<6&&w>376;
 /* 郊區的房子：直接長在地形裡，遠遠看也有街廓；回傳 true 表示這一柱是房子 */
-function rocSub(u,w,Y,set){const nth=w<-486,a=(u+2026)%60,b=(w+(nth?1961:2000))%70;if(nth){if(Math.abs(u+330)<250&&w>-830||a>51||b>61)return false;const i=Math.floor((u+2026)/60)*4+(a/13|0),x=a%13,r=b/20|0,z=b%20,j=Math.floor((w+1961)/70)*3+r;if(x<1||x>10||z<3||z>15||r>2||hash(i,1,j)<.14)return false;
-    const T=1+(hash(i,2,j)*2.4|0),H=T*4,e=x===1||x===10||z===3||z===15,rf=Math.min(x-1,10-x),k=[BRICK,BXCO,SANDSTONE,TERRA+1,BXCO+1][hash(i,3,j)*5|0],R=[TERRA,BXCO+12,BXCO+2,BXCO+4][hash(i,4,j)*4|0];if(rocLand(u-x+1,w-z+3)<0||rocLand(u-x+10,w-z+15)<0||rocLand(u-x+10,w-z+3)<0||rocLand(u-x+1,w-z+15)<0)return false;
+function rocSub(u,w,Y,set){const nth=w<-486,a=(u+2026)%60,b=(w+(nth?1961:2000))%70;if(nth){if(Math.abs(u+330)<130||a>51||b>61)return false;const i=Math.floor((u+2026)/60)*4+(a/13|0),x=a%13,r=b/20|0,z=b%20,j=Math.floor((w+1961)/70)*3+r;if(x<1||x>10||z<3||z>15||r>2||hash(i,1,j)<.14)return false;
+    const T=1+(hash(i,2,j)*1.5|0),H=T*4,e=x===1||x===10||z===3||z===15,rf=Math.min(x-1,10-x),k=[BRICK,BXCO,SANDSTONE,TERRA+1,BXCO+1][hash(i,3,j)*5|0],R=[TERRA,BXCO+12,BXCO+2,BXCO+4][hash(i,4,j)*4|0];if(rocLand(u-x+1,w-z+3)<0||rocLand(u-x+10,w-z+15)<0||rocLand(u-x+10,w-z+3)<0||rocLand(u-x+1,w-z+15)<0)return false;
     set(Y,BXCO+1);if(e)for(let y=1;y<=H+(z===3||z===15?rf:0);y++)set(Y+y,y<=H&&y%4>1&&(x===1||x===10?z%3===1:x%3===1)?GLASS:k);set(Y+H+rf+1,R);return true}
   return false}
-function rocCol(u,w,set){const h=rocLand(u,w);set(0,BEDROCK);if(h<0){for(let y=1;y<ROCG-9;y++)set(y,STONE);set(ROCG-9,SAND);for(let y=ROCG-8;y<=ROCG-4;y++)set(y,WATER);return}
+function rocCol(u,w,set){const h=rocLand(u,w);set(0,BEDROCK);if(h<0){for(let y=1;y<ROCG-9;y++)set(y,STONE);set(ROCG-9,SAND);for(let y=ROCG-8;y<=ROCG-4;y++)set(y,WATER);if(w<-380&&u%32===0&&Math.abs(u+330)>190&&rocLand(u,w-1)>=0)for(let y=ROCG-6;y<=ROCG;y++)set(y,LADDER);return}
   const Y=ROCG+h;for(let y=1;y<Y;y++)set(y,y>Y-3?DIRT:h>4&&y>=ROCG?SANDSTONE:STONE);const edge=rocLand(u+1,w)<0||rocLand(u-1,w)<0||rocLand(u,w+1)<0||rocLand(u,w-1)<0;
   if(edge){for(let y=ROCG-9;y<=Y;y++)set(y,y===Y?BXCO+1:SANDSTONE);return}
   if(w<-486&&rocSub(u,w,Y,set))return;
@@ -31,14 +31,14 @@ function rocCol(u,w,set){const h=rocLand(u,w);set(0,BEDROCK);if(h<0){for(let y=1
 /* 樹：植物園的大榕樹、街道的行道樹、北岸的樹 */
 function rocTree(put,u,w,Y,t,r){for(let y=1;y<=t+1;y++)put(u,Y+y,w,LOG,1);for(let a=-r;a<=r;a++)for(let c=-r;c<=r;c++)for(let b=-1;b<=r;b++)if(a*a+c*c+b*b*1.9<r*r+.6&&hash(u+a,b+9,w+c)>.08)put(u+a,Y+t+b,w+c,LEAVES)}
 function rocTrees(u,w,put){const g=u>112&&w>125&&w<355,nth=w<-486,park=u<-205&&w>18&&w<175&&u>-440||u<-300&&w<330&&w>50;if(!(g||nth||park))return;const c=g?17:nth?15:19,i=Math.floor(u/c),j=Math.floor(w/c),x=i*c+2+Math.floor(hash(i,5,j)*(c-4)),z=j*c+2+Math.floor(hash(i,8,j)*(c-4));if(u!==x||w!==z||hash(i,3,j)<.25)return;
-  if(Math.abs(u+330)<48||thmNear(rocT1,u,w,2)&&!g&&!park)return;if(rocRoad(u,w)||nth&&(hash(i,6,j)<.5||(u+2026)%13>1&&Math.abs(u+330)>240))return;const h=rocLand(u,w);if(h<0||rocLand(u+3,w)<0||rocLand(u-3,w)<0||rocLand(u,w+3)<0||rocLand(u,w-3)<0)return;rocTree(put,u,w,ROCG+h,g?5:4,hash(u,1,w)<.5?4:3)}
+  if(Math.abs(u+330)<48||thmNear(rocT1,u,w,2)&&!g&&!park)return;if(rocRoad(u,w)||nth&&(hash(i,6,j)<.5||(u+2026)%13>1&&Math.abs(u+330)>=130))return;const h=rocLand(u,w);if(h<0||rocLand(u+3,w)<0||rocLand(u-3,w)<0||rocLand(u,w+3)<0||rocLand(u,w-3)<0)return;rocTree(put,u,w,ROCG+h,g?5:4,hash(u,1,w)<.5?4:3)}
 /* 畫一條直線的方塊 */
 function rocLine(p,a,b,k,t=0){const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])*1.2));for(let i=0;i<=n;i++){const q=i/n,u=a[0]+(b[0]-a[0])*q,y=a[1]+(b[1]-a[1])*q,w=a[2]+(b[2]-a[2])*q;p(u,y,w,k);if(t)p(u,y-1,w,k)}}
 const rocLamp=(p,u,y,w)=>{p.box(u,y,w,u,y+3,w,BXPN+1);p(u,y+4,w,GLOW)};
 
 /* ---- 雪梨歌劇院 ---- 每片屋頂給三個點：落地的腳、屋脊尖端、屋脊尾端，求出通過三點、半徑 75.2 的球，再像真的一樣從腳往屋脊放射出肋骨 */
 const ROCR=75.2;
-function rocSphere(F,T,B){const s=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],D=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],a=s(T,F),b=s(B,F),n=X(a,b),N=D(n,n),q=X(n,a),r=X(b,n),A=D(a,a),Bb=D(b,b),c=[0,1,2].map(i=>(Bb*r[i]+A*q[i])/(2*N)),h=Math.sqrt(Math.max(0,ROCR*ROCR-D(c,c)))/Math.sqrt(N);
+function rocSphere(F,T,B){const s=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],D=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],a=s(T,F),b=s(B,F),n=X(a,b),N=D(n,n),q=X(n,a),r=X(b,n),A=D(a,a),Bb=D(b,b),c=[0,1,2].map(i=>(A*r[i]+Bb*q[i])/(2*N)),h=Math.sqrt(Math.max(0,ROCR*ROCR-D(c,c)))/Math.sqrt(N);
   const C=[1,-1].map(g=>[0,1,2].map(i=>F[i]+c[i]+g*h*n[i]));return C[0][1]<C[1][1]?C[0]:C[1]}
 /* sh：[腳的半寬, 腳 n, 尖端 n, 尖端高, 尾端 n, 尾端高]；n 往北為正 */
 function rocHall(p,o){const PO=9,ca=Math.cos(o.a),sa=Math.sin(o.a),at=(x,y,n,k,m)=>p(o.u+x*ca+n*sa,y,o.w-n*ca+x*sa,k,m),env=new Map(),ek=(x,n)=>(Math.round(x)+100)*400+Math.round(n)+200;
@@ -46,22 +46,24 @@ function rocHall(p,o){const PO=9,ca=Math.cos(o.a),sa=Math.sin(o.a),at=(x,y,n,k,m
   // 玻璃幕牆：從兩隻腳往屋脊斜上去
   S.forEach((s,i)=>{const Q=s.rg(.13),C=s.C,d=Math.sign(s.T[2]-s.B[2]);for(let y=PO+1;y<Q[1];y++){const n=s.F[2]+(Q[2]-s.F[2])*(y-PO)/(Q[1]-PO),v=ROCR*ROCR-(y-C[1])**2-(n-C[2])**2,hw=v>0?C[0]+Math.sqrt(v):0;for(let x=-Math.floor(hw);x<=hw;x+=.5){const X=Math.round(x),door=y<PO+4&&(s.out?0:1)&&(i>0&&i<S.length-1&&S.length>2||Math.abs(X)<=3);at(x,y,n,door?AIR:X%4===0||y%6===0?BXCO+12:GLASS)}}});
   // 屋頂：白色和米色的瓷磚，肋骨的邊緣是米色
-  for(const s of S){const nt=Math.ceil(s.L*1.7);for(let i=0;i<=nt;i++){const R=s.rg(i/nt),v0=[0,1,2].map(j=>s.F[j]-s.C[j]),v1=[0,1,2].map(j=>R[j]-s.C[j]),om=Math.acos(Math.min(1,(v0[0]*v1[0]+v0[1]*v1[1]+v0[2]*v1[2])/ROCR/ROCR)),m=Math.ceil(om*ROCR*1.6),so=Math.sin(om)||1;
-    for(let j=0;j<=m;j++){const q=j/m,k0=Math.sin((1-q)*om)/so,k1=Math.sin(q*om)/so,V=[0,1,2].map(c=>v0[c]*k0+v1[c]*k1),X=Math.max(0,s.C[0]+V[0]),Y=s.C[1]+V[1],N=s.C[2]+V[2],f=(ROCR-1)/ROCR,K=i<2||j>m-2||i>nt-2?CALCITE:BXCO;if(Y<PO)continue;for(const g of[-1,1]){at(g*X,Y,N,K);at(g*Math.max(0,s.C[0]+V[0]*f),s.C[1]+V[1]*f,s.C[2]+V[2]*f,BXCO+1);const e=ek(g*X,N),z=env.get(e);if(z==null||Y<z)env.set(e,Y)}}}
+  for(const lay of[0,1])for(const s of S){const nt=Math.ceil(s.L*1.8);for(let i=0;i<=nt;i++){const R=s.rg(i/nt),v0=[0,1,2].map(j=>s.F[j]-s.C[j]),v1=[0,1,2].map(j=>R[j]-s.C[j]),om=Math.acos(Math.min(1,(v0[0]*v1[0]+v0[1]*v1[1]+v0[2]*v1[2])/ROCR/ROCR)),m=Math.ceil(om*ROCR*1.6),so=Math.sin(om)||1;
+    for(let j=0;j<=m;j++){const q=j/m,k0=Math.sin((1-q)*om)/so,k1=Math.sin(q*om)/so,V=[0,1,2].map(c=>v0[c]*k0+v1[c]*k1),X=Math.max(0,s.C[0]+V[0]),Y=s.C[1]+V[1],N=s.C[2]+V[2],K=i<2||j>m-2||i>nt-2?CALCITE:BXCO;if(Y<PO)continue;for(const g of[-1,1]){if(!lay){for(const t of[.7,1.4]){const f=(ROCR-t)/ROCR;at(g*Math.max(0,s.C[0]+V[0]*f),s.C[1]+V[1]*f,s.C[2]+V[2]*f,BXCO)}continue}at(g*X,Y,N,K);const e=ek(g*X,N),z=env.get(e);if(z==null||Y<z)env.set(e,Y)}}}
     for(const g of[-1,1])for(let y=PO-1;y<=PO+2;y++)for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)at(g*s.F[0]+a,y,s.F[2]+c,BXCO+1)}
   // 兩片之間的側殼：從最外側的屋頂往下封到平台
   const n0=Math.min(...S.map(s=>s.F[2])),n1=Math.max(...S.map(s=>s.F[2]));for(let n=n0;n<=n1;n++){let x=45;while(x>0&&!env.has(ek(x,n)))x--;if(!x)continue;const e=env.get(ek(x,n));for(const g of[-1,1])for(let y=PO+1;y<=e;y++)for(const d of[0,.5])at(g*x,y,n+d,y<PO+5&&e>PO+7?(Math.round(n)%4===0?BXCO+12:GLASS):BXCO)}
   if(!o.hall)return;
-  // 廳堂：外面是木牆的盒子，南邊舞台、往北一排排升高
-  const{s0,s1,st,hw,wall,seat,ceil}=o.hall,fl=n=>n<=st?PO+1:PO+Math.floor(Math.max(0,n-st-6)*(n<st+20?.25:.42)-(n<st+20?0:(n-st-6)*.42-(3.5+(n-st-20)*.45)));
-  const wd=n=>hw-Math.round(Math.max(0,(s0+9-n))*.6)-Math.round(Math.max(0,n-(s1-10))*.5);
-  const B=hw+Math.ceil(Math.abs(sa)*60)+4;for(let W=-Math.ceil(s1)-6;W<=-s0+6;W++)for(let U=-B;U<=B;U++){const x=U*ca+W*sa,n=U*sa-W*ca,X=Math.round(x),N=Math.round(n);if(N<s0||N>s1)continue;const w1=wd(N),ax=Math.abs(X);if(ax>w1)continue;let e=99;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const q=env.get(ek(X+a,N+b));if(q!=null&&q<e)e=q}
-    const top=e===99?PO+8:Math.min(Math.floor(e)-3,PO+ceil),P2=(y,k,m)=>p(o.u+U,y,o.w+W,k,m),f=fl(N),side=ax>=w1,end=N===s0||N===s1;if(side||end){for(let y=PO+1;y<=top;y++)P2(y,N>=st+1&&N<=st+3&&side&&y<PO+4?AIR:(N%4===0&&side||X%5===0&&end)&&(y-f)%5===3?GLOW:wall[(y>>1)+(N>>2)&1]);continue}
-    for(let y=f+1;y<top;y++)P2(y,AIR);for(let y=PO;y<=f;y++)P2(y,y===f?(N<=st?BXWD+1:PLANKS):BXWD+9);P2(top,N%4===0&&X%5===0?GLOW:ceil>18?BXWD+1:BXCO+3);if((ax===5||ax===6)&&N%5===0&&N>st+3)P2(f,GLOW);
-    if(N>st+5&&ax<w1-2&&ax!==5&&ax!==6&&((N-st)&1))P2(f+1,seat,2)}
-  const cn=(s0+st)/2;for(const[x,n]of[[-7,cn+3],[0,cn+3],[7,cn+3],[-4,cn-2],[4,cn-2],[-10,cn-1],[10,cn-1]])if(o.hall.organ){for(let a=-2;a<=2;a++)for(let c=-2;c<=2;c++){const r=Math.hypot(a,c);if(r<2.4)at(x+a,PO+13,n+c,r<1?GLOW:BXCO+11)}}
-  if(o.hall.organ){for(let x=-9;x<=9;x++){const h=8+Math.round(Math.abs(Math.sin(x*.7))*4)-(Math.abs(x)>7?3:0);for(let y=PO+3;y<=PO+h;y++)at(x,y,s0+2,x%3===0?BXWD+9:IRONBLK);for(let y=PO+1;y<PO+4;y++)at(x,y,s0+2,BXWD+9)}at(0,PO+2,s0+4,JUKEBOX);for(const[x,n]of[[-5,2],[-3,4],[3,4],[5,2],[-6,5],[6,5]])at(x,PO+2,s0+3+n,NOTE)}
-  else{for(let x=-hw+4;x<=hw-4;x++)for(let y=PO+2;y<=PO+13;y++){const ax=Math.abs(x);if(y>PO+10||ax>8)at(x,y,st,y>PO+10&&y%2?GOLDL:RWOOL)}for(let x=-7;x<=7;x++)at(x,PO+1,st+4,BXCO+3)}
+  // 廳堂：觀眾席往下沉到平台裡，南邊舞台、往北一排排升高；寬度跟著屋頂走，不會凸出去
+  const{s0,s1,st,hw,wall,seat,ceil}=o.hall,wood=ceil>18?BXWD+1:BXCO+3,fl=n=>n<=st?PO-3:PO-4+Math.floor(Math.min(4,Math.max(0,n-st-4)*.25)+Math.max(0,n-st-23)*.5),ev=(x,n)=>{let e=99;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const q=env.get(ek(x+a,n+b));if(q==null)return 0;if(q<e)e=q}return e};
+  const W0=[];for(let n=s0;n<=s1;n++){let x=0;while(x<hw&&ev(x+1,n)-3>=Math.max(PO,fl(n))+4&&ev(-x-1,n)>0)x++;W0[n-s0]=x}const wd=n=>{let m=hw;for(let k=-1;k<=1;k++){const q=W0[n-s0+k];if(q!=null&&q<m)m=q}return m};
+  const B=hw+Math.ceil(Math.abs(sa)*60)+4;for(let W=-Math.ceil(s1)-6;W<=-s0+6;W++)for(let U=-B;U<=B;U++){const x=U*ca+W*sa,n=U*sa-W*ca,X=Math.round(x),N=Math.round(n);if(N<s0||N>s1)continue;const w1=wd(N),ax=Math.abs(X);if(ax>w1+1||w1<3)continue;
+    const f=fl(N),e=ev(X,N),top=Math.max(f+4,Math.min((e||PO+9)-3|0,PO+ceil)),P2=(y,k,m)=>p(o.u+U,y,o.w+W,k,m),side=ax>=w1-(wd(Math.min(s1,N+1))<w1||wd(Math.max(s0,N-1))<w1?1:0),end=N===s0||N===s1,door=f===PO&&side;
+    if(side||end){for(let y=f;y<=top;y++)P2(y,door&&y>PO&&y<PO+4?AIR:y>f&&(N%3===0&&side||X%4===0&&end)&&(y-f)%4===3?GLOW:wall[(y>>1)+(N>>2)&1]);continue}
+    for(let y=f+1;y<top;y++)P2(y,AIR);P2(f-1,PLANKS);P2(f,N===st&&X%3===0||N<st&&X%6===0&&N%5===0||(ax===5||ax===6)&&N%5===0&&N>st+3?GLOW:N<=st?BXWD+1:PLANKS);
+    for(let y=top;y<=Math.max(top,Math.min(top+3,e-2));y++)P2(y,y===top&&N%4===0&&X%4===0?SEALAN:wood);
+    if(N>st+4&&ax<w1-2&&ax!==5&&ax!==6&&(N-st&1)&&f!==PO)P2(f+1,seat,2)}
+  const cn=(s0+st)/2,SO=PO-4;for(const[x,n]of[[-7,cn+3],[0,cn+3],[7,cn+3],[-4,cn-2],[4,cn-2],[-10,cn-1],[10,cn-1]])if(o.hall.organ){for(let a=-2;a<=2;a++)for(let c=-2;c<=2;c++){const r=Math.hypot(a,c);if(r<2.4)at(x+a,PO+7,n+c,r<1?GLOW:BXCO+11)}}
+  if(o.hall.organ){for(let x=-9;x<=9;x++){const h=8+Math.round(Math.abs(Math.sin(x*.7))*4)-(Math.abs(x)>7?3:0);for(let y=SO+3;y<=SO+h;y++)at(x,y,s0+2,x%3===0?BXWD+9:BXCO+1);for(let y=SO+1;y<SO+4;y++)at(x,y,s0+2,BXWD+9)}at(0,SO+2,s0+4,JUKEBOX);for(const[x,n]of[[-5,2],[-3,4],[3,4],[5,2],[-6,5],[6,5]])at(x,SO+2,s0+3+n,NOTE)}
+  else{for(let x=-hw+4;x<=hw-4;x++)for(let y=SO+2;y<=SO+13;y++){const ax=Math.abs(x);if(y>SO+10||ax>8)at(x,y,st,y>SO+10&&y%2?GOLDL:RWOOL)}for(let x=-7;x<=7;x++)at(x,SO+1,st+4,BXCO+3)}
   for(let n=st+8;n<s1-4;n+=8)for(const g of[-1,1])at(g*(wd(n)-1),fl(n)+4,n,GLOW)}
 function rocOpera(p){const K=SANDSTONE,PO=9,in0=(u,w)=>{const d=w<-62?(-62-w)*.8:0;return Math.abs(u)<=60-d&&w>=-91&&w<=58};
   // 平台：外牆、頂面、北邊臨海的長窗
@@ -73,12 +75,13 @@ function rocOpera(p){const K=SANDSTONE,PO=9,in0=(u,w)=>{const d=w<-62?(-62-w)*.8
   p.box(-12,1,42,12,1,42,BXWD+9);for(let u=-10;u<=10;u+=5)p(u,3,41,LITW);
   // 大廳通往平台的樓梯
   for(const s of[-1,1]){for(let i=0;i<9;i++){p.box(s*30-1,1+i,56-i,s*30+1,1+i,56-i,K);for(let y=2+i;y<=Math.max(9,4+i);y++)p.box(s*30-1,y,56-i,s*30+1,y,56-i,AIR);p.box(s*30-1,PO,56-i,s*30+1,PO,56-i,i===8?K:AIR)}for(let w=49;w<=57;w++)for(const u of[-2,2])p(s*30+u,PO+1,w,BXPN+1);for(let u=-2;u<=2;u++)p(s*30+u,PO+1,57,BXPN+1)}
-  const big=[[20,46,64,40,32,13],[26,16,34,64,-13,14],[23,-14,3,48,-36,12],[17,-50,-64,35,-38,12]],sm=big.map(([a,f,t,h,b,k])=>[a*.84,f*.88,t*.88,PO+(h-PO)*.84,b*.88,PO+(k-PO)*.84]);
+  const big=[[20,46,64,40,32,13],[27,14,34,64,-18,22],[25,-14,5,50,-42,17],[18,-50,-65,35,-36,15]],sm=big.map(([a,f,t,h,b,k])=>[a*.84,f*.88,t*.88,PO+(h-PO)*.84,b*.88,PO+(k-PO)*.84]);
   rocHall(p,{u:-29,w:-14,a:-.07,sh:big,hall:{s0:-31,s1:16,st:-15,hw:16,wall:[BXWD+1,PLANKS],seat:BXWD+18,ceil:24,organ:1}});
   rocHall(p,{u:30,w:-14,a:.07,sh:sm,hall:{s0:-27,s1:14,st:-13,hw:13,wall:[BXCO+3,BXCO+12],seat:BXWD+10,ceil:17}});
   rocHall(p,{u:-45,w:46,a:-.07,sh:[[9,3,12,28,-8,14],[8,-4,-13,23,5,14]]});
   for(let u=-54;u<=54;u+=12){p(u,PO+1,-60+Math.max(0,Math.abs(u)-46),LANTERN)}for(const u of[-56,56])for(let w=-40;w<=50;w+=15)p(u,PO+1,w,LANTERN);
-  p.chest(-29,PO+2,-4,5,2);p.chest(20,1,41,5,1);
+  for(const w of[-30,0,30,60])p.lad(-83,-6,0,w,1);for(const w of[-30,20])p.lad(82,-6,0,w,3);
+  p.chest(-29,PO-3,-4,5,2);p.chest(20,1,41,5,1);
   // 西側水邊的歌劇院酒吧：陽傘和桌子
   for(let w=-50;w<=50;w+=8){p(-68,1,w,DTAB);p(-68,1,w+1,STAIR_P,3);p(-68,1,w-1,STAIR_P,2);p.box(-66,1,w,-66,3,w,FENCE);p.disc(-66,4,w,2,(w/8|0)&1?WOOL:RWOOL)}}
 
@@ -142,6 +145,7 @@ function rocRocks(p){const G=30,gy=(du,dw)=>Math.max(0,rocLand(du-170,dw+190));
   // 橋的階梯：從坎伯蘭街走上橋東側的人行道
   {const W=66,y1=Math.round(53-8*(W+139)/300),g=22;for(let y=g;y<=y1;y++)for(let u=-135;u<=-127;u++)for(let z=W-6;z<=W+6;z++)if(u===-127||z===W-6||z===W+6)p(u,y,z,y%6===0?CALCITE:BRICK);p.box(-134,g,W-5,-128,g,W+5,SBRICK);p.box(-127,g+1,W-1,-127,g+3,W+1,AIR);let y=g,z=W-4,d=1,s=0;while(y<y1){const u=s?-133:-130;y++;p.box(u-1,y,z,u,y,z,SBRICK);z+=d;if(z>W+4||z<W-4){z-=d;for(let q=0;q<2;q++){}p.box(-134,y,z,-129,y,z,SBRICK);p.box(-134,y,z+d,-129,y,z+d,SBRICK);d=-d;s=1-s}}p.box(-135,y1,W-5,-128,y1,W-5,SBRICK);
     p.box(-136,y1+1,W-6,-134,y1+3,W+5,AIR);p.box(-135,y1,W-5,-134,y1,W+5,SBRICK);p(-131,g+3,W+5,LANTERN)}
+  for(const z of[-60,-20,20,60,100])p.lad(75,-6,0,z,3);
   p.chest(G+22,1,50,3,1);p.chest(G-20,1,-85,1,1);
   rocBus(p,-153,Math.round(53-8*.5)+1,10)}
 
@@ -164,12 +168,13 @@ function rocQuay(p){const X=[-72,-36,0,36,72];X.forEach((U,i)=>{// 碼頭棧橋
   rocTower(p,70,82,17,24,117,BXCO+2,TGLS);// AMP 大樓：1962 年蓋好時是全澳洲最高
   for(const[u,w,a,b,h,k]of[[-72,82,17,19,96,BXCO+12],[-62,164,16,20,128,BXCO],[-22,172,14,17,104,BXCO+2],[30,168,16,18,138,BXCO+1],[76,166,17,18,118,BXCO+3]])rocTower(p,u,w,a,b,h,k,h%8?TGLS:SGLASS+2,h%3+3);
   for(let u=-88;u<=88;u+=16){rocLamp(p,u,1,4);if(Math.abs(u)>8){const U=u+8;p.box(U,1,50,U,8,50,BXWD+24);for(let i=0;i<8;i++){const q=i*.785;for(let j=1;j<=3;j++)p(U+Math.round(Math.cos(q)*j),9-(j>2?1:0),50+Math.round(Math.sin(q)*j),LEAVES)}}}
+  for(const u of[-88,-18,18,88])p.lad(u,-6,0,-1,2);
   p.chest(-30,1,24,4,1);p.chest(54,0,-20,4,1)}
 
 /* ---- 米爾遜角和月神公園 ---- 中心 (-330,-600)：北邊引橋、笑臉大門、摩天輪 */
 function rocLuna(p){rocViaduct(p,0,88,287,-1,30,z=>Math.max(0,rocLand(-330,z-600)));
   // 笑臉大門：臉寬約 9 公尺，兩側高塔
-  const U=-62,W=92;for(let u=-8;u<=8;u++)for(let y=0;y<=14;y++){const r=Math.hypot(u,(y-6)*1.05);if(r>8.2)continue;let k=BXCO+6;if(y<=4&&Math.abs(u)<=5)k=y===4?BXCO:AIR;else if(y===5&&Math.abs(u)<=6||y<5&&Math.abs(u)===6)k=BXCO+4;else if(y>=8&&y<=10&&Math.abs(Math.abs(u)-3)<=1)k=Math.abs(u)===3&&y===9?BXCO+3:y===10?BXCO+9:BXCO;else if(u===0&&y>=6&&y<=8)k=BXCO+4;else if((Math.abs(u)===5||Math.abs(u)===6)&&y>5&&y<8)k=BXCO+11;p(U+u,y,W,k);if(k!==AIR)p(U+u,y,W-1,BXCO+6)}for(let i=-8;i<=8;i++){const h=Math.round(Math.sqrt(Math.max(0,72-i*i)));for(let j=1;j<=3;j++)if((i+j)%2)p(U+i,6+h+j,W,NEOB+2)}
+  const U=-62,W=92;for(let u=-8;u<=8;u++)for(let y=0;y<=14;y++){const r=Math.hypot(u,(y-6)*1.05);if(r>8.2)continue;let k=BXCO+6;const A=Math.abs(u),lip=A<3?4:A<5?5:A<7?6:7;if(A<=5&&y<=lip-1)k=y===lip-1?BXCO:AIR;else if(y===lip&&A<=7||A===6&&y<lip&&y>2)k=BXCO+4;else if(y>=8&&y<=10&&Math.abs(Math.abs(u)-3)<=1)k=Math.abs(u)===3&&y===9?BXCO+3:y===10?BXCO+9:BXCO;else if(u===0&&y>=6&&y<=8)k=BXCO+4;else if((A===5||A===6)&&y===7)k=BXCO+11;p(U+u,y,W,k);if(k!==AIR)p(U+u,y,W-1,BXCO+6)}for(let i=-8;i<=8;i++){const h=Math.round(Math.sqrt(Math.max(0,72-i*i)));for(let j=1;j<=3;j++)if((i+j)%2)p(U+i,6+h+j,W,NEOB+2)}
   for(const s of[-1,1]){for(let y=0;y<=24;y++)p.box(U+s*12-2,y,W-2,U+s*12+2,y,W+2,y%5===4?NEOB+(y%3):y>18?BXCO+9:BXCO+6);for(let i=0;i<6;i++)p.box(U+s*12-2+(i>>1),25+i,W-2+(i>>1),U+s*12+2-(i>>1),25+i,W+2-(i>>1),i&1?BXCO+4:BXCO+6)}
   // 摩天輪：直徑 34 公尺
   {const u0=-82,w0=40,r=17,Y=20;for(let a=0;a<220;a++){const q=a/220*6.2832;for(const s of[-1,1])p(u0+Math.cos(q)*r,Y+Math.sin(q)*r,w0+s*2,a%5?BXCO:NEOB+(a%4))}for(let i=0;i<12;i++){const q=i/12*6.2832;for(const s of[-1,1])rocLine(p,[u0,Y,w0+s*2],[u0+Math.cos(q)*r,Y+Math.sin(q)*r,w0+s*2],BXPN+1);const x=Math.round(u0+Math.cos(q)*r),y=Math.round(Y+Math.sin(q)*r);p.box(x-1,y-3,w0-1,x+1,y-3,w0+1,BXCO+[4,6,9,7][i&3]);p.box(x-1,y-1,w0-1,x+1,y-1,w0+1,BXCO+[4,6,9,7][i&3])}for(const s of[-3,3])for(const d of[-9,9])rocLine(p,[u0,Y,w0+s],[u0+d,0,w0+s],BXCO,1)}
@@ -181,7 +186,7 @@ const ROCB={opera1:rocOpera,hbridge:rocBridge,rocks:rocRocks,cquay:rocQuay,luna:
 const rocLoot=()=>[[GINGOT,2,6,.5],[EMERALD,3,8,.6],[BREAD,2,4,.5],[PEARL,1,2,.3],[PO_HEAL,1,1,.35],[DIAMOND,1,3,.7,1],[DIAMOND,2,4,.9,2]];
 const rocT1=thmAdd({k:'sydney1',real:1,H:160,n:'真實比例・雪梨',sn:'雪梨渡輪票',d:'1 格就是 1 公尺，歌劇院和港灣大橋都是原尺寸',in:'海風吹過來，前面就是環形碼頭',R:820,G:ROCG,sp:[104,150,0,.1],fr:[116,152],fb:BXCO+9,pad:5,col:rocCol,trees:rocTrees,
  marks:[{k:'opera1',n:'雪梨歌劇院',h:'環形碼頭東岸的盡頭，南面有大階梯',u:190,w:12,r:96,br:112,lod:2,a:[0,100]},{k:'hbridge',n:'雪梨港灣大橋',h:'東南橋塔的光柱通到橋面和拱頂的走道',u:-330,w:-230,r:285,br:288,nf:1,s:130,a:[44,270]},{k:'rocks',n:'岩石區',h:'環形碼頭西岸的老街',u:-170,w:190,r:100,br:252,nf:1,s:80,a:[30,20]},{k:'cquay',n:'環形碼頭',h:'海灣最裡面，渡輪從這裡出發',u:0,w:330,r:100,br:210,nf:1,a:[0,40]},{k:'luna',n:'月神公園',h:'大橋北端的西邊，有一張大笑臉',u:-330,w:-600,r:120,br:216,nf:1,a:[-62,104]}],
- zone(u,w){return w<-470?'北雪梨':rocLand(u,w)<0?'雪梨港':u>108&&w>110&&w<360?'皇家植物園':u<-190?'天文台山':'雪梨市區'},loot:rocLoot,
+ zone(u,w){return w<-470?'北雪梨':rocLand(u,w)<0?'雪梨港':u>108&&w>110&&w<360?'皇家植物園':u<-190?'天文台山':'雪梨市區'},loot:rocLoot,spawn:()=>rocSpawn(rocT1,'ibisw',(u,w)=>rocLand(u,w)),
  onStamp(n,N){if(n===N)achieve('rocsyd')},
  pic(g){const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};R('#7cc0ee',0,0,120,72);R('#c4e4f6',0,30,120,16);R('#2f6f9c',0,46,120,26);g.strokeStyle='#5c646c';g.lineWidth=3;g.beginPath();g.arc(38,62,42,3.6,5.82);g.stroke();g.lineWidth=2;g.beginPath();g.arc(38,68,41,3.75,5.67);g.stroke();R('#5c646c',0,41,76,2);for(let x=8;x<70;x+=6)R('#7c848c',x,26,1,15);R('#c8bca4',0,30,5,18);R('#c8bca4',72,30,5,18);R('#c0a078',68,54,50,6);g.fillStyle='#fbfaf4';for(const[x,h,s]of[[76,14,9],[84,24,12],[95,18,11],[105,12,8]]){g.beginPath();g.moveTo(x,54);g.quadraticCurveTo(x-1,54-h*.7,x+s*.7,54-h);g.quadraticCurveTo(x+s*1.3,54-h*.4,x+s*1.4,54);g.fill()}}});
 for(const m of rocT1.marks)m.build=ROCB[m.k];
@@ -203,19 +208,21 @@ function rocCol2(u,w,set){const[h,t]=rocIsle(u,w);set(0,BEDROCK);if(h<0||t===5){
   const Y=ROCG+h;for(let y=1;y<Y-3;y++)set(y,STONE);if(t===2){for(let y=Math.max(1,Y-3);y<Y;y++)set(y,DIRT);const a=Math.hypot((u-ROCV[0])/250,(w-ROCV[1])/205);if(a<.4){set(Y,WATER);set(Y-1,WATER);set(Y-2,DIRT)}else{set(Y,hash(u,2,w)<.5?MOSS:GRASS);if(hash(u,4,w)<.5)set(Y+1,a<.47?CANE:TALLGRASS)}return}
   const q=Math.max(Math.abs(rocIsle(u+2,w)[0]-h),Math.abs(rocIsle(u,w+2)[0]-h),Math.abs(rocIsle(u-2,w)[0]-h),Math.abs(rocIsle(u,w-2)[0]-h)),rock=t===1?q>=4:q>=5,bk=t===1?(hash(u,h>>2,w)<.4?DSTONE:SANDSTONE):t===4?STONE:hash(u,h>>1,w)<.4?BASALT:COBBLE;for(let y=Math.max(1,Y-3);y<Y;y++)set(y,rock||h<=1?bk:DIRT);if(rock)for(let y=ROCG;y<Y-3;y++)set(y,bk);
   if(rock){set(Y,bk);return}if(t===4){set(Y,rocLane(u,w)?SANDSTONE:GRASS);const g=hash(u,3,w);if(!rocLane(u,w)&&g<.1)set(Y+1,g<.012?WFL+3:g<.02?FLOWER_Y:TALLGRASS);return}
-  const path=Math.abs(u-Math.sin(w/40)*6+rocS(-60,-120,w)*(w+60)*-1.9)<2&&w<-40&&w>-125;set(Y,path?TERRA+3:hash(u>>2,1,w>>2)*.6+hash(u,6,w)*.4<.52?DGRS:GRASS);if(!path&&hash(u,3,w)<.13)set(Y+1,TALLGRASS)}
+  const path=Math.abs(u-Math.sin(w/40)*6+rocS(-60,-120,w)*(w+60)*-1.9)<2&&w<-40&&w>-125;set(Y,path?TERRA+3:Math.sin(u/13+w/31)+Math.sin(w/11-u/23)+hash(u,6,w)*1.6<.7?DGRS:GRASS);if(!path&&hash(u,3,w)<.13)set(Y+1,TALLGRASS)}
 const rocLane=(u,w)=>Math.abs(w+500)<2.2&&u<470||Math.abs(u-440-Math.sin(w/16)*5)<1.8&&w<-498&&w>-640||[-528,-560,-596].some((z,i)=>Math.abs(w-z+Math.sin(u/14+i)*2)<1.3&&Math.abs(u-440)<72-i*8)||Math.abs(w+500-(u-466)*.42)<2.2&&u>=466&&u<612;
 function rocTrees2(u,w,put){const[h,t]=rocIsle(u,w);if(h<0||t===5||t===2)return;const c=t===4?16:46,i=Math.floor(u/c),j=Math.floor(w/c),x=i*c+3+Math.floor(hash(i,5,j)*(c-6)),z=j*c+3+Math.floor(hash(i,8,j)*(c-6));if(u!==x||w!==z||hash(i,3,j)<.3)return;if(thmNear(rocT2,u,w,2)||t===1||t===4&&(Math.hypot(u-440,w+560)<96||rocLane(u,w)))return;
   if(t===4&&hash(i,7,j)<.45){// 銀蕨：高高的樹幹、傘一樣的葉子
     const H=5+(hash(i,9,j)*4|0);for(let y=1;y<=H;y++)put(u,ROCG+h+y,w,BXWD+24,1);for(let k=0;k<8;k++)for(let q=1;q<=4;q++)put(u+Math.round(Math.cos(k*.785)*q),ROCG+h+H+(q<3?1:q<4?0:-1),w+Math.round(Math.sin(k*.785)*q),LEAVES);return}rocTree(put,u,w,ROCG+h,4,3)}
 /* 石像：高 h 公尺，臉朝 f（-1 北、1 南），b 是埋在土裡幾公尺；側看有眉骨、鼻子和下巴 */
-function rocMoai(p,U,Y,W,h,f,b=0,pk=0){const k=(u,y,w)=>hash(U+u,y,W+w)<.28?STONE:DSTONE,hd=Math.max(4,Math.round(h*.42)),bd=h-hd,hw=h>=7?2:1,P=(u,y,w)=>{if(y>=b)p(U+u,Y+y-b,W+f*w,k(u,y,w))};
-  for(let y=0;y<bd;y++)for(let u=-hw;u<=hw;u++)for(let w=-1;w<=(y>0&&y<bd*.45?1:0);w++){if(Math.abs(u)===2&&(w===1||y===0))continue;P(u,y,w)}
-  for(let y=0;y<hd;y++)for(let u=-1;u<=1;u++)for(let w=-1;w<=1;w++){const eye=y===hd-2&&w===1&&u!==0,mth=y===1&&w===1;if(eye||mth&&hd>4)continue;if(y===hd-1&&w===1&&0)continue;P(u,bd+y,w)}
-  for(let y=1+(hd>4?1:0);y<=hd-2;y++)P(0,bd+y,2);for(let u=-1;u<=1;u++){P(u,bd+hd-1,h>=7?2:1);if(hd>4)P(u,bd,2)}for(const s of[-2,2])for(let y=1;y<hd-1;y++)P(s,bd+y,-0);
-  for(const s of[-1,1])if(bd+hd-2>=b)p(U+s,Y+bd+hd-2-b,W+f*1,BXCO+3);if(pk){p.disc(U,Y+h-b,W,1.6,BXCO+4);p.disc(U,Y+h+1-b,W,1.6,BXCO+4);p(U,Y+h+2-b,W,BXCO+4)}}
+function rocMoai(p,U,Y,W,h,f,b=0,pk=0){const k=(u,y,w)=>{const q=hash(U+u,y,W+w);return q<.09?DSTONE:STONE},hd=Math.max(3,Math.round(h*.46)),bd=h-hd,P=(u,y,w,q)=>{if(y>=b)p(U+u,Y+y-b,W+f*w,q||k(u,y,w))};
+  // 身體：一塊長方石，肚子微凸，兩側是貼著身體的手臂（用矮牆表現，比整格窄）
+  for(let y=0;y<bd;y++)for(let u=-1;u<=1;u++)for(let w=-1;w<=0;w++)P(u,y,w);if(bd>=4){for(let u=-1;u<=1;u++)P(u,1,1,BXSL)}for(const s of[-2,2])for(let y=1;y<bd;y++)P(s,y,0,BXWA+1);
+  // 頭：後腦平，額頭和鼻子往前突，眼窩內凹，下巴厚
+  for(let y=0;y<hd;y++)for(let u=-1;u<=1;u++){P(u,bd+y,0);if(!(y===hd-2&&u))P(u,bd+y,1)}for(let y=0;y<hd-1;y++)for(let u=-1;u<=1;u++)P(u,bd+y,-1);
+  for(const s of[-1,1])P(s,bd+hd-2,0,BXCO+2);for(let y=0;y<=hd-2;y++)P(0,bd+y,2,BXWA+1);for(const s of[-2,2])for(let y=1;y<hd-1;y++)P(s,bd+y,0,BXWA+1);
+  if(pk){p.disc(U,Y+h-b,W,1.4,BXCO+4);p.disc(U,Y+h+1-b,W,1.4,BXCO+4);p(U,Y+h+2-b,W,BXCO+4)}}
 /* 躺著的石像：頭朝 -u */
-function rocLie(p,U,Y,W,L){const a=L>15?2:1;for(let i=0;i<L;i++){const hd=i<L*.38;for(let w=-a-(hd?0:1);w<=a+(hd?0:1);w++)for(let y=0;y<(L>15?3:2);y++)p(U+i,Y+y,W+w,hash(i,y,w)<.3?STONE:DSTONE);if(hd&&i>L*.1&&i<L*.27)p(U+i,Y+(L>15?3:2),W,DSTONE)}const e=Math.round(L*.1);for(let w=-a;w<=a;w++)p(U+e,Y+(L>15?3:2),W+w,DSTONE);for(const s of[-1,1])p(U+e+1,Y+(L>15?2:1),W+s,BXCO+3)}
+function rocLie(p,U,Y,W,L){const a=L>15?2:1;for(let i=0;i<L;i++){const hd=i<L*.38;for(let w=-a-(hd?0:1);w<=a+(hd?0:1);w++)for(let y=0;y<(L>15?3:2);y++)p(U+i,Y+y,W+w,hash(i,y,w)<.25?DSTONE:STONE);if(hd&&i>L*.1&&i<L*.27)p(U+i,Y+(L>15?3:2),W,DSTONE)}const e=Math.round(L*.1);for(let w=-a;w<=a;w++)p(U+e,Y+(L>15?3:2),W+w,DSTONE);for(const s of[-1,1])p(U+e+1,Y+(L>15?2:1),W+s,BXCO+3)}
 function rocTonga(p){const hs=[6,7,6,8,7,9,7,6,8,7,7,6,8,7,5];
   // 石台：靠海是疊石高牆，靠陸地是鋪圓石的斜坡，兩邊有往下斜的翼
   for(let u=-110;u<=110;u++){const a=Math.abs(u),top=a<=50?4:Math.max(0,Math.round(4-(a-50)/15));for(let w=-14;w<=5;w++){const h=w>=-4?top:Math.min(top,Math.round(top*(w+15)/11));for(let y=0;y<=h;y++)if(y===h||w===5||a===50)p(u,y,w,w>=-4&&a<=50?(hash(u>>1,y,w)<.5?BXCO+2:COBBLE):hash(u,y,w)<.5?COBBLE:STONE)}}
@@ -231,35 +238,43 @@ function rocQuarry(p){const B=rocT2.marks[1],g=B.g-ROCG,hy=(u,w)=>rocIsle(B.u+u,
     for(let a=0;a<14;a++){const z=w+5+a,t=hy(0,z);if(t<y-a)p.box(-1,t,z,1,y-a,z,DSTONE);else{p.box(-1,y-a,z,1,y-a,z,DSTONE);p.box(-1,y-a+1,z,1,y-a+4,z,AIR)}if(t>=y-a-1&&t<=y-a)break}}
   p.box(-9,1,38,-9,3,38,FENCE);rocHouse(p,-22,34,-13,42,1,{k:COBBLE,f:0,roof:2,rk:HAYR,shop:1,y0:Math.max(0,hy(-17,38))})}
 /* 矮丘小屋：草皮蓋在圓頂上，圓門圓窗 */
-function rocBur(p,U,Y,W,r,col,i){const h=Math.round(r*.62)+1;for(let u=-r;u<=r;u++)for(let w=-r*2;w<=0;w++){const d=Math.hypot(u/r,(w+r*.9)/(r*1.1));if(d>1)continue;const t=Math.round(h*Math.sqrt(1-d*d*.96))+1;for(let y=0;y<=t;y++){const shell=y>=t-1||d>.84;p(U+u,Y+y,W+w,y===0?BXWD+9:shell?(y===t?GRASS:DIRT):AIR)}if(hash(U+u,2,W+w)<.12)p(U+u,Y+t+1,W+w,hash(u,1,w)<.3?WFL+3:TALLGRASS)}
+function rocBur(p,U,Y,W,r,col,i){const h=Math.round(r*.62)+1;for(let u=-r;u<=r;u++)for(let w=-r*2;w<=0;w++){const d=Math.hypot(u/r,(w+r*.9)/(r*1.1));if(d>1)continue;const t=Math.round(h*Math.sqrt(1-d*d*.96))+1;for(let y=0;y<=t;y++){const shell=y>=t-1||d>.84;p(U+u,Y+y,W+w,y===0?BXWD+9:shell?(y===t?GRASS:d<.93?BXWD+1:DIRT):AIR)}if(hash(U+u,2,W+w)<.12)p(U+u,Y+t+1,W+w,hash(u,1,w)<.3?WFL+3:TALLGRASS)}
   // 正面石牆
-  for(let u=-r+1;u<=r-1;u++){const t=Math.round(h*Math.sqrt(1-(u/r)**2)*.9)+1;for(let y=0;y<=t;y++)p(U+u,Y+y,W,y===t?GRASS:hash(u,y,i)<.2?COBBLE:BXCO+1);for(let y=1;y<=t+3;y++)p(U+u,Y+y,W+1,AIR)}
-  for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const d=Math.hypot(a,b);if(d<2.9)p(U+a,Y+2+b+(b<-1?0:0),W,d>2?BXWD+9:a===0&&b<=0&&b>=-1?AIR:col)}p(U,Y+3,W,AIR);p(U,Y+1,W,AIR);p(U,Y+2,W,AIR);p(U,Y,W,BXWD+9);
+  for(let u=-r+1;u<=r-1;u++){const t=Math.round(h*Math.sqrt(1-(u/r)**2)*.9)+1;for(let y=0;y<=t;y++)p(U+u,Y+y,W,y===t?GRASS:hash(u,y,i)<.2?COBBLE:SANDSTONE);for(let y=1;y<=t+3;y++)p(U+u,Y+y,W+1,AIR)}
+  for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const d=Math.hypot(a,b);if(d<2.9)p(U+a,Y+2+b+(b<-1?0:0),W,d>2.5?BXWD+9:a===0&&b<=0&&b>=-1?AIR:col)}p(U,Y+3,W,AIR);p(U,Y+1,W,AIR);p(U,Y+2,W,AIR);p(U,Y,W,BXWD+9);
   for(const s of[-1,1])if(r>7){for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)p(U+s*5+a,Y+3+b,W,a&&b?BXWD+9:GLASS);p.box(U+s*5-1,Y+1,W+1,U+s*5+1,Y+1,W+1,WFL+(i+s+6)%6)}
   // 屋裡：木地板、壁爐、床、書架
-  for(const s of[-3,3])p(U+s,Y+h-1,W-r,LANTERN);p(U,Y+1,W-r-2,DTAB);p(U+1,Y+1,W-r-2,STAIR_P,1);p(U-1,Y+1,W-r-2,STAIR_P,0);p(U-r+3,Y+1,W-r,FURNACE);p(U-r+3,Y+2,W-r,BXCO+4);p(U+r-3,Y+1,W-r,BED);p(U+r-3,Y+1,W-r+2,BOOKSH);p(U+r-3,Y+2,W-r+2,BOOKSH);p(U+2,Y+1,W-r*1.5,BARREL);
+  for(const s of[-3,3])p(U+s,Y+h-1,W-r,LANTERN);for(const u of[-3,3])for(const w of[-3,-r-3])p(U+u,Y,W+w,GLOW);p(U,Y+1,W-r-2,DTAB);p(U+1,Y+1,W-r-2,STAIR_P,1);p(U-1,Y+1,W-r-2,STAIR_P,0);p(U-r+3,Y+1,W-r,FURNACE);p(U-r+3,Y+2,W-r,BXCO+4);p(U+r-3,Y+1,W-r,BED);p(U+r-3,Y+1,W-r+2,BOOKSH);p(U+r-3,Y+2,W-r+2,BOOKSH);p(U+2,Y+1,W-r*1.5,BARREL);
   p.box(U-r+3,Y+h,W-r,U-r+3,Y+h+4,W-r,BRICK);
   for(let u=-r;u<=r;u++)if(Math.abs(u)>1)p(U+u,Y+1,W+6,FENCE);for(let w=1;w<=6;w++){p(U,Y,W+w,SANDSTONE);for(const s of[-2,2,-3,3])if(w>1&&w<6)p(U+s,Y+1,W+w,hash(U+s,w,i)<.6?[FLOWER_R,FLOWER_Y,FLOWER_B][(w+i)%3]:AIR)}p.box(U+2,Y+1,W+6,U+2,Y+2,W+6,FENCE);p(U+2,Y+3,W+6,LANTERN)}
 function rocBurrow(p){const h=(u,w)=>rocIsle(440+u,-560+w)[0],C=[BXCO+7,BXCO+6,BXCO+9,BXCO+4,BXCO+5,BXCO+8,BXCO+12];let i=0;for(const[u,w,r]of[[-44,2,8],[-18,4,9],[24,3,9],[50,2,7],[-38,-32,9],[22,-33,8],[46,-34,8],[-16,-34,7],[-26,-68,9],[20,-68,10]]){const Y=h(u,w+4);for(let a=-r;a<=r;a++)for(let z=1;z<=6;z++){p(u+a,Y,w+z,GRASS);for(let y=1;y<=5;y++)p(u+a,Y+y,w+z,AIR)}rocBur(p,u,Y,w,r,C[i%7],i);i++}
   p.chest(24,h(24,7)+1,-9,5,1);p.chest(20,h(20,-64)+1,-83,5,2);
   // 派對大樹、長桌、水車磨坊和池塘
   {const U=-34,W=42;for(let y=1;y<=15;y++)p.disc(U,y,W,y<3?3:2,LOG);for(const[a,b,c,r]of[[0,17,0,9],[-7,14,3,6],[7,15,-3,6],[2,13,7,5],[-3,14,-7,5]])gtBall(p,U+a,b,W+c,r,(x,y,z)=>Math.hypot(x,y*1.6,z)>r-2.2&&hash(U+x,y+b,W+z)>.12?LEAVES:AIR,r*.6);for(let y=1;y<=15;y++)p.disc(U,y,W,1.5,LOG);for(let k=0;k<10;k++){const q=k*.628;p(Math.round(U+Math.cos(q)*9),1,Math.round(W+Math.sin(q)*9),FENCE);p(Math.round(U+Math.cos(q)*9),2,Math.round(W+Math.sin(q)*9),LANTERN)}for(let a=-5;a<=5;a++){p(U+14+a,1,W+14,DTAB);p(U+14+a,1,W+15,STAIR_P,3);p(U+14+a,1,W+13,STAIR_P,2)}}
-  p.disc(38,0,40,18,(a,c)=>Math.hypot(a,c*1.5)<16?WATER:GRASS);p.disc(38,-1,40,17,(a,c)=>Math.hypot(a,c*1.5)<16?SAND:DIRT);rocHouse(p,54,26,64,38,2,{k:COBBLE,f:2,roof:2,rk:HAYR,fh:4,shop:1});p(52,2,32,WWHEEL)}
+  p.disc(38,0,40,18,(a,c)=>Math.hypot(a,c*1.5)<16?WATER:GRASS);p.disc(38,1,40,18,AIR);p.disc(38,-1,40,17,(a,c)=>Math.hypot(a,c*1.5)<16?SAND:DIRT);rocHouse(p,54,26,64,38,2,{k:COBBLE,f:2,roof:2,rk:HAYR,fh:4,shop:1});p(52,2,32,WWHEEL)}
 /* 毛利會堂：紅色的雕刻山牆、門廊、裡面兩排祖先雕板 */
 function rocMarae(p){const R=BXCO+4,D=BXCO+12,K=BXCO+3;for(let u=-26;u<=26;u++)for(let w=6;w<=34;w++)p(u,0,w,GRASS);
   for(let w=-20;w<=5;w++)for(let u=-6;u<=6;u++){const a=Math.abs(u),t=3+Math.round((6-a)*.85),wall=a===5&&w<=4,end=w===-19||w===0;p(u,0,w,a<6?BXWD+9:SBRICK);if(a<=5&&w>-20)for(let y=1;y<t;y++)p(u,y,w,wall?(w%3===0?R:BXCO):end&&a<5?(y%2?R:D):AIR);if(w>-20){p(u,t,w,HAYR);p(u,t-1,w,a>5?HAYR:w%3===0?R:(a&1)?BXCO:K)}}
   // 門廊正面的山形板、手臂和屋頂人像
   for(let a=0;a<=7;a++){const t=3+Math.round((6-a)*.85);for(const s of[-1,1]){p(s*a,t,6,a&1?R:BXCO);p(s*a,t+1,6,R)}}p.box(0,8,6,0,9,7,R);p.box(0,10,6,0,12,6,D);p(0,11,7,BXCO);for(const s of[-1,1]){p.box(s*6,1,6,s*6,3,6,R);p(s*6,2,7,K);p(s*7,1,6,D)}p.box(0,1,4,0,7,4,R);p(0,3,5,D);
-  p.box(-2,1,0,-1,3,0,AIR);p.box(2,2,0,3,3,0,GLASS);for(let w=-17;w<=-2;w+=3)for(const s of[-4,4]){p.box(s,1,w,s,3,w,R);p(s,2,w,D);p(s,3,w,GOLDL);p(s,1,w+1,(w&1)?BXCO+3:BXCO+6)}for(const w of[-14,-7]){p.box(0,1,w,0,6,w,R);p(0,3,w,D)}for(const w of[-16,-10,-4])for(const s of[-2,2])p(s,5,w,LANTERN);for(let w=-17;w<=-2;w++)for(const s of[-3,3])if(w%3)p(s,1,w,CARPET+((w&1)?1:4));p.chest(0,1,-17,5,2);
+  p.box(-2,1,0,-1,3,0,AIR);p.box(2,2,0,3,3,0,GLASS);for(let w=-17;w<=-2;w+=3)for(const s of[-4,4]){p.box(s,1,w,s,3,w,R);p(s,2,w,D);p(s,3,w,GLOW);p(s,1,w+1,(w&1)?BXCO+3:BXCO+6)}for(const w of[-14,-7]){p.box(0,1,w,0,6,w,R);p(0,3,w,D)}for(const w of[-16,-10,-4])for(const s of[-2,2])p(s,5,w,LANTERN);for(let w=-17;w<=-2;w++)for(const s of[-3,3])if(w%3)p(s,1,w,CARPET+((w&1)?1:4));p.chest(0,1,-17,5,2);
   // 大門、木柵欄
   for(const s of[-1,1]){p.box(s*3,1,34,s*3,6,34,R);p(s*3,4,35,D)}p.box(-4,7,34,4,7,34,R);p.box(-1,8,34,1,9,34,D);p(0,10,34,R);for(let u=-26;u<=26;u++)if(Math.abs(u)>3){const h=2+(u%4===0?1:0);p.box(u,1,34,u,h,34,u%4===0?LOG:BXWD+9)}for(const u of[-26,26])for(let w=-24;w<=34;w++)p.box(u,1,w,u,w%4===0?3:2,w,w%4===0?LOG:BXWD+9);
   // 戰舟：長 35 公尺，停在棚子底下
   {const U=16;for(let w=-17;w<=18;w++){const q=Math.abs(w-.5)/17.5,b=q>.85?0:1;for(let u=-b;u<=b;u++){p(U+u,1,w,D);if(b&&Math.abs(u)===1||!b)p(U+u,2,w,R)}if(b&&w%3===0)p(U,2,w,BXWD+1)}p.box(U,2,18,U,4,19,R);p.box(U,2,-19,U,7,-18,R);p(U,6,-20,D);for(let w=-16;w<=16;w+=8)for(const s of[-4,4])p.box(U+s,1,w,U+s,5,w,LOG);for(let w=-18;w<=18;w++)for(let u=-5;u<=5;u++)p(U+u,6+Math.round((5-Math.abs(u))*.5),w,HAYR)}
   rocHouse(p,-22,-14,-12,2,1,{k:BXCO,f:0,roof:1,rk:BXCO+4,shop:1})}
 const rocT2=thmAdd({k:'pacific1',real:1,H:160,n:'真實比例・南太平洋',sn:'南太平洋航海圖',d:'復活節島的石像和火山口，還有紐西蘭的矮丘小屋與毛利會堂',in:'十五尊石像背對著大海，看著你走過來',R:800,G:ROCG,sp:[0,-62,Math.PI,.05],fr:[14,-66],fb:TERRA+3,pad:5,col:rocCol2,trees:rocTrees2,
- marks:[{k:'tongari',n:'東加里基石像',h:'海邊一字排開的十五尊石像',u:0,w:0,r:100,br:140,lod:2,nf:1,a:[0,-40]},{k:'raraku',n:'拉諾拉拉庫採石場',h:'石像西北邊的火山，山坡上到處是石像',u:-236,w:-118,r:95,br:110,nf:1,lod:2,a:[0,40]},{k:'burrow',n:'矮丘村',h:'過了東北邊的棧橋，圓門的小屋蓋在山丘裡',u:440,w:-560,r:90,br:104,nf:1,lod:2,a:[0,56]},{k:'marae',n:'毛利會堂',h:'矮丘村的東南邊，紅色雕刻的山牆',u:640,w:-430,r:48,br:52,nf:1,lod:2,a:[0,26]}],
- zone(u,w){const[h,t]=rocIsle(u,w);return h<0?'南太平洋':['拉帕努伊草原','拉諾拉拉庫火山','火山湖','波伊克半島','紐西蘭丘陵','跨海棧橋'][t]},loot:rocLoot,
+ marks:[{k:'tongari',n:'東加里基石像',h:'海邊一字排開的十五尊石像',u:0,w:0,r:100,br:146,lod:2,nf:1,a:[0,-40]},{k:'raraku',n:'拉諾拉拉庫採石場',h:'石像西北邊的火山，山坡上到處是石像',u:-236,w:-118,r:95,br:110,nf:1,lod:2,a:[0,40]},{k:'burrow',n:'矮丘村',h:'過了東北邊的棧橋，圓門的小屋蓋在山丘裡',u:440,w:-560,r:90,br:104,nf:1,lod:2,a:[0,56]},{k:'marae',n:'毛利會堂',h:'矮丘村的東南邊，紅色雕刻的山牆',u:640,w:-430,r:48,br:52,nf:1,lod:2,a:[0,26]}],
+ zone(u,w){const[h,t]=rocIsle(u,w);return h<0?'南太平洋':['拉帕努伊草原','拉諾拉拉庫火山','火山湖','波伊克半島','紐西蘭丘陵','跨海棧橋'][t]},loot:rocLoot,spawn:()=>rocSpawn(rocT2,'kiwib',(u,w)=>{const q=rocIsle(u,w);return q[1]===4?q[0]:-1}),
  onStamp(n,N){if(n===N)achieve('rocpac')},
  pic(g){const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};R('#f0b48a',0,0,120,72);R('#f8d8a8',0,22,120,18);R('#3f7fa8',0,38,120,12);R('#8a9a50',0,50,120,22);R('#5c5a54',4,50,112,5);for(let i=0;i<7;i++){const x=8+i*16,h=20+(i*7%9);R('#6e6658',x,50-h,9,h);R('#807868',x+1,50-h,7,h*.45);R('#38322c',x+1,50-h+4,7,2);R('#8c8474',x+3,50-h+4,3,6)}R('#a04030',88,20,11,5)}});
 {const M=rocT2.marks,B={tongari:rocTonga,raraku:rocQuarry,burrow:rocBurrow,marae:rocMarae};for(const m of M){m.build=B[m.k];if(m.k==='raraku')m.g=ROCG+rocIsle(m.u,m.w+40)[0]}}
 ACHV.push(['rocpac','南太平洋航海家','到過真實比例南太平洋的每個地標']);
+
+/* 動物：雪梨街上的白䴉、紐西蘭的鷸鴕（奇異鳥），都很友善 */
+function rocSpawn(T,k,hf){let n=0;for(const m of mobs)if(m.type===k)n++;if(n>=5||Math.random()<.6)return;const A=Math.random()*6.283,r=14+Math.random()*22,u=Math.floor(P.p.x-THX+Math.cos(A)*r),w=Math.floor(P.p.z-T.Z+Math.sin(A)*r),h=hf(u,w),x=THX+u,z=T.Z+w;if(h<0||!loadedAt(x,z))return;const y=chunks.get(K(x>>4,z>>4)).hmap[(x&15)+(z&15)*CS];if(Math.abs(y-T.G-h)>2)return;spawnMob(k,x+.5,y+.05,z+.5)}
+const rocPet=L=>mb=>{swing();mobSound(mb,1);mb.v.y=3;glowBurst(mb.p.x,mb.p.y+.7,mb.p.z,0xffe0a0,5,.7);toast(L[Math.random()*L.length|0]);return true};
+Object.assign(MOBDEF,{
+ ibisw:{name:'白䴉',hp:8,w:.5,h:1,speed:1.6,body:0xf4f2ea,drops:[],sound:[260,220],use:rocPet(['白䴉歪著頭，看你手上有沒有三明治','白䴉用長長的嘴翻了翻地上，什麼也沒找到','白䴉拍拍翅膀，慢慢走開了']),mk:({P2,m,mat,mats,pivot,legs,root})=>{const k=mat(0x24201e),g=mat(0x5a4a44);mats.push(k,g);for(const s of[-1,1]){const p=pivot(s*.09,.42,0);boxM(.05,.42,.05,g,0,-.21,0,p);legs.push(p)}boxM(.3,.28,.56,m,0,.55,0,root);boxM(.2,.14,.2,k,0,.56,-.34,root);const h=pivot(0,.66,.24);P2.head=h;boxM(.09,.32,.09,k,0,.14,.04,h);boxM(.14,.14,.18,k,0,.34,.08,h);const b=boxM(.05,.05,.38,k,0,.26,.32,h);b.rotation.x=.45}},
+ kiwib:{name:'奇異鳥',hp:8,w:.5,h:.6,speed:1.5,body:0x7a5a3c,drops:[],sound:[900,1200],use:rocPet(['奇異鳥把長長的嘴伸進草裡聞了聞','奇異鳥抖抖身體，毛茸茸的','奇異鳥繞著你的腳邊走了一圈']),mk:({P2,m,mat,mats,pivot,legs,root})=>{const b=mat(0xe0cca0),k=mat(0x1a1410);mats.push(b,k);for(const s of[-1,1]){const p=pivot(s*.1,.22,0);boxM(.06,.22,.06,b,0,-.11,0,p);boxM(.1,.04,.16,b,0,-.2,.05,p);legs.push(p)}boxM(.38,.34,.48,m,0,.36,-.04,root);const h=pivot(0,.46,.2);P2.head=h;boxM(.22,.22,.24,m,0,.08,.04,h);const q=boxM(.05,.05,.32,b,0,.02,.3,h);q.rotation.x=.3;for(const s of[-1,1])boxM(.03,.04,.04,k,s*.11,.12,.1,h)}}});
+Object.assign(BCW,{ibisw:'真實比例雪梨的街上和公園',kiwib:'真實比例南太平洋的紐西蘭丘陵'});for(const k of['ibisw','kiwib'])TAPFRIEND.add(k);

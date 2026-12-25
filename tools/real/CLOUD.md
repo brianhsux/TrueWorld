@@ -17,7 +17,7 @@
 ## 東歐與土耳其 easteu（字首 ree）
 `Object.assign(THSLOT,{easteu1:40,turkey1:41});`
 - easteu1：布拉格查理大橋、舊城廣場天文鐘與提恩教堂、布達佩斯國會大廈、鎖鏈橋、漁人堡、布蘭城堡
-- turkey1：聖索菲亞大教堂、藍色清真寺、加拉達塔、地下水宮殿、卡帕多奇亞仙人煙囪與熱氣球、棉堡、以弗所圖書館
+- turkey1：藍色清真寺、多瑪巴切宮（聖索菲亞 `js/realegypt.js` 已經有了，不要重複）、加拉達塔、地下水宮殿、卡帕多奇亞仙人煙囪與熱氣球、棉堡、以弗所圖書館
 
 ## 非洲 africa（字首 raf）
 `Object.assign(THSLOT,{africa1:42,morocco1:43});`

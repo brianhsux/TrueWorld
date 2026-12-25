@@ -14,7 +14,7 @@ const regC=(x,a,b)=>x<a?a:x>b?b:x,regS=t=>{t=regC(t,0,1);return t*t*(3-2*t)};
 const regRiv=w=>620+Math.sin(w/170)*16;// 尼羅河中線
 /* 地形高度：河谷 → 高地的斜坡、阿布辛貝的山、最外圈的沙丘 */
 function regH(u,w){let h=REGV+(REGP-REGV)*regS(1-(u-232-22*Math.sin(w/90)-6*Math.sin(w/23))/78);
-  const d=regC(Math.max(-660-u,-430-w,(u<230?w-560:w-760),u-960)/110,0,1);if(d)h+=d*(9+9*Math.sin(u/47+w/90)+6*Math.sin(w/38-u/120)+3*Math.sin((u+w)/17));
+  const d=regC(Math.max(-660-u,-430-w,(u<230?w-560:w-760),u-1045)/110,0,1);if(d)h+=d*(9+9*Math.sin(u/47+w/90)+6*Math.sin(w/38-u/120)+3*Math.sin((u+w)/17));
   const a=w-600;if(u<500&&Math.abs(a)<170&&u>300){const c=478+3*Math.sin(w/7)+2*Math.sin(w/2.7),k=regS((170-Math.abs(a))/90)*regS((u-300)/110);if(u<c)h=Math.max(h,REGV+(38+5*Math.sin(w/31)+3*Math.sin(u/13))*k*regS((c-u+7)/13));if(Math.abs(a)<24&&u>470)h=REGV}
   if(u>283&&u<378&&w>114&&w<154)h=REGV;return Math.round(h)}
 const regLot=(u,w)=>u>=452&&u<548&&(w>=-380&&w<56||w>=250&&w<430);
@@ -22,13 +22,14 @@ const regWay=(u,w)=>u>-200&&u<380&&Math.abs(w-(39+(u+322)*.2))<4;// 卡夫拉的
 function regCol(u,w,set){set(0,BEDROCK);const rv=regRiv(w),d=Math.abs(u-rv);
   if(d<62){const br=Math.abs(w-150)<6;for(let y=1;y<13;y++)set(y,STONE);const b=d>56?REGV-1-(62-d>>1):13;for(let y=13;y<=b;y++)set(y,SAND);for(let y=b+1;y<REGV-1;y++)set(y,WATER);
     if(br){const k=Math.round(d)%14;if(k<3)for(let y=b+1;y<REGV;y++)set(y,SANDSTONE);set(REGV-1,REGPV);set(REGV,Math.abs(w-150)>4?REGPV:SANDSTONE);if(Math.abs(w-150)>5)set(REGV+1,BXWA+3)}return}
-  const h=regH(u,w),e=hash(u,3,w);for(let y=1;y<h-2;y++)set(y,y<Math.min(h-5,REGV-3)?STONE:y%5?SANDSTONE:TERRA+1);let t=SAND;
+  const h=regH(u,w),e=hash(u,3,w);if(u>=890&&u<=1010&&w>=216&&w<=292){// 聖湖 120×77 公尺
+    const m=Math.min(u-890,1010-u,w-216,292-w),b=REGV-Math.min(6,m);for(let y=1;y<=b;y++)set(y,SANDSTONE);for(let y=b+1;y<REGV-1;y++)set(y,WATER);return}for(let y=1;y<h-2;y++)set(y,y<Math.min(h-5,REGV-3)?STONE:y%5?SANDSTONE:TERRA+1);let t=SAND;
   if(d<104&&u<rv+104&&Math.abs(w-150)>7)t=(w+400)%26<2?DIRT:GRASS;else if(h>REGV+4&&u<520&&u>300)t=SANDSTONE;else if(e<.05)t=SANDSTONE;
   if(h>=REGP-1&&u<230&&regWay(u,w)||Math.abs(w-150)<5&&u>545&&u<740||regWay(u,w)&&u<290)t=REGPV;
   set(h-2,SAND);set(h-1,t===GRASS?DIRT:SAND);set(h,t);
   if(regLot(u,w)&&Math.abs(w-150)>8){// 納茲雷特村：土磚平房
     const i=Math.floor(u/16),j=Math.floor(w/18),x=u-i*16,z=w-j*18,q=hash(i,5,j),W=11+(q*3|0),Z=11+(q*23%1*4|0),H0=q<.12?0:q<.6?4:q<.88?7:10;if(!H0){return}if(x<1||z<1||x>W||z>Z)return;
-    const K=[SANDSTONE,TERRA+1,BXCO,TERRA+1,SANDSTONE,PALE][q*97%6|0],ex=x===1||x===W,ez=z===1||z===Z;if(ex||ez){for(let y=1;y<=H0+1;y++){const f=(y-1)%3;let k=K;if(f===1&&(ex?z%3===0:x%3===0)&&!(ex&&ez))k=hash(x,y,q*999)<.3?LITW:BXWD+1;set(h+y,k)}if(z===Z&&(x===6||x===7)){set(h+1,AIR);set(h+2,AIR)}}
+    const K=[SANDSTONE,TERRA+1,BXCO,TERRA+1,SANDSTONE,PALE][q*97%6|0],ex=x===1||x===W,ez=z===1||z===Z;if(ex||ez){for(let y=1;y<=H0+1;y++){const f=(y-1)%3;let k=K;if(f===1&&y<H0&&(ex?z%3===0:x%3===0)&&!(ex&&ez))k=hash(x,y,q*999)<.3?LITW:BXWD+1;set(h+y,k)}if(z===Z&&(x===6||x===7)){set(h+1,AIR);set(h+2,AIR)}}
     else{for(let y=0;y<=H0;y+=3)if(y<=H0)set(h+y,y?PLANKS:SANDSTONE);set(h+H0,PLANKS);if(x===3&&z===3)set(h+1,LANTERN);if(x===W-1&&z<4)set(h+1,CARPET+1)}}}
 /* 椰棗樹：樹幹 9 公尺以上，樹冠是往外垂的羽狀葉 */
 function regPalm(u,w,put,h,H0){for(let y=1;y<=H0;y++)put(u,h+y,w,BXWD+24,1);const t=h+H0;put(u,t+1,w,LEAVES,1);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const n=a&&b?3:4;for(let i=1;i<=n;i++)put(u+a*i,t+(i<2?1:i<n?1-(i>2?1:0):-1),w+b*i,LEAVES);put(u+a,t+2,w+b,LEAVES)}}
@@ -53,20 +54,20 @@ const REGB={
   D.ramp(X,-102,18,-6,-1);D.box(X,-30,-6,X,-28,2);D.box(0,-31,3,13,-28,10);
   // 上升通道 → 大走廊 → 國王墓室
   D.ramp(X,-73,6,-42,1);D.box(X-1,22,-41,X+1,24,-40);D.ramp(X,-40,22,2,1,PALE,1,6);for(let i=0;i<=42;i++){const f=22+(i>>1);D.box(X,f+6,-40+i,X,f+8,-40+i,PALE)}
-  D.box(X-1,44,3,X+1,49,4,PALE);D.box(X,44,5,X,46,9,TERRA+3);D.box(-2,44,10,8,49,14,TERRA+3);
+  D.box(X-1,44,3,X+1,49,4,PALE);D.box(X,44,5,X,46,9,TERRA);D.box(-2,44,10,8,49,14,TERRA);
   // 王后墓室：從大走廊底下的水平通道進去
   D.box(X+1,21,-42,X+1,23,-42);D.box(X+1,20,-41,X+1,24,-41);D.box(X+1,19,-40,X+1,21,-40);D.box(X+1,19,-39,X+1,20,-4);D.box(X,19,-4,X+1,20,-4);D.box(2,19,-3,7,23,2,PALE);D.box(4,24,-3,5,25,2,PALE);
   // 盜墓者隧道：現在遊客走的入口，離地 7 公尺
   D.box(-1,8,-112,1,10,-74);D.box(-1,8,-73,X,10,-71);D.end();
-  for(let i=0;i<5;i++){const y=52+i*4;p.box(-4,y-2,8,10,y+2,16,TERRA+3)}for(let i=0;i<5;i++)p.box(-2,52+i*4,10,8,53+i*4,14,AIR);for(let k=0;k<=3;k++)p.box(-2+k,72+k,10,8-k,72+k,14,AIR);// 五層減壓室
+  for(let i=0;i<5;i++){const y=52+i*4;p.box(-4,y-2,8,10,y+2,16,TERRA)}for(let i=0;i<5;i++)p.box(-2,52+i*4,10,8,53+i*4,14,AIR);for(let k=0;k<=3;k++)p.box(-2+k,72+k,10,8-k,72+k,14,AIR);// 五層減壓室
   p.lad(X,45,71,4,0);p.box(X-1,50,2,X+1,75,2,PALE);for(let y=50;y<=73;y++)p(X,y,4,LADDER,0);p.box(X,72,5,X,73,9,AIR);p.box(X,50,3,X,75,3,PALE);
   for(let i=0;i<5;i++)p.box(X,52+i*4,5,X,53+i*4,9,AIR);p.box(X,76,4,X,76,4,PALE);
   // 國王墓室：紅花崗岩石棺在西側
-  p.box(0,44,11,0,44,13,TERRA+3);p.box(-1,44,11,-1,44,13,TERRA+3);p(0,44,12,BXSL+2);p(-1,44,12,BXSL+2);for(const w of[9,15])for(const u of[-1,3,7])p(u,46,w,GLOW);p.chest(3,44,10,5,2);
+  p.box(0,44,11,0,44,13,TERRA+3);p.box(-1,44,11,-1,44,13,TERRA+3);p(0,44,12,BXSL+2);p(-1,44,12,BXSL+2);for(const w of[9,15])for(const u of[-1,3,7])p(u,46,w,GLOW);p(-2,44,10,BRZ1);p(-2,44,14,BRZ1);p(3,50,12,GLOW);p(8,44,14,BRZ1);p.chest(3,44,10,5,2);
   // 王后墓室的壁龕、地下室沒挖完的坑
-  p.box(8,19,0,8,22,0,AIR);p(4,26,0,GLOW);p.chest(3,19,-2,5,1);p.box(3,-33,5,5,-32,7,AIR);p(7,-27,6,GLOW);p(2,-27,8,GLOW);p.chest(12,-31,9,4,1);
+  p.box(8,19,0,8,22,0,AIR);p(4,26,0,GLOW);p.chest(3,19,-2,5,1);for(const[u,y,w]of[[7,19,2],[2,19,2],[0,-31,10],[13,-31,3]])p(u,y,w,BRZ1);p.box(3,-33,5,5,-32,7,AIR);p(7,-27,6,GLOW);p(2,-27,8,GLOW);p.chest(12,-31,9,4,1);
   // 通道照明：牆腳的燈
-  for(let w=-98;w<-8;w+=9)p(X+1,Math.floor(18-(w+102)/2)+2,w,GLOW);for(let w=-70;w<-44;w+=8)p(X-1,Math.floor(6+(w+73)/2)+2,w,GLOW);for(let w=-38;w<2;w+=7)for(const s of[-2,2])p(X+s,Math.floor(22+(w+40)/2)+1,w,GLOW);for(let w=-36;w<-5;w+=9)p(X+2,20,w,GLOW);for(let w=-108;w<-74;w+=8)p(2,9,w,GLOW);p(3,11,-72,GLOW);p(X,48,7,GLOW);
+  for(let w=-98;w<-8;w+=9)p(X+1,Math.floor(18-(w+102)/2)+2,w,GLOW);for(let w=-70;w<-44;w+=8)p(X-1,Math.floor(6+(w+73)/2)+2,w,GLOW);for(let w=-38;w<2;w+=5)for(const s of[-2,2])p(X+s,Math.floor(22+(w+40)/2)+1+(w&1)*2,w,GLOW);for(let w=-36;w<-5;w+=9)p(X+2,20,w,GLOW);for(let w=-108;w<-74;w+=8)p(2,9,w,GLOW);p(3,11,-72,GLOW);p(X,48,7,GLOW);
   for(let w=-38;w<=2;w++){const f=22+(w+40>>1);for(const s of[-1,1]){if(w%2)p(X+s,f+6,w,BXST+3,s>0?4:5)}}
   // 原始入口上方的人字形巨石
   for(let y=16;y<=28;y++){const z=-Math.round(115*(1-(y-1)/146.6));p.box(X-6,y,z-1,X+6,y,z+4,AIR);p.box(X-6,y,z+4,X+6,y,z+5,regStone(1,y,2));for(let k=0;k<2;k++){const r=27-y+k;if(r>=1&&r<=6&&y>=20)for(const s of[-1,1])p.box(X+s*r-(s<0?1:0),y,z+2,X+s*r+(s>0?1:0),y,z+3,PALE)}}
@@ -79,7 +80,7 @@ const REGB={
   p.box(-22,0,125,22,0,131,REGPV);p.box(40,0,124,64,0,130,REGPV);for(let u=-120;u<=120;u++)for(const w of[-120,120])if(hash(u,1,w)<.7)p(u,1,w,SANDSTONE)},
  khafre(p){// 卡夫拉金字塔：頂端還留著原本的石灰岩外殼
   regPyr(p,0,0,107,107,143.5,136,regStone,106,PALE);const D=regDig(p);D.box(-1,1,-112,1,3,-10);D.box(-1,1,-9,1,6,-3);D.box(-7,1,-2,7,6,2,PALE);D.box(-4,7,-1,4,7,1,PALE);D.end();
-  p.box(-1,1,-114,1,3,-106,AIR);p.box(-2,1,-112,-2,4,-106,PALE);p.box(2,1,-112,2,4,-106,PALE);p.box(-2,4,-112,2,4,-106,PALE);for(let w=-102;w<-10;w+=9){p(2,2,w,GLOW);p(-2,2,w+4,GLOW)}p.box(-6,1,-1,-5,1,1,BASALT);p(-5,1,0,BXSL+2);p(0,8,0,GLOW);p(5,7,0,GLOW);p.chest(6,1,0,0,2);
+  p.box(-1,1,-114,1,3,-106,AIR);p.box(-2,1,-112,-2,4,-106,PALE);p.box(2,1,-112,2,4,-106,PALE);p.box(-2,4,-112,2,4,-106,PALE);for(let w=-102;w<-10;w+=9){p(2,2,w,GLOW);p(-2,2,w+4,GLOW)}p.box(-6,1,-1,-5,1,1,BASALT);p(-5,1,0,BXSL+2);p(0,8,0,GLOW);p(5,7,0,GLOW);p.chest(6,1,0,0,2);for(const[u,w]of[[7,2],[7,-2],[-7,2],[-7,-2]])p(u,1,w,BRZ1);
   // 東側的葬祭殿遺跡
   p.box(116,0,-24,158,0,24,REGPV);for(let u=116;u<=158;u++)for(let w=-24;w<=24;w++){const e=u===116||u===158||Math.abs(w)===24||u===136;if(e&&!(Math.abs(w)<3)){const h=1+hash(u>>2,2,w>>2)*5|0;p.box(u,1,w,u,h,w,SANDSTONE)}else if(u%6===0&&w%8===0&&w)p.box(u,1,w,u,2+hash(u,1,w)*5|0,w,PALE)}},
  menka(p){// 孟卡拉金字塔：底下 16 公尺包著紅花崗岩，南邊有三座王后金字塔
@@ -87,7 +88,7 @@ const REGB={
   for(let y=12;y<=40;y++){const z=-Math.round(52*(1-(y-1)/66));p.box(-2,y,z-1,2,y,z,AIR);p.box(-3,y,z+1,3,y,z+4,SANDSTONE)}
   for(const[u,k]of[[50,28],[2,20],[-44,20]])regPyr(p,u,84,k===28?22:17,k===28?22:17,k,k-2,regStone)},
  sphinx(p){// 人面獅身像：面向東（+u），從一整塊岩石雕出來，一層硬一層軟的岩層風化成橫紋
-  const K=(u,y,w)=>{const s=(y+(hash(u>>2,1,w>>2)*2|0))%5;return y>13?(s===0?PALE:SANDSTONE):s===0?(hash(u,y,w)<.55?DSTONE:SANDSTONE):s===3?TERRA+1:SANDSTONE};
+  const K=(u,y,w)=>{const s=(y+(hash(u>>2,1,w>>2)*2|0))%5;return y>13?(s===0?PALE:SANDSTONE):s===0?(hash(u,y,w)<.55?DSTONE:SANDSTONE):s===3?PALE:SANDSTONE};
   const put=(a,b,c,d,f)=>{for(let u=a;u<=b;u++)for(let w=-20;w<=20;w++)for(let y=c;y<=d;y++)if(f(u,y,w))p(u,y,w,K(u,y,w))};
   put(-35,20,1,13,(u,y,w)=>{const t=(u+35)/55,hw=u<-14?9.5-Math.pow((-14-u)/21,3)*4:7+1.5*Math.sin(t*9),top=u<-14?12.6-Math.pow((-14-u)/21,2)*4:u<6?11.4:11.4+(u-6)*.12,e=y/top;return y<=top&&Math.abs(w)<=hw*Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,e-.45)/.62,2)))});
   for(const s of[-1,1]){put(-32,-13,1,6,(u,y,w)=>w*s>=8&&w*s<=10&&y<=6-Math.max(0,-26-u)*.6&&!(y===6&&w*s===10));put(-16,-6,1,2,(u,y,w)=>w*s>=8&&w*s<=10);put(16,38,1,4,(u,y,w)=>w*s>=3&&w*s<=7&&!(y===4&&(w*s===3||w*s===7||u>36))&&!(y>=3&&u===38));put(8,20,1,9,(u,y,w)=>w*s>=4&&w*s<=9-(y>6?1:0)&&y<=10-Math.max(0,u-14)*.9)}
@@ -239,7 +240,7 @@ const REGB2={
     else if(d===0||!pi&&dc<.8){const fr=pi?(s===9||Y===29):0;// 黑色書法鑲邊、拱肩的寶石花紋
       if(fr)k=(s===9?Y:s)%2?BXCO+2:N;else if(pi&&(s===11||Y===32))k=N;else if(pi&&Y>17&&Y<28&&s<8&&hash(s,Y,3)<.28)k=[TERRA,BXCO+7,BXCO+6][hash(s,Y,5)*3|0];else if(!pi&&(Y===25||Y===12||Y===13))k=N;else if(!pi&&Y===24)k=(s+Y)%2?BXCO+1:N}
     // 室內：八角形主室（直徑 17.7）、四個角室、連通的走道
-    const o=Math.max(mx,c*.7071);if(o<=9&&Y<=16)k=AIR;else if(o<=9&&Y>16&&Math.hypot(o,(Y-16)*1.25)<=9.2)k=AIR;else if(o<=10.2&&Y===16)k=s%4===0?SEALAN:N;const x=a-17,z=b-17;if(Math.max(Math.abs(x),Math.abs(z),(Math.abs(x)+Math.abs(z))*.7071)<=4&&Y<=8)k=Y===8&&Math.hypot(x,z)>2.5?M:AIR;
+    const o=Math.max(mx,c*.7071);if(o<=9&&Y<=16)k=AIR;else if(o<=9&&Y>16&&Math.hypot(o,(Y-16)*1.25)<=9.2)k=AIR;else if(o<=10.2&&Y===16)k=s%4===0?SEALAN:N;else if(o<=10.2&&Y===8&&s%5===0)k=SEALAN;const x=a-17,z=b-17;if(Math.max(Math.abs(x),Math.abs(z),(Math.abs(x)+Math.abs(z))*.7071)<=4&&Y<=8)k=Y===8&&Math.hypot(x,z)>2.5?M:AIR;
     if(Y<=4&&(s<=1&&mx<24||Math.abs(s-16)<=1&&mx<19&&s>0))k=AIR;p(u,y,w,k)}
   for(const s of[-1,1])for(const t of[-1,1]){p.box(Math.min(s*2,s*14),7,t*16,Math.max(s*2,s*14),10,t*18,AIR);p.box(s*16,7,Math.min(t*2,t*14),s*18,10,Math.max(t*2,t*14),AIR);p.box(s*28,39,t*10,s*28,44,t*10,N);p.box(t*10,39,s*28,t*10,44,s*28,N);p(s*17,15,t*17,GLOW)}
   for(const s of[-1,1]){p.box(Math.min(s*8,s*18),7,-1,Math.max(s*8,s*18),10,1,AIR);p.box(-1,7,Math.min(s*8,s*23),1,10,Math.max(s*8,s*23),AIR)}
@@ -252,7 +253,7 @@ const REGB2={
   for(let u=-6;u<=6;u++)for(let w=-6;w<=6;w++){const o=Math.max(Math.abs(u),Math.abs(w),(Math.abs(u)+Math.abs(w))*.7071),r=Math.round(o);p(u,6,w,(u+w)%2?N:BXCO+2);if(r===5&&!(w>0&&Math.abs(u)<=1)){p(u,7,w,BXPN);p(u,8,w,BXPN);p(u,9,w,N)}}
   p.box(-1,7,-2,0,7,1,N);p.box(-1,8,-1,0,8,0,M);p.box(-3,7,-2,-3,8,1,N);p(-3,9,0,M);p(0,21,0,CHAIN);p(0,20,0,CHAIN);p(0,19,0,CHAIN);p(0,18,0,SEALAN);for(const s of[-1,1])for(const t of[-1,1]){p(s*8,6,t*4,SEALAN);p(s*4,6,t*8,SEALAN)}for(const s of[-1,1])for(const[y,q]of[[12,24],[24,24]]){p(0,y,s*q,LANTERN);p(s*q,y,0,LANTERN);for(let j=y+1;j<=31;j++){p(0,j,s*q,CHAIN);p(s*q,j,0,CHAIN)}}p.chest(5,7,-4,5,2);p.chest(17,7,-19,5,1);
   // 四座宣禮塔：41 公尺，微微往外傾（這裡是直的），三層陽台，頂上涼亭；裡面有升降光柱
-  for(const s of[-1,1])for(const t of[-1,1]){const U=s*43,W=t*43;for(let y=7;y<=40;y++){const r=3.4-(y-7)*.028;p.disc(U,y,W,r,(a,c)=>Math.hypot(a,c)>r-1.2?(y%4===0?BXCO+1:M):AIR);if(y===18||y===29||y===40){p.disc(U,y,W,r+1,N);p.disc(U,y+1,W,r+1,BXPN,r)}}p.disc(U,7,W,4.2,N,3.2);
+  for(const s of[-1,1])for(const t of[-1,1]){const U=s*43,W=t*43;for(let y=7;y<=40;y++){const r=3.4-(y-7)*.028;p.disc(U,y,W,r,(a,c)=>Math.hypot(a,c)>r-1.2?(y%4===0?BXCO+1:M):AIR);if(y===18||y===29||y===40){p.disc(U,y,W,r+.6,N);p.disc(U,y+1,W,r+.6,BXPN,r-.4)}}p.disc(U,7,W,4.2,N,3.2);
     regChat(p,U,41,W,2.4,M,4);p.box(U,7,W,U,41,W,GLIFT);p.box(U-(s>0?4:0),7,W,U-(s>0?1:0)+(s>0?0:4),8,W,AIR);p(U,7,W,GLIFT);p(U,8,W,GLIFT);p.box(U,41,W,U,41,W,GLIFT);if(s<0&&t>0)p.chest(U+1,42,W,1,1)}
   // 兩側的清真寺（西）和客舍（東）
   regRed(p,-118,0,1);regRed(p,118,0,-1)},
@@ -276,19 +277,21 @@ const REGB2={
   // 門廊後的主室（13×13）與兩間側室
   b(-10,2,-28,10,16,-9,D);b(-7,3,-8,7,14,-3,AIR);b(-1,3,-11,1,10,-8,AIR);b(-2,3,-9,-2,11,-9,L);b(2,3,-9,2,11,-9,L);b(-2,11,-9,2,11,-9,L);b(-6,3,-24,6,13,-12,AIR);for(let w=-24;w<=-12;w++)for(let u=-6;u<=6;u++)p(u,2,w,(u+w)%2?K:L);
   for(const s of[-1,1]){b(s>0?8:-15,2,-9,s>0?15:-8,10,-2,D);b(s>0?9:-14,3,-8,s>0?14:-9,8,-3,AIR);b(s*8,3,-6,s*8,6,-5,AIR);p(s*12,9,-5,GLOW);b(s>0?7:-9,4,-19,s>0?9:-7,7,-17,AIR)}b(-1,4,-27,1,7,-25,AIR);b(0,4,-27,0,4,-26,L);
-  p(0,14,-18,GLOW);p(-5,3,-23,BRZ1);p(5,3,-23,BRZ1);p(-6,3,-7,BRZ1);p(6,3,-7,BRZ1);p.chest(4,3,-14,5,2);p.chest(13,3,-7,5,1);b(-6,1,5,-4,1,6,L);b(5,1,6,8,1,7,D);for(const s of[-1,1])p(s*12,1,8,BRZ1)},
+  for(const w of[-22,-18,-14])for(const s of[-1,1]){p(s*7,8,w,GLOW);p(s*3,14,w,GLOW)}p(0,15,-6,GLOW);p(0,14,-18,GLOW);p(-5,3,-23,BRZ1);p(5,3,-23,BRZ1);p(-6,3,-7,BRZ1);p(6,3,-7,BRZ1);p.chest(4,3,-14,5,2);p.chest(13,3,-7,5,1);b(-6,1,5,-4,1,6,L);b(5,1,6,8,1,7,D);for(const s of[-1,1])p(s*12,1,8,BRZ1)},
  siq(p){// 蛇道入口：殘存的拱門基座；峽谷裡有納巴泰人的水渠
   for(const s of[-1,1])p.box(s*7-1,1,-1,s*7+1,8,1,SANDSTONE);p.chest(6,1,4,5,0);p(-6,1,4,BRZ1);p(8,1,8,BRZ1)},
  sofia(p){// 聖索菲亞：正門朝西（−u），半圓形後殿朝東。用「裡面是空的」和「外殼」兩個條件逐格算出來
   const R=15.5,GO=BXCO+6,LD=BXCO+2,WALL=(u,y,w)=>{const e=hash(u>>1,y,w>>1);return y%7===0?TERRA+1:e<.18?BRICK:ROSES};
   const half=(e,w,y,r,c)=>e*e+w*w+Math.pow(Math.max(0,y-c),2)<=r*r,ex=(a,b,y,r)=>Math.hypot(a-26,b-10,Math.max(0,y-15))<=r;
-  const nave=(u,y,w)=>{const a=Math.abs(u),b=Math.abs(w);if(y<1)return false;if(a<=15&&b<=15)return y<=25||(y<=40?u*u+w*w+(y-25)*(y-25)<=481:(u*u+w*w)/(R*R)+(y-41)*(y-41)/225<=1);if(a>15&&half(a-15,w,y,R,25)&&a<=30)return true;if(ex(a,b,y,7)&&a<=32)return true;return u>0&&(a<=32&&a>26&&b<=6&&y<=17+Math.sqrt(36-b*b)||half(Math.max(0,a-32),w,y,6.4,17)&&a>=32)};
-  const outer=(u,y,w)=>{const a=Math.abs(u),b=Math.abs(w);if(a<=17&&b<=17&&y<=42)return 1;const d=Math.hypot(u,w);if(y>42&&(y<=46?d<=17.8:d*d/(17*17)+(y-41)*(y-41)/(16.4*16.4)<=1))return 2;if(a>17&&half(a-15,w,y,17.4,25)&&y>22)return 2;if(a<=33&&b<=36&&y<=24)return 1;if(b<=36&&b>17&&a>=9&&a<=17&&y<=40-Math.max(0,b-26)*1)return 1;if(ex(a,b,y,8.6)&&y>22)return 2;if(u>0&&half(Math.max(0,a-32),w,y,8,17)&&a>=32)return y>20?2:1;if(u<-33&&u>=-41&&b<=36&&y<=19)return 1;if(u<-41&&u>=-48&&b<=33&&y<=11)return 1;return 0};
+  const nave0=(u,y,w)=>{const a=Math.abs(u),b=Math.abs(w);if(y<1)return false;if(a<=15&&b<=15)return y<=25||(y<=40?u*u+w*w+(y-25)*(y-25)<=481:(u*u+w*w)/(R*R)+(y-41)*(y-41)/225<=1);if(a>15&&half(a-15,w,y,R,25)&&a<=30)return true;if(ex(a,b,y,7)&&a<=32)return true;return u>0&&(a<=32&&a>26&&b<=6&&y<=17+Math.sqrt(36-b*b)||half(Math.max(0,a-32),w,y,6.4,17)&&a>=32)};
+  const outer0=(u,y,w)=>{const a=Math.abs(u),b=Math.abs(w);if(a<=17&&b<=17&&y<=42)return 1;const d=Math.hypot(u,w);if(y>42&&(y<=46?d<=17.8:d*d/(17*17)+(y-41)*(y-41)/(16.4*16.4)<=1))return 2;if(a>17&&half(a-15,w,y,17.4,25)&&y>22)return 2;if(a<=33&&b<=36&&y<=24)return 1;if(b<=36&&b>17&&a>=9&&a<=17&&y<=40-Math.max(0,b-26)*1)return 1;if(ex(a,b,y,8.6)&&y>22)return 2;if(u>0&&half(Math.max(0,a-32),w,y,8,17)&&a>=32)return y>20?2:1;if(u<-33&&u>=-41&&b<=36&&y<=19)return 1;if(u<-41&&u>=-48&&b<=33&&y<=11)return 1;return 0};
+  // 兩個條件先各算一次存表，下面查表（0 沒有、1 牆、2 圓頂殼；第 3 位是室內）
+  const TB=new Uint8Array(95*77*61),ti=(u,y,w)=>(u+50)+(w+38)*95+y*7315;for(let y=0;y<=59;y++)for(let w=-37;w<=37;w++)for(let u=-49;u<=43;u++){const o=outer0(u,y,w);TB[ti(u,y,w)]=o|(o&&nave0(u,y,w)?4:0)}const outer=(u,y,w)=>TB[ti(u,y,w)]&3,nave=(u,y,w)=>TB[ti(u,y,w)]&4;
   for(let y=1;y<=57;y++)for(let u=-48;u<=42;u++)for(let w=-36;w<=36;w++){const o=outer(u,y,w);if(!o)continue;const a=Math.abs(u),b=Math.abs(w);let k;
     if(nave(u,y,w)){p(u,y,w,AIR);continue}
     const shell=!outer(u,y+1,w)||o===2;k=shell&&(o===2||y>20)?LD:WALL(u,y,w);
     // 靠室內的一面：下半大理石、上半金色馬賽克
-    if(nave(u-1,y,w)||nave(u+1,y,w)||nave(u,y,w-1)||nave(u,y,w+1)||nave(u,y-1,w))k=y>23?(hash(u,y,w)<.035?GLOW:hash(u,y,w)<.16?BXCO+9:hash(w,y,u)<.12?CALCITE:y===24||y===41?BXCO+3:GO):y===12||y===23?(hash(u,y,w)<.16?GLOW:BXCO+3):y%6===0?TERRA+2:(y>>1)%2?CALCITE:BXCO+1;
+    if(nave(u-1,y,w)||nave(u+1,y,w)||nave(u,y,w-1)||nave(u,y,w+1)||nave(u,y-1,w))k=y>23?(hash(u,y,w)<.06?GLOW:hash(u,y,w)<.16?BXCO+9:hash(w,y,u)<.12?CALCITE:y===24||y===41?BXCO+3:GO):y===12||y===23?(hash(u,y,w)<.3?GLOW:BXCO+3):y%6===0?(hash(u,y,w)<.12?GLOW:TERRA+2):(y>>1)%2?CALCITE:BXCO+1;
     // 圓頂底部一圈 40 扇窗
     if(y>=43&&y<=45&&o===2){const t=Math.atan2(w,u)/Math.PI*20;if(Math.abs(t-Math.round(t))<.24)k=GLASS}
     // 半圓頂、後殿的窗
@@ -315,7 +318,7 @@ const REGB2={
   for(const s of[-1,1]){for(const u of[-24,-8,8,24]){p(u,10,s*29,GLOW);p(u,21,s*29,GLOW)}for(const w of[4,16,28]){p(-37,10,s*w,GLOW);p(-37,18,s*w,GLOW);p(-45,10,s*w,GLOW)}}
   for(let y=57;y<=60;y++)p(0,y,0,GOLDL);p.disc(0,58,0,1,GOLDL);
   // 四座宣禮塔：約 60 公尺；東南角那座是紅磚的
-  for(const[u,w,k]of[[-44,-41,CALCITE],[-44,41,CALCITE],[41,-40,CALCITE],[41,40,BRICK]]){p.box(u-4,1,w-4,u+4,12,w+4,k);for(let y=13;y<=46;y++)p.disc(u,y,w,y<18?3.4:2.6,k);p.disc(u,38,w,4,k);p.disc(u,39,w,4,BXPN,3.1);for(let y=47;y<=60;y++)p.disc(u,y,w,2.6*(1-(y-47)/14),LD);p(u,61,w,GOLDL)}
+  for(const[u,w,k]of[[-44,-41,CALCITE],[-44,41,CALCITE],[41,-40,CALCITE],[41,40,BRICK]]){p.box(u-4,1,w-4,u+4,12,w+4,k);for(let y=13;y<=46;y++)p.disc(u,y,w,y<18?3.4:2.6,k);p.disc(u,38,w,3.2,k);p.disc(u,39,w,3.2,BXPN,2.4);for(let y=47;y<=60;y++)p.disc(u,y,w,2.6*(1-(y-47)/14),LD);p(u,61,w,GOLDL)}
   p.chest(30,1,-3,0,1);p.chest(-28,13,28,5,2);p.chest(-37,1,30,5,1)}};
 const regT2=thmAdd({k:'taj1',real:1,H:96,n:'真實比例・泰姬陵與古城',sn:'古文明通行證',d:'泰姬瑪哈陵、佩特拉和聖索菲亞，走進去都是真的大小',in:'穿過大門，白色的陵墓就在水池的盡頭',R:720,G:REG2,sp:[0,194,0,.02],fr:[14,196],fb:BXCO+6,pad:4,col:regCol2,trees:regTrees2,
  marks:[{k:'taj',n:'泰姬瑪哈陵',h:'高 73 公尺；宣禮塔裡可以升上去',u:0,w:-162,r:66,br:162,lod:2,a:[0,56]},{k:'gate',n:'泰姬陵大門',h:'高 30 公尺的紅砂岩大門',u:0,w:218,r:24,br:32,lod:2,a:[0,26]},{k:'petra',n:'佩特拉卡茲尼神殿',h:'穿過蛇道，峽谷盡頭突然出現',u:-430,w:40,r:26,br:44,lod:2,a:[0,24]},{k:'siq',n:'佩特拉蛇道',h:'兩邊岩壁高 50 公尺以上的窄峽谷',u:-430,w:336,r:16,br:20,a:[0,10]},{k:'sofia',n:'聖索菲亞大教堂',h:'圓頂離地 55 公尺；門在西側',u:430,w:40,r:52,br:66,lod:2,a:[-60,0]}],
