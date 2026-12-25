@@ -71,7 +71,7 @@ function thmLoot(T,lv){const c={s:new Array(27).fill(null)},at=()=>{let i;do i=M
   const vp=tickVoidPortal;tickVoidPortal=function(dt){if(thmPend||thmAt()){P.portalCD=Math.max(0,(P.portalCD||0)-dt);if(!thmPend&&P.portalCD<=0&&!dead&&ui===null&&!P.riding&&getBlock(Math.floor(P.p.x),Math.floor(P.p.y+.2),Math.floor(P.p.z))===VPORTAL)thmLeave();return}return vp(dt)};
   const an=areaName;areaName=function(){const T=thmAt();return T?thmPlace(T):an()};
   const t=tickMaze;tickMaze=function(dt){t(dt);tickThemes(dt)};
-  const sk=sky;sky=function(dt,a,b){const T=thmAt();thmDay=T&&!T.dark?1:0;sk(dt,a,b);if(T&&T.sky&&!a&&!b)T.sky(daylight,dt)};
+  const sk=sky;sky=function(dt,a,b){const T=thmAt();thmDay=T&&!T.dark?1:0;if(T&&T.night){const t0=time;time=T.night;sk(0,a,b);time=(t0+dt/DAY*(fast?30:1))%1}else sk(dt,a,b);if(T&&T.sky&&!a&&!b)T.sky(daylight,dt)};
   const ck=clearKraken;clearKraken=function(){ck();thmPend=null;thmKeys.clear();for(const T of THM){T.B.clear();for(const m of T.all)m.done=0;if(T.clear)T.clear()}}}
 /* 回程的畫框：立在出生點旁邊，走進去就回到原來的地方 */
 function thmFrame(p,u,y,w,b){for(let a=-2;a<=2;a++)for(let h=0;h<=4;h++)p(u+a,y+h,w,Math.abs(a)===2||h===0||h===4?b:VPORTAL)}

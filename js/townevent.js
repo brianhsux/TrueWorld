@@ -21,7 +21,7 @@ function tevGo(){const t=town(),e=tevNow();if(!e||e.ok)return;
   else if(e.k==='raid'){if(raid){toast('保衛戰已經在進行了');return}if(diff===0){tevDone(e);toast('和平難度，強盜自己走了');return}const c=townC(t);if(!raidVillagers(c).length){toast('居民還沒出來，等一下再開始');return}
     raid={c,wave:0,wait:6,list:[],max:1,t:0};ST.raidOn=0;toast('守住村莊！6 秒後第一波來襲',true);buzz([40,60,40]);setUI(null)}}
 /* 慶典：村莊上空放半分鐘煙火 */
-function tickFest(dt){if(tevFest<=0)return;tevFest-=dt;tevT-=dt;if(tevT>0)return;tevT=.7;const t=town();if(!t||vlDist(t)>60)return;const C=[0xff6060,0xffd060,0x60ff90,0x60b0ff,0xe080ff];glowBurst(t.x+.5+(Math.random()-.5)*18,t.y+11+Math.random()*7,t.z+.5+(Math.random()-.5)*18,C[Math.random()*5|0],34,5);snd('pop');for(const m of mobs)if(m.tk&&!m.dead&&Math.abs(m.v.y)<.1&&Math.random()<.4)m.v.y=5}
+function tevFire(dt){if(tevFest<=0)return;tevFest-=dt;tevT-=dt;if(tevT>0)return;tevT=.7;const t=town();if(!t||vlDist(t)>60)return;const C=[0xff6060,0xffd060,0x60ff90,0x60b0ff,0xe080ff];glowBurst(t.x+.5+(Math.random()-.5)*18,t.y+11+Math.random()*7,t.z+.5+(Math.random()-.5)*18,C[Math.random()*5|0],34,5);snd('pop');for(const m of mobs)if(m.tk&&!m.dead&&Math.abs(m.v.y)<.1&&Math.random()<.4)m.v.y=5}
 const tevBtn=(s,ok)=>`<button type="button" data-te="1"${ok?'':' disabled'}>${s}</button>`;
 function tevHTML(){const t=town(),e=tevNow();if(!e)return'';const H='<h3>今天的事<small>只到今天為止</small></h3>';
   if(e.k==='mkt')return H+e.o.map((g,i)=>vlDish(g[0],iname(g[0])+' ×'+g[1],g[3]?'已經買走了':'市集攤位・'+g[2]+' 顆綠寶石',g[3]?'':`<button type="button" data-tb="${i}"${countItem(EMERALD)>=g[2]?'':' disabled'}>購買</button>`,!g[3])).join('');
@@ -29,7 +29,7 @@ function tevHTML(){const t=town(),e=tevNow();if(!e)return'';const H='<h3>今天�
   if(e.k==='fest')return H+vlDish(ROCKET,'村莊慶典',e.ok?'今天玩得很開心':'用掉 40 點糧食。放煙火，並得到五分鐘的力量和速度',e.ok?'':tevBtn('舉辦',t.f>=40),t.f>=40&&!e.ok);
   if(e.k==='guest'){const f=t.r.length<townCap(t);return H+vlDish(BED,'旅人想住下來',e.ok?'已經搬進來了':f?'不收綠寶石，會做村裡最缺的工作':'現在沒有空床',e.ok?'':tevBtn('歡迎',f),f&&!e.ok)}
   return H+vlDish(RAIDS,'強盜來襲',e.ok?'已經打退了':'共三波。今天不處理，倉庫會被偷走三成',e.ok?'':tevBtn('迎戰',!raid),!e.ok)}
-{const tt=tickTown;tickTown=function(dt){tt(dt);tickFest(dt);const t=town();if(t&&survival()&&(!t.e||t.e.d!==t.d))tevDay(t)};
+{const tt=tickTown;tickTown=function(dt){tt(dt);tevFire(dt);const t=town();if(t&&survival()&&(!t.e||t.e.d!==t.d))tevDay(t)};
   const rt=renderTown;renderTown=function(){rt();const h=tevHTML();if(h)$('#townlist').insertAdjacentHTML('afterbegin',h)};
   const nv=nearVillage;nearVillage=function(){const c=nv();if(c)return c;const t=town();return t&&vlDist(t)<40?townC(t):null};
   const re=raidEnd;raidEnd=function(win,why){const own=raid&&raid.c.own;re(win,why);if(!own||!win)return;achieve('tevraid');const e=tevNow();if(e&&e.k==='raid'&&!e.ok)tevDone(e)};

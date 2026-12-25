@@ -2010,6 +2010,46 @@ export const cases=[
       P.hp=20;P.p.set(X+.5,y0+.02,W+.5);spawnMob('gbear',X+5,y0,W);for(let i=0;i<300&&P.hp>=20;i++){P.hurtT=0;P.p.set(X+.5,y0+.02,W+.5);P.v.set(0,0,0);tickMobs(.05)}if(P.hp>=20)bad.push('橡皮熊不攻擊');clearMobs();
       go(-126,-22);P.p.set(THX-125.5,y0+.02,Z-8);for(let i=0;i<20&&!cdKing;i++)cdSpawn();const k=cdKing;if(!k)return[...bad,'沒有蛀牙大王'];P.hp=20;let j=0,c=0;k.hp=100;for(let i=0;i<900;i++){P.hurtT=0;if(P.hp<10)P.hp=20;P.p.set(THX-125.5,y0+.02,Z-14);P.v.set(0,0,0);P.ground=true;tickMobs(.05);if(k.jump)j=1;if(k.ch>0)c=1}if(!j||!c)bad.push('大王招式 '+j+c);dead=false;P.hp=20;hurtMob(k,999,P.p);if(!achieved.has('cdking')||cdKing||ST.cdk==null)bad.push('打倒大王');clearMobs();cdSpawn();if(cdKing)bad.push('馬上又出現');
       for(const q of T0.marks)thmStamp(T0,q);if(!achieved.has('cdall')||countItem(GUMI)<8)bad.push('獎勵');return bad}),'糖果')}},
+  {name:'台灣名勝：景點走得到、夜市老闆請客、魔神仔被看著不動、虎姑婆、藍白拖打蟑螂',async run(pg){await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();clearMobs();trySpawn=()=>{};mode='survival';P.fly=false;inv[0]={id:THBK,n:1};slot=0;thmEnter(5);return[]}),'進入');await pg.until('!thmPend&&ready&&pending===0','走進台灣',60000);
+    none(await pg.eval(thmReach,5),'走得到');
+    none(await pg.eval(()=>{const bad=[],T0=THM[5];if(thmAt()!==T0)return['不在台灣'];const Z=T0.Z,vs=voidSpawn;voidSpawn=()=>{};diff=2;
+      // 島的形狀：台北和高雄是陸地，海峽和太平洋是海
+      for(const[u,w,l]of[[14,-88,1],[-60,78,1],[-28,136,1],[-140,20,0],[90,20,0],[-20,170,0]])if((twCol(u,w)[1]!==4)!==!!l)bad.push('島的形狀 '+[u,w]);
+      for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const cx=Math.floor((THX-34)/16)+a,cz=Math.floor((Z+22)/16)+b;if(!chunks.has(K(cx,cz)))gen(cx,cz);chunks.get(K(cx,cz)).dirty=false}
+      const X=THX-36,W=Z+36,y0=47,hold=(q=0)=>{P.p.set(X+.5,y0+.02,W+.5);P.v.set(0,0,0);P.hurtT=0;P.yaw=q};batch(()=>{for(let a=-9;a<=9;a++)for(let b=-9;b<=9;b++){setBlock(X+a,y0-1,W+b,STONE);for(let y=y0;y<y0+7;y++)setBlock(X+a,y,W+b,AIR)}});
+      inv.fill(null);slot=0;ST.twv=null;hold();const v=spawnMob('nvend',X+2,y0,W);twVend(v,null);if(inv.filter(Boolean).length!==1)bad.push('請客');inv.fill(null);inv[0]={id:EMERALD,n:5};twVend(v,inv[0]);if(countItem(EMERALD)!==2)bad.push('買小吃');clearMobs();
+      // 魔神仔：看著不動，背對才靠近
+      const m=spawnMob('mosin',X+.5,y0+.02,W+8);let f=0;for(const[q]of[[0],[Math.PI]]){m.p.set(X+.5,y0+.02,W+8.5);m.v.set(0,0,0);for(let i=0;i<30;i++){hold(q);tickMobs(.05)}(q?f=m.p.z:m.z0=m.p.z)}const d=[m.z0,f].map(z=>Math.abs(z-W-8.5));if(!(Math.min(...d)<.5&&Math.max(...d)>2.5))bad.push('魔神仔 '+d);const watching=d[0]<d[1]?0:Math.PI;camera.rotation.set(0,watching,0);camera.updateMatrixWorld();const look=new THREE.Vector3();camera.getWorldDirection(look);if(look.z<.7)bad.push('魔神仔方向相反 '+look.z);clearMobs();
+      // 黑熊不惹沒事
+      P.hp=20;const b=spawnMob('tbear',X+4,y0,W);for(let i=0;i<100;i++){hold();tickMobs(.05)}if(P.hp<20)bad.push('黑熊亂打人');b.p.set(X+4,y0+.02,W+.5);hurtMob(b,1,P.p);for(let i=0;i<200&&P.hp>=20;i++){hold();tickMobs(.05)}if(P.hp>=20)bad.push('黑熊不還手');clearMobs();
+      // 藍白拖
+      inv.fill(null);inv[0]={id:SLIPR,n:1,d:0};slot=0;const r=spawnMob('roach',X+2,y0,W);hurtMob(r,1,P.p);if(!r.dead&&r.hp>0)bad.push('藍白拖打蟑螂');if(!achieved.has('twslip'))bad.push('藍白拖成就');inv.fill(null);clearMobs();
+      // 虎姑婆：晚上才來，血少叫幫手
+      voidSpawn=vs;daylight=0;ST.twk=null;hold();for(let i=0;i<20&&!twBoss;i++)taiSpawn();const k=twBoss;if(!k)return[...bad,'沒有虎姑婆'];voidSpawn=()=>{};k.hp=60;k.p.set(X+6,y0+.02,W+.5);let j=0;P.hp=20;let hurt=0;for(let i=0;i<500;i++){if(P.hp<12){hurt=1;P.hp=20}hold();daylight=0;tickMobs(.05);if(k.fly>0)j=1}if(!j||!hurt||!k.cal||!mobs.some(m=>m.type==='mosin'))bad.push('虎姑婆招式 '+[j,hurt,k.cal]);dead=false;P.hp=20;hurtMob(k,999,P.p);if(!achieved.has('twtig')||twBoss)bad.push('打倒虎姑婆');clearMobs();for(let i=0;i<9;i++)taiSpawn();if(twBoss)bad.push('馬上又出現');
+      for(const q of T0.marks)thmStamp(T0,q);if(!achieved.has('twall')||countItem(SLIPR)!==1)bad.push('獎勵');return bad}),'台灣')}},
+  {name:'萬聖幽靈鎮：景點走得到、永遠是晚上、給糖、南瓜頭盔、無頭騎士、死神鐮刀、幽靈披風',async run(pg){await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();clearMobs();trySpawn=()=>{};mode='survival';P.fly=false;inv[0]={id:THBK,n:1};slot=0;thmEnter(6);return[]}),'進入');await pg.until('!thmPend&&ready&&pending===0','走進幽靈鎮',60000);
+    none(await pg.eval(thmReach,6),'走得到');
+    none(await pg.eval(()=>{const bad=[],T0=THM[6];if(thmAt()!==T0)return['不在幽靈鎮'];const Z=T0.Z,vs=voidSpawn;voidSpawn=()=>{};diff=2;
+      // 永遠是晚上，但時間照走；離開後恢復
+      time=.25;sky(1,false,false);if(daylight>.1)bad.push('不是晚上 '+daylight);if(Math.abs(time-.25-1/DAY)>1e-6)bad.push('時間沒走 '+time);if(moonPhase()!==0)bad.push('月相被改 '+moonPhase());
+      for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const cx=Math.floor((THX-20)/16)+a,cz=Math.floor((Z+10)/16)+b;if(!chunks.has(K(cx,cz)))gen(cx,cz);chunks.get(K(cx,cz)).dirty=false}
+      const X=THX-20,W=Z+10,y0=60,hold=()=>{P.p.set(X+.5,y0+.02,W+.5);P.v.set(0,0,0);P.hurtT=0};batch(()=>{for(let a=-12;a<=12;a++)for(let b=-12;b<=12;b++){setBlock(X+a,y0-1,W+b,STONE);for(let y=y0;y<y0+8;y++)setBlock(X+a,y,W+b,AIR)}});
+      // 給糖：一人一天一次
+      inv.fill(null);slot=0;hold();const k=spawnMob('trtkid',X+2,y0,W);hwKid(k,null);if(inv.some(Boolean))bad.push('沒給糖也有獎');inv[0]={id:CCORN,n:3};hwKid(k,inv[0]);const e=countItem(EMERALD);hwKid(k,inv[0]);if(e<1||countItem(CCORN)!==2||countItem(EMERALD)!==e)bad.push('給糖 '+[e,countItem(CCORN)]);clearMobs();inv.fill(null);
+      // 南瓜頭怪：沒戴會打，戴了不打，先動手還是會還手
+      const go=n=>{let h=0;for(let i=0;i<n;i++){hold();P.hp=20;dead=false;tickMobs(.05);if(P.hp<20)h++}P.hp=20;return h};let m=spawnMob('pkman',X+4,y0,W);armor[0]=null;if(!go(160))bad.push('南瓜頭怪不打人');clearMobs();armor[0]={id:PKHLM,n:1,d:0};m=spawnMob('pkman',X+4,y0,W);if(go(160))bad.push('戴南瓜還被打');m.p.set(X+3,y0+.02,W+.5);hurtMob(m,1,P.p);if(!go(200))bad.push('不還手');clearMobs();armor[0]=null;
+      // 披風：蹲下隱形
+      armor[1]={id:GCLOK,n:1,d:0};if(P.fx)P.fx.invis=0;const sn=sneaking;sneaking=()=>true;tickFurn(.05);if(!fxOn('invis'))bad.push('披風沒有隱形');sneaking=sn;armor[1]=null;P.fx.invis=0;
+      // 無頭騎士：衝刺、丟南瓜、打倒、不會馬上再來
+      inv.fill(null);ST.hwk=null;ST.hwn=0;const b=spawnMob('hless',X+8,y0,W);b.home=null;hwBoss=b;let ch=0,bm=0,hu=0;for(let i=0;i<700;i++){if(P.hp<20)hu++;hold();P.hp=20;dead=false;b.hp=80;tickMobs(.05);hwTick(.05,-20,10);if(b.ch>0)ch=1;if(hwBomb.length)bm=1;if(Math.hypot(b.p.x-X,b.p.z-W)>11||b.p.y<y0-1)b.p.set(X+6,y0+.02,W+.5)}if(!ch||!bm||!hu)bad.push('騎士招式 '+[ch,bm,hu]);
+      hurtMob(b,9999,P.p);if(!achieved.has('hwboss')||hwBoss||ST.hwk==null)bad.push('打倒騎士');if(!ents.some(d=>d.id===REAPR))bad.push('沒掉鐮刀');clearMobs();P.p.set(THX+36,HWG+2,Z-62);for(let i=0;i<9;i++)hwSpawn();if(hwBoss)bad.push('馬上又出現');
+      inv[0]={id:REAPR,n:1,d:0};slot=0;hold();P.hp=10;m=spawnMob('pkman',X+2,y0,W);hurtMob(m,2,P.p);if(P.hp<=10)bad.push('鐮刀沒回血');clearMobs();inv.fill(null);
+      for(const q of T0.marks)thmStamp(T0,q);if(!achieved.has('hwall')||countItem(GCLOK)!==1||countItem(PKHLM)!==1)bad.push('獎勵 '+[countItem(GCLOK),countItem(PKHLM)]);return bad}),'幽靈鎮')}},
+  {name:'程式：不同檔案沒有同名的函式互相蓋掉，慶典煙火放得出來',async run(pg){const fs=await import('node:fs'),dir=new URL('../js/',import.meta.url),d={};for(const f of fs.readdirSync(dir))if(f.endsWith('.js'))for(const m of fs.readFileSync(new URL(f,dir),'utf8').matchAll(/^(?:async )?function ([\w$]+)/gm))(d[m[1]]??=[]).push(f);
+    none(Object.entries(d).filter(([,v])=>v.length>1).map(([k,v])=>k+' '+v.join('、')),'同名函式');await pg.load();await pg.play();
+    none(await pg.eval(()=>{T.calm();const t0=ST.town,g=glowBurst;let n=0;ST.town={x:Math.floor(P.p.x),y:Math.floor(P.p.y),z:Math.floor(P.p.z)};glowBurst=()=>{n++};tevFest=5;tevT=0;tevFire(.1);ST.town=t0;glowBurst=g;return n?[]:['沒有煙火']}),'慶典')}},
 ];
 /* 排版：每種尺寸一題，打開每個畫面，找出按不到、太小、超出螢幕或重疊的東西。環境變數 SHOTS=資料夾 會順便存截圖 */
 for(const[w,h,ins]of SIZES)cases.push({name:`手機排版 ${w}×${h}${ins?' 有瀏海':''}：沒有重疊、超出或太小的按鈕`,mobile:true,async run(pg){await pg.size(w,h,ins);await pg.load();await pg.play();await pg.eval(`window.__inset=${JSON.stringify(ins||null)};1`);
