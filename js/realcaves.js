@@ -66,6 +66,8 @@ RCVA.post=p=>{// 原點 (320,-290)
   const S=RCVP;rcvLt(p,S.slice(2),9);
   // 洞口的石造立面和售票廣場
   for(let x=-16;x<=16;x++)for(let y=0;y<=13;y++)for(let z=76;z<=79;z++)if(y<11||Math.abs(x)<10)p(x,y,z,y&&rcvAr(x,y,5,4)?AIR:y===11||y===13||rcvAr(x,y,6,4)&&z===79?PALE:rcvM(y,3)===0?BXCO+1:SANDSTONE);for(let x=-24;x<=24;x++)for(let z=80;z<=100;z++){p(x,0,z,rcvM(x,6)===0||rcvM(z,6)===0?BXCO+1:PALE);p(x,1,z,AIR)}for(const x of[-20,-12,12,20]){p.box(x,1,92,x,3,92,FENCE);p(x,4,92,LANTERN)}
+  // 立面後面的洞頂：補一段岩拱接到山壁，不留露天的缺口
+  for(let z=62;z<=75;z++)for(let x=-17;x<=17;x++){const t=13-Math.round(Math.max(0,Math.abs(x)-11)*.6)+Math.round((rcvNs(x+60,z+60,5)-.5)*2);for(let y=1;y<=t;y++)if(!rcvAr(x,y,7,2))p(x,y,z,y===t?GRASS:y>t-2?DIRT:rcvDp(x,y,z));else if(y>4)p(x,y,z,AIR)}
   // 雙線鐵軌：洞口到裡面的車站，走道在中間
   const fl=(x,z)=>{rcvAt(S,x,z);return rcvF};
   const tr=(P)=>{let prev=null;for(const[x,z]of P){const y=fl(x,z);for(let k=1;k<=3;k++)p(x,y+k,z,AIR);p(x,y,z,BXCO+2);p(x,y+1,z,(x+z)%6===0?PRAIL:RAIL)}};
@@ -191,3 +193,157 @@ const rcvT=thmAdd({k:'cave1',real:1,H:208,n:'真實比例・歐洲地底奇觀',
 for(const m of rcvT.marks){m.nf=1;m.build=RCVA[m.k]}
 ACHV.push(['rcvone','地底旅人','在真實比例的歐洲地底奇觀，每個洞都走到過']);
 if(typeof rpFw!=='undefined')rpFw.set(rcvT,rcvF1);
+/* ---------- 第二張圖 ---------- 地面 RCVH；韓松洞在一座石灰岩高原底下，洞高約 200 公尺 */
+const RCVH=96;
+/* 韓松洞的一段：入口斜坡→繩索谷→狗掌石筍→天坑一→伊甸園天坑→越南長城，[x,z,地面,半徑,洞高]。洞是東西向 */
+const RCVV=[[-430,30,0,9,10],[-385,22,-12,16,24],[-340,10,-34,40,70],[-270,0,-52,60,130],[-190,-6,-56,70,170],[-100,0,-58,74,190],[-10,8,-44,72,196],[80,0,-40,70,180],[165,-8,-34,66,170],[235,0,-50,52,130],[280,0,-54,40,110]];
+const RCVW=[[0,84,2,6,6],[0,60,0,6,6],[-8,42,-3,7,8],[-22,28,-6,9,11],[-34,8,-10,8,8],[-24,-12,-14,11,18],[-4,-18,-15,6,6],[16,-18,-16,12,12],[36,-14,-16,14,11],[58,2,-16,12,10],[64,30,-16,7,8],[60,60,-16,6,9],[60,86,-16,7,11]];/* 懷托摩：入口、墓穴廳、宴會廳、大教堂、碼頭、螢火蟲洞、水路出口 */
+let rcvY=0;/* 0 草地 1 石灰岩 2 沙漠 3 馬爾他街道 4 河 */
+/* 兩個天坑：洞頂塌掉、陽光照得進來 */
+const rcvDl=(x,z)=>Math.min(Math.hypot((x+10)/46,(z-8)/40),Math.hypot((x-165)/54,(z+8)/44))+(rcvNs(x+600,z+600,11)-.5)*.22;
+function rcvG2(u,w){rcvY=0;let h=4*rcvNs(u,w,50)*rcvS(20,70,Math.hypot(u,w));for(const[a,b,x,z]of[[-330,330,60,50],[330,-330+640,46,60],[330,60,30,30]]){const d=Math.hypot(Math.max(0,Math.abs(u-a)-x),Math.max(0,Math.abs(w-b)-z));if(d<24)h*=rcvS(0,24,d)}
+  // 高原和旁邊的喀斯特尖峰
+  const x=u,z=w+330,q=rcvS(-436,-330,x)*rcvS(430,330,x)*rcvS(-190,-120,z)*rcvS(180,112,z);if(q>.01){const n=rcvNs(u,w,44),m=rcvNs(u+300,w,17);h=Math.max(h,q*(122+34*n+22*m));if(h>9)rcvY=1}
+  const ex=u+430,ez=w+300;if(rcvY===1&&Math.abs(ez)<13&&x<-424)h=Math.min(h,0);if(Math.hypot(u+452,w+300)<26){h=0;rcvY=0}
+  // 懷托摩的山丘
+  const a=u-330,b=w-310,g=30*rcvS(110,60,Math.hypot((a-16)*.95,(b-8)))*rcvS(88,66,b);if(g>h)h=g+(rcvNs(u,w,12)-.5)*3*rcvS(3,14,g);if(a>42&&a<78&&b>76&&b<150){h=Math.min(h,Math.round(-18*rcvS(17,9,Math.abs(a-60))*rcvS(150,132,b)));if(h<-16)rcvY=4}
+  // 奈卡的沙漠
+  if(u<-215&&w>190){rcvY=2;const r=46*rcvS(110,30,Math.hypot(u+330,(w-250)*1.2))*rcvS(290,266,w);h=Math.max(Math.min(h,2),r+rcvNs(u,w,14)*5*rcvS(2,12,r))}
+  if(Math.abs(u-330)<46&&Math.abs(w-60)<44){rcvY=3;h=0}return Math.round(h)}
+const rcvR2=(u,w)=>Math.abs(w)<=2&&Math.abs(u)<332||Math.abs(u+330)<=2&&w>0&&w<316||Math.abs(u-330)<=2&&w>0&&w<420&&!(w>370)||Math.abs(u+452)<=2&&w>-300&&w<0||Math.abs(w)<=2&&u<0&&u>-454||Math.abs(w+300)<=2&&u>-456&&u<-428;
+const rcvKs=(x,y,z)=>{const n=rcvNs(x+z,y,9)+(hash(x,y,z)-.5)*.35;return n<.25?BXCO+2:n<.68?STONE:n<.9?BXCO+1:MOSSY};
+/* 某一柱在哪個洞：1 韓松洞 2 懷托摩 */
+function rcvW2(u,w){let x=u,z=w+330;if(Math.abs(x)<446&&Math.abs(z)<112&&rcvAt(RCVV,x,z,.12)){return 1}x=u-330;z=w-310;if(x>-56&&x<82&&z>-40&&z<96&&rcvAt(RCVW,x,z,.15))return 2;return 0}
+function rcvC2(u,w,set){const G=RCVH,h=rcvG2(u,w),k=rcvY,t=Math.min(251+36,G+h),x=u,z=w+330;let c=rcvW2(u,w),f=rcvF,e=rcvC,D=rcvD,I=rcvI,q=rcvQ,dl=9;if(c===2&&k===4)c=0;set(0,BEDROCK);
+  if(c===1){// 底部：河在最低的地方，兩邊是崩落的大石；天坑底下是叢林
+    dl=rcvDl(x,z);const n=rcvNs(x+900,z,13);if(q>.3&&D>5)f+=Math.round(rcvS(.3,.95,q)*16*n+(rcvNs(x,z+70,5)-.5)*5*rcvS(.3,.6,q));if(x>210)f=rcvF;if(dl<1){const b=Math.round(26*Math.pow(1-Math.min(1,dl),.7));f=Math.max(f,Math.min(rcvF+b,f+b));e=999}else if(dl<1.5&&e>rcvF+60)e+=Math.round((1.5-dl)*24);e=Math.max(e,f+4);if(x<-330)e=Math.min(e,rcvC)}
+  const lo=c?G+f:999,hi=c?G+e:-1,R=k===1?rcvKs:null;
+  for(let y=1;y<=t;y++){if(y>lo&&y<hi)continue;if(c&&(y<=lo&&y>lo-3||y>=hi&&y<hi+3))set(y,c===1?rcvKs(u,y,w):rcvDp(u,y,w));else if(R)set(y,R(u,y,w));else if(k===2)set(y,y<t-4?STONE:h>5?(rcvM(y+Math.round(rcvNs(u,w,20)*4),6)<2?TERRA+1:SANDSTONE):SAND);else if(k===3)set(y,y<t?SANDSTONE:BXCO+1);else set(y,y<t-3?STONE:y<t?DIRT:GRASS)}
+  if(!c||hi<=t){if(k===1)set(t,hash(u>>1,3,w>>1)<.62?GRASS:rcvKs(u,t,w));else if(k===4){set(t,SAND);for(let y=t+1;y<=G-16;y++)set(y,WATER)}else if(rcvR2(u,w))set(t,hash(u,1,w)<.6?COBBLE:SANDSTONE);else if(k===2){if(hash(u,4,w)<.006&&h<3)for(let i=1;i<=3;i++)set(t+i,CACTUS)}else if(k===0&&hash(u,4,w)<.12)set(t+1,TALLGRASS)}
+  if(c===1){const jg=dl<1;if(jg){set(lo,hash(u,1,w)<.8?GRASS:MOSS);if(hash(u,4,w)<.3)set(lo+1,TALLGRASS)}
+    else if(D<2.2&&I<8)set(lo,hash(u,1,w)<.6?SAND:BXCO+1);else if(I>1&&I<4&&D>5&&D<11&&z>0){set(lo,WATER);set(lo-1,SAND);set(lo+1,AIR)}
+    else if(q>.35&&hash(u,9,w)<.02)set(lo+1,DRIPU);if(dl>1.5){const g=rcvNs(u+300,w+90,3);if(g>.76){const H=e-f,L=Math.min(H>>1,Math.round((g-.74)*H*.9));for(let i=1;i<=L;i++)set(hi-i,rcvDp(u,i,w))}}}
+  if(c===2){if(I>=6&&f<=-16){for(let y=lo;y>lo-2;y--)set(y,WATER);set(lo-2,STONE)}else if(D<1.8)set(lo,PALE);const H=e-f,m=hash(u,8,w);if(I>6){if(D<1&&(x+z)%9===0&&I<12)set(lo-1,SEALAN)}else if(H>5&&m>.62){const L=Math.min(H-4,1+Math.floor(hash(u,7,w)*4));for(let i=1;i<=L;i++)set(hi-i,i===L?DRIPD:i&1?CALCITE:PALE)}else if(D>3&&hash(u,9,w)<.09)set(lo+1,DRIPU)}}
+function rcvTree(put,x,y,z,H,r){for(let i=1;i<=H;i++)put(x,y+i,z,LOG,1);for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)for(let c=-1;c<=2;c++)if(a*a+b*b+c*c*4<=r*r+.5&&(a||b||c>0)&&hash(x+a,y+c,z+b)<.93)put(x+a,y+H+c,z+b,LEAVES)}
+function rcvT2(u,w,put){const q=hash(u,3,w);if(q>.03)return;const x=u,z=w+330;if(Math.abs(x)<240&&Math.abs(z)<90){const c=rcvW2(u,w),f=rcvF,D=rcvD;if(c===1&&rcvDl(x,z)<.92&&D>3.2){// 天坑裡的叢林，樹高可達 30 公尺；從地面往上找
+      const dl=rcvDl(x,z),n=rcvNs(x+900,z,13);let F=f;if(rcvQ>.3&&D>5)F+=Math.round(rcvS(.3,.95,rcvQ)*16*n+(rcvNs(x,z+70,5)-.5)*5*rcvS(.3,.6,rcvQ));F=F+Math.round(26*Math.pow(1-Math.min(1,dl),.7));if(q<.022)rcvTree(put,u,RCVH+F,w,8+Math.floor(hash(u,6,w)*17),q<.008?4:3);return}if(c===1&&rcvDl(x,z)<1.3)return}
+  if(q>.009)return;const h=rcvG2(u,w),k=rcvY;if(k>1||h<0||rcvR2(u+2,w)||rcvR2(u-2,w)||rcvR2(u,w+2)||rcvR2(u,w-2)||Math.hypot(u,w)<14||Math.hypot(u-330,w-400)<22||Math.hypot(u+438,w+300)<30||Math.hypot(u-395,w-430)<30)return;if(k===1&&rcvDl(x,z)<1.15&&Math.abs(z)<80)return;rcvTree(put,u,RCVH+h,w,5+Math.floor(hash(u,6,w)*4),3)}
+const rcvF2=(u,w)=>{const h=rcvG2(u,w);return[h,rcvY===1?(hash(u>>3,1,w>>3)<.6?GRASS:STONE):rcvY===2?(h>5?TERRA+1:SAND):rcvY===3?SANDSTONE:GRASS,rcvY===1?STONE:rcvY===2?SANDSTONE:DIRT]};
+const RCVE={};
+/* ---------- 奈卡水晶洞 ---------- 洞約 27～30 公尺長、9～10 公尺寬，最長的水晶約 11～12 公尺；真的在地下 300 公尺，這裡在 60 公尺 */
+RCVE.naic=p=>{// 原點 (-330,310)，坑口在北邊山腳
+  const R=(x,y,z)=>{const h=hash(x,y,z);return h<.5?BXCO+12:h<.8?TERRA+0:h<.93?STONE:IRON};
+  // 礦場：井架、辦公室、礦堆
+  p.box(-12,0,-14,20,0,22,BXCO+2);p.box(-12,1,-14,20,8,22,AIR);for(const x of[-4,4])for(const z of[-4,4])for(let y=1;y<=17;y++)p(x+(y>12?-Math.sign(x):0),y,z+(y>12?-Math.sign(z):0),IRONBLK);for(const y of[6,12])for(let i=-4;i<=4;i++)for(const s of[-4,4]){p(i,y,s,IRONBLK);p(s,y,i,IRONBLK)}for(let a=-4;a<=4;a++)for(let b=-4;b<=4;b++)if(a*a+b*b<14&&a*a+b*b>6)p(0,18+a,b,BXCO+5);p.box(-3,17,-3,3,17,3,IRONBLK);p(0,17,0,AIR);
+  for(let y=-62;y<=0;y++)for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const e=Math.abs(a)===2||Math.abs(b)===2;p(a,y,b,e?(y===0?BXCO+2:R(a,y,b)):a||b?(y===-62?BXCO+2:AIR):GLIFT)}for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])p(a,0,b,BXCO+2);p(0,1,0,AIR);for(let y=-52;y<0;y+=9)p(1,y,1,LANTERN),p(1,y+1,1,CHAIN);
+  for(let x=10;x<=18;x++)for(let z=6;z<=14;z++){const e=x===10||x===18||z===6||z===14;for(let y=0;y<=5;y++)p(x,y,z,y===5?BXCO+1:y&&!e?AIR:y===0?PALE:x===10&&z===10&&y<4?AIR:y===2&&(x+z)%3?GLASS:SANDSTONE)}p(17,4,10,LANTERN);p(17,1,7,CRAFT);
+  // 巷道：岔路一條通往準備室和水晶洞，一條通往劍之洞
+  const T=(x0,x1,z0,z1,y)=>{const lx=x1-x0>z1-z0;for(let x=x0-1;x<=x1+1;x++)for(let z=z0-1;z<=z1+1;z++)for(let k=0;k<=5;k++){const i=x>=x0&&x<=x1&&z>=z0&&z<=z1;Q.push([x,y+k,z,i&&k&&k<5?AIR:k===0&&i?BXCO+2:R(x,k,z)])}if(lx)for(let x=x0+3;x<=x1;x+=7)Q.push([x,y+4,z0,LANTERN]);else for(let z=z0+3;z<=z1;z+=7)Q.push([x0,y+4,z,LANTERN])},Q=[];
+  T(-1,1,2,20,-62);T(-24,24,18,21,-62);T(22,24,21,34,-62);T(-24,-22,21,30,-62);const q=Q.filter(v=>v[3]!==AIR&&v[3]!==LANTERN),o=Q.filter(v=>v[3]===AIR),l=Q.filter(v=>v[3]===LANTERN);for(const v of[...q,...o,...l])p(...v);for(let x=-22;x<=22;x++)p(x,-61,20,RAIL);for(let x=-1;x<=1;x++)for(let z=1;z<=2;z++)for(let y=-61;y<=-58;y++)p(x,y,z,AIR);// 光柱到巷道的開口
+
+  // 準備室：冷卻衣和紅色鐵門
+  p.box(18,-62,30,28,-62,37,BXCO+1);p.box(18,-61,31,28,-57,36,AIR);for(let x=17;x<=29;x++)for(let z=30;z<=37;z++)for(let y=-62;y<=-56;y++){const e=x===17||x===29||z===30||z===37||y===-56;if(e&&!(z===30&&x>=22&&x<=24&&y>-62&&y<-57)&&!(z===37&&Math.abs(x-23)<2&&y>-62&&y<-57))p(x,y,z,z===37&&Math.abs(x-23)===2?BXCO+4:BXCO)}for(const x of[19,20,26,27]){p(x,-61,36,BXCO+5);p(x,-60,36,BXCO+5);p(x,-59,36,BXCO+1)}p(19,-57,33,MLAMP);p(27,-57,33,MLAMP);
+  // 水晶洞：橢圓形的洞，地面有高低
+  const X=23,Z=52,F=-62;for(let a=-17;a<=17;a++)for(let b=-15;b<=15;b++)for(let c=-3;c<=13;c++){const d=Math.hypot(a/6.2,(c-3.5)/6.6,b/14.6)+(hash((X+a)>>1,c>>1,(Z+b)>>1)-.5)*.12;if(d<1)p(X+a,F+c,Z+b,c<(Math.abs(a)>4?2:Math.abs(a)>2?1:1)?BXCO+12:AIR);else if(d<1.25&&!(b<-13&&Math.abs(a)<2&&c>0&&c<5))p(X+a,F+c,Z+b,hash(a,c,b)<.13?CALCITE:R(a,c,b))}
+  for(let z=37;z<=65;z++)for(let a=-1;a<=1;a++){p(X+a,F,z,BXCO+12);if(z<41)for(let y=1;y<=4;y++)p(X+a,F+y,z,AIR)}
+  // 大水晶是斜的六角柱，方塊做不出來，用模型：見 RCVXT。這裡只長小水晶
+  for(let i=0;i<46;i++){const s=i%2?1:-1,x=X+s*(3+Math.floor(hash(i,1,1)*3)),z=Z-12+Math.floor(hash(i,2,1)*25),h=1+Math.floor(hash(i,3,1)*3);for(let y=1;y<=h+1;y++)if(y<=Math.min(h,2)-(i%3===0?1:0))p(x,F+y,z,CALCITE)}
+  for(let z=39;z<=64;z++)for(let a=-1;a<=1;a++)for(let y=1;y<=3;y++)p(X+a,F+y,z,AIR);p(X+2,F+1,41,LANTERN);p(X-2,F+1,54,LANTERN);p(X+2,F+1,63,LANTERN);
+  // 劍之洞：較淺、水晶小很多
+  for(let a=-6;a<=6;a++)for(let b=0;b<=20;b++)for(let c=0;c<=7;c++){const d=Math.hypot(a/5,(c-2.5)/4.6,(b-9)/9.6);if(d<1)p(-23+a,F+c,30+b,c<1?BXCO+12:AIR);else if(d<1.4&&!(b<2&&Math.abs(a)<2&&c>0&&c<5))p(-23+a,F+c,30+b,hash(a,c,b)<.4?CALCITE:R(a,c,b))}for(let a=-1;a<=1;a++)for(let b=0;b<=2;b++)for(let c=1;c<=4;c++)p(-23+a,F+c,30+b,AIR);for(let i=0;i<60;i++){const a=(i%2?1:-1)*(2+Math.floor(hash(i,1,2)*3)),b=2+Math.floor(hash(i,2,2)*14);if(Math.hypot(a/5,(b-9)/9.6)<.85){p(-23+a,F+1,30+b,CALCITE);if(i===20||i===41)p(-23+a,F+2,30+b,LANTERN)}}
+  p.chest(X,F+1,64,4,2);p.chest(-23,F+1,45,4,1);p.chest(27,F+1,32,5,1)};
+/* ---------- 韓松洞 ---------- 高約 200、寬約 150 公尺；真的長 9 公里，這裡做 700 公尺的一段 */
+function rcvVf(x,z){let c=rcvAt(RCVV,x,z,.12);if(!c)return null;let f=rcvF;const n=rcvNs(x+900,z,13),q=rcvQ,D=rcvD;if(q>.3&&D>5)f+=Math.round(rcvS(.3,.95,q)*16*n+(rcvNs(x,z+70,5)-.5)*5*rcvS(.3,.6,q));if(x>210)f=rcvF;const dl=rcvDl(x,z);if(dl<1)f+=Math.round(26*Math.pow(1-Math.min(1,dl),.7));return f}
+RCVE.sond=p=>{// 原點 (0,-330)，入口在西邊
+  // 沿路的燈和探險隊的繩索柱
+  let k=0;rcvWk(RCVV.slice(0,10),11,(x,z,y,dx,dz)=>{const s=k++%2?1:-1,X=Math.round(x-dz*3*s),Z=Math.round(z+dx*3*s),f=rcvVf(X,Z);if(f==null)return;p(X,f+1,Z,FENCE);p(X,f+2,Z,FENCE);p(X,f+3,Z,LANTERN)});
+  // 狗掌石筍：約 70 公尺高，層層疊疊往上收
+  for(let y=-62;y<=14;y++){const t=(y+62)/76,r=17*Math.pow(1-t,.8)+3+Math.sin(y*.55)*1.3+Math.sin(y*.17)*1.5;p.disc(-190+Math.sin(y*.08)*2,y,30,r,(x,Y,z)=>rcvM(y,5)===0?PALE:hash(x,y,z)<.5?DSTONE:SANDSTONE,Math.max(0,r-3))}for(const[a,b,h,r]of[[-14,-8,34,5],[12,-10,42,5],[18,8,26,6],[-18,10,22,6]])for(let y=-62;y<=-62+h;y++)p.disc(-190+a,y,30+b,r*(1-(y+62)/h*.7)+Math.sin(y*.6)*.7+.6,rcvM(y,5)===0?PALE:DSTONE);
+  // 大石筍群、石灰華梯田和洞穴珍珠
+  for(let i=0;i<30;i++){const x=-300+hash(i,1,7)*470,z=(hash(i,2,7)<.5?-1:1)*(18+hash(i,3,7)*34),f=rcvVf(Math.round(x),Math.round(z));if(f==null||rcvDl(x,z)<1.1||Math.hypot(x+190,z-30)<34)continue;const h=6+Math.floor(hash(i,4,7)*24),r=2+h*.09;for(let y=-1;y<=h;y++)p.disc(x,f+y,z,r*(1-y/h*.75)+Math.sin(y*.9)*.4,rcvM(y,4)===0?PALE:DSTONE)}
+  for(let a=0;a<5;a++){const X=-104+a*9,Z=-22,f=rcvVf(X,Z);if(f==null)continue;p.disc(X,f+1,Z,4.4,PALE);p.disc(X,f+1,Z,3.2,a%2?WATER:SAND);if(!(a%2))for(let i=0;i<8;i++)p(X-2+i%4,f+2,Z-1+(i>>2),i%3?BXWA:AIR)}
+  // 營地：第一個天坑前的沙地
+  for(let i=0;i<9;i++){const X=-72+i%5*4,Z=12+(i/5|0)*5,f=rcvVf(X,Z);if(f!=null){p(X,f,Z,SAND);p(X,f+1,Z,TENT)}}{const f=rcvVf(-64,8);p(-64,f,8,COBBLE);p(-64,f+1,8,CAMPFIRE)}
+  // 越南長城：查到的高度約 61 公尺（200 英尺）；攀登梯加上繩索
+  for(let z=-54;z<=54;z++)for(let y=-62;y<=9;y++){const o=Math.round(rcvNs(z+200,y+200,8)*5+Math.sin(z*.5)*1.2),X=262+o-Math.round((y+54)*-.06);if(!rcvAt(RCVV,262,z,.12)||y>rcvC)continue;for(let a=0;a<4;a++)p(X+a,y,z,rcvM(z+Math.round(y*.2),7)<2?DSTONE:hash(z,y,a)<.5?SANDSTONE:PALE)}
+  for(let y=-53;y<=9;y++)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)p(258+a,y,b,a===0&&b===0?GLIFT:y===-53?PALE:AIR);for(let y=-52;y<=9;y+=8)for(const b of[-2,2]){p(258,y,b,IRONBLK);p(258,y+1,b,LANTERN)}for(let x=256;x<=284;x++)for(let z=-6;z<=6;z++){if(x<260&&Math.abs(z)<2)continue;p(x,9,z,x<260?BXWD+9:PALE);for(let y=10;y<=15;y++)p(x,y,z,AIR)}for(let y=10;y<=13;y++)p(258,y,0,AIR);for(let x=257;x<=259;x++)for(const z of[-1,0,1])if(x!==258||z)p(x,9,z,BXWD+9);
+  for(let z=-6;z<=6;z++)p(284,10,z,FENCE);for(let x=266;x<=284;x++)for(const z of[-6,6])p(x,10,z,FENCE);p(270,10,-5,LANTERN);p(278,10,5,LANTERN);p.box(282,10,-1,282,10,1,TENT);
+  // 入口牌和背包架
+  p.box(-452,1,-4,-452,2,-4,LOG);p.box(-454,3,-4,-450,4,-4,BXWD+1);for(let i=0;i<5;i++)p(-458+i*2,1,24,BXCO+[4,5,6,9,7][i]);
+  p.chest(280,10,0,0,2);{const f=rcvVf(-60,-6);p.chest(-60,f+1,-6,4,2);const g=rcvVf(-10,14);p.chest(-10,g+1,14,5,1)}};
+/* ---------- 懷托摩螢火蟲洞 ---------- 大教堂高 18、豎井 16、螢火蟲洞約 30×10 */
+RCVE.wait=p=>{// 原點 (330,310)，入口在南邊
+  rcvLt(p,RCVW.slice(0,8),9,.15,1);
+  // 遊客中心：木格子的拱形屋頂
+  for(let x=-22;x<=22;x++)for(let z=88;z<=106;z++){const y=Math.round(9*Math.sqrt(1-(x/23)*(x/23)))+1;p(x,0,z,rcvM(x,5)===0?BXWD+1:PALE);for(let k=1;k<=9;k++)p(x,k,z,AIR);if((x+z)%4===0||(x-z+80)%4===0||z===88||z===106)p(x,y,z,BXWD+1);else p(x,y,z,GLASS);if(Math.abs(x)===22)p(x,1,z,(z&3)?AIR:BXWD+1)}for(let z=84;z<=88;z++)for(let x=-3;x<=3;x++)p(x,z<86?1:0,z,PALE);
+  // 豎井（Tomo）：16 公尺，連接上下兩層
+  for(let y=-14;y<=3;y++)p.disc(-34,y,24,3.4,(x,Y,z)=>{const d=Math.hypot(x+34,z-24);return d>2.4?rcvDp(x,y,z):y===-14?PALE:AIR});for(let x=-34;x<=-28;x++)for(let y=-6;y<=-3;y++)p(x,y,24,y===-6?PALE:AIR);p.lad(-34,-13,-6,22,0);for(let y=-13;y<=-7;y++)p(-34,y,21,PALE);for(let z=10;z<=24;z++)for(let x=-35;x<=-33;x++)for(let y=-14;y<=-10;y++){if(z>21&&y>-14)continue;if(y===-14)p(x,y,z,PALE)}p(-32,-12,24,LANTERN);
+  // 大教堂：高 18 公尺，管風琴形的石柱
+  for(let a=0;a<9;a++){const t=Math.PI*.7+a*.22,x=Math.round(-24+Math.cos(t)*8),z=Math.round(-12+Math.sin(t)*8);if(rcvAt(RCVW,x,z,.15))for(let y=rcvF+1;y<=Math.min(rcvC,rcvF+5+(a*5)%8);y++)p(x,y,z,a%2?CALCITE:PALE)}
+  // 碼頭和小船；繩子拉著船走，天花板全是螢火蟲
+  for(let x=8;x<=15;x++)for(let z=-21;z<=-15;z++)if(rcvAt(RCVW,x,z,.15)){p(x,-16,z,BXWD+9);for(let y=-15;y<=-13;y++)p(x,y,z,AIR)}p(8,-15,-20,LANTERN);for(const[x,z]of[[20,-18],[48,-4]]){for(let a=-3;a<=3;a++)for(let b=-1;b<=1;b++)if(rcvAt(RCVW,x+a,z+b,.15))p(x+a,-16,z+b,Math.abs(a)===3||b?BXWD+1:BXWD+9)}
+  rcvWk(RCVW.slice(7),2,(x,z)=>{if(rcvAt(RCVW,x,z,.15)&&rcvC-rcvF>6){for(let k=0;k<3;k++){const a=x+Math.round(hash(x,k,z)*8-4),b=z+Math.round(hash(z,k,x)*8-4);if(rcvAt(RCVW,a,b,.15)&&rcvC-rcvF>5)p(a,rcvC-1,b,DRIPD)}}});
+  // 水路旁的步道：不搭船也能走出去
+  rcvWk(RCVW.slice(7),1,(x,z,y,dx,dz)=>{for(const s of[4,5]){const a=Math.round(x+dz*s*.9),b=Math.round(z-dx*s*.9);if(!rcvAt(RCVW,a,b,.15))continue;const f=Math.round(y)+1;p(a,f-1,b,STONE);p(a,f,b,PALE);for(let k=1;k<=3;k++)p(a,f+k,b,AIR)}});
+  // 出口平台和回地面的階梯
+  for(let i=0;i<=18;i++)for(let a=0;a<=2;a++){const f=-15+Math.min(15,i);p(66+i,f,90+a,PALE);for(let y=1;y<=5;y++)p(66+i,f+y,90+a,AIR);for(let y=-18;y<f;y++)p(66+i,y,90+a,STONE);if(i%5===2){p(66+i,f+1,89,FENCE);p(66+i,f+2,89,LANTERN)}}p.disc(85,0,91,3,PALE);for(let y=1;y<=4;y++)p.disc(85,y,91,3,AIR);for(let x=60;x<=67;x++)for(let z=84;z<=92;z++){if(x<64)continue;p(x,-15,z,PALE);p(x,-16,z,STONE);for(let y=-14;y<=-9;y++)p(x,y,z,AIR)}
+  if(rcvAt(RCVW,-26,-16,.15))p.chest(-26,rcvF+1,-16,5,2);p.chest(12,-15,-20,5,1);p.chest(86,1,92,0,1)};
+/* ---------- 哈爾薩夫列尼地下宮殿 ---------- 三層、約 500 平方公尺，最深的房間在路面下 10.6 公尺 */
+RCVE.hypo=p=>{// 原點 (330,60)
+  const S=(x,y,z)=>{const h=hash(x,y,z);return h<.78?SANDSTONE:PALE},Q=[];
+  // 圓形的石室：先挖房間，最後再挖門，門才不會被別的牆蓋住
+  const O=(x,z,rx,rz,y,h)=>{for(let a=-Math.ceil(rx);a<=Math.ceil(rx);a++)for(let b=-Math.ceil(rz);b<=Math.ceil(rz);b++){const d=Math.hypot(a/rx,b/rz);if(d<=1){p(x+a,y,z+b,PALE);for(let k=1;k<=h+1;k++)if(k<=h-(d>.75?1:0))p(x+a,y+k,z+b,AIR)}}},D=(x0,x1,z0,z1,y,y1=y)=>{const n=Math.max(x1-x0,z1-z0,1);for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){const t=x1-x0>z1-z0?(x-x0)/n:(z-z0)/n,f=Math.round(rcvL(y,y1,t));p(x,f,z,PALE);for(let k=1;k<=3;k++)p(x,f+k,z,AIR)}};
+  for(let x=-20;x<=20;x++)for(let z=-20;z<=20;z++)for(let y=-13;y<=-1;y++)p(x,y,z,S(x,y,z));
+  // 上層（-3 左右）：天然洞加上旁邊的墓室
+  O(0,8,5,4,-4,3);O(-9,9,3.4,3,-4,3);O(9,9,3.4,3,-4,3);O(-9,2,3,2.6,-4,3);O(10,2,2.6,2.6,-4,3);D(-7,-4,8,9,-4);D(4,7,8,9,-4);D(-9,-8,4,7,-4);D(9,10,4,7,-4);
+  // 中層（-8）：主廳、至聖所、神諭室、裝飾室
+  O(0,-4,4.6,4.6,-8,4);O(0,-13,3.6,3.2,-8,4);O(-11,-6,3,4.6,-8,3);O(-12,4,2.4,2.8,-8,3);O(11,-6,3.4,3.4,-8,3);O(11,3,2.4,2.4,-8,3);D(-9,-4,-5,-4,-8);D(4,9,-5,-4,-8);D(-12,-11,-3,2,-8);D(10,11,-4,2,-8);D(0,1,-11,-7,-8);D(0,1,0,6,-8,-4);
+  // 下層：地面在 -11（路面下約 10.6 公尺），四邊各有一個凹室；從至聖所走七階下去
+  O(9,-14,3.4,3.2,-12,4);for(const[a,b]of[[4,0],[-4,0],[0,3],[0,-4]])O(9+a,-14+b,1.6,1.6,-12,2);D(2,6,-14,-13,-8,-12);
+  // 牛角形的門框、假窗和紅赭石的螺旋
+  const T=(x,z,y,ax)=>{for(const s of[-2,2])for(let k=1;k<=4;k++)p(ax?x:x+s+(s<0?0:1),y+k,ax?z+s+(s<0?0:1):z,PALE);for(let s=-2;s<=3;s++)p(ax?x:x+s,y+4,ax?z+s:z,CALCITE)};T(0,-9,-8,0);T(-7,-5,-8,1);T(6,-5,-8,1);
+  for(const[x,z,y]of[[-3,10,-3],[3,10,-3],[-11,10,-3],[11,10,-3],[-10,1,-3],[11,1,-3],[-3,-6,-7],[3,-2,-7],[-2,-14,-7],[2,-14,-7],[-10,-8,-7],[-12,5,-7],[12,-7,-7],[11,4,-7],[7,-15,-11],[11,-13,-11]])p(x,y,z,LANTERN);p(-10,-7,-4,BXSL+9);
+  // 地面的展館：白牆、鐵欄杆；裡面有階梯往下
+  for(let x=-9;x<=9;x++)for(let z=10;z<=24;z++){const e=Math.abs(x)===9||z===10||z===24;p(x,0,z,PALE);for(let y=1;y<=6;y++)p(x,y,z,y===6?BXCO:e?(z===24&&Math.abs(x)<2&&y<4?AIR:z===24&&y>1&&y<4&&Math.abs(x)%3?GLASS:SANDSTONE):AIR)}for(let i=0;i<=4;i++)for(let x=-1;x<=1;x++)for(let y=-i;y<=3-(i>2?i:0);y++)p(x,y,17-i*1,y===-i?PALE:AIR);D(-1,1,11,13,-4);for(const s of[-2,2])for(let z=12;z<=17;z++)p(s,1,z,FENCE);p(-7,4,22,LANTERN);p(7,4,22,LANTERN);p(-6,1,12,BXSL+9);
+  // 旁邊的馬爾他街屋：蜂蜜色石牆、彩色木陽台
+  for(const[X,Z,s]of[[-32,-28,1],[-20,-28,1],[-8,-28,1],[4,-28,1],[16,-28,1],[-32,34,-1],[-20,34,-1],[-8,34,-1],[6,34,-1],[18,34,-1]]){const H=8+(hash(X,1,Z)*4|0),c=BXCO+[4,7,9,12,6][(X+40)/4%5|0];for(let x=0;x<11;x++)for(let z=-5;z<=5;z++)for(let y=0;y<=H+1;y++){const e=x===0||x===10||Math.abs(z)===5,f=z===5*s;p(X+x,y,Z+z,y===H+1?(e?SANDSTONE:AIR):y===H||y===0||y===4?PALE:!e?AIR:f&&x>=4&&x<=6&&y<4?(x===5&&y<3?AIR:SANDSTONE):f&&(x===2||x===8)&&(y%4===2)?GLASS:hash(X+x,y,Z+z)<.8?SANDSTONE:PALE)}for(let x=3;x<=7;x++)for(let y=5;y<=7;y++)p(X+x,y,Z+6*s,y===6&&x%2===0?GLASS:c)}
+  p.chest(9,-11,-17,5,2);p.chest(-12,-7,6,4,1);p.chest(10,-3,10,4,1)};
+/* ---------- 第二張圖的模型 ---------- 斜的大水晶、螢火蟲、赭石螺旋；離開世界時收掉 */
+/* 水晶洞 [從, 到, 半徑]，相對水晶洞中心 (23,-62,52)。最長的一根約 11.4 公尺、直徑 1 公尺出頭；其他是照照片的感覺排的 */
+const RCVXT=[[[-5,.2,-7],[4.2,7.6,-1],.55],[[5,.4,-9],[-4,8.6,-6.5],.5],[[-4.6,.3,1],[3.8,8.8,3.6],.6],[[5,.6,3],[-3.6,9.4,6.4],.5],[[-5,.4,9.5],[2.6,8.2,5.5],.55],[[4.4,.2,11],[-2.4,8.4,9.6],.45],[[-4.8,1,-2.4],[-2.2,9,-4.2],.4],[[5,.4,-3.2],[4,9.6,.4],.42],[[-3.4,8.8,12],[-2.2,.2,8.8],.4],[[4.2,8.2,-11.4],[4.6,.2,-8],.35],[[-5.2,2.6,-10],[4.8,5,-12.2],.38],[[5.2,3,7.4],[-5,5.4,10.8],.45],[[-5.4,.3,4.6],[-3.4,6.2,6.4],.35],[[4.8,.2,.2],[2.8,6.6,1.6],.33],[[-5,4.4,-5.6],[5,6.4,-8.6],.4],[[3,.2,-11.8],[2,4.8,-13],.3]];
+let rcvG3=null,rcvWm=null,rcvW3=0;
+function rcvOn2(){const G=rcvG3=new rcvH3.Group(),X=THX,Y=RCVH,Z=rcvU.Z,V=(a)=>new rcvH3.Vector3(...a),M=new rcvH3.MeshLambertMaterial({color:0xf2f0e6,emissive:0x3c3f3a,transparent:true,opacity:.9}),U=new rcvH3.Vector3(0,1,0);scene.add(G);
+  const fl=g=>{const n=g.toNonIndexed();n.computeVertexNormals();g.dispose();return n},cr=(a,b,r,ox,oy,oz)=>{const A=V(a),B=V(b),d=B.clone().sub(A),L=d.length();d.normalize();const g=new rcvH3.Group(),c=new rcvH3.Mesh(fl(new rcvH3.CylinderGeometry(r,r*1.06,L-r*2,6,1,true)),M),t=new rcvH3.Mesh(fl(new rcvH3.ConeGeometry(r,r*2,6,1,true)),M);t.position.y=L/2;c.position.y=0;g.add(c,t);g.position.copy(A).addScaledVector(d,L/2-r);g.position.x+=X+ox;g.position.y+=Y+oy;g.position.z+=Z+oz;g.quaternion.setFromUnitVectors(U,d);G.add(g)};
+  for(const[a,b,r]of RCVXT)cr(a,b,r,-330+23.5,-61,310+52.5);
+  // 牆腳一叢叢的小水晶；劍之洞的水晶細而短
+  for(let i=0;i<70;i++){const s=i%2?1:-1,x=s*(3.6+hash(i,1,3)*1.6),z=-12+hash(i,2,3)*24,l=.8+hash(i,3,3)*2.2;cr([x,.1,z],[x-s*(hash(i,4,3)-.2)*l*.8,l,z+(hash(i,5,3)-.5)*l],.09+hash(i,6,3)*.13,-306.5,-61,362.5)}
+  for(let i=0;i<90;i++){const a=hash(i,1,4)*6.283,x=Math.cos(a)*(2.6+hash(i,2,4)*1.6),z=Math.sin(a)*(5.5+hash(i,3,4)*2.6),l=.4+hash(i,4,4)*1.2;if(z<-5&&Math.abs(x)<2)continue;cr([x,.05,z],[x+(hash(i,5,4)-.5)*l,l,z+(hash(i,6,4)-.5)*l],.05+hash(i,7,4)*.06,-330-22.5,-61,310+39.5)}
+  // 螢火蟲：洞頂每平方公尺幾隻，藍綠色的光點，底下垂著黏絲
+  const Q=[[],[]],T=[];for(let x=-6;x<76;x++)for(let z=-34;z<79;z++){if(!rcvAt(RCVW,x,z,.15)||rcvI<6)continue;const C=rcvC,n=rcvI<8?2:5,I=rcvI;for(let k=0;k<n;k++){const a=x+hash(x,k,z),b=z+hash(z,k+9,x),c=C-.06-hash(x,k+20,z)*.12;Q[k&1].push(X+330+a,Y+c,Z+310+b);if(k<2&&I>7)T.push(X+330+a,Y+c,Z+310+b,X+330+a,Y+c-.15-hash(x,k+30,z)*.3,Z+310+b)}}
+  rcvWm=Q.map(q=>{const g=new rcvH3.BufferGeometry();g.setAttribute('position',new rcvH3.Float32BufferAttribute(q,3));const m=new rcvH3.Points(g,new rcvH3.PointsMaterial({color:0x7cf4ff,size:.13,transparent:true,opacity:1,depthWrite:false,fog:false}));G.add(m);return m});
+  {const g=new rcvH3.BufferGeometry();g.setAttribute('position',new rcvH3.Float32BufferAttribute(T,3));G.add(new rcvH3.LineSegments(g,new rcvH3.LineBasicMaterial({color:0x4a9aac,transparent:true,opacity:.35})))}
+  // 神諭室天花板的赭石螺旋：示意，不是照原圖描的
+  const c=document.createElement('canvas');c.width=256;c.height=384;const g=c.getContext('2d');g.strokeStyle='#8e2f1c';g.lineCap='round';const sp=(x,y,R,d)=>{g.lineWidth=5;g.beginPath();for(let t=0;t<14;t+=.2){const r=t/14*R,a=t*d;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.stroke()};sp(80,70,44,1);sp(180,120,50,-1);sp(84,190,48,-1);sp(178,250,46,1);sp(90,310,44,1);g.lineWidth=5;g.beginPath();g.moveTo(130,20);g.bezierCurveTo(100,120,160,200,128,370);g.stroke();g.globalCompositeOperation='destination-out';for(let i=0;i<300;i++){g.globalAlpha=.3+hash(i,4,2)*.4;g.beginPath();g.arc(hash(i,1,2)*256,hash(i,2,2)*384,1+hash(i,3,2)*4,0,7);g.fill()}
+  const s=new rcvH3.Mesh(new rcvH3.PlaneGeometry(4,6),new rcvH3.MeshBasicMaterial({map:new rcvH3.CanvasTexture(c),transparent:true,depthWrite:false,side:rcvH3.DoubleSide,color:0xc8c0b8}));s.rotation.x=Math.PI/2;s.position.set(X+330-10.5,Y-4.03,Z+60-5.5);G.add(s)}
+/* 韓松洞有七百公尺長，遠的那段還沒載入：用粗略的洞壁補上，才不會看到天空。借遠景的材質，載入的範圍會自動讓開 */
+let rcvFr=null;
+function rcvFar(){const st=5,x0=-425,z0=-95,nx=144,nz=39,A=[],id=(i,j)=>j*nx+i;for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*st,z=z0+j*st,f=rcvVf(x,z);let c=0;if(f!=null){c=rcvC;const d=rcvDl(x,z);if(d<1.5&&d>=1)c+=(1.5-d)*24}A.push(f==null?null:[f,Math.max(c,f+4),rcvDl(x,z)])}
+  const V=[],P0=[],C=[],X=[];for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){let a=A[id(i,j)];if(!a){let n=0,m=0;for(let b=-1;b<=1;b++)for(let d=-1;d<=1;d++){const q=i+d>=0&&i+d<nx&&j+b>=0&&j+b<nz&&A[id(i+d,j+b)];if(q){n++;m+=q[0]*.6+q[1]*.4}}a=n?[m/n,m/n,rcvDl(x0+i*st,z0+j*st),1]:null}V.push(a)}
+  for(const top of[0,1]){const o=P0.length/3;V.forEach((a,k)=>{const i=k%nx,j=k/nx|0,h=hash(i,top,j),g=!top&&a&&a[2]<1;P0.push(x0+i*st,a?RCVH+a[top]+(top&&!a[3]?.5:0):0,-330+z0+j*st);const l=a&&a[2]<1.4?1.5:1;C.push(...(g?[58+h*20,92+h*24,44+h*10]:[(34+h*16)*l,(35+h*16)*l,(44+h*18)*l]))});
+    for(let j=1;j<nz;j++)for(let i=1;i<nx;i++){const q=[id(i-1,j-1),id(i,j-1),id(i-1,j),id(i,j)];if(q.some(k=>!V[k])||q.every(k=>V[k][3]))continue;if(top&&q.some(k=>V[k][2]<1.02))continue;const[a,b,c,d]=q.map(k=>k+o);X.push(a,c,b,b,c,d)}}
+  const g=new rcvH3.BufferGeometry();g.setAttribute('position',new rcvH3.Float32BufferAttribute(P0,3));g.setAttribute('color',new rcvH3.BufferAttribute(new Uint8Array(C),3,true));g.setIndex(X);rcvFr=new rcvH3.Mesh(g,fvMat);rcvFr.position.set(THX,0,rcvU.Z);rcvFr.frustumCulled=false;rcvG3.add(rcvFr)}
+function rcvOf2(){if(!rcvG3)return;scene.remove(rcvG3);rcvG3.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isPoints||o.isLineSegments)o.material.dispose();else if(o.material&&o.material.map){o.material.map.dispose();o.material.dispose()}});rcvG3=rcvWm=rcvFr=null}
+function rcvTk2(dt){if(!rcvG3)rcvOn2();if(!rcvFr&&typeof fvMat!=='undefined'&&fvMat)rcvFar();rcvW3+=dt;rcvWm[0].material.opacity=.82+.18*Math.sin(rcvW3*.9);rcvWm[1].material.opacity=.82+.18*Math.sin(rcvW3*.7+2)}
+const RCVM2=[
+ {k:'naic',n:'奈卡水晶洞',h:'井架下的光柱通到巷道，右轉穿過準備室就是巨大水晶',u:-330,w:310,g:RCVH,r:40,br:86,lod:1,a:[0,-13]},
+ {k:'sond',n:'韓松洞',h:'從西邊的洞口走進去，跟著燈穿過兩個天坑，盡頭是越南長城',u:0,w:-330,g:RCVH,r:60,br:466,lod:1,a:[-448,30]},
+ {k:'wait',n:'懷托摩螢火蟲洞',h:'穿過大教堂到碼頭，抬頭看滿天的藍光；水邊有步道通到出口',u:330,w:310,g:RCVH,r:50,br:128,lod:1,a:[0,111]},
+ {k:'hypo',n:'哈爾薩夫列尼地下宮殿',h:'展館裡的階梯往下三層；最深的房間有四個凹室',u:330,w:60,g:RCVH,r:30,br:50,lod:1,a:[0,27]}];
+const rcvU=thmAdd({k:'cave2',real:1,H:288,n:'真實比例・世界地底奇觀',sn:'地底通行證',d:'1 格就是 1 公尺：巨大水晶、兩百公尺高的韓松洞、螢火蟲星空和五千年前的地下宮殿',in:'走進韓松洞時記得抬頭，洞頂比六十層樓還高',R:900,G:RCVH,sp:[0,8,0,0],fr:[4,2],fb:PALE,pad:4,col:rcvC2,trees:rcvT2,marks:RCVM2.filter(m=>RCVE[m.k]),
+ zone:(u,w)=>{const s=P.p.y-RCVH<rcvG2(u,w)-4;return Math.abs(u)<450&&Math.abs(w+330)<150?(s||rcvDl(u,w+330)<1?(rcvDl(u,w+330)<1?(u<80?'第一天坑':'伊甸園天坑'):u>225?'越南長城':'韓松洞'):'峰牙己榜'):Math.hypot(u+330,w-330)<120?(s?'奈卡水晶洞':'奈卡礦場'):Math.hypot(u-330,w-330)<130?(s?'懷托摩洞穴':'懷托摩'):Math.hypot(u-330,w-60)<60?(s?'地下宮殿':'馬爾他保拉鎮'):'草原'},
+ loot:rcvLoot,tick:rcvTk2,clear:rcvOf2,spawn(){rcvSpw(rcvU,(u,w,b)=>b===GRASS&&P.p.y>RCVH-2?'sheep':RCVM2.some(m=>Math.hypot(u-m.u,w-m.w)<m.br)?'villager':null)},
+ onStamp(n,N){if(n===N){achieve('rcvtwo');if(survival())thmGive(DIAMOND,6);toast('世界的地底都走過了！得到六顆鑽石',true)}},
+ pic(g){const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},T=(c,...q)=>{g.fillStyle=c;g.beginPath();g.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=2)g.lineTo(q[i],q[i+1]);g.fill()};R('#141c22',0,0,120,72);T('#5a6a5a',0,72,0,30,20,14,46,10,54,0,72,0,80,12,104,16,120,32,120,72);T('#cfe8f0',54,0,72,0,84,56,42,56);R('#2a5a34',34,54,58,18);for(let i=0;i<9;i++)T(i%2?'#3a8a44':'#2f7238',34+i*6,58,44+i*6,58,39+i*6,44+(i%3)*4);T('#e8f4f8',2,72,12,72,30,40,24,38);T('#d0e4ec',8,72,16,72,4,44);for(let i=0;i<22;i++)R('#60d8f0',88+hash(i,1,2)*30,20+hash(i,2,2)*26,1.6,1.6);R('#e8a030',62,62,2,6)}});
+for(const m of rcvU.marks){m.nf=1;m.build=RCVE[m.k]}
+ACHV.push(['rcvtwo','深入地心','在真實比例的世界地底奇觀，每個地方都走到過']);
+if(typeof rpFw!=='undefined')rpFw.set(rcvU,rcvF2);
